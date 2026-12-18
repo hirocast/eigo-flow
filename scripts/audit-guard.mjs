@@ -575,7 +575,9 @@ export function checkAnswerTranslationWiring(jsEntries, indexHtml) {
       errors.push(`[ANSWER-TRANSLATION] answer-translation.js is missing display symbol: ${sym}`);
     }
   }
-  const translationCount = (code.match(/^\s+".*": "/gm) || []).length;
+  const dataPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'js', 'data', 'answer-translation-data.js');
+  const dataCode = fs.existsSync(dataPath) ? stripJsComments(fs.readFileSync(dataPath, 'utf8')) : '';
+  const translationCount = ((dataCode + '\n' + code).match(/^\s+".*": "/gm) || []).length;
   if (translationCount < 219) {
     errors.push(`[ANSWER-TRANSLATION] only ${translationCount} translations (measured coverage 219 unique questions / 225 items); do not drop coverage.`);
   }

@@ -13,7 +13,7 @@ const fg = fs.readFileSync('js/app-fluency-growth.js', 'utf8');
 assert.ok(!fg.includes('nextBtn.scrollIntoView'), '#445/#446: must not auto-scroll header/script off screen after answering');
 
 // 2. #446: Listening question banner shows full Japanese translations, NEVER bare interrogative fragments
-const atSrc = fs.readFileSync('js/answer-translation.js', 'utf8');
+const atSrc = fs.readFileSync('js/data/answer-translation-data.js', 'utf8') + '\n' + fs.readFileSync('js/answer-translation.js', 'utf8');
 const atSb = { window: {}, globalThis: {} };
 atSb.window = atSb;
 atSb.globalThis = atSb;

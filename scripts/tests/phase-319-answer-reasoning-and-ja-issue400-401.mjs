@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const atSrc = fs.readFileSync('js/answer-translation.js', 'utf8');
+const atSrc = fs.readFileSync('js/data/answer-translation-data.js', 'utf8') + '\n' + fs.readFileSync('js/answer-translation.js', 'utf8');
 const g3Src = fs.readFileSync('js/data/g3-master-pack.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');

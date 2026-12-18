@@ -7,7 +7,7 @@ const coreBanks = fs.readFileSync('js/data/core-banks.js', 'utf8');
 const g3Master = fs.readFileSync('js/data/g3-master-pack.js', 'utf8');
 const g3Ultimate = fs.readFileSync('js/data/g3-ultimate-pack.js', 'utf8');
 const eikenExtra = fs.readFileSync('js/data/eiken-extra.js', 'utf8');
-const answerTrans = fs.readFileSync('js/answer-translation.js', 'utf8');
+const answerTrans = fs.readFileSync('js/data/answer-translation-data.js', 'utf8') + '\n' + fs.readFileSync('js/answer-translation.js', 'utf8');
 
 // 1. Version parity >= v235
 const swVer = swJs.match(/eigo-flow-v(\d+)/);

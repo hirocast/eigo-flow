@@ -10,7 +10,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const sw = read('sw.js');
 const app = read('js/app.js');
 const eikenRun = read('js/app-eiken-run.js');
-const ansTr = read('js/answer-translation.js');
+const ansTr = read('js/data/answer-translation-data.js') + '\n' + read('js/answer-translation.js');
 const coreBanks = read('js/data/core-banks.js');
 const studyVocab = read('js/study-vocab.js');
 const studySuite = read('js/study-suite.js');
