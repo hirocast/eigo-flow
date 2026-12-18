@@ -372,7 +372,9 @@
         } else {
           app.EK.ok++;
           if (app.EK.kind !== 'mock' && !app.EK.reviewMode && app.EK._p98QStartAt) {
-            const rawElapsedMs = Math.max(0, Date.now() - app.EK._p98QStartAt);
+            const rawElapsedMs = (item._part === 'listening' && typeof app.EK._p458FrozenElapsedMs === 'number')
+              ? app.EK._p458FrozenElapsedMs
+              : Math.max(0, Date.now() - app.EK._p98QStartAt);
             const elapsedMs = Math.min(300000, Math.round(rawElapsedMs / 100) * 100);
             const stdMs = p98GetStdTimeMs(item._part);
             const isFirstSeen505 = !(sm && sm[item.id] > 0);

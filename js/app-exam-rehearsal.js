@@ -742,7 +742,9 @@
       if (!stdMs || stdMs <= 0) return;
       const targetSec = Math.round(stdMs / 1000);
       const waitForAudio458 = part === 'listening' && (typeof soundAllowed !== 'function' || soundAllowed());
+      if (app.EK) app.EK._p458FrozenElapsedMs = null;
       let startAt = waitForAudio458 ? null : (app.EK._p98QStartAt || Date.now());
+      let frozen464 = false;
       const label = el('div', { class: 'p441-tg-label' }, waitForAudio458 ? `目安 ${targetSec}秒（再生開始で計測）` : `目安 ${targetSec}秒（残り ${targetSec}秒）`);
       const fill = el('div', { class: 'p441-tg-fill', style: 'width:100%' });
       const track = el('div', { class: 'p441-tg-track' }, fill);
@@ -751,9 +753,15 @@
 
       const freezeAtAnswer458 = () => {
         p441StopTargetGauge();
+        if (frozen464) return;
+        frozen464 = true;
         if (startAt) {
-          const elSec = Math.max(1, Math.round((Date.now() - startAt) / 1000));
+          const elMs = Math.max(1000, Date.now() - startAt);
+          if (app.EK) app.EK._p458FrozenElapsedMs = elMs;
+          const elSec = Math.max(1, Math.round(elMs / 1000));
           label.textContent = `目安 ${targetSec}秒（解答 ${elSec}秒）`;
+        } else if (waitForAudio458 && app.EK) {
+          app.EK._p458FrozenElapsedMs = 0;
         }
       };
       if (typeof window !== 'undefined') window._p458FreezeTargetGauge = freezeAtAnswer458;
@@ -782,7 +790,11 @@
       const startTimer458 = () => {
         if (startAt && window._p441GaugeTimer) return;
         if (app.EK && app.EK.answered) return;
-        if (!startAt) startAt = Date.now();
+        if (!startAt) {
+          startAt = Date.now();
+          if (app.EK) app.EK._p98QStartAt = startAt;
+          if (typeof window !== 'undefined') window._p627QStartAt = startAt;
+        }
         tick();
         if (typeof window !== 'undefined' && !window._p441GaugeTimer) {
           window._p441GaugeTimer = setInterval(tick, 200);
