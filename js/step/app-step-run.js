@@ -124,10 +124,10 @@
         // Output mastery complete! Now guide through Eiken Exam Parts -> Full Mock Exam!
         const pm = ekPassedMap();
         const ekParts = [
-          { key: 'vocab', label: '① 短文・会話4択', run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenPart('vocab'); } },
-          { key: 'order', label: '② 語順整序（並び替え）', run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenPart('order'); } },
-          { key: 'reading', label: '③ 長文読解', run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenPart('reading'); } },
-          { key: 'listening', label: '④ リスニングQ&A（男女2役・SVG付）', run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenPart('listening'); } },
+          { key: 'vocab', label: '短文・会話4択', run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenPart('vocab'); } },
+          { key: 'order', label: '語順整序（並び替え）', run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenPart('order'); } },
+          { key: 'reading', label: '長文読解', run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenPart('reading'); } },
+          { key: 'listening', label: '🎧 リスニングQ&A（男女2役・SVG付）', run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenPart('listening'); } },
           tg === '3'
             ? { key: 'writing_interview', label: '⑤ 3級 英作文＆二次面接', run: () => { app.ekGrade = '3'; showView('viewEiken'); startEikenWritingInterview('3'); } }
             : { key: 'speaking', label: `⑤ ${tg}級 英語即答トレーニング`, run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenSpeaking(tg); } }
