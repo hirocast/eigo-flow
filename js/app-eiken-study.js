@@ -573,11 +573,14 @@
               : '';
             const mExpCore449 = String(item.exp || '').match(/【正解の理由】([^【]+)/);
             const expCore449 = mExpCore449 ? mExpCore449[1].trim() : '';
-            const wrongReason627 = expCore449
+            const chosenWhy461 = (typeof window !== 'undefined' && window.EigoFlowDistractorWhy && typeof window.EigoFlowDistractorWhy.buildChosenReadingWrongReason === 'function')
+              ? window.EigoFlowDistractorWhy.buildChosenReadingWrongReason(item, chosenText, correctOpt)
+              : '';
+            const wrongReason627 = chosenWhy461 || (expCore449
               ? (hasChosen ? `選んだ「${chosenText}」は違います。${expCore449}` : expCore449)
               : (hasChosen
                   ? `選んだ「${chosenText}」は本文の内容と異なります。本文の🔍ハイライト箇所と正解「${correctOpt}」を見比べよう。`
-                  : `本文の🔍ハイライト箇所と正解「${correctOpt}」を見比べよう。`);
+                  : `本文の🔍ハイライト箇所と正解「${correctOpt}」を見比べよう。`));
             return el('div', { class: 'p256-reading-point-box', style: 'margin-bottom:6px;padding:7px 10px;border-radius:8px;background:#f0fdf4;border:1px solid #86efac;font-size:0.8rem;color:#14532d;line-height:1.55;' },
               el('div', { style: 'font-weight:800;' }, `📖 読解ポイント：正解は「${correctOpt}」${chosenNote}`),
               qJa627 ? el('div', { class: 'p627-wrong-q-ja', style: 'margin-top:3px;color:#1e3a8a;font-weight:700;' }, `❓ 設問の和訳：${qJa627}`) : null,

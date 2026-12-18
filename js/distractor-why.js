@@ -535,12 +535,90 @@
     return { lines: reasons, evidence: evidence, guide: guide };
   }
 
+  function extractChosenBatsuReason(exp, opts, chosenText) {
+    var s = String(exp || '');
+    var chosen = String(chosenText || '').trim();
+    if (!s || !chosen) return '';
+    var m = s.match(/【バツの理由】([^【]+)/);
+    if (!m) return '';
+    var sec = m[1].trim();
+    var idx = sec.indexOf(chosen);
+    if (idx < 0) {
+      var lowSec = sec.toLowerCase();
+      idx = lowSec.indexOf(chosen.toLowerCase());
+    }
+    if (idx < 0) return '';
+    var start = idx + chosen.length;
+    var end = sec.length;
+    if (Array.isArray(opts)) {
+      for (var i = 0; i < opts.length; i++) {
+        var op = String(opts[i] || '').trim();
+        if (!op || op === chosen) continue;
+        var pos = sec.indexOf(op, start);
+        if (pos >= start) {
+          var prev = sec.slice(Math.max(start, pos - 3), pos);
+          var adj = /[0-3]\s+$/.test(prev) ? pos - prev.match(/[0-3]\s+$/)[0].length : pos;
+          if (adj < end) end = adj;
+        }
+      }
+    }
+    var raw = sec.slice(start, end).trim();
+    raw = raw.replace(/^[：:\s]+/, '').replace(/^は[、,\s]*/, '').trim();
+    return raw;
+  }
+
+  function buildChosenReadingWrongReason(item, chosenText, correctOpt) {
+    if (!item || typeof item !== 'object') return '';
+    var exp = String(item.exp || '');
+    var chosen = String(chosenText || '').trim();
+    var hasChosen = !!(chosen && chosen !== '（分からない）');
+    var ansOpt = String(correctOpt || (Array.isArray(item.opts) && typeof item.ans === 'number' ? item.opts[item.ans] : '') || '').trim();
+    var mCore = exp.match(/【正解の理由】([^【]+)/);
+    var expCore = mCore ? mCore[1].trim() : '';
+    var mJa = exp.match(/【日本語訳】([^【]+)/);
+    var expJa = mJa ? mJa[1].trim() : '';
+    var batsuWhy = hasChosen ? extractChosenBatsuReason(exp, item.opts, chosen) : '';
+    if (batsuWhy) {
+      var out = '選んだ「' + chosen + '」が×の理由：' + batsuWhy;
+      if (expCore) out += ' ／ 正解の根拠：' + expCore;
+      if (expJa) out += '（訳：' + expJa + '）';
+      return out;
+    }
+    var passage = String(item._passage || item.passage || '');
+    var detail = buildReadingDistractorDetail(Object.assign({}, item, { passage: passage }));
+    var matchedLine = '';
+    if (hasChosen && detail && Array.isArray(detail.lines)) {
+      for (var i = 0; i < detail.lines.length; i++) {
+        if (detail.lines[i].indexOf(chosen) >= 0) {
+          matchedLine = detail.lines[i].replace(/^・\(\d+\)\s*/, '');
+          break;
+        }
+      }
+    }
+    if (matchedLine) {
+      var res = matchedLine;
+      if (expCore) res += ' ／ 正解の根拠：' + expCore;
+      else if (detail && detail.evidence) res += ' ／ 本文の根拠：「' + detail.evidence + '」';
+      if (expJa) res += '（訳：' + expJa + '）';
+      return res;
+    }
+    if (expCore) {
+      return (hasChosen ? '選んだ「' + chosen + '」は違います。' + expCore : expCore) + (expJa ? '（訳：' + expJa + '）' : '');
+    }
+    if (detail && detail.evidence) {
+      return (hasChosen ? '選んだ「' + chosen + '」は本文と一致しません。' : '') + '本文の根拠：「' + detail.evidence + '」' + (ansOpt ? '（正解：' + ansOpt + '）' : '');
+    }
+    return '';
+  }
+
   global.EigoFlowDistractorWhy = {
     DISTRACTOR_NOTES: DISTRACTOR_NOTES,
     READING_WHY_OTHERS_BY_ID: READING_WHY_OTHERS_BY_ID,
     distractorNote: distractorNote,
     buildDistractorWhyLines: buildDistractorWhyLines,
     buildReadingDistractorDetail: buildReadingDistractorDetail,
+    extractChosenBatsuReason: extractChosenBatsuReason,
+    buildChosenReadingWrongReason: buildChosenReadingWrongReason,
     refineDistractorWhy: refineDistractorWhy,
     cleanupEmptyExplainMore: cleanupEmptyExplainMore
   };
