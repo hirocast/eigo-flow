@@ -340,6 +340,19 @@
       }
       added++;
     }
+    var persistChk = typeof doc.getElementById === 'function' ? doc.getElementById('setPersist') : null;
+    if (persistChk) {
+      persistChk.checked = false;
+      persistChk.disabled = true;
+      var pLabel = persistChk.parentElement;
+      if (pLabel && typeof pLabel.querySelector === 'function' && !pLabel.querySelector('.p791-readonly-persist-note')) {
+        var note = doc.createElement('span');
+        note.className = 'p791-readonly-persist-note';
+        note.style.cssText = 'margin-left:6px;font-size:0.74rem;font-weight:800;color:#b45309;';
+        note.textContent = '（確認モードのため保存されません）';
+        pLabel.appendChild(note);
+      }
+    }
     return added;
   }
 
