@@ -210,15 +210,39 @@
       }
     }
 
+    let kfLastAutoGrade = '';
+    const kfManualByGrade = {};
+
+    function getKfTargetGrade(ks) {
+      return String((ks && ks.targetGrade) || (app.DATA && app.DATA.settings && app.DATA.settings.homeTargetGrade) || '5');
+    }
+
+    function pickDefaultKfCat(cats, targetG) {
+      const savedId = kfManualByGrade[targetG];
+      if (savedId) {
+        const hit = cats.find(c => c.id === savedId);
+        if (hit) return hit;
+      }
+      return cats.find(c => String(c.grade) === targetG) || cats[0] || null;
+    }
+
     function renderKfLobby() {
       const ks = kmState();
       const cats = kfGetCategories();
       const sel = $('kfCatSelect');
+      const targetG = getKfTargetGrade(ks);
+      let needAutoPick = kfLastAutoGrade !== targetG;
       if (sel && sel.options.length !== cats.length) {
         sel.replaceChildren();
         cats.forEach(c => sel.appendChild(el('option', { value: c.id }, c.name)));
+        needAutoPick = true;
       }
-      const curCat = cats.find(c => c.id === (sel ? sel.value : '')) || cats[0];
+      if (sel && needAutoPick && cats.length) {
+        const defCat = pickDefaultKfCat(cats, targetG);
+        if (defCat) sel.value = defCat.id;
+        kfLastAutoGrade = targetG;
+      }
+      const curCat = cats.find(c => c.id === (sel ? sel.value : '')) || pickDefaultKfCat(cats, targetG);
       if (!curCat) return;
 
       const clearedLvs = [1, 2, 3, 4, 5].filter(lv => !!ks.kfCleared[`${curCat.id}_lv${lv}`]);
@@ -326,7 +350,9 @@
       renderKfLobby();
       if (autoStartLv1) {
         const cats = kfGetCategories();
-        if (cats.length) startKotobaFlowStage(cats[0], 1);
+        const sel = $('kfCatSelect');
+        const chosen = cats.find(c => c.id === (sel ? sel.value : '')) || pickDefaultKfCat(cats, getKfTargetGrade(kmState()));
+        if (chosen) startKotobaFlowStage(chosen, 1);
       }
     }
 
@@ -868,7 +894,13 @@
     if ($('kfArtPreviewModal')) $('kfArtPreviewModal').addEventListener('click', (e) => { if (e.target === $('kfArtPreviewModal')) $('kfArtPreviewModal').hidden = true; });
       $('btnKfBackLobby').addEventListener('click', () => { stopSpeech(); $('kfPlay').hidden = true; $('kfClear').hidden = true; $('kfLobby').hidden = false; renderKfLobby(); });
       $('btnKfClearToLobby').addEventListener('click', () => { $('kfClear').hidden = true; $('kfLobby').hidden = false; renderKfLobby(); });
-      $('kfCatSelect').addEventListener('change', renderKfLobby);
+      $('kfCatSelect').addEventListener('change', () => {
+        const sel = $('kfCatSelect');
+        const g = getKfTargetGrade(kmState());
+        if (sel && sel.value) kfManualByGrade[g] = sel.value;
+        kfLastAutoGrade = g;
+        renderKfLobby();
+      });
       let kfActiveSpeakBtn = null;
       let kfSpeakResetTimer = null;
       const resetKfSpeakBtns = () => {
