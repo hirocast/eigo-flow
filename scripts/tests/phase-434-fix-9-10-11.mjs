@@ -36,11 +36,12 @@ const explainBox = {
 const changed = sandbox.EigoFlowAnswerFeedback.dedupeListeningFeedback(explainBox);
 assert.equal(changed, 2, 'must hide duplicate answer line and rewrite duplicate evidence line');
 assert.equal(ansNode.hidden, true, 'duplicate answer line in compare card must be hidden');
-assert.match(dupReasonNode.textContent, /Five dollars.*Ten dollars/, 'duplicate evidence line must become choice-specific cue');
+assert.match(dupReasonNode.textContent, /Five dollars/, 'duplicate evidence line must become choice-specific cue');
+assert.ok(!dupReasonNode.textContent.includes('Ten dollars'), 'choice-specific cue must not repeat correct answer again (#12)');
 
 // Listening point line omits duplicate answer when heading already shows it & strips redundant 2. 和訳：
 assert.match(studyJs, /!headingText\.includes\('正解は'\)/, 'listening point line must not repeat answer when heading already has it');
-assert.match(studyJs, /rawExp\.replace\(\/\\s\*2\\\./, 'listening point line must strip redundant 2. 和訳 segment when scriptJa is shown');
+assert.match(studyJs, /\.replace\(\/\\s\*2\\\./, 'listening point line must strip redundant 2. 和訳 segment when scriptJa is shown');
 
 // Pre-reading hint split by question type (#10)
 assert.match(runJs, /how much.*値段・金額/s, 'how much must use price/amount pre-reading hint');

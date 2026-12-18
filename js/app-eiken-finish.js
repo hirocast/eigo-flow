@@ -177,7 +177,7 @@
           isSilentSession
             ? el('div', { style: 'font-size:0.75rem;color:#0369a1;font-weight:700;' }, '声なしモードのため音読なしで100%完了です。帰宅後に声ありで音読すると「🏅 音読マスター印」も獲得できます！')
             : (!curEv.masterStamped && firstSents.length ? el('button', {
-                type: 'button', class: 'btn sm primary', style: 'margin-top:4px;font-weight:900;',
+                type: 'button', class: 'btn sm soft', style: 'margin-top:6px;font-weight:800;',
                 onclick: () => {
                   rPassages13.forEach(p => k13RecordReadingAction(p.id, 'overlapped', { practiceCount: 1 }));
                   if (isPerfect && app.EK.kind === 'part') {
@@ -188,7 +188,7 @@
                   renderK13ResCard();
                   p101PlayOverlapSequence(firstSents, null);
                 }
-              }, '🗣️ 今すぐ重ね音読（100%→35%）して「🏅 音読マスター印」を獲得！') : null)
+              }, '🗣️ 重ね音読で「🏅 音読マスター印」を獲得') : null)
           );
           };
           renderK13ResCard();

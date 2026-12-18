@@ -377,17 +377,79 @@
         }
       }
     } catch (_) {}
-    // #759: When today's goal is cleared, demote "おすすめ" badge & unify unit (avoid mixing 1枚 + N問)
+    // #759 & #14: When today's goal is cleared, demote "おすすめ" badge, unify unit, and mark hero/home for visual hierarchy
     var goalMetCtas = doc.querySelectorAll ? doc.querySelectorAll('.p85-main-cta[data-goal-met="1"]') : [];
     for (var g = 0; g < goalMetCtas.length; g++) {
       unifyGoalMetCta(goalMetCtas[g]);
     }
+    applyHomeGoalMetHierarchy(doc, goalMetCtas.length > 0);
+    enforceResultActionHierarchy(doc);
     var buttons = doc.querySelectorAll ? doc.querySelectorAll('button') : [];
     for (var i = 0; i < buttons.length; i++) {
       var label = buttons[i].textContent || '';
       if (label.indexOf('枚目') === -1) continue;
       setTextIfChanged(buttons[i], unifyNextPrintText(label));
     }
+  }
+
+  // #14: Contrast "today's goal met (OK to stop)" vs optional continuation buttons on Home
+  function applyHomeGoalMetHierarchy(doc, isGoalMet) {
+    if (!doc) return false;
+    var val = isGoalMet ? '1' : '0';
+    var changed = false;
+    var hero = doc.querySelector ? doc.querySelector('#viewHome .p85-hero-card') : null;
+    if (hero && typeof hero.getAttribute === 'function' && typeof hero.setAttribute === 'function') {
+      if (hero.getAttribute('data-goal-met') !== val) {
+        hero.setAttribute('data-goal-met', val);
+        changed = true;
+      }
+    }
+    var home = doc.getElementById ? doc.getElementById('viewHome') : null;
+    if (home && typeof home.getAttribute === 'function' && typeof home.setAttribute === 'function') {
+      if (home.getAttribute('data-goal-met') !== val) {
+        home.setAttribute('data-goal-met', val);
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  // #14: Keep at most 1 primary CTA and at most 1 Home button inside result views
+  function enforceResultActionHierarchy(doc) {
+    if (!doc || !doc.getElementById) return 0;
+    var wraps = ['ekResultWrap', 'kmResultBox'];
+    var changed = 0;
+    for (var w = 0; w < wraps.length; w++) {
+      var wrap = doc.getElementById(wraps[w]);
+      if (!wrap || wrap.hidden || !wrap.querySelectorAll) continue;
+      var allBtns = Array.prototype.slice.call(wrap.querySelectorAll('button'));
+      var keptPrimary = false;
+      var keptHome = false;
+      for (var i = 0; i < allBtns.length; i++) {
+        var b = allBtns[i];
+        if (!b || b.hidden) continue;
+        var txt = String(b.textContent || '').trim();
+        if (/🏠\s*ホーム|ホームへ戻る|ホームへ/.test(txt)) {
+          if (!keptHome) {
+            keptHome = true;
+          } else {
+            b.hidden = true;
+            changed++;
+            continue;
+          }
+        }
+        if (b.classList && b.classList.contains('primary')) {
+          if (!keptPrimary) {
+            keptPrimary = true;
+          } else {
+            b.classList.remove('primary');
+            b.classList.add('soft');
+            changed++;
+          }
+        }
+      }
+    }
+    return changed;
   }
 
   function unifyGoalMetCta(btn) {
@@ -505,6 +567,8 @@
     dedupeHomeProgressAndGoal: dedupeHomeProgressAndGoal,
     collapseResultSecondaryMetrics: collapseResultSecondaryMetrics,
     unifyGoalMetCta: unifyGoalMetCta,
+    applyHomeGoalMetHierarchy: applyHomeGoalMetHierarchy,
+    enforceResultActionHierarchy: enforceResultActionHierarchy,
     applyNumericDisplayUnify: applyNumericDisplayUnify,
     replaceTofuText: replaceTofuText,
     sanitizeTofuGlyphs: sanitizeTofuGlyphs

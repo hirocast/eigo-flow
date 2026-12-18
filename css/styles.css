@@ -1047,8 +1047,11 @@
     .ek-svg-box { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 8px; margin-bottom: 10px; text-align: center; }
     .ek-svg-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 10px; }
     .ek-breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; align-items: start; }
-    .ek-breakdown > .p116-grade-card, .ek-breakdown > .k13-res-card { align-self: start; }
-    #ekResultWrap .btn.xs, .p141-result-details .btn.xs, .k13-res-card .btn.xs { white-space: nowrap; word-break: keep-all; }
+    .ek-breakdown > .p116-grade-card, .ek-breakdown > .k13-res-card { grid-column: 1 / -1; align-self: start; }
+    .k13-step-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .k13-step-pill, .k13-master-stamp { white-space: nowrap; word-break: keep-all; }
+    #ekResultWrap button, #ekResultWrap .btn.xs, .p141-result-details .btn.xs, .k13-res-card .btn.xs, .k13-res-card button { word-break: keep-all; overflow-wrap: anywhere; }
+    #ekResultWrap .btn.xs, .p141-result-details .btn.xs, .k13-res-card .btn.xs { white-space: nowrap; }
     .ek-bd-card { padding: 10px; border-radius: 12px; background: #f8fafc; border: 1.5px solid var(--border); text-align: center; }
     .ek-bd-card strong { display: block; font-size: 1.05rem; color: var(--ink); }
     .ek-bd-card span { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
@@ -4466,12 +4469,51 @@ body:has(#viewEiken:not([hidden]) #ekStageWrap:not([hidden])) main.wrap {
   padding: 6px 12px;
 }
 #ekStageWrap:has(#ekExplainBox:not([hidden])) > #ekNextStickyBar #btnEkSkipFix {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   width: auto !important;
   margin-top: 0 !important;
-  min-height: 40px;
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 8px 14px;
   white-space: nowrap;
+}
+#ekStageWrap:has(#ekExplainBox:not([hidden])) > #ekNextStickyBar #ekFixPromptBanner {
+  flex: 0 0 auto;
+  margin-bottom: 0 !important;
+  min-height: 44px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+/* #14: Home "today's goal met (OK to finish)" primary vs optional continuation secondary contrast */
+#viewHome .p85-hero-card[data-goal-met="1"] {
+  border-color: #86efac;
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 62%);
+}
+#viewHome .p85-hero-card[data-goal-met="1"] .p85-hero-title {
+  color: #15803d;
+}
+#viewHome .p85-hero-card[data-goal-met="1"] .p85-hero-desc {
+  color: #166534;
+  font-weight: 800;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+#viewHome .p85-hero-card[data-goal-met="1"] .p85-main-cta[data-goal-met="1"] {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: none !important;
+  font-weight: 800;
+  font-size: 0.88rem;
+  min-height: 44px;
+}
+#viewHome .p85-hero-card[data-goal-met="1"] #btnHomeVocabSprint,
+#viewHome .p85-hero-card[data-goal-met="1"] #btnHomeReadingCycle {
+  opacity: 0.86;
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #475569 !important;
 }
 #ekStageWrap[data-part="listening"]:has(#ekExplainBox:not([hidden])) > #ekNextStickyBar {
   position: sticky;
