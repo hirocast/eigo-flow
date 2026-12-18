@@ -19,6 +19,7 @@
       stopEikenTimer();
       if (app.EK && app.EK.kind === 'mock' && typeof window._p619ClearPausedMock === 'function') window._p619ClearPausedMock();
       if (window._p259) window._p259.clearPartResume();
+      if (typeof window !== 'undefined' && typeof window.eigoFlowClearEkStickyBar === 'function') window.eigoFlowClearEkStickyBar();
       $('ekStageWrap').hidden = true;
       if ($('ekNextStickyBar')) $('ekNextStickyBar').hidden = true;
       $('ekResultWrap').hidden = false;

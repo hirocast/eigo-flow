@@ -48,7 +48,7 @@ const read = (rel) => fs.readFileSync(new URL('../../' + rel, import.meta.url), 
 
   const studyJs = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
   assert.ok(studyJs.includes('const isIdk701 ='), 'finishEikenQ must detect idk answers');
-  assert.ok(studyJs.includes('if (needFix654 && !isIdk701)'), 'needFix654 branch must exempt idk answers');
+  assert.ok(studyJs.includes('if (app.EK) app.EK._p654NeedFix = false;') && !studyJs.includes('スキップして次へ'), '#129: btnEkNext is never locked behind needFix654 (including idk answers)');
   assert.ok(studyJs.includes('if (isIdk701 && ex && !ex.hidden && typeof ex.scrollIntoView === \'function\')'), 'idk must scroll explanation into view');
   console.log('PASS #701: Listening idk immediate next button & explanation scroll verified');
 }

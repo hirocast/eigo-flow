@@ -51,8 +51,11 @@
       }
       app.EK._p654NeedFix = false;
       if (typeof window !== 'undefined') window._p654UnlockEkNext = null;
+      if (typeof window !== 'undefined' && typeof window.eigoFlowClearEkStickyBar === 'function') window.eigoFlowClearEkStickyBar();
       const staleSkip654 = typeof document !== 'undefined' && document.getElementById ? document.getElementById('btnEkSkipFix') : null;
       if (staleSkip654 && typeof staleSkip654.remove === 'function') staleSkip654.remove();
+      const staleFp129 = typeof document !== 'undefined' && document.getElementById ? document.getElementById('ekFixPromptBanner') : null;
+      if (staleFp129 && typeof staleFp129.remove === 'function') staleFp129.remove();
       $('ekExplainBox').hidden = true;
       $('ekExplainBox').replaceChildren?.();
       $('btnEkNext').hidden = true;
@@ -945,8 +948,8 @@
           const isOk = oi === it.ans;
           btn.classList.add(isOk ? 'ok' : 'ng');
           if (!isOk) grid.children[it.ans].classList.add('ok');
-          [...grid.children].forEach((c, ci) => { c.disabled = isOk ? true : (ci !== it.ans); });
-          if (!isOk) app.EK._p654NeedFix = true;
+          [...grid.children].forEach((c) => { c.disabled = true; });
+          app.EK._p654NeedFix = false;
           if (btnLisIdk) btnLisIdk.hidden = true;
           revealListeningAfterAnswer();
           app.recordEikenAnswer(it, isOk, it.exp, op);

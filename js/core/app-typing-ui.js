@@ -97,7 +97,7 @@
       if (id !== 'viewDojo') stopSprintTimer();
       if (id !== 'viewScore') stopScoreTimers();
       if (id !== 'viewEiken' && id !== 'viewShunkan' && id !== 'viewG5Talk' && id !== 'viewAiCoach') stopMicRec();
-      if (id !== 'viewEiken') stopEikenTimer();
+      if (id !== 'viewEiken') { stopEikenTimer(); if (typeof window !== 'undefined' && typeof window.eigoFlowClearEkStickyBar === 'function') window.eigoFlowClearEkStickyBar(); }
       if (id !== 'viewShunkan') stopShunkanTimer();
       if (id !== 'viewPlay') stopSpeech();
       if (id === 'viewHome' && typeof app.renderHome === 'function' && !_p271RenderingHome) {

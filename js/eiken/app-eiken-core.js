@@ -165,6 +165,8 @@
 
     function renderEikenMenuBase() {
       if (typeof window !== 'undefined' && typeof window.eigoFlowHideToast === 'function') window.eigoFlowHideToast();
+      if (typeof window !== 'undefined' && typeof window.eigoFlowClearEkStickyBar === 'function') window.eigoFlowClearEkStickyBar();
+      if ($('ekNextStickyBar')) $('ekNextStickyBar').hidden = true;
       $('ekMenuWrap').hidden = false;
       $('ekStageWrap').hidden = true;
       $('ekResultWrap').hidden = true;
