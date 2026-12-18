@@ -130,6 +130,12 @@
           style: 'margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#fefce8;border:1px solid #fde047;color:#854d0e;font-size:0.78rem;font-weight:800;line-height:1.45;'
         }, miniHint168));
       }
+      if (!isMockReview && it && it._pickReason && app.EK && app.EK.kind !== 'mock') {
+        body.appendChild(el('div', {
+          class: 'p494-pick-reason',
+          style: 'margin-bottom:6px;display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;font-size:0.72rem;font-weight:800;'
+        }, `出題理由：${it._pickReason}`));
+      }
 
       if (it._part === 'vocab') {
         const qRaw544 = String(it.q || '');
