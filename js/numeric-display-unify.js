@@ -528,6 +528,149 @@
     return changed;
   }
 
+
+  // Phase 438 (#19): Global marathon position bar across all views
+  var VIEW_LABELS_438 = {
+    viewHome: '🏠 ホーム',
+    viewScore: '🏆 スコア',
+    viewKumon: '🎓 ステップ合格',
+    viewShunkan: '⚡ 瞬間英作文',
+    viewG5Talk: '💬 5級トーク',
+    viewKotobaFlow: '🌱 スモールステップ単語',
+    viewAiCoach: '🤖 AIコーチ',
+    viewEiken: '📘 英検学習',
+    viewPlay: '🎯 チャレンジ',
+    viewSummary: '📊 結果',
+    viewDojo: '🥋 道場',
+    viewTenseMaster: '⏱ 時制マスター',
+    viewFluencyDojo: '🗣 発信道場',
+    viewGrowthHub: '📈 成長ハブ',
+    viewPlacementDiag: '🧭 レベル診断'
+  };
+
+  function detectActiveViewId(doc) {
+    if (!doc) return 'viewHome';
+    var ids = Object.keys(VIEW_LABELS_438);
+    for (var i = 0; i < ids.length; i++) {
+      var el = doc.getElementById ? doc.getElementById(ids[i]) : null;
+      if (el && !el.hidden) return ids[i];
+    }
+    return 'viewHome';
+  }
+
+  function computeFallbackDaysLeft(examDateStr) {
+    try {
+      var raw = String(examDateStr || '2027-01-15').slice(0, 10);
+      var m = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return null;
+      var now = new Date();
+      var todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      var examUtc = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return Math.round((examUtc - todayUtc) / 86400000);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function updateGlobalPosBar(doc, getTodayStats, getPacing) {
+    if (!doc || !doc.getElementById) return false;
+    var bar = doc.getElementById('globalPosBar');
+    if (!bar) return false;
+    var stageEl = doc.getElementById('gposStage');
+    var overallEl = doc.getElementById('gposOverall');
+    var fillEl = doc.getElementById('gposBarFill');
+    var todayEl = doc.getElementById('gposToday');
+    var daysEl = doc.getElementById('gposDays');
+
+    var activeId = detectActiveViewId(doc);
+    if (bar.classList) {
+      if (activeId === 'viewHome') bar.classList.add('is-home');
+      else bar.classList.remove('is-home');
+    }
+    setTextIfChanged(stageEl, VIEW_LABELS_438[activeId] || '🏠 ホーム');
+
+    var stats = typeof getTodayStats === 'function' ? getTodayStats() : null;
+    var done = stats ? Math.max(0, Number(stats.done) || 0) : 0;
+    var goal = stats ? Math.max(1, Number(stats.goal) || 5) : 5;
+    var todayTxt = done >= goal ? '✅ 今日の目安クリア' : '📚 今日 ' + done + '/' + goal + '枚';
+    setTextIfChanged(todayEl, todayTxt);
+
+    var pacing = typeof getPacing === 'function' ? getPacing() : null;
+    var pct = null;
+    if (pacing && typeof pacing.overallPct === 'number' && isFinite(pacing.overallPct)) {
+      pct = Math.max(0, Math.min(100, Math.round(pacing.overallPct)));
+    } else if (doc.querySelector) {
+      var pill = doc.querySelector('.p67-growth-pills');
+      var mPct = pill ? String(pill.textContent || '').match(/全体の進捗\s*約?(\d+)%/) : null;
+      if (mPct) pct = Math.max(0, Math.min(100, Number(mPct[1])));
+    }
+    var pctNum = pct === null ? 0 : pct;
+    setTextIfChanged(overallEl, '🎯 全体 約' + pctNum + '%');
+    if (fillEl && fillEl.style) {
+      var w = pctNum + '%';
+      if (fillEl.style.width !== w) fillEl.style.width = w;
+    }
+
+    var days = null;
+    if (pacing && typeof pacing.daysLeft === 'number' && isFinite(pacing.daysLeft)) {
+      days = Math.round(pacing.daysLeft);
+    } else if (global.DATA && global.DATA.settings) {
+      days = computeFallbackDaysLeft(global.DATA.settings.g3ExamDate || global.DATA.settings.examDate);
+    } else {
+      days = computeFallbackDaysLeft('2027-01-15');
+    }
+    var daysTxt = days === null
+      ? '📅 試験まで --日'
+      : (days < 0 ? '📅 試験日経過' : (days === 0 ? '📅 今日が試験日' : '📅 試験まで ' + days + '日'));
+    setTextIfChanged(daysEl, daysTxt);
+    return true;
+  }
+
+  // Phase 438 (#18): Fold secondary Home growth blocks into one closed <details> without deleting nodes
+  function compactHomeLayout(doc) {
+    if (!doc || !doc.querySelector) return 0;
+    var card = doc.querySelector('#viewHome .p67-growth-card');
+    if (!card || !card.children || !doc.createElement) return 0;
+    var details = card.querySelector('.p438-home-details');
+    var body = details ? details.querySelector('.p438-home-details-body') : null;
+    if (!details) {
+      details = doc.createElement('details');
+      details.className = 'p438-home-details';
+      var sum = doc.createElement('summary');
+      sum.textContent = '📊 くわしい進捗・級別カバー率・学習ツール';
+      body = doc.createElement('div');
+      body.className = 'p438-home-details-body';
+      var legend = doc.createElement('p');
+      legend.className = 'p438-metric-legend';
+      legend.textContent = '※全体進捗%＝復習・単語を含む総合目安／下の級別%＝本番問題の出題カバー率（実数）';
+      body.appendChild(legend);
+      details.appendChild(sum);
+      details.appendChild(body);
+      card.appendChild(details);
+    }
+    var moved = 0;
+    var kids = Array.prototype.slice.call(card.children);
+    for (var i = 0; i < kids.length; i++) {
+      var child = kids[i];
+      if (!child || child === details) continue;
+      if (child.classList && child.classList.contains('p67-growth-pills')) continue;
+      body.appendChild(child);
+      moved++;
+    }
+    var vtPill = doc.getElementById ? doc.getElementById('p360VocabTouchPill') : null;
+    if (vtPill && vtPill.parentNode !== body && card.contains && card.contains(vtPill)) {
+      body.insertBefore(vtPill, body.firstChild);
+      moved++;
+    }
+    var msCard = doc.getElementById ? doc.getElementById('p166MilestoneCard') : null;
+    var home = doc.getElementById ? doc.getElementById('viewHome') : null;
+    if (msCard && home && home.contains && home.contains(msCard) && msCard.parentNode !== body) {
+      body.appendChild(msCard);
+      moved++;
+    }
+    return moved;
+  }
+
   function install() {
     if (typeof document === 'undefined' || !document.documentElement) return;
     if (document.documentElement.dataset.p180NumericUnify === '1') return;
@@ -548,6 +691,8 @@
             ? global.p117GetPacing() : null;
         });
         sanitizeTofuGlyphs(document.body);
+        compactHomeLayout(document);
+        updateGlobalPosBar(document, function () { return typeof global.p116GetDailyPrintStats === 'function' ? global.p116GetDailyPrintStats() : null; }, function () { return typeof global.p117GetPacing === 'function' ? global.p117GetPacing() : null; });
       } finally {
         applying = false;
         if (obs && document.body) obs.observe(document.body, obsOpts);
@@ -571,7 +716,9 @@
     enforceResultActionHierarchy: enforceResultActionHierarchy,
     applyNumericDisplayUnify: applyNumericDisplayUnify,
     replaceTofuText: replaceTofuText,
-    sanitizeTofuGlyphs: sanitizeTofuGlyphs
+    sanitizeTofuGlyphs: sanitizeTofuGlyphs,
+    updateGlobalPosBar: updateGlobalPosBar,
+    compactHomeLayout: compactHomeLayout
   };
 
   if (typeof document !== 'undefined') {
