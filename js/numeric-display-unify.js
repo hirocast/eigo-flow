@@ -631,8 +631,17 @@
     if (!doc || !doc.querySelector) return 0;
     var card = doc.querySelector('#viewHome .p67-growth-card');
     if (!card || !card.children || !doc.createElement) return 0;
-    var details = card.querySelector('.p438-home-details');
+    var details = card.querySelector('details.p138-home-details') || card.querySelector('.p438-home-details');
     var body = details ? details.querySelector('.p438-home-details-body') : null;
+    if (details && !body && doc.createElement) {
+      body = doc.createElement('div');
+      body.className = 'p438-home-details-body';
+      var legendEx = doc.createElement('p');
+      legendEx.className = 'p438-metric-legend';
+      legendEx.textContent = '※全体進捗%＝復習・単語を含む総合目安／下の級別%＝本番問題の出題カバー率（実数）';
+      body.appendChild(legendEx);
+      details.appendChild(body);
+    }
     if (!details) {
       details = doc.createElement('details');
       details.className = 'p438-home-details';
