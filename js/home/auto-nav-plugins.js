@@ -491,8 +491,12 @@
       cta: '苦手な問題をやり直す',
       run: () => {
         markDoneToday('a4_leech_rescue');
-        if (canWeak) ctx.actions.gWeakRevenge(tg);
-        else suite.openRapidVocabModal(buildStudyCtx(ctx), tg);
+        const hasEkWeak93 = (global._p259 && typeof global._p259.buildWeakRevengeQueue === 'function')
+          ? ((global._p259.buildWeakRevengeQueue(tg, { commit: false }) || {}).queue || []).length > 0
+          : true;
+        if (canWeak && hasEkWeak93) ctx.actions.gWeakRevenge(tg);
+        else if (canRapid) suite.openRapidVocabModal(buildStudyCtx(ctx), tg);
+        else if (canWeak) ctx.actions.gWeakRevenge(tg);
       }
     };
   });
