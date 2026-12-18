@@ -39,12 +39,19 @@
       }
       t.textContent = displayMsg;
       t.hidden = false;
+      if (typeof t.setAttribute === 'function') { t.setAttribute('role', 'status'); t.setAttribute('title', 'タップで閉じる'); }
+      t.onclick = () => hideToast();
       if ($('srLive')) $('srLive').textContent = displayMsg;
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { t.hidden = true; }, 2800);
     }
     window.eigoFlowToast = toast;
     window.eigoFlowHideToast = hideToast;
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !window._p442ToastClearBound) {
+      window._p442ToastClearBound = true;
+      window.addEventListener('popstate', hideToast);
+      window.addEventListener('hashchange', hideToast);
+    }
 
     function openDlg(id) {
       hideToast();
