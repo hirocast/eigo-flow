@@ -1209,7 +1209,9 @@
         document.querySelectorAll('dialog[open]').forEach(function (d) { try { d.close(); } catch (_) {} });
         document.querySelectorAll('.p35-modal-backdrop').forEach(function (b) { try { b.remove(); } catch (_) {} });
       } catch (_) {}
-      if (typeof global.openGrowthHub === 'function') global.openGrowthHub();
+      if (typeof global.openGrowthHubView === 'function') global.openGrowthHubView();
+      else if (typeof global.openGrowthHub === 'function') global.openGrowthHub();
+      else if (typeof document !== 'undefined' && document.getElementById && document.getElementById('btnOpenGrowthHub')) document.getElementById('btnOpenGrowthHub').click();
       else if (typeof global.showView === 'function') global.showView('viewGrowthHub');
     };
     return createEl('div', { class: o.className || 'p546-vocab-review-list', style: 'text-align:left;margin-top:12px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;max-height:280px;overflow-y:auto;' },
