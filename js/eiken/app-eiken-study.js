@@ -522,11 +522,15 @@
     function p96BuildGrammarMiniQuiz(unit, count = 2, grammarFilter = null) {
       const rows = (unit && Array.isArray(unit.grammar)) ? unit.grammar : [];
       let pool = (rows.length > 2 ? rows.slice(2) : rows).slice();
+      let selectedRows = null;
       if (grammarFilter && (grammarFilter.label || grammarFilter.tip || grammarFilter.example)) {
         const fTxt = `${grammarFilter.label || ''} ${grammarFilter.tip || ''} ${grammarFilter.example || ''}`;
+        const isProhib = /禁止|do not|don't/i.test(fTxt);
         const rules = [
           { on: /\bcan\b|できる/i, match: /\b(?:can|cannot|can't|could)\b/i },
-          { on: /命令文|禁止|please|do not|don't/i, match: /(?:^|\s)(?:please|don't|do not)\b|命令文|禁止/i },
+          isProhib
+            ? { on: /禁止|do not|don't/i, match: /(?:^|\s)(?:don't|do not)\b|禁止/i }
+            : { on: /命令文|please/i, match: /(?:^|\s)(?:please|don't|do not)\b|命令文/i },
           { on: /進行形|~ing|〜ing/i, match: /進行形|~ing|\b(?:am|is|are|was|were)\s+\w+ing\b/i },
           { on: /let's|しましょう/i, match: /\blet's\b/i },
           { on: /過去形|過去/i, match: /過去|\b(?:did|was|were|went|saw|visited|played)\b/i },
@@ -547,7 +551,24 @@
             const rTxt = `${row[1] || ''} ${row[2] || ''} ${row[3] || ''}`;
             return activeRules.some(r => r.match.test(rTxt));
           });
-          if (matched.length >= count) {
+          if (activeRules.length >= 2 && matched.length >= count) {
+            const chosen = [];
+            for (const rule of activeRules) {
+              if (chosen.length >= count) break;
+              const cands = matched.filter(row => {
+                if (chosen.includes(row)) return false;
+                const rTxt = `${row[1] || ''} ${row[2] || ''} ${row[3] || ''}`;
+                return rule.match.test(rTxt);
+              });
+              if (cands.length) chosen.push(cands[Math.floor(Math.random() * cands.length)]);
+            }
+            const restMatched = matched.filter(r => !chosen.includes(r));
+            for (let i = restMatched.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [restMatched[i], restMatched[j]] = [restMatched[j], restMatched[i]];
+            }
+            selectedRows = chosen.concat(restMatched).slice(0, count);
+          } else if (matched.length >= count) {
             pool = matched.slice();
           } else if (matched.length > 0) {
             const rest = rows.filter(r => !matched.includes(r));
@@ -555,11 +576,14 @@
           }
         }
       }
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
+      if (!selectedRows) {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        selectedRows = pool.slice(0, count);
       }
-      return pool.slice(0, count).map(row => {
+      return selectedRows.map(row => {
         const en = String(row[1] || '').trim();
         const m = en.match(/([.?!]+)$/);
         const endPunct = m ? m[1] : '';
