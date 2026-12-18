@@ -70,7 +70,7 @@ for (const validSample of [
 // 4. Verify deduplication guards in app-writing-accent.js & writing-coach.js
 {
   const accentSrc = loadSrc('js/eiken/app-writing-accent.js');
-  assert.ok(accentSrc.includes("class: 'p121-zkai-details'"), '#121: 5-item checklist folds into <details> when short or traps exist');
+  assert.ok(accentSrc.includes("!(isTooShort309 && c.id === 'word_count') && !(!c.ok && c.id === 'zero_traps' && $('p136CoachBox'))"), '#121: 5-item checklist omits duplicate word_count/zero_traps chips when primary warnings are shown');
   assert.ok(accentSrc.includes(".filter(a => !($('p136CoachBox') && /スペル|綴り|typo/i.test(String(a || ''))))"), '#121: 満点アドバイス suppresses duplicate spell tip when coach box is active');
 
   const coachSrc = loadSrc('js/eiken/writing-coach.js');
