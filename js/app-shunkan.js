@@ -118,9 +118,19 @@
 
 
   const P457_SHUNKAN_ALTS = {
-    k3_4_g1: ["I have a friend that lives there."],
+    k3_4_g1: [
+      "I have a friend that lives there.",
+      "I have a friend living there.",
+      "I have a friend who is living there.",
+      "I have a friend that is living there."
+    ],
     k3_4_g2: ["This is the book that I bought.", "This is the book I bought."],
-    k3_4_g3: ["The boy who is running over there is Ken.", "The boy that is running over there is Ken."],
+    k3_4_g3: [
+      "The boy who is running over there is Ken.",
+      "The boy that is running over there is Ken.",
+      "The boy who runs over there is Ken.",
+      "The boy that runs over there is Ken."
+    ],
     k3_4_g4: [
       "This is a picture which she drew.",
       "This is the picture which she drew.",
@@ -141,15 +151,15 @@
   function p457MatchShunkanAnswer(q, cleaned, normFn) {
     const raw = String(cleaned || "").trim();
     if (!raw || !q || !q.ans) return { ok: false, isAlt: false };
-    const norm = typeof normFn === "function" ? normFn : (t) => String(t || "").trim().toLowerCase().replace(/[^a-z0-9's]/g, "").replace(/s+/g, " ");
+    const norm = typeof normFn === "function" ? normFn : (t) => String(t || "").trim().toLowerCase().replace(/[^a-z0-9'\s]/g, "").replace(/\s+/g, " ");
     const normUser = norm(raw);
     const normTarget = norm(q.ans);
     if (normUser === normTarget) return { ok: true, isAlt: false };
     const alts = [];
     if (Array.isArray(q.alts)) alts.push(...q.alts);
     if (q.id && Array.isArray(P457_SHUNKAN_ALTS[q.id])) alts.push(...P457_SHUNKAN_ALTS[q.id]);
-    if (/which/i.test(q.ans)) alts.push(q.ans.replace(/which/gi, "that"));
-    if (/that/i.test(q.ans)) alts.push(q.ans.replace(/that/gi, "which"));
+    if (/\bwhich\b/i.test(q.ans)) alts.push(q.ans.replace(/\bwhich\b/gi, "that"));
+    if (/\bthat\b/i.test(q.ans)) alts.push(q.ans.replace(/\bthat\b/gi, "which"));
     for (const a of alts) {
       if (normUser === norm(a)) return { ok: true, isAlt: true, matched: a };
     }
@@ -605,7 +615,7 @@
       $('shResultPanel').hidden = false;
       $('shResStatus').style.color = isMasterHit ? 'var(--ok)' : (textOk ? '#0369a1' : (isRevealOnly ? '#b45309' : 'var(--danger)'));
       $('shResStatus').textContent = match457.isAlt
-        ? `⭕ 自然な英語で正解！（${elapsedSec.toFixed(1)}秒・今回の型のお手本：${q.ans}）`
+        ? `⭕ 自然な英語で正解！（意味は合っています・${elapsedSec.toFixed(1)}秒・今回の型だと：${q.ans}）`
         : (isMasterHit
         ? `⚡ 瞬間マスター！（${elapsedSec.toFixed(1)}秒・${isVoice ? '声で即答' : 'タイプ即答'}）`
         : (textOk
