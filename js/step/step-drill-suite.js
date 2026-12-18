@@ -176,6 +176,17 @@
     return t;
   }
 
+  function hasOptionalUnusedWords(step) {
+    if (!step) return false;
+    if (Array.isArray(step.extraWords) && step.extraWords.length > 0) return true;
+    const baseLen = String(step.en || '').trim().split(/\s+/).filter(Boolean).length;
+    if (!baseLen || !Array.isArray(step.alts) || !step.alts.length) return false;
+    return step.alts.some((alt) => {
+      const altLen = String(alt || '').trim().split(/\s+/).filter(Boolean).length;
+      return altLen > 0 && altLen < baseLen;
+    });
+  }
+
   function extractEndPunct(en) {
     const m = String(en || '').trim().match(/([.?!]+)$/);
     return m ? m[1] : '';
@@ -384,6 +395,14 @@
         }
       }
       card.appendChild(ansSlot);
+
+      if (hasOptionalUnusedWords(step)) {
+        const unusedNote = document.createElement('div');
+        unusedNote.className = 'k15-unused-words-note';
+        unusedNote.style.cssText = 'font-size:0.74rem;font-weight:700;color:#475569;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;margin-bottom:8px;line-height:1.45;';
+        unusedNote.textContent = '💡 別解で答える場合など、不要な単語（使わずに余る単語）が混ざっていることがあります。すべて使い切らなくても正解になります。';
+        card.appendChild(unusedNote);
+      }
 
       const usedIds = new Set(selectedTokens.map(t => t.id));
       const poolBox = document.createElement('div');
@@ -1136,5 +1155,5 @@
     return `❌ おしい！ 余分な単語がないか確認して「${expected}」の形にしよう。`;
   }
 
-  global.EigoFlowKumonSuite = { PATTERN_DRILLS, getPatternProgress, buildFadeHint, computeDynamicPacing, openPatternDrillModal, installPhase145KotobaUxFixes, waitForSpeechThen, estimateSpeechDurationMs, createPhase145TactileAudio, buildFiveTransformWrongHint, normalizeOrderChipToken, extractEndPunct, formatPlacedChipText, formatAssembledOrderText };
+  global.EigoFlowKumonSuite = { PATTERN_DRILLS, getPatternProgress, buildFadeHint, computeDynamicPacing, openPatternDrillModal, installPhase145KotobaUxFixes, waitForSpeechThen, estimateSpeechDurationMs, createPhase145TactileAudio, buildFiveTransformWrongHint, normalizeOrderChipToken, extractEndPunct, formatPlacedChipText, formatAssembledOrderText, hasOptionalUnusedWords };
 })(typeof window !== 'undefined' ? window : globalThis);
