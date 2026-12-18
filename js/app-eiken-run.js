@@ -760,7 +760,7 @@
           return;
           }
           let countedThisCall = false;
-          if (!isAutoPlay) { playCount++; countedThisCall = true; }
+          if (!isAutoPlay) { playCount++; countedThisCall = true; if (typeof window !== 'undefined' && typeof window.p458StartListeningGauge === 'function') window.p458StartListeningGauge(); }
           isPlayingAudio = !isAutoPlay;
           syncLimitUi();
           const isLisDlg = /\bB\s*:/i.test(String(it.script || '')) || (!it.script && Array.isArray(it.audio) && it.audio.filter(x => !/^question:/i.test(String((x && (x.text || x.t)) || x || ''))).length >= 2);
@@ -770,7 +770,7 @@
           if (!app.EK || app.EK.queue?.[app.EK.idx] !== it) return;
           const elB = $('ekSpkLive');
           if (elB) elB.textContent = s || defSpkLbl;
-          if (s && !countedThisCall) { playCount++; countedThisCall = true; }
+          if (s && !countedThisCall) { playCount++; countedThisCall = true; if (typeof window !== 'undefined' && typeof window.p458StartListeningGauge === 'function') window.p458StartListeningGauge(); }
           isPlayingAudio = !!s;
           syncLimitUi();
           }, rateOverride);
