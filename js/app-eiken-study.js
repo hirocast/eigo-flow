@@ -338,6 +338,7 @@
     }
 
     function recordEikenAnswerBase(item, isOk, explainHtml, chosenText) {
+      try { if (typeof window !== 'undefined' && typeof window._p458FreezeTargetGauge === 'function') window._p458FreezeTargetGauge(); } catch (_) {}
       app.EK.answered = true;
       if (!isOk && item && window.EigoFlowCoreModals && typeof window.EigoFlowCoreModals.recordPracticeGrammarMiss === 'function') {
         window.EigoFlowCoreModals.recordPracticeGrammarMiss(item, app.EK.kind === 'mock' ? 'mock' : 'eiken', getLocalDateStr(new Date()));

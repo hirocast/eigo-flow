@@ -741,18 +741,29 @@
         : ((part === 'vocab' || part === 'careless') ? 12000 : (part === 'reading' ? 45000 : 20000));
       if (!stdMs || stdMs <= 0) return;
       const targetSec = Math.round(stdMs / 1000);
-      const startAt = app.EK._p98QStartAt || Date.now();
-      const label = el('div', { class: 'p441-tg-label' }, `目安 ${targetSec}秒（残り ${targetSec}秒）`);
+      const waitForAudio458 = part === 'listening' && (typeof soundAllowed !== 'function' || soundAllowed());
+      let startAt = waitForAudio458 ? null : (app.EK._p98QStartAt || Date.now());
+      const label = el('div', { class: 'p441-tg-label' }, waitForAudio458 ? `目安 ${targetSec}秒（再生開始で計測）` : `目安 ${targetSec}秒（残り ${targetSec}秒）`);
       const fill = el('div', { class: 'p441-tg-fill', style: 'width:100%' });
       const track = el('div', { class: 'p441-tg-track' }, fill);
       const gauge = el('div', { id: 'p441TargetGauge', class: 'p441-tg-wrap', 'data-target-sec': String(targetSec) }, label, track);
       body.insertBefore(gauge, body.firstChild);
 
+      const freezeAtAnswer458 = () => {
+        p441StopTargetGauge();
+        if (startAt) {
+          const elSec = Math.max(1, Math.round((Date.now() - startAt) / 1000));
+          label.textContent = `目安 ${targetSec}秒（解答 ${elSec}秒）`;
+        }
+      };
+      if (typeof window !== 'undefined') window._p458FreezeTargetGauge = freezeAtAnswer458;
+
       const tick = () => {
         if (!gauge.isConnected || (app.EK && app.EK.answered)) {
-          p441StopTargetGauge();
+          freezeAtAnswer458();
           return;
         }
+        if (!startAt) return;
         const elapsed = Math.max(0, Date.now() - startAt);
         const remMs = Math.max(0, stdMs - elapsed);
         const pct = Math.max(0, Math.min(100, (remMs / stdMs) * 100));
@@ -767,14 +778,26 @@
           label.textContent = `目安 ${targetSec}秒を過ぎました（経過 ${elSec}秒・ゆっくりOK）`;
         }
       };
-      tick();
+
+      const startTimer458 = () => {
+        if (startAt && window._p441GaugeTimer) return;
+        if (app.EK && app.EK.answered) return;
+        if (!startAt) startAt = Date.now();
+        tick();
+        if (typeof window !== 'undefined' && !window._p441GaugeTimer) {
+          window._p441GaugeTimer = setInterval(tick, 200);
+        }
+      };
+
       if (typeof window !== 'undefined') {
-        window._p441GaugeTimer = setInterval(tick, 200);
+        window.p458StartListeningGauge = waitForAudio458 ? startTimer458 : null;
       }
+      if (!waitForAudio458) startTimer458();
       body.querySelectorAll('.ek-choice').forEach(btn => {
-        btn.addEventListener('click', () => { p441StopTargetGauge(); }, { once: true });
+        btn.addEventListener('click', () => { freezeAtAnswer458(); }, { once: true });
       });
     }
+
 
     app.wrapFn('loadEikenQuestion', (_origRenderEkP37) => function() {
         _origRenderEkP37.apply(this, arguments);
