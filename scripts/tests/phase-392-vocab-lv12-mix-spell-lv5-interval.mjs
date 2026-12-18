@@ -9,7 +9,7 @@ import vm from 'node:vm';
 
 const vrSrc = fs.readFileSync('js/vocab-revenge-stages.js', 'utf8');
 const kfSrc = fs.readFileSync('js/app-kotoba-flow.js', 'utf8');
-const waSrc = fs.readFileSync('js/app-writing-accent.js', 'utf8');
+const waSrc = fs.readFileSync('js/writing-spell-dojo.js', 'utf8') + '\n' + fs.readFileSync('js/app-writing-accent.js', 'utf8');
 
 const sb = { console, Date, Math, Array, Object, String, Number, Boolean, RegExp };
 sb.window = sb;

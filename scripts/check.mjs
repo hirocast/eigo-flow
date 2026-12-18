@@ -1110,6 +1110,7 @@ if (existsSync('js/placement-diag.js')) {
 {
   if (!existsSync('js/kumon-drill-suite.js')) fail('Phase 117 missing js/kumon-drill-suite.js');
   const kWin = {};
+  new Function('window', 'globalThis', readFileSync('js/data/kumon-drill-data.js', 'utf8'))(kWin, kWin);
   new Function('window', 'globalThis', readFileSync('js/kumon-drill-suite.js', 'utf8'))(kWin, kWin);
   const KS = kWin.EigoFlowKumonSuite;
   if (!KS || !Array.isArray(KS.PATTERN_DRILLS)) fail('Phase 117 EigoFlowKumonSuite missing');

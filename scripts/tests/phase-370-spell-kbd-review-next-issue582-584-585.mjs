@@ -5,7 +5,7 @@ import path from 'node:path';
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-const writingSrc = read('js/app-writing-accent.js');
+const writingSrc = read('js/writing-spell-dojo.js') + '\n' + read('js/app-writing-accent.js');
 const swSrc = read('sw.js');
 const appSrc = read('js/app.js');
 

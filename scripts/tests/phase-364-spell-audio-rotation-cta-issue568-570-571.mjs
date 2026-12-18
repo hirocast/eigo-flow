@@ -11,7 +11,7 @@ const okClearM = audioSrc.match(/const\s+SFX_OK_CLEAR_MS\s*=\s*(\d+)/);
 assert.ok(okClearM && Number(okClearM[1]) <= 420, `#568: SFX_OK_CLEAR_MS must be <= 420ms for crisp handoff, got ${okClearM && okClearM[1]}`);
 assert.ok(audioSrc.includes('buildOkChimeDataUri();'), '#568: pre-warm WAV chime data URI on startup');
 
-const writingSrc = loadSrc('js/app-writing-accent.js');
+const writingSrc = loadSrc('js/writing-spell-dojo.js') + '\n' + loadSrc('js/app-writing-accent.js');
 assert.ok(
   writingSrc.includes("const fullSentence = String(cur.hint || '').replace(/___+/, cur.w).trim() || cur.w;"),
   '#568: Spell Dojo must construct full English sentence from hint + target word'

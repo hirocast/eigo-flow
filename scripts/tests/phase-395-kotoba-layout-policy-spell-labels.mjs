@@ -8,7 +8,7 @@ import fs from 'node:fs';
 const kfSrc = fs.readFileSync('js/app-kotoba-flow.js', 'utf8');
 const cssSrc = fs.readFileSync('css/styles.css', 'utf8');
 const kmSrc = fs.readFileSync('js/app-kumon-run.js', 'utf8');
-const waSrc = fs.readFileSync('js/app-writing-accent.js', 'utf8');
+const waSrc = fs.readFileSync('js/writing-spell-dojo.js', 'utf8') + '\n' + fs.readFileSync('js/app-writing-accent.js', 'utf8');
 
 // #691: KotobaFlow answered class toggling + compact CSS rules (desktop + mobile)
 assert.ok(kfSrc.includes("classList.remove('kf-answered')"), '#691: loadKotobaFlowQuestion must clear kf-answered class');

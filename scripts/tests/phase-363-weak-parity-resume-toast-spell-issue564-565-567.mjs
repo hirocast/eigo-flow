@@ -44,7 +44,7 @@ const showViewIdx = typingSrc.indexOf('function showView(id)');
 assert.ok(showViewIdx > 0 && typingSrc.slice(showViewIdx, showViewIdx + 80).includes('hideToast();'), '#565: showView() must immediately hide active toast');
 
 // 3. #567: Spell dojo shows complete Japanese translation (no （　）) and does NOT spoil cur.ja as title above example
-const writingSrc = loadSrc('js/app-writing-accent.js');
+const writingSrc = loadSrc('js/writing-spell-dojo.js') + '\n' + loadSrc('js/app-writing-accent.js');
 const arrMatch = writingSrc.match(/const P66_WRITING_SPELLING_50 = (\[[\s\S]*?\]);/);
 assert.ok(arrMatch, '#567: P66_WRITING_SPELLING_50 must exist');
 const spellList = vm.runInNewContext(arrMatch[1]);

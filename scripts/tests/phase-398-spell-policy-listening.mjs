@@ -10,7 +10,7 @@ const read = (rel) => fs.readFileSync(new URL('../../' + rel, import.meta.url), 
 
 // 1. #699: Spell Dojo result list + retry button count + Lv.4 context example
 {
-  const wa = read('js/app-writing-accent.js');
+  const wa = read('js/writing-spell-dojo.js') + '\n' + read('js/app-writing-accent.js');
   assert.ok(!wa.includes("'🔁 もう10語チャレンジ'"), 'hardcoded 10-word retry label must be removed');
   assert.ok(wa.includes('`🔁 もう${queue.length}語チャレンジ`'), 'retry button must match executed queue.length');
   assert.ok(
