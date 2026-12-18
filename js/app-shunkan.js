@@ -116,6 +116,47 @@
     try { ls.removeItem(SHUNKAN_DRAFT_KEY); } catch (_) {}
   }
 
+
+  const P457_SHUNKAN_ALTS = {
+    k3_4_g1: ["I have a friend that lives there."],
+    k3_4_g2: ["This is the book that I bought.", "This is the book I bought."],
+    k3_4_g3: ["The boy who is running over there is Ken.", "The boy that is running over there is Ken."],
+    k3_4_g4: [
+      "This is a picture which she drew.",
+      "This is the picture which she drew.",
+      "This is a picture that she drew.",
+      "This is the picture that she drew.",
+      "This is a picture she drew.",
+      "This is the picture she drew.",
+      "This is a picture which was painted by her.",
+      "This is a picture that was painted by her.",
+      "This is the picture painted by her.",
+      "This is a picture which she painted.",
+      "This is the picture which she painted."
+    ],
+    k3_4_g5: ["I like the music which he plays.", "I like the music he plays."],
+    k3_4_g6: ["Look at the dog which is sleeping now.", "Look at the dog that is sleeping now."]
+  };
+
+  function p457MatchShunkanAnswer(q, cleaned, normFn) {
+    const raw = String(cleaned || "").trim();
+    if (!raw || !q || !q.ans) return { ok: false, isAlt: false };
+    const norm = typeof normFn === "function" ? normFn : (t) => String(t || "").trim().toLowerCase().replace(/[^a-z0-9's]/g, "").replace(/s+/g, " ");
+    const normUser = norm(raw);
+    const normTarget = norm(q.ans);
+    if (normUser === normTarget) return { ok: true, isAlt: false };
+    const alts = [];
+    if (Array.isArray(q.alts)) alts.push(...q.alts);
+    if (q.id && Array.isArray(P457_SHUNKAN_ALTS[q.id])) alts.push(...P457_SHUNKAN_ALTS[q.id]);
+    if (/which/i.test(q.ans)) alts.push(q.ans.replace(/which/gi, "that"));
+    if (/that/i.test(q.ans)) alts.push(q.ans.replace(/that/gi, "which"));
+    for (const a of alts) {
+      if (normUser === norm(a)) return { ok: true, isAlt: true, matched: a };
+    }
+    return { ok: false, isAlt: false };
+  }
+  if (typeof global !== "undefined") global.p457MatchShunkanAnswer = p457MatchShunkanAnswer;
+
   function pickDefaultShunkanUnit(units, grade, ks) {
     const g = String(grade || '5');
     const gUnits = (Array.isArray(units) ? units : []).filter(u => u && String(u.grade) === g);
@@ -430,8 +471,9 @@
       $('shOkCnt').textContent = String(SH.ok);
       $('shNgCnt').textContent = String(SH.ng);
       const isRepeat = SH.mode === 'repeat';
-      $('shMissionPill').hidden = !(q.mission || isRepeat);
-      $('shMissionPill').textContent = isRepeat ? '🎧 Step 0：お手本を聞いて声に出してマネしよう！' : (q.mission || '');
+      const shPatternCue457 = (!isRepeat && !q.mission && q.tip) ? `🎯 使う型：${q.tip}` : '';
+      $('shMissionPill').hidden = !(q.mission || isRepeat || shPatternCue457);
+      $('shMissionPill').textContent = isRepeat ? '🎧 Step 0：お手本を聞いて声に出してマネしよう！' : (q.mission || shPatternCue457);
       $('shBaseLine').hidden = !(q.base || isRepeat);
       $('shBaseLine').textContent = isRepeat ? q.ans : (q.base ? `元の文： ${q.base}` : '');
       $('shBaseLine').style.fontSize = isRepeat ? '1.16rem' : '0.86rem';
@@ -503,10 +545,9 @@
       const elapsedSec = Math.max(0.1, (Date.now() - SH.startMs) / 1000);
       const inTime = (SH.limitSec === 0) ? true : (elapsedSec <= SH.limitSec + (isVoice ? 2.0 : 0.2));
       const cleaned = cleanEn(rawAnswer || '').trim();
-      const normUser = kmNormalizeForEval(cleaned);
-      const normTarget = kmNormalizeForEval(q.ans);
+      const match457 = p457MatchShunkanAnswer(q, cleaned, kmNormalizeForEval);
       const pron = isVoice ? evaluatePronunciation(q.ans, cleaned) : null;
-      const textOk = cleaned.length > 0 && (normUser === normTarget || (isVoice && pron && pron.pct >= 85));
+      const textOk = cleaned.length > 0 && (match457.ok || (isVoice && pron && pron.pct >= 85));
       const isMasterHit = textOk && !SH.usedHint && inTime;
 
       SH.answered = true;
@@ -563,13 +604,15 @@
       $('shNgCnt').textContent = String(SH.ng);
       $('shResultPanel').hidden = false;
       $('shResStatus').style.color = isMasterHit ? 'var(--ok)' : (textOk ? '#0369a1' : (isRevealOnly ? '#b45309' : 'var(--danger)'));
-      $('shResStatus').textContent = isMasterHit
+      $('shResStatus').textContent = match457.isAlt
+        ? `⭕ 自然な英語で正解！（${elapsedSec.toFixed(1)}秒・今回の型のお手本：${q.ans}）`
+        : (isMasterHit
         ? `⚡ 瞬間マスター！（${elapsedSec.toFixed(1)}秒・${isVoice ? '声で即答' : 'タイプ即答'}）`
         : (textOk
           ? `⭕ 正解！（${elapsedSec.toFixed(1)}秒${!inTime ? '・次は時間内を目指そう！' : ''}${SH.usedHint ? '・次はヒントなしで！' : ''}）`
           : (isRevealOnly
             ? '👀 答えを確認（復習リストに追加しました・声に出して覚えよう）'
-            : '❌ もう一息！声に出してマネして覚えよう'));
+            : '❌ もう一息！声に出してマネして覚えよう')));
       saveShunkanDraft(SH);
 
       const renderDiffNode = (tokens, highlightClass) => {
