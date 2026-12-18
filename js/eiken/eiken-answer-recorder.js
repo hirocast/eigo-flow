@@ -420,9 +420,9 @@
             }
           }
           if (!isOk && spkText.length <= 90) {
-            const lockBox = el('div', { class: 'ek-lockin-box' });
+            const lockBox = el('div', { class: 'ek-lockin-box', style: 'padding:6px 10px;background:#f8fafc;border:1px solid #cbd5e1;' });
             const isFullSentenceLock = /\s/.test(String(spkText || '').trim());
-            const statusSpan = el('span', { style: 'font-size:0.78rem;font-weight:800;color:#1d4ed8;' }, isFullSentenceLock ? '✍ 正解の英文（全文）を1回タイプ（任意・スキップ可）' : '✍ 正解の単語を1回タイプ（任意・スキップ可）');
+            const statusSpan = el('span', { style: 'display:block;font-size:0.76rem;font-weight:700;color:#475569;margin-top:6px;' }, isFullSentenceLock ? '✍ 正解の英文（全文）を1回タイプ（任意・スキップ可）' : '✍ 正解の単語を1回タイプ（任意・スキップ可）');
             const inp = el('input', {
               type: 'text', class: 'ek-lockin-input',
               placeholder: isFullSentenceLock ? '正解の英文（全文）をタイプ（スキップ可）' : '正解の単語だけタイプ（スキップ可）',
@@ -442,7 +442,12 @@
                 }
               }
             });
-            lockBox.append(statusSpan, inp);
+            const lockDetails = el('details', { class: 'p122-lockin-details' },
+              el('summary', { style: 'cursor:pointer;font-size:0.76rem;font-weight:700;color:#475569;list-style:none;' }, '⌨️ 任意：正解を1回タイプして定着させる（開く）'),
+              statusSpan,
+              inp
+            );
+            lockBox.append(lockDetails);
             ex.appendChild(lockBox);
           }
         }
@@ -545,7 +550,7 @@
           promptBanner.id = 'ekFixPromptBanner';
           promptBanner.className = 'btn soft p797-fix-prompt';
           promptBanner.setAttribute('aria-label', fixHintText797);
-          promptBanner.style.cssText = 'flex:0 0 auto;min-height:44px;padding:8px 12px;border-radius:10px;background:#eff6ff;border:1.5px solid #93c5fd;color:#1e3a8a;font-size:0.82rem;font-weight:800;white-space:nowrap;';
+          promptBanner.style.cssText = 'flex:0 0 auto;width:auto;max-width:100%;min-height:36px;padding:6px 10px;border-radius:8px;background:transparent;border:1px solid #cbd5e1;color:#475569;font-size:0.76rem;font-weight:700;white-space:nowrap;box-shadow:none;';
           promptBanner.textContent = item._part === 'listening' ? '⬆ 選択肢へ戻る' : '⬆ 並べ直す場所へ';
           promptBanner.onclick = () => {
             const target = document.querySelector('#ekPlayBody .ek-choices, #ekPlayBody .ek-order-slots, #ekPlayBody');

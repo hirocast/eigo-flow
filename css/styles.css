@@ -4459,8 +4459,12 @@ body:has(#viewEiken:not([hidden]) #ekStageWrap:not([hidden])) main.wrap {
 #ekStageWrap:has(#ekExplainBox:not([hidden])) > #ekNextStickyBar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 6px 12px;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 #ekStageWrap:has(#ekExplainBox:not([hidden])) > #ekNextStickyBar .ek-next-primary-btn {
   flex: 1 1 auto;
@@ -4478,9 +4482,17 @@ body:has(#viewEiken:not([hidden]) #ekStageWrap:not([hidden])) main.wrap {
 }
 #ekStageWrap:has(#ekExplainBox:not([hidden])) > #ekNextStickyBar #ekFixPromptBanner {
   flex: 0 0 auto;
+  width: auto !important;
+  max-width: 100%;
   margin-bottom: 0 !important;
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: 0.76rem;
+  font-weight: 700;
+  box-shadow: none !important;
   white-space: nowrap;
 }
 /* #14: Home "today's goal met (OK to finish)" primary vs optional continuation secondary contrast */
