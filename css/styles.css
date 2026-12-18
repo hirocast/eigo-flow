@@ -4922,3 +4922,89 @@ body.simple-ui-mode #viewHome .p438-home-details #p360VocabTouchPill {
   width: 100%;
   box-sizing: border-box;
 }
+
+/* Phase 440 (#23-#27): Compact voice chip, tighter question top, no-scroll post-answer, thumb-zone CTA */
+#hdrSilentBtn {
+  padding: 2px 7px !important;
+  font-size: 0.69rem !important;
+  line-height: 1.2 !important;
+  min-height: 26px !important;
+  height: 26px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+}
+
+/* #26: Reduce excessive space above question text & bring choices higher */
+#ekStageWrap {
+  padding-top: 4px !important;
+}
+#ekStageWrap .ek-progress,
+#ekStageWrap .ek-head,
+#ekStageWrap .ek-meta {
+  margin-top: 2px !important;
+  margin-bottom: 4px !important;
+}
+#ekStageWrap .ek-q,
+#ekQuestionText {
+  margin-top: 4px !important;
+  margin-bottom: 8px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+#ekStageWrap .ek-opts,
+#ekOpts {
+  gap: 6px !important;
+  margin-top: 6px !important;
+}
+
+/* #25: Compact post-answer screen so default (collapsed details) fits without scrolling */
+#ekStageWrap:has(#ekExplainBox:not([hidden])) .ek-q,
+#ekStageWrap:has(#ekExplainBox:not([hidden])) #ekQuestionText {
+  margin-bottom: 4px !important;
+  padding: 6px 8px !important;
+  font-size: 0.94rem !important;
+  line-height: 1.35 !important;
+}
+#ekStageWrap:has(#ekExplainBox:not([hidden])) .ek-opts,
+#ekStageWrap:has(#ekExplainBox:not([hidden])) #ekOpts {
+  gap: 4px !important;
+  margin-top: 4px !important;
+}
+#ekStageWrap:has(#ekExplainBox:not([hidden])) .ek-opt {
+  padding: 6px 10px !important;
+  min-height: 36px !important;
+  font-size: 0.86rem !important;
+}
+#ekExplainBox:not([hidden]) {
+  margin-top: 6px !important;
+  padding: 8px 10px !important;
+  line-height: 1.4 !important;
+  font-size: 0.82rem !important;
+}
+#ekExplainBox:not([hidden]) .p465-listening-full-ja,
+#ekExplainBox:not([hidden]) .p268-explain-body {
+  margin: 4px 0 !important;
+  padding: 5px 8px !important;
+}
+#ekExplainBox:not([hidden]) .ek-explain-audio-row {
+  margin-top: 4px !important;
+}
+
+/* #27: Keep primary action button in comfortable thumb zone (~2/5 from bottom on mobile) */
+@media (max-width: 700px) {
+  #ekStageWrap .ek-opts,
+  #ekOpts {
+    padding-bottom: 4px;
+  }
+  #ekNextBtn,
+  #ekStageWrap .ek-footer .btn.primary {
+    min-height: 46px;
+  }
+  #ekStageWrap .ek-sticky-bar,
+  .ek-sticky-bar {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  #viewHome .p85-main-cta {
+    min-height: 48px;
+  }
+}
