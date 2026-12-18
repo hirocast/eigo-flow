@@ -59,6 +59,9 @@
       if (d.open) return;
       if (typeof d.showModal === 'function') { try { d.showModal(); } catch (_) { d.setAttribute('open', ''); d.classList.add('fallback'); } }
       else { d.setAttribute('open', ''); d.classList.add('fallback'); }
+      if (typeof history !== 'undefined' && typeof history.pushState === 'function') {
+        try { history.pushState({ eigoDlg: id }, ''); } catch (_) {}
+      }
     }
     function closeDlg(id) {
       hideToast();
@@ -106,6 +109,17 @@
         if (!_popGuardBound) {
           _popGuardBound = true;
           window.addEventListener('popstate', () => {
+            if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+              const openDialog = document.querySelector('dialog[open]');
+              if (openDialog) {
+                try {
+                  if (typeof openDialog.close === 'function') openDialog.close();
+                  else openDialog.removeAttribute('open');
+                  openDialog.classList.remove('fallback');
+                } catch (_) {}
+                return;
+              }
+            }
             const curActive = ['viewScore', 'viewKumon', 'viewEiken', 'viewShunkan', 'viewG5Talk', 'viewKotobaFlow', 'viewAiCoach', 'viewPlay', 'viewSummary', 'viewDojo', 'viewTenseMaster', 'viewFluencyDojo', 'viewGrowthHub', 'viewPlacementDiag']
               .find(v => $(v) && !$(v).hidden);
             if (!curActive) return;
