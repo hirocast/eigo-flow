@@ -10,8 +10,8 @@ assert.ok(swVer && swVer === appVer && Number(swVer) >= 202, `Version parity >= 
 
 const html = fs.readFileSync('index.html', 'utf8');
 const css = fs.readFileSync('css/styles.css', 'utf8');
-const runJs = fs.readFileSync('js/kumon/app-kumon-run.js', 'utf8');
-const coreJs = fs.readFileSync('js/kumon/app-kumon-core.js', 'utf8');
+const runJs = fs.readFileSync('js/step/app-step-run.js', 'utf8');
+const coreJs = fs.readFileSync('js/step/app-step-core.js', 'utf8');
 
 // #278: Sticky start CTA bar, intro line, skip moved into sticky bar as subtle secondary
 const guideMatch = html.match(/<div id="kmGuideCard"[\s\S]*?<\/div>\s*\n\s*<!-- Step-Up Typing Stage -->/);

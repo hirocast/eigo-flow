@@ -485,15 +485,15 @@ if (existsSync('js/core/firebase-sync.js')) {
 }
 
 // 19. Phase 86: Adaptive 12-Question Placement Diagnostic Unit Tests
-if (existsSync('js/kumon/placement-diag.js')) {
+if (existsSync('js/step/placement-diag.js')) {
   const pdWin = {};
-  new Function('window', readFileSync('js/kumon/placement-diag.js', 'utf8'))(pdWin);
+  new Function('window', readFileSync('js/step/placement-diag.js', 'utf8'))(pdWin);
   const pd = pdWin.EigoFlowPlacement;
   if (!pd || !Array.isArray(pd.QUESTIONS) || pd.QUESTIONS.length < 24 || pd.TOTAL_QUESTIONS !== 12) {
-    fail('js/kumon/placement-diag.js missing required 24-question pool or 12-question adaptive config');
+    fail('js/step/placement-diag.js missing required 24-question pool or 12-question adaptive config');
   }
   const pdIds = pd.QUESTIONS.map(q => q.id);
-  if (new Set(pdIds).size !== pdIds.length) fail('Duplicate question IDs in js/kumon/placement-diag.js');
+  if (new Set(pdIds).size !== pdIds.length) fail('Duplicate question IDs in js/step/placement-diag.js');
   for (const g of ['5', '4', '3', '2p']) {
     const cnt = pd.QUESTIONS.filter(q => q.grade === g).length;
     if (cnt < 6) fail(`Placement diagnostic grade ${g} expected >=6 questions, got ${cnt}`);
@@ -693,9 +693,9 @@ if (existsSync('js/kumon/placement-diag.js')) {
   console.log('PASS: Phase 103 Pronunciation Accuracy Engine verified (5/5 precision unit tests: numbers, homophones, contractions, JP proper nouns, top-5 alts)');
 
   // Phase 104: Anki / SuperMemo FSRS DSR Engine, Auto 4-Grade, Fuzzing & App Integration
-  if (!existsSync('js/kumon/fsrs.js')) fail('Phase 104 js/kumon/fsrs.js missing');
+  if (!existsSync('js/step/fsrs.js')) fail('Phase 104 js/step/fsrs.js missing');
   const fWin104 = {};
-  new Function('window', 'globalThis', readFileSync('js/kumon/fsrs.js', 'utf8'))(fWin104, fWin104);
+  new Function('window', 'globalThis', readFileSync('js/step/fsrs.js', 'utf8'))(fWin104, fWin104);
   const F104 = fWin104.EigoFlowFSRS;
   if (!F104 || typeof F104.review !== 'function' || typeof F104.autoGrade !== 'function') {
     fail('Phase 104 EigoFlowFSRS API missing');
@@ -1113,10 +1113,10 @@ if (existsSync('js/kumon/placement-diag.js')) {
 
 // Phase 117: Kumon Core Suite (K15 Pattern Drills 90 steps, K16 4-Stage Writing Fading, K18 Dynamic Pacing)
 {
-  if (!existsSync('js/kumon/kumon-drill-suite.js')) fail('Phase 117 missing js/kumon/kumon-drill-suite.js');
+  if (!existsSync('js/step/step-drill-suite.js')) fail('Phase 117 missing js/step/step-drill-suite.js');
   const kWin = {};
-  new Function('window', 'globalThis', readFileSync('js/data/kumon-drill-data.js', 'utf8'))(kWin, kWin);
-  new Function('window', 'globalThis', readFileSync('js/kumon/kumon-drill-suite.js', 'utf8'))(kWin, kWin);
+  new Function('window', 'globalThis', readFileSync('js/data/step-drill-data.js', 'utf8'))(kWin, kWin);
+  new Function('window', 'globalThis', readFileSync('js/step/step-drill-suite.js', 'utf8'))(kWin, kWin);
   const KS = kWin.EigoFlowKumonSuite;
   if (!KS || !Array.isArray(KS.PATTERN_DRILLS)) fail('Phase 117 EigoFlowKumonSuite missing');
   if (KS.PATTERN_DRILLS.length < 18) fail('Phase 117 expected >= 18 pattern drill sets, got ' + KS.PATTERN_DRILLS.length);
@@ -1152,7 +1152,7 @@ if (existsSync('js/kumon/placement-diag.js')) {
 {
   const promoWin = {};
   new Function('window', 'globalThis', readFileSync('js/data/core-ui-data.js', 'utf8'))(promoWin, promoWin);
-  new Function('window', 'globalThis', readFileSync('js/kumon/kumon-promotion.js', 'utf8'))(promoWin, promoWin);
+  new Function('window', 'globalThis', readFileSync('js/step/step-promotion.js', 'utf8'))(promoWin, promoWin);
   const KP = promoWin.EigoFlowKumonPromotion;
   if (!KP || typeof KP.computeGradeAheadStatus !== 'function' || typeof KP.evaluatePromotionExam !== 'function') {
     fail('Phase 123 EigoFlowKumonPromotion missing');

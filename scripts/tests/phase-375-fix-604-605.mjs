@@ -5,11 +5,11 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
 const modalsSrc = (fs.readFileSync(path.join(root, 'js/home/app-core-modals.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/home/core-logic-modal.js'), 'utf8'));
-const kumonSrc = fs.readFileSync(path.join(root, 'js/kumon/app-kumon-core.js'), 'utf8');
+const kumonSrc = fs.readFileSync(path.join(root, 'js/step/app-step-core.js'), 'utf8');
 
 // Size guards (< 80 KiB each)
 assert.ok(Buffer.byteLength(modalsSrc, 'utf8') < 80 * 1024, 'js/home/app-core-modals.js must stay < 80 KiB');
-assert.ok(Buffer.byteLength(kumonSrc, 'utf8') < 80 * 1024, 'js/kumon/app-kumon-core.js must stay < 80 KiB');
+assert.ok(Buffer.byteLength(kumonSrc, 'utf8') < 80 * 1024, 'js/step/app-step-core.js must stay < 80 KiB');
 
 // --- #604: Leech list playable count & launch parity + units on entry buttons ---
 assert.ok(kumonSrc.includes('function p604BuildEikenPoolById('), '#604 multi-grade Eiken pool helper must exist');

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 // 1. #271 (Part 1): mastery-ledger.js separates ew writing from 4-part eikenTotal=267 so breakdown === numerator
-const ledgerSrc = readFileSync('js/kumon/mastery-ledger.js', 'utf8');
+const ledgerSrc = readFileSync('js/step/mastery-ledger.js', 'utf8');
 const win = {};
 new Function('window', 'globalThis', ledgerSrc)(win, win);
 const ML = win.EigoFlowMasteryLedger;
@@ -39,7 +39,7 @@ assert.ok(dialogsSrc.includes('項目中 ') && dialogsSrc.includes('件を表示
 console.log('PASS: Phase 234 Part 1 (#271 mastery-ledger 4-part consistency + #272 history tabs) verified');
 
 // 3. #271 (Part 2): roadmap 0-total guard, home ledger alignment, core-modals memory scope label
-const roadmapSrc = readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
+const roadmapSrc = readFileSync('js/step/app-story-roadmap.js', 'utf8');
 assert.ok(roadmapSrc.includes('新規出題はこれからです'), 'Roadmap must not claim completed when totalItems === 0');
 const homeSrc = readFileSync('js/home/app-focus-home.js', 'utf8') + '\n' + readFileSync('js/home/app-focus-home-cards.js', 'utf8');
 assert.ok(homeSrc.includes('ledgerSnap.eikenCovered') && homeSrc.includes('📊 成長ダッシュボード'), 'Home must align numerator with ledgerSnap and unify Growth Hub button label');

@@ -11,7 +11,7 @@ import vm from 'node:vm';
 
 const repoRoot = process.cwd();
 const suiteSrc = fs.readFileSync(path.join(repoRoot, 'js/fluency/study-suite-rlu-dictation.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/fluency/study-suite.js'), 'utf8');
-const storySrc = fs.readFileSync(path.join(repoRoot, 'js/kumon/story-reading-finish.js'), 'utf8');
+const storySrc = fs.readFileSync(path.join(repoRoot, 'js/step/story-reading-finish.js'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
 const swJs = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
 
@@ -27,8 +27,8 @@ for (const [name, src] of [['study-suite.js', suiteSrc], ['story-reading-finish.
   assert.ok(!/toISOString\(\)\.slice\(\s*0\s*,\s*10\s*\)/.test(src), `${name}: no UTC date slice`);
   assert.ok(Buffer.byteLength(src, 'utf8') < 100 * 1024, `${name}: split JS under 100KB`);
 }
-assert.ok(indexHtml.includes('./js/kumon/story-reading-finish.js'), 'index.html loads story-reading-finish.js');
-assert.ok(swJs.includes("'./js/kumon/story-reading-finish.js'"), 'sw.js precaches story-reading-finish.js');
+assert.ok(indexHtml.includes('./js/step/story-reading-finish.js'), 'index.html loads story-reading-finish.js');
+assert.ok(swJs.includes("'./js/step/story-reading-finish.js'"), 'sw.js precaches story-reading-finish.js');
 assert.ok(
   indexHtml.indexOf('story-reading-finish.js') < indexHtml.indexOf('./js/app.js'),
   'plugin loads before app.js so the modal observer is armed first'

@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const kumonModules = ['kumon-promotion.js', 'study-order.js', 'study-coach.js', 'instant-speaking.js'].map((f) => ({
+const kumonModules = ['step-promotion.js', 'study-order.js', 'study-coach.js', 'instant-speaking.js'].map((f) => ({
   name: f,
   src: fs.readFileSync(path.join(repoRoot, 'js', f), 'utf8')
 }));
@@ -177,7 +177,7 @@ function createHarness() {
 }
 
 
-// 5. End-to-End Integration with js/home/auto-nav-plugins.js + js/kumon/kumon-promotion.js:
+// 5. End-to-End Integration with js/home/auto-nav-plugins.js + js/step/step-promotion.js:
 //    Verifies priority 68 Role-Fixed 5-Print pipeline cleanly overrides colliding 55-64 legacy plugins,
 //    while still yielding to K1 (95) and K19 (85).
 {

@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-const kumonCoreSrc = read('js/kumon/app-kumon-core.js');
+const kumonCoreSrc = read('js/step/app-step-core.js');
 const numericUnifySrc = read('js/home/numeric-display-unify.js');
 const focusHomeSrc = read('js/home/focus-home-plan.js') + '\n' + read('js/home/app-focus-home.js');
 const eikenCoreSrc = (read('js/eiken/app-eiken-core.js') + '\n' + read('js/eiken/eiken-svg-scenes.js'));

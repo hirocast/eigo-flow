@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const kDrillSrc = fs.readFileSync('js/data/kumon-drill-data.js', 'utf8') + '\n' + fs.readFileSync('js/kumon/kumon-drill-suite.js', 'utf8');
+const kDrillSrc = fs.readFileSync('js/data/step-drill-data.js', 'utf8') + '\n' + fs.readFileSync('js/step/step-drill-suite.js', 'utf8');
 const homeSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
 const cardsSrc = fs.readFileSync('js/home/app-focus-home-cards.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');

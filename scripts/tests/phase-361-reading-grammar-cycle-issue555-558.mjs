@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const cycleSrc = fs.readFileSync('js/vocab/reading-grammar-cycle.js', 'utf8');
-const storySrc = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
+const storySrc = fs.readFileSync('js/step/app-story-roadmap.js', 'utf8');
 const homeSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
 const kfSrc = fs.readFileSync('js/vocab/app-kotoba-flow.js', 'utf8');
 const studySrc = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));

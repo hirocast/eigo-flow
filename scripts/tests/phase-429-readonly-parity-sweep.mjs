@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const root = process.cwd();
-const kmRunSrc = fs.readFileSync(`${root}/js/kumon/app-kumon-run.js`, 'utf8');
+const kmRunSrc = fs.readFileSync(`${root}/js/step/app-step-run.js`, 'utf8');
 const bridgeSrc = fs.readFileSync(`${root}/js/core/study-bridge.js`, 'utf8');
-const storyFinSrc = fs.readFileSync(`${root}/js/kumon/story-reading-finish.js`, 'utf8');
+const storyFinSrc = fs.readFileSync(`${root}/js/step/story-reading-finish.js`, 'utf8');
 const instSpSrc = fs.readFileSync(`${root}/js/fluency/instant-speaking.js`, 'utf8');
 
 // 1. Kumon study badge hides incremented print number in readonly mode

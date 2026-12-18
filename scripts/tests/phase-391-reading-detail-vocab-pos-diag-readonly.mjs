@@ -10,7 +10,7 @@ const dwSrc = fs.readFileSync('js/core/distractor-why.js', 'utf8');
 const cssSrc = fs.readFileSync('css/styles.css', 'utf8');
 const vbSrc = fs.readFileSync('js/data/vocab-banks.js', 'utf8');
 const pdSrc = fs.readFileSync('js/fluency/app-pinnacle-drill.js', 'utf8');
-const dcSrc = fs.readFileSync('js/kumon/diag-runner.js', 'utf8') + '\n' + fs.readFileSync('js/kumon/app-diag-clinic.js', 'utf8');
+const dcSrc = fs.readFileSync('js/step/diag-runner.js', 'utf8') + '\n' + fs.readFileSync('js/step/app-diag-clinic.js', 'utf8');
 
 // --- #679: cleanupEmptyExplainMore behavior ---
 const sbDw = { console, Array, Object, String, Number, Boolean, RegExp };

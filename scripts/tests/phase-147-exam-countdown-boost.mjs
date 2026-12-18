@@ -6,7 +6,7 @@
 // 2. Normal pedagogical order (dayIdx % 4 === 0 / 1, or > 35 days left, or G4/G5)
 //    remains 100% backward compatible
 // 3. Grade 3 (2024 E-mail) 46 high-frequency productive words promote to Lv.5
-//    via EigoFlowStudySuite hook (load order: kumon-promotion.js <-> study-suite.js)
+//    via EigoFlowStudySuite hook (load order: step-promotion.js <-> study-suite.js)
 //    while read-only & multi-word idioms remain capped at Lv.2
 // 4. Safety invariants (zero alert/confirm, zero UTC toISOString().slice(0,10))
 // ============================================================================
@@ -16,7 +16,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const kumonSrc = ['kumon-promotion.js', 'study-order.js', 'study-coach.js', 'instant-speaking.js']
+const kumonSrc = ['step-promotion.js', 'study-order.js', 'study-coach.js', 'instant-speaking.js']
   .map((f) => fs.readFileSync(path.join(repoRoot, 'js', f), 'utf8'))
   .join('\n');
 const studySrc = ['study-suite.js', 'study-bridge.js', 'study-vocab.js']
@@ -24,8 +24,8 @@ const studySrc = ['study-suite.js', 'study-bridge.js', 'study-vocab.js']
   .join('\n');
 
 // 1. Safety invariants
-assert.ok(!/\b(alert|confirm)\s*\(/.test(kumonSrc), 'kumon-promotion.js must not call alert() or confirm()');
-assert.ok(!/toISOString\(\)\.slice\(0,\s*10\)/.test(kumonSrc), 'kumon-promotion.js must not use UTC date slicing');
+assert.ok(!/\b(alert|confirm)\s*\(/.test(kumonSrc), 'step-promotion.js must not call alert() or confirm()');
+assert.ok(!/toISOString\(\)\.slice\(0,\s*10\)/.test(kumonSrc), 'step-promotion.js must not use UTC date slicing');
 
 function makeStorage() {
   const store = new Map();
@@ -49,7 +49,7 @@ function makeStorage() {
   };
   sb.window = sb;
   sb.globalThis = sb;
-  vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon/kumon-promotion.js' });
+  vm.runInNewContext(kumonSrc, sb, { filename: 'js/step/step-promotion.js' });
 
   const order = sb.EigoFlowStudyOrder;
   assert.ok(order && order.VERSION === 'phase147', 'EigoFlowStudyOrder.VERSION must be phase147');
@@ -126,11 +126,11 @@ for (const orderMode of ['kumon-first', 'study-first']) {
   sb.globalThis = sb;
 
   if (orderMode === 'kumon-first') {
-    vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon/kumon-promotion.js' });
+    vm.runInNewContext(kumonSrc, sb, { filename: 'js/step/step-promotion.js' });
     vm.runInNewContext(studySrc, sb, { filename: 'js/fluency/study-suite.js' });
   } else {
     vm.runInNewContext(studySrc, sb, { filename: 'js/fluency/study-suite.js' });
-    vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon/kumon-promotion.js' });
+    vm.runInNewContext(kumonSrc, sb, { filename: 'js/step/step-promotion.js' });
   }
 
   const suite = sb.EigoFlowStudySuite;

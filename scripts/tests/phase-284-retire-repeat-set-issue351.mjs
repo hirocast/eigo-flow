@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const kumonCoreSrc = fs.readFileSync(path.join(root, 'js/kumon/app-kumon-core.js'), 'utf8');
+const kumonCoreSrc = fs.readFileSync(path.join(root, 'js/step/app-step-core.js'), 'utf8');
 const focusHomeSrc = fs.readFileSync(path.join(root, 'js/home/focus-home-plan.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/home/app-focus-home.js'), 'utf8');
 const eikenRunSrc = fs.readFileSync(path.join(root, 'js/eiken/app-eiken-run.js'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -20,7 +20,7 @@ assert.ok(Number(swVer.slice(1)) >= 230, 'Expected version >= v230');
 // 2. Zero UI/code references to retired repeat-set feature in app files
 for (const [name, src] of [
   ['index.html', indexHtml],
-  ['js/kumon/app-kumon-core.js', kumonCoreSrc],
+  ['js/step/app-step-core.js', kumonCoreSrc],
   ['js/home/app-focus-home.js', focusHomeSrc],
   ['js/eiken/app-eiken-run.js', eikenRunSrc],
 ]) {

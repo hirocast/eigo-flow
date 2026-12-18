@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const kumonModules = ['kumon/kumon-promotion.js', 'vocab/study-order.js', 'core/study-coach.js', 'fluency/instant-speaking.js'].map((f) => ({
+const kumonModules = ['step/step-promotion.js', 'vocab/study-order.js', 'core/study-coach.js', 'fluency/instant-speaking.js'].map((f) => ({
   name: f,
   src: fs.readFileSync(path.join(repoRoot, 'js', f), 'utf8')
 }));

@@ -6,7 +6,7 @@ const htmlSrc = fs.readFileSync('index.html', 'utf8');
 const growthSrc = (fs.readFileSync('js/fluency/app-fluency-growth.js', 'utf8') + '\n' + fs.readFileSync('js/fluency/fluency-weak-box.js', 'utf8'));
 const rallySrc = fs.readFileSync('js/fluency/app-fluency-rally.js', 'utf8');
 const writingSrc = fs.readFileSync('js/eiken/app-writing-accent.js', 'utf8');
-const diagSrc = fs.readFileSync('js/kumon/app-diag-clinic.js', 'utf8');
+const diagSrc = fs.readFileSync('js/step/app-diag-clinic.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 

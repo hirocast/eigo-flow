@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const kumonSrc = fs.readFileSync(path.join(repoRoot, 'js/kumon/kumon-promotion.js'), 'utf8');
+const kumonSrc = fs.readFileSync(path.join(repoRoot, 'js/step/step-promotion.js'), 'utf8');
 
 class MiniElement {
   constructor(tagName, id = '', className = '', textContent = '', attrs = {}) {
@@ -168,7 +168,7 @@ const document = {
 const sandbox = { console, Date, Math, JSON, Array, Object, String, Number, Boolean, RegExp, Error, document };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
-vm.runInNewContext(kumonSrc, sandbox, { filename: 'kumon-promotion.js' });
+vm.runInNewContext(kumonSrc, sandbox, { filename: 'step-promotion.js' });
 
 // Click through EVERY filter button and EVERY grade button in #dlgHistory
 for (const activeBtn of filterButtons) {

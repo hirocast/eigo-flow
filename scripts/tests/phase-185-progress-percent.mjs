@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const promoSrc = fs.readFileSync('js/kumon/kumon-roadmap.js', 'utf8') + '\n' + fs.readFileSync('js/kumon/kumon-promotion.js', 'utf8');
+const promoSrc = fs.readFileSync('js/step/step-roadmap.js', 'utf8') + '\n' + fs.readFileSync('js/step/step-promotion.js', 'utf8');
 const focusSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
-const roadmapSrc = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
+const roadmapSrc = fs.readFileSync('js/step/app-story-roadmap.js', 'utf8');
 assert.ok(promoSrc.includes('全体の進捗 約'), 'progress % label with 約');
 assert.ok(promoSrc.includes('復習の予測込み'), 'review prediction noted');
 assert.ok(focusSrc.includes('全体の進捗 約'), 'home pill uses same plan value');
@@ -31,7 +31,7 @@ const sandbox = { document: { readyState: 'complete', body, documentElement: { d
   localStorage: { getItem: () => null, setItem() {} }, console, Date, Math, setTimeout, clearTimeout };
 sandbox.window = sandbox; sandbox.globalThis = sandbox;
 vm.runInNewContext(fs.readFileSync('js/data/core-ui-data.js', 'utf8'), sandbox, { filename: 'js/data/core-ui-data.js' });
-vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon/kumon-promotion.js' });
+vm.runInNewContext(promoSrc, sandbox, { filename: 'js/step/step-promotion.js' });
 const ux = sandbox.EigoFlowHomeUx;
 assert.ok(ux && typeof ux.computePerfectMasteryPrintPlan === 'function');
 

@@ -145,7 +145,7 @@ function collectByTagOrClass(root, predicate, out = []) {
 // 2. #734: Pronunciation clinic initial playback/comparison & no-mic guidance
 // ---------------------------------------------------------------------------
 {
-  const src = read('js/kumon/app-diag-clinic.js');
+  const src = read('js/step/app-diag-clinic.js');
   assert.ok(src.includes('p734PronPlaybackGuide'), 'Pron clinic renders #p734PronPlaybackGuide');
   assert.ok(src.includes('録音した自分の声を再生して、お手本と聞き比べられます'), 'Guide explains playback and comparison');
   assert.ok(src.includes('マイクなしでも'), 'Guide explains no-mic ear-training path');

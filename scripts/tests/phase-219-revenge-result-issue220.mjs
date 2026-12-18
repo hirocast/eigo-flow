@@ -8,7 +8,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const eikenRunSrc = read('js/eiken/app-eiken-finish.js') + '\n' + read('js/eiken/app-eiken-run.js');
 const eikenStudySrc = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
-const kumonCoreSrc = read('js/kumon/app-kumon-core.js');
+const kumonCoreSrc = read('js/step/app-step-core.js');
 const instantSpkSrc = read('js/fluency/instant-speaking.js');
 const swSrc = read('sw.js');
 const appSrc = read('js/app.js');
@@ -185,7 +185,7 @@ runMod.finishEikenSessionBase();
 assert.equal(dom.ekResScore.textContent, '100点！', 'Full-correct score must be 100点！');
 assert.ok(!dom.ekResActions.textContent.includes('ミスした'), 'Full-correct result must not show missed-revenge button');
 
-// 7. Verify print stack bar extra-stamp alignment in js/kumon/app-kumon-core.js
+// 7. Verify print stack bar extra-stamp alignment in js/step/app-step-core.js
 assert.ok(kumonCoreSrc.includes('追加 +${st.done - st.goal}枚'), 'Print stack bar must show extra count badge when done > goal');
 
 console.log('PASS: Phase 219 instant-revenge result consistency & single CTA (Issue #220, v175) verified');

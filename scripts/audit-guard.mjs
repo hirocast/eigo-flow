@@ -25,7 +25,7 @@ export const GRANDFATHERED_JS_CAPS = Object.freeze({
 });
 
 export const STRICT_SAFETY_MODULES = new Set([
-  'kumon-promotion.js',
+  'step-promotion.js',
   'study-order.js',
   'study-coach.js',
   'instant-speaking.js',
@@ -34,7 +34,7 @@ export const STRICT_SAFETY_MODULES = new Set([
   'study-suite.js',
   'study-bridge.js',
   'study-vocab.js',
-  'kumon-drill-suite.js',
+  'step-drill-suite.js',
 ]);
 
 export const LEGACY_SAFETY_EXEMPT = new Set([
@@ -495,7 +495,7 @@ export function checkStoryReadingFinishWiring(jsEntries) {
   const errors = [];
   const entry = (jsEntries || []).find((e) => e.name === 'story-reading-finish.js');
   if (!entry) {
-    errors.push('[STORY-READING-FINISH] js/kumon/story-reading-finish.js not found; story 読了 would not advance the print count or refresh home.');
+    errors.push('[STORY-READING-FINISH] js/step/story-reading-finish.js not found; story 読了 would not advance the print count or refresh home.');
     return { errors, wired: false };
   }
   const code = stripJsComments(entry.content);
@@ -513,22 +513,22 @@ export function checkStoryReadingFinishWiring(jsEntries) {
 // wrong answers alike. The old refineExplainBox folded every child from the
 // third onward into <details>, hiding the real explanation behind the
 // template card. Hard-fail if that folding pattern returns or if the
-// strip/supplement-only wiring in js/kumon/kumon-promotion.js disappears.
+// strip/supplement-only wiring in js/step/step-promotion.js disappears.
 export function checkWrongReasonTemplateWiring(jsEntries) {
   const errors = [];
-  const entry = (jsEntries || []).find((e) => e.name === 'kumon-promotion.js');
+  const entry = (jsEntries || []).find((e) => e.name === 'step-promotion.js');
   if (!entry) {
-    errors.push('[WRONG-REASON-TEMPLATE] js/kumon/kumon-promotion.js not found; cannot verify wrong-reason template removal.');
+    errors.push('[WRONG-REASON-TEMPLATE] js/step/step-promotion.js not found; cannot verify wrong-reason template removal.');
     return { errors, wired: false };
   }
   const code = stripJsComments(entry.content);
   for (const sym of ['stripMeaninglessWrongReason', 'isMeaninglessWrongReasonText', 'buildPartOfSpeechContrast', 'isExplainSupplementNode', 'p108-hidden-core-box', 'p106-leech-box', '文法ルール・文脈には', '文脈や文法の形と合いません', '自然な表現になります']) {
     if (!code.includes(sym)) {
-      errors.push(`[WRONG-REASON-TEMPLATE] kumon-promotion.js is missing wrong-reason symbol: ${sym}`);
+      errors.push(`[WRONG-REASON-TEMPLATE] step-promotion.js is missing wrong-reason symbol: ${sym}`);
     }
   }
   if (/for\s*\(\s*var\s+i\s*=\s*2\s*;\s*i\s*<\s*kids\.length/.test(code)) {
-    errors.push('[WRONG-REASON-TEMPLATE] kumon-promotion.js folds explain-box children from the third onward again; fold supplements only so heading, answer time and one-line explanation stay visible.');
+    errors.push('[WRONG-REASON-TEMPLATE] step-promotion.js folds explain-box children from the third onward again; fold supplements only so heading, answer time and one-line explanation stay visible.');
   }
   return { errors, wired: errors.length === 0 };
 }

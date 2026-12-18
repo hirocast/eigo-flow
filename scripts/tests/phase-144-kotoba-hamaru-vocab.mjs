@@ -7,7 +7,7 @@ const repoRoot = process.cwd();
 const studySrc = ['study-suite.js', 'study-bridge.js', 'study-vocab.js']
   .map((f) => fs.readFileSync(path.join(repoRoot, 'js', f), 'utf8'))
   .join('\n');
-const kumonSrc = ['kumon-promotion.js', 'study-order.js', 'study-coach.js', 'instant-speaking.js']
+const kumonSrc = ['step-promotion.js', 'study-order.js', 'study-coach.js', 'instant-speaking.js']
   .map((f) => fs.readFileSync(path.join(repoRoot, 'js', f), 'utf8'))
   .join('\n');
 
@@ -249,7 +249,7 @@ function createDomSandbox(extra = {}) {
   };
   sb.window = sb;
   sb.globalThis = sb;
-  vm.runInNewContext(kumonSrc, sb, { filename: 'kumon-promotion.js' });
+  vm.runInNewContext(kumonSrc, sb, { filename: 'step-promotion.js' });
   const card = sb.EigoFlowStudyOrder.selectSlotPlan({ tg: '3', silent: true, todayPrintDone: 0, dayIndex: 1 });
   assert.equal(card.id, 's11_rapid_vocab');
   assert.ok(card.badge.includes('落下4択×Kotoba単語'));

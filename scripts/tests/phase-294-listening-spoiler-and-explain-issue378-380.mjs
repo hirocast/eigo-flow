@@ -51,7 +51,7 @@ for (const key of ["scarf", "clock7", "clock2", "map_left", "tree_boy", "rain_um
 }
 
 // --- Part B: #380 moving/moved wrong-reason, focused explanation, no unrelated everyone chip, k3_5 unit ---
-const diagJs = fs.readFileSync("js/kumon/app-diag-clinic.js", "utf8");
+const diagJs = fs.readFileSync("js/step/app-diag-clinic.js", "utf8");
 assert.ok(!diagJs.includes("進行形（be＋ing）または動名詞（〜ing）"), "#380: blind progressive/gerund template must be removed");
 assert.ok(diagJs.includes("moving: 'moved'"), "#380: emotion participle pair contrast must exist");
 

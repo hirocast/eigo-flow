@@ -137,7 +137,7 @@ const getItem = (id) => {
 
 // --- Issue #391 checks ---
 {
-  const diagSrc = read('js/kumon/app-diag-clinic.js');
+  const diagSrc = read('js/step/app-diag-clinic.js');
   assert.ok(!diagSrc.includes('この文の文法ルール・文脈には'), 'hollow fallback template removed from app-diag-clinic.js');
   assert.ok(diagSrc.includes('p13SpecificWrongReason(chosen, correct, item)'), 'recordEikenAnswer passes item to p13SpecificWrongReason');
   assert.ok(diagSrc.includes('on foot'), 'handles by vs on foot');

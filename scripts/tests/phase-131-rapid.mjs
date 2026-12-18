@@ -158,4 +158,4 @@ s11Silent.run();
 const slot4Cards2 = hooks.evaluate({ ...baseCtx, todayPrintDone: 4, silent: true });
 assert.ok(slot4Cards2.some((c) => c.id === 'mikan_time_attack_silent'), 'Slot 4 silent must fall back to mikan_time_attack_silent');
 
-console.log(`PASS phase-131-mikan.mjs (vocab pool: total=${pool.length}, g5=${g5.length}, g4=${g4.length}, g3=${g3.length})`);
+console.log(`PASS phase-131-rapid.mjs (vocab pool: total=${pool.length}, g5=${g5.length}, g4=${g4.length}, g3=${g3.length})`);

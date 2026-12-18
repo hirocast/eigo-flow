@@ -4,8 +4,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const drillSrc = fs.readFileSync(path.join(repoRoot, 'js', 'kumon/kumon-drill-suite.js'), 'utf8');
-const kumonSrc = fs.readFileSync(path.join(repoRoot, 'js', 'kumon/kumon-promotion.js'), 'utf8');
+const drillSrc = fs.readFileSync(path.join(repoRoot, 'js', 'step/step-drill-suite.js'), 'utf8');
+const kumonSrc = fs.readFileSync(path.join(repoRoot, 'js', 'step/step-promotion.js'), 'utf8');
 
 class MiniElement {
   constructor(tagName, id = '', className = '', text = '') {
@@ -132,7 +132,7 @@ class MiniElement {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
 
-  vm.runInNewContext(drillSrc, sandbox, { filename: 'kumon-drill-suite.js' });
+  vm.runInNewContext(drillSrc, sandbox, { filename: 'step-drill-suite.js' });
   sandbox.EigoFlowKumonSuite.openPatternDrillModal('3', {
     getDoneMap: () => ({ pat_g3_pass: { at: Date.now(), grade: '3' } }),
     onAudio() {}
@@ -189,7 +189,7 @@ class MiniElement {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
 
-  vm.runInNewContext(kumonSrc, sandbox, { filename: 'kumon-promotion.js' });
+  vm.runInNewContext(kumonSrc, sandbox, { filename: 'step-promotion.js' });
   sandbox.EigoFlowHomeUx.markRecommendedMainline();
 
   // Result primary CTA gets ★ おすすめ本線 badge; secondary does not

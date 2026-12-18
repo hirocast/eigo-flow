@@ -12,7 +12,7 @@ assert.ok(numSrc.includes("viewKotobaFlow: '📚 単語トレーニング'"), 'v
 assert.ok(numSrc.includes('今日の分クリア'), 'dedupe should handle 今日の分クリア');
 assert.ok(numSrc.includes('今日の目安クリア'), 'dedupe should handle 今日の目安クリア');
 
-const storySrc = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
+const storySrc = fs.readFileSync('js/step/app-story-roadmap.js', 'utf8');
 assert.ok(storySrc.includes('p445BuildModalPosBar'), 'story modal should build 1-line position bar');
 assert.ok(storySrc.includes('p445-modal-posbar'), 'story modal should attach .p445-modal-posbar');
 assert.ok(storySrc.includes('閲覧モードのため記録されません'), 'readonly mode should replace save wording');

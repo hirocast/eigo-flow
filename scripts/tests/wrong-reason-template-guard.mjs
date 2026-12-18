@@ -10,7 +10,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/kumon/kumon-promotion.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/step/step-promotion.js'), 'utf8');
 const guardSrc = fs.readFileSync(path.join(repoRoot, 'scripts/audit-guard.mjs'), 'utf8');
 const checkSrc = fs.readFileSync(path.join(repoRoot, 'scripts/check.mjs'), 'utf8');
 
@@ -23,7 +23,7 @@ for (const sym of [
   'p108-hidden-core-box',
   'p106-leech-box',
 ]) {
-  assert.ok(src.includes(sym), `kumon-promotion.js contains ${sym}`);
+  assert.ok(src.includes(sym), `step-promotion.js contains ${sym}`);
 }
 assert.ok(
   !/for\s*\(\s*var\s+i\s*=\s*2\s*;\s*i\s*<\s*kids\.length/.test(src),
@@ -39,7 +39,7 @@ assert.ok(
   'audit-guard runner rule in sync with check.mjs'
 );
 assert.ok(!/\bconfirm\s*\(|\balert\s*\(/.test(src), 'no confirm()/alert()');
-assert.ok(Buffer.byteLength(src, 'utf8') < 100 * 1024, 'kumon-promotion.js under 100KB');
+assert.ok(Buffer.byteLength(src, 'utf8') < 100 * 1024, 'step-promotion.js under 100KB');
 
 // --- minimal fake DOM ---
 class FakeEl {

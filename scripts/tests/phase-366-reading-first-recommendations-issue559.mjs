@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const cycleSrc = fs.readFileSync('js/vocab/reading-grammar-cycle.js', 'utf8');
 const homeSrc = fs.readFileSync('js/home/focus-home-plan.js', 'utf8') + '\n' + fs.readFileSync('js/home/app-focus-home.js', 'utf8');
-const storySrc = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
+const storySrc = fs.readFileSync('js/step/app-story-roadmap.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 
@@ -27,7 +27,7 @@ assert.ok(
 assert.ok(
   storySrc.includes('recordStoryEncounters') &&
   storySrc.includes('p559-story-encounter-note'),
-  '#559: js/kumon/app-story-roadmap.js must record story encounters and show encounter note on completion'
+  '#559: js/step/app-story-roadmap.js must record story encounters and show encounter note on completion'
 );
 
 // 3. Runtime VM verification of reading-first ranking, encounter tracking, and story recommendation

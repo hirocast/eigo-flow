@@ -18,13 +18,13 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const kumonSrc = ['kumon-promotion.js', 'study-order.js', 'study-coach.js', 'instant-speaking.js']
+const kumonSrc = ['step-promotion.js', 'study-order.js', 'study-coach.js', 'instant-speaking.js']
   .map((f) => fs.readFileSync(path.join(repoRoot, 'js', f), 'utf8'))
   .join('\n');
 
 // 1. Safety invariants
-assert.ok(!/\b(alert|confirm)\s*\(/.test(kumonSrc), 'kumon-promotion.js must not call alert() or confirm()');
-assert.ok(!/toISOString\(\)\.slice\(0,\s*10\)/.test(kumonSrc), 'kumon-promotion.js must not use UTC date slicing');
+assert.ok(!/\b(alert|confirm)\s*\(/.test(kumonSrc), 'step-promotion.js must not call alert() or confirm()');
+assert.ok(!/toISOString\(\)\.slice\(0,\s*10\)/.test(kumonSrc), 'step-promotion.js must not use UTC date slicing');
 
 class MiniEl {
   constructor(tag, id = '', cls = '', text = '') {
@@ -151,7 +151,7 @@ function createEnv() {
   };
   sb.window = sb;
   sb.globalThis = sb;
-  vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon/kumon-promotion.js' });
+  vm.runInNewContext(kumonSrc, sb, { filename: 'js/step/step-promotion.js' });
   return { sb, doc, body, store, spoken };
 }
 

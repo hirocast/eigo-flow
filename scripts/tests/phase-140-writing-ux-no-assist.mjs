@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const kumonSrc = fs.readFileSync(path.join(repoRoot, 'js', 'kumon/kumon-promotion.js'), 'utf8');
+const kumonSrc = fs.readFileSync(path.join(repoRoot, 'js', 'step/step-promotion.js'), 'utf8');
 
 function createMiniDom() {
   class MiniElement {
@@ -138,7 +138,7 @@ function createMiniDom() {
 }
 
 // 1. Safety checks
-assert.ok(!/\b(alert|confirm)\s*\(/.test(kumonSrc), 'kumon-promotion.js must not call alert() or confirm()');
+assert.ok(!/\b(alert|confirm)\s*\(/.test(kumonSrc), 'step-promotion.js must not call alert() or confirm()');
 
 // 2. Run refineWritingScreen on realistic Writing DOM
 const dom = createMiniDom();
@@ -159,7 +159,7 @@ const sandbox = {
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 
-vm.runInNewContext(kumonSrc, sandbox, { filename: 'kumon-promotion.js' });
+vm.runInNewContext(kumonSrc, sandbox, { filename: 'step-promotion.js' });
 assert.ok(sandbox.EigoFlowHomeUx && typeof sandbox.EigoFlowHomeUx.refineWritingScreen === 'function', 'refineWritingScreen must be exported');
 
 sandbox.EigoFlowHomeUx.refineWritingScreen();

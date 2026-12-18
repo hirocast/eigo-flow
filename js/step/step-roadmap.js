@@ -1,4 +1,4 @@
-/* Eigo Flow: Goal Progress & Exam Roadmap module (split from js/kumon-promotion.js) */
+/* Eigo Flow: Goal Progress & Exam Roadmap module (split from js/step-promotion.js) */
 (function (global) {
   'use strict';
 

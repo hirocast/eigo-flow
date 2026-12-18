@@ -32,7 +32,7 @@ const coachSrc = fs.readFileSync("js/eiken/writing-coach.js", "utf8");
 assert.ok(!coachSrc.includes("（LanguageTool・無料）"), "#463 LanguageTool removed from writing-coach UI status");
 
 // #466: Pattern drill (unit step-type order mode) calls speakPatternChip via formatChipForTts on select & return
-const drillSrc = fs.readFileSync("js/kumon/kumon-drill-suite.js", "utf8");
+const drillSrc = fs.readFileSync("js/step/step-drill-suite.js", "utf8");
 assert.ok(drillSrc.includes("function speakPatternChip(chipText, fullEn)"), "#466 speakPatternChip helper missing");
 assert.ok(drillSrc.includes("formatChipForTts(chipText, fullEn)"), "#466 speakPatternChip must use in-context formatChipForTts");
 const chipCalls = (drillSrc.match(/speakPatternChip\(tok\.text, step\.en\)/g) || []).length;

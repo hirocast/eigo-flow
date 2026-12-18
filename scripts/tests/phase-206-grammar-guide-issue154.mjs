@@ -70,7 +70,7 @@ for (const file of jsFiles) {
   const bytes = fs.statSync(path.join(jsDir, file)).size;
   assert.ok(bytes < 100 * 1024, 'js/' + file + ' exceeds 100 KiB');
 }
-assert.ok(fs.statSync(path.join(jsDir, 'kumon/kumon-promotion.js')).size <= 82 * 1024, 'kumon-promotion.js <= 82 KiB');
+assert.ok(fs.statSync(path.join(jsDir, 'step/step-promotion.js')).size <= 82 * 1024, 'step-promotion.js <= 82 KiB');
 assert.ok(fs.existsSync(path.join(jsDir, 'vocab/study-order.js')), 'study-order.js must remain intact');
 
 console.log('phase-206-grammar-guide-issue154: PASS (v' + swMatch[1] + ', pickTodayGrammarCore 4-tier priority + single-item UI verified)');

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
-const drillSuiteSrc = readFileSync(new URL('../../js/kumon/kumon-drill-suite.js', import.meta.url), 'utf8');
+const drillSuiteSrc = readFileSync(new URL('../../js/step/step-drill-suite.js', import.meta.url), 'utf8');
 
 function createMockElement(tag) {
   const listeners = {};

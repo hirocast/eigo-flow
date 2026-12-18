@@ -15,19 +15,19 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const promoPath = path.join(root, 'js', 'kumon/kumon-promotion.js');
+const promoPath = path.join(root, 'js', 'step/step-promotion.js');
 const promoSrc = fs.readFileSync(promoPath, 'utf8');
 
 // 1. Size & static jargon purity checks
 const promoKB = Buffer.byteLength(promoSrc, 'utf8') / 1024;
-assert.ok(promoKB < 80, `js/kumon/kumon-promotion.js must stay < 80 KB (got ${promoKB.toFixed(1)} KB)`);
+assert.ok(promoKB < 80, `js/step/step-promotion.js must stay < 80 KB (got ${promoKB.toFixed(1)} KB)`);
 assert.ok(
   promoSrc.includes('くわしい学習データ・個別メニューを見る（復習・多読・図鑑・ペース）'),
   'Home details summary must use learner-friendly 「復習・多読・図鑑・ペース」'
 );
 assert.ok(
   !promoSrc.includes('（FSRS・'),
-  'js/kumon/kumon-promotion.js must not expose 「（FSRS・」 in user-facing summary text'
+  'js/step/step-promotion.js must not expose 「（FSRS・」 in user-facing summary text'
 );
 
 const BANNED_UI_JARGON = [
@@ -37,7 +37,7 @@ const BANNED_UI_JARGON = [
   '（FSRS・'
 ];
 const TARGET_MODULES = [
-  'js/kumon/kumon-promotion.js',
+  'js/step/step-promotion.js',
   'js/core/study-bridge.js',
   'js/eiken/writing-coach.js',
   'js/vocab/study-vocab.js',
@@ -155,7 +155,7 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
-vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon/kumon-promotion.js' });
+vm.runInNewContext(promoSrc, sandbox, { filename: 'js/step/step-promotion.js' });
 
 const ux = sandbox.EigoFlowHomeUx;
 assert.equal(typeof ux.sanitizeVisibleJargon, 'function', 'EigoFlowHomeUx.sanitizeVisibleJargon must be exported');

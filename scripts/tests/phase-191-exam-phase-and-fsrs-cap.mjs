@@ -33,8 +33,8 @@ sandbox.globalThis = sandbox;
 sandbox.self = sandbox;
 vm.createContext(sandbox);
 
-vm.runInContext(readText('js/kumon/fsrs.js'), sandbox, { filename: 'js/kumon/fsrs.js' });
-vm.runInContext(readText('js/kumon/mastery-ledger.js'), sandbox, { filename: 'js/kumon/mastery-ledger.js' });
+vm.runInContext(readText('js/step/fsrs.js'), sandbox, { filename: 'js/step/fsrs.js' });
+vm.runInContext(readText('js/step/mastery-ledger.js'), sandbox, { filename: 'js/step/mastery-ledger.js' });
 vm.runInContext(readText('js/eiken/exam-phase-controller.js'), sandbox, { filename: 'js/eiken/exam-phase-controller.js' });
 
 const epc = sandbox.EigoFlowExamPhase;

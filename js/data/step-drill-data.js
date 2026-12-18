@@ -1,4 +1,4 @@
-/* Eigo Flow: Pure declarative 5-step pattern drill data (split from js/kumon-drill-suite.js) */
+/* Eigo Flow: Pure declarative 5-step pattern drill data (split from js/step-drill-suite.js) */
 (function (global) {
   'use strict';
 

@@ -14,12 +14,12 @@ assert.equal(swVer, appVer, `sw.js (v${swVer}) and js/app.js (v${appVer}) must m
 // 2. Source-level guard: no generic 「なぜ◯◯はNG？」 templates in rally/pinnacle/kumon-core
 const rallySrc = read('js/fluency/app-fluency-rally.js');
 const pinnacleSrc = read('js/fluency/app-pinnacle-drill.js');
-const kumonCoreSrc = read('js/kumon/app-kumon-core.js');
+const kumonCoreSrc = read('js/step/app-step-core.js');
 assert.ok(!rallySrc.includes('語形変化のひっかけ'), 'app-fluency-rally.js must not contain 語形変化のひっかけ template');
 assert.ok(!rallySrc.includes('なぜ「'), 'app-fluency-rally.js must not generate なぜ「...」はNG template');
 assert.ok(!pinnacleSrc.includes('なぜ「'), 'app-pinnacle-drill.js must not generate なぜ「...」はNG template');
 assert.ok(!pinnacleSrc.includes('という意味・働きなのでこの文に合いません'), 'app-pinnacle-drill.js must not contain generic vocab template');
-assert.ok(!kumonCoreSrc.includes('の決定的な違いを10秒だけ声に出して確認しよう'), 'app-kumon-core.js must not contain generic 混同対比 template');
+assert.ok(!kumonCoreSrc.includes('の決定的な違いを10秒だけ声に出して確認しよう'), 'app-step-core.js must not contain generic 混同対比 template');
 
 // 3. Runtime behavior of p20BuildWrongExplainBase & wrapper
 const sb = {

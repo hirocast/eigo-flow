@@ -2,7 +2,7 @@
 // Eigo Flow — Phase 146 Modular Regression Tests
 // Verifies:
 // 1. Eiken Grade 3 (2024 New Format) E-mail dedicated direct correction rules
-//    via EigoFlowWritingCoach live hook (load order: kumon-promotion.js -> auto-nav-plugins.js)
+//    via EigoFlowWritingCoach live hook (load order: step-promotion.js -> auto-nav-plugins.js)
 // 2. Weakness Log Modal (#p136WeaknessLogDlg) 1-tap review jump button routing
 // 3. Phase 144 Vocab Result (#p111RapidVocabDlg) 1-primary-CTA + folded details & 46px keyboard CSS
 // 4. Phase 145 G4/G3 multi-word idiom tile split fallback via EIGO_FLOW_VOCAB_BANKS
@@ -14,7 +14,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const kumonSrc = ['kumon-promotion.js', 'study-order.js', 'study-coach.js', 'instant-speaking.js']
+const kumonSrc = ['step-promotion.js', 'study-order.js', 'study-coach.js', 'instant-speaking.js']
   .map((f) => fs.readFileSync(path.join(repoRoot, 'js', f), 'utf8'))
   .join('\n');
 const pluginsSrc = ['auto-nav-plugins.js', 'writing-coach.js']
@@ -22,8 +22,8 @@ const pluginsSrc = ['auto-nav-plugins.js', 'writing-coach.js']
   .join('\n');
 
 // 1. Safety invariants
-assert.ok(!/\b(alert|confirm)\s*\(/.test(kumonSrc), 'kumon-promotion.js must not call alert() or confirm()');
-assert.ok(!/toISOString\(\)\.slice\(0,\s*10\)/.test(kumonSrc), 'kumon-promotion.js must not use UTC date slicing');
+assert.ok(!/\b(alert|confirm)\s*\(/.test(kumonSrc), 'step-promotion.js must not call alert() or confirm()');
+assert.ok(!/toISOString\(\)\.slice\(0,\s*10\)/.test(kumonSrc), 'step-promotion.js must not use UTC date slicing');
 
 // Mini DOM helper
 class MiniEl {
@@ -122,7 +122,7 @@ class MiniEl {
   querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
 }
 
-// 2. End-to-End E-mail Direct Coach Rules (exact load order: kumon-promotion.js -> auto-nav-plugins.js)
+// 2. End-to-End E-mail Direct Coach Rules (exact load order: step-promotion.js -> auto-nav-plugins.js)
 {
   const store = new Map();
   const localStorage = {
@@ -139,7 +139,7 @@ class MiniEl {
   sb.globalThis = sb;
   sb.self = sb;
 
-  vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon/kumon-promotion.js' });
+  vm.runInNewContext(kumonSrc, sb, { filename: 'js/step/step-promotion.js' });
   vm.runInNewContext(pluginsSrc, sb, { filename: 'js/home/auto-nav-plugins.js' });
 
   const coach = sb.EigoFlowWritingCoach;
@@ -265,7 +265,7 @@ class MiniEl {
   sb.window = sb;
   sb.globalThis = sb;
 
-  vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon/kumon-promotion.js' });
+  vm.runInNewContext(kumonSrc, sb, { filename: 'js/step/step-promotion.js' });
   const p146 = sb.EigoFlowPhase146;
   assert.ok(p146, 'EigoFlowPhase146 must be exported');
 
