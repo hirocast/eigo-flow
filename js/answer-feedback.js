@@ -80,7 +80,7 @@
     return hiddenCnt;
   }
 
-  // #10: Deduplicate listening answer & evidence text between heading/listening-point and compare card
+  // #10/#12: Deduplicate listening answer & evidence text between heading/listening-point and compare card
   function dedupeListeningFeedback(box) {
     if (!box || typeof box.querySelector !== 'function') return 0;
     var changed = 0;
@@ -88,6 +88,7 @@
     var headingHasAns = heading && /正解は/.test(String(heading.textContent || ''));
     var lpNode = box.querySelector('.p650-listening-point');
     var lpCore = lpNode ? String(lpNode.textContent || '').replace(/^🎧\s*聞き取りポイント[^：]*：/, '').replace(/\s*→\s*正解「[^」]*」\s*$/, '').replace(/\s+/g, ' ').trim() : '';
+    var lpHead = lpCore.length >= 16 ? lpCore.slice(0, 16) : '';
     var compareCard = box.querySelector('.ek-compare-card');
     if (!compareCard || !compareCard.children) return 0;
     var kids = Array.prototype.slice.call(compareCard.children);
@@ -95,7 +96,7 @@
     var correctText = '';
     for (var i = 0; i < kids.length; i++) {
       var t = String(kids[i].textContent || '').trim();
-      var mPick = t.match(/選んだ答え：[「『]?([^」』]+)[」』]?/);
+      var mPick = t.match(/(?:選んだ答え：[「『]?|❌[「『])([^」』]+)[」』]?(?:が間違いの理由)?/);
       if (mPick) chosenText = mPick[1].trim();
       var mAns = t.match(/⭕\s*正解：[「『]?([^」』]+)[」』]?/);
       if (mAns) {
@@ -104,12 +105,18 @@
           kids[i].hidden = true;
           changed++;
         }
+        continue;
       }
-      if (lpCore && lpCore.length >= 10 && !kids[i].hidden && !mPick && !mAns) {
+      if (lpCore && lpCore.length >= 10 && !kids[i].hidden) {
         var norm = t.replace(/\s+/g, ' ').trim();
-        if (norm.indexOf(lpCore) !== -1 || lpCore.indexOf(norm) !== -1) {
-          if (chosenText && correctText) {
-            kids[i].textContent = '💡 選んだ「' + chosenText + '」ではなく、音声の根拠「' + correctText + '」を聞き取ろう。';
+        var bodyOnly = norm.replace(/^❌「[^」]+」が間違いの理由：\s*/, '');
+        var looksDupExp = norm.indexOf(lpCore) !== -1
+          || lpCore.indexOf(bodyOnly) !== -1
+          || (lpHead && bodyOnly.indexOf(lpHead) !== -1)
+          || (/1\.\s*/.test(bodyOnly) && /(?:2\.|3\.)\s*/.test(bodyOnly));
+        if (looksDupExp) {
+          if (chosenText) {
+            kids[i].textContent = '❌ 選んだ「' + chosenText + '」は音声の根拠と合いません。上の聞き取りポイントを確認しよう。';
           } else {
             kids[i].hidden = true;
           }

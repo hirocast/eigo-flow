@@ -1277,10 +1277,10 @@
       } else {
         acts.appendChild(nextPrintBtn);
         if (app.EK.kind === 'gap_scan' && gapRemCnt > 0 && typeof p68StartMasteryGapScan === 'function') {
-          acts.appendChild(el('button', { type: 'button', class: 'btn primary', onclick: () => p68StartMasteryGapScan(app.EK.grade) }, `🎯 次の残り（${gapRemCnt}問）を続けて潰す`));
+          acts.appendChild(el('button', { type: 'button', class: 'btn soft', onclick: () => p68StartMasteryGapScan(app.EK.grade) }, `🎯 次の残り（${gapRemCnt}問）を続けて潰す`));
         }
         if (app.EK.missed.length > 0 && !p97AllFixed && !isPerfect) {
-          acts.appendChild(el('button', { type: 'button', class: 'btn ' + (app.EK.kind === 'gap_scan' ? 'soft' : 'primary'), onclick: startRevenge }, `🔥 ミスした${app.EK.missed.length}問だけリベンジする`));
+          acts.appendChild(el('button', { type: 'button', class: 'btn soft', onclick: startRevenge }, `🔥 ミスした${app.EK.missed.length}問だけリベンジする`));
         }
       }
       acts.appendChild(el('button', { type: 'button', class: 'btn soft xs', onclick: app.renderEikenMenu }, '📝 別の形式をえらぶ'));

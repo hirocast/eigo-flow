@@ -595,8 +595,13 @@
       const p650BuildListeningPointLine = (it, ansOpt) => {
         let rawExp = String((it && it.exp) || '').trim();
         if (!rawExp || /選択肢を絞る練習を続けましょう|本番でも同じくらい聞き取れるよう/.test(rawExp)) return '';
-        if (it && (it.scriptJa || it.ja)) {
-          rawExp = rawExp.replace(/\s*2\.\s*和訳：[^3\n]*(?=\s*3\.|$)/, '').replace(/\s{2,}/g, ' ').trim();
+        if (it && (it.scriptJa || it.ja) && /(?:^|\s)2\.\s*和訳：/.test(rawExp)) {
+          rawExp = rawExp
+            .replace(/\s*2\.\s*和訳：[^3\n]*(?=\s*3\.|$)/, '')
+            .replace(/(^|\s)3\./g, '$12.')
+            .replace(/(^|\s)4\./g, '$13.')
+            .replace(/(^|\s)5\./g, '$14.')
+            .replace(/\s{2,}/g, ' ').trim();
         }
         const scr = String((it && it.script) || '').trim();
         const cueTags = [];
@@ -813,24 +818,35 @@
         };
         if (typeof window !== 'undefined') window._p654UnlockEkNext = unlockFix654;
         if (nb && nb.parentNode && typeof document !== 'undefined' && typeof document.createElement === 'function') {
-          const promptBanner = document.createElement('div');
-          promptBanner.id = 'ekFixPromptBanner';
-          promptBanner.className = 'p797-fix-prompt';
-          promptBanner.setAttribute('role', 'status');
-          promptBanner.style.cssText = 'margin-bottom:6px;padding:8px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.86rem;font-weight:800;text-align:center;';
-          promptBanner.textContent = fixHintText797;
-          nb.parentNode.appendChild(promptBanner);
           const skipBtn = document.createElement('button');
           skipBtn.type = 'button';
           skipBtn.id = 'btnEkSkipFix';
-          skipBtn.className = 'btn soft p654-skip-fix-btn';
-          skipBtn.style.cssText = 'width:100%;min-height:46px;font-size:0.92rem;font-weight:800;color:#1e293b;border:1.5px solid #94a3b8;justify-content:center;';
+          skipBtn.className = 'btn primary p654-skip-fix-btn';
+          skipBtn.style.cssText = 'flex:1 1 auto;min-height:46px;font-size:0.94rem;font-weight:900;justify-content:center;';
           skipBtn.textContent = isRo743Post ? 'スキップして次へ' : 'スキップして次へ（苦手に残す）';
           skipBtn.onclick = () => {
             unlockFix654('');
             if (typeof nb.click === 'function') nb.click();
           };
           nb.parentNode.appendChild(skipBtn);
+          const promptBanner = document.createElement('button');
+          promptBanner.type = 'button';
+          promptBanner.id = 'ekFixPromptBanner';
+          promptBanner.className = 'btn soft p797-fix-prompt';
+          promptBanner.setAttribute('aria-label', fixHintText797);
+          promptBanner.style.cssText = 'flex:0 0 auto;min-height:44px;padding:8px 12px;border-radius:10px;background:#eff6ff;border:1.5px solid #93c5fd;color:#1e3a8a;font-size:0.82rem;font-weight:800;white-space:nowrap;';
+          promptBanner.textContent = item._part === 'listening' ? '⬆ 選択肢へ戻る' : '⬆ 並べ直す場所へ';
+          promptBanner.onclick = () => {
+            const target = document.querySelector('#ekPlayBody .ek-choices, #ekPlayBody .ek-order-slots, #ekPlayBody');
+            if (target && typeof target.scrollIntoView === 'function') {
+              try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+            }
+            const firstOpt = document.querySelector('#ekPlayBody .ek-choice:not([disabled]), #ekPlayBody .ek-order-chip:not([disabled]), #ekPlayBody button:not([disabled])');
+            if (firstOpt && typeof firstOpt.focus === 'function') {
+              try { firstOpt.focus({ preventScroll: true }); } catch (_) {}
+            }
+          };
+          nb.parentNode.appendChild(promptBanner);
         }
       } else {
         if (app.EK) app.EK._p654NeedFix = false;

@@ -1015,6 +1015,9 @@
       const dw = window.EigoFlowDistractorWhy && typeof window.EigoFlowDistractorWhy.distractorNote === 'function'
         ? window.EigoFlowDistractorWhy.distractorNote(chosen) : null;
       if (dw && dw.note) return `「${chosen}」は「${dw.note}」の用法です。ここでは「${correct}」が正解です。`;
+      if (item && item._part === 'listening') {
+        return chosen ? `選んだ「${chosen}」は音声の根拠と合いません。上の聞き取りポイントを確認しよう。` : '';
+      }
       if (itemExp) return itemExp;
       return '';
     }
