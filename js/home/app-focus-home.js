@@ -707,7 +707,7 @@
             const curT = String(node.textContent || '');
             const goalM = curT.match(/目標：英検([543])級/);
             if (goalM && goalM[1] !== String(tg)) {
-              node.textContent = curT.replace(/目標：英検[543]級/, `今やる級：英検${tg}級（現在地：英検${goalM[1]}級）`);
+              node.textContent = curT.replace(/目標：英検[543]級/, `今やる級：英検${tg}級（基礎は${goalM[1]}級範囲から確認中）`);
             }
             if (isRecPacing && curT.includes('逆算：今日 ')) {
               node.textContent = `🛟 今日は回復優先 ${todayGoal}枚（今日 ${todayActualDone}/${todayGoal}枚｜通常目安 ${reversePlan ? reversePlan.dailyRecommendedPrints : 30}枚）`;
