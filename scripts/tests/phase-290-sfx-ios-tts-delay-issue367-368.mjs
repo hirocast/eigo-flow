@@ -120,7 +120,7 @@ mod.sfx.ok();
 mod.speakNow('Though it was raining, many people came.');
 assert.equal(spokenLog.length, 0, '#368: TTS must NOT start on same tick as sfx.ok');
 assert.equal(timers.length, 1, '#368: delayed TTS timer must be scheduled');
-assert.ok(timers[0].runAt - nowMs >= 400, '#368: delay must cover ping-pong chime duration (>= 400ms)');
+assert.ok(timers[0].runAt - nowMs >= 260 && timers[0].runAt - nowMs <= 320, '#368/#24: delay covers tightened ping-pong chime duration (260..320ms)');
 
 // Advance clock and fire timer -> TTS plays cleanly
 nowMs = timers[0].runAt;

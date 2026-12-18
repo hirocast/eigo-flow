@@ -16,7 +16,7 @@
     // #367/#368/#393: Track Web Audio SFX settle timestamp so immediate post-answer TTS waits for any SFX tone to finish
     let sfxSettleUntilAt = 0;
     // #568: Tighten chime->TTS handoff (400ms / 200ms) while preserving >=100ms iOS suspend settle (#368/#489)
-    const SFX_OK_CLEAR_MS = 410;
+    const SFX_OK_CLEAR_MS = 270;
     const ACTX_SUSPEND_SETTLE_MS = 100;
     const SFX_NG_CLEAR_MS = 210;
     const SFX_TAP_CLEAR_MS = 140;
@@ -265,9 +265,9 @@
         if (typeof Audio === 'function' && (isIOS || actxSuspendedByTts || !actx || actx.state !== 'running')) {
           if (playOkHtmlAudio()) return;
         }
-        beep(783.99, 0.13, 'sine', 0, 0.24);
-        beep(1567.98, 0.11, 'sine', 0, 0.06);
-        beep(1046.5, 0.28, 'sine', 0.10, 0.26);
+        beep(783.99, 0.10, 'sine', 0, 0.24);
+        beep(1567.98, 0.09, 'sine', 0, 0.06);
+        beep(1046.5, 0.18, 'sine', 0.07, 0.26);
         beep(2093.0, 0.24, 'sine', 0.10, 0.065);
       },
       // #240: Celebratory confetti fanfare in the same bright bell family as sfx.ok
@@ -928,5 +928,5 @@
     return raw.replace(/[A-Za-z']+/g, (tok) => resolveWord(tok)).replace(/[.,?!;:]+$/, '').trim();
   }
 
-  global.EigoFlowAudioSpeech = { create, formatChipForTts, SFX_OK_CLEAR_MS: 420 };
+  global.EigoFlowAudioSpeech = { create, formatChipForTts, SFX_OK_CLEAR_MS: 270 };
 })(window);
