@@ -180,7 +180,7 @@
                 type: 'button', class: 'btn sm soft', style: 'margin-top:6px;font-weight:800;',
                 onclick: () => {
                   rPassages13.forEach(p => k13RecordReadingAction(p.id, 'overlapped', { practiceCount: 1 }));
-                  if (isPerfect && app.EK.kind === 'part') {
+                  if (!isRo743 && isPerfect && app.EK.kind === 'part') {
                     ekPassedMap()[`${app.EK.grade}_${app.EK.partKey}`] = true;
                     saveData();
                   }

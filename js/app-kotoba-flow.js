@@ -26,36 +26,47 @@
     // =========================================================================
     // ANTFLOW RASTER.JS + ARTS.JS PIXEL ART ENGINE (144 VECTOR-TO-PIXEL ARTS)
     // =========================================================================
-    const KF_RASTER = window.EIGO_FLOW_PIXEL_ART || { total: 0, list: [], byId: {}, themes: ['すべて'], HEX: [], getArt: () => null };
+    const EMPTY_KF_RASTER = { total: 0, list: [], byId: {}, themes: ['すべて'], HEX: [], getArt: () => null };
+    function getKfRaster() {
+      const r = (typeof window !== 'undefined' && window.EIGO_FLOW_PIXEL_ART) || (typeof globalThis !== 'undefined' && globalThis.EIGO_FLOW_PIXEL_ART);
+      return (r && Array.isArray(r.list) && r.list.length > 0) ? r : EMPTY_KF_RASTER;
+    }
+    const KF_RASTER = getKfRaster();
     let KF = null;
     let kfGalleryTheme = 'すべて';
     let kfGalleryPage = 0;
     const KF_GAL_PAGE_SIZE = 24;
 
     function kfUnlockedCount(ks) {
+      const raster = getKfRaster();
       const map = (ks && ks.kfArts) || {};
       let c = 0;
-      for (let i = 0; i < KF_RASTER.list.length; i++) {
-        if (map[KF_RASTER.list[i].id]) c++;
+      for (let i = 0; i < raster.list.length; i++) {
+        if (map[raster.list[i].id]) c++;
       }
       return c;
     }
 
 
     function kfPickStageArt(cat, level) {
+      const raster = getKfRaster();
+      if (!raster.list.length || !raster.total) {
+        return { id: 'fallback_art', artId: 0, orderIdx: 0, name: 'ドット絵', theme: '' };
+      }
       const ks = kmState();
       const map = ks.kfArts || {};
-      const baseIdx = ((cat.catIdx || 0) * 5 + Math.max(0, (level || 1) - 1)) % KF_RASTER.total;
-      const primary = KF_RASTER.list[baseIdx];
+      const baseIdx = ((cat.catIdx || 0) * 5 + Math.max(0, (level || 1) - 1)) % raster.total;
+      const primary = raster.list[baseIdx] || raster.list[0];
       if (!map[primary.id]) return primary;
       // If already unlocked, offer the next still-locked raster.js art so every clear expands the gallery!
-      const nextLocked = KF_RASTER.list.find(a => !map[a.id]);
+      const nextLocked = raster.list.find(a => !map[a.id]);
       return nextLocked || primary;
     }
 
     function kfDrawPixelArt(canvas, artMeta, revealRatio) {
-      if (!canvas || !artMeta) return;
-      const art = KF_RASTER.getArt(artMeta.artId);
+      const raster = getKfRaster();
+      if (!canvas || !artMeta || !artMeta.artId) return;
+      const art = raster.getArt(artMeta.artId);
       if (!art) return;
       if (canvas.width !== art.W) canvas.width = art.W;
       if (canvas.height !== art.H) canvas.height = art.H;
@@ -133,12 +144,14 @@
         });
       }
 
+      const raster = getKfRaster();
+      const totalArts = raster.total || raster.list.length || 0;
       // Filter list
-      let filtered = KF_RASTER.list;
+      let filtered = raster.list;
       if (kfGalleryTheme === '解放済み') {
-        filtered = KF_RASTER.list.filter(a => !!map[a.id]);
+        filtered = raster.list.filter(a => !!map[a.id]);
       } else if (kfGalleryTheme !== 'すべて') {
-        filtered = KF_RASTER.list.filter(a => a.theme === kfGalleryTheme);
+        filtered = raster.list.filter(a => a.theme === kfGalleryTheme);
       }
 
       const totalPages = Math.max(1, Math.ceil(filtered.length / KF_GAL_PAGE_SIZE));
@@ -147,13 +160,19 @@
 
       const slice = filtered.slice(kfGalleryPage * KF_GAL_PAGE_SIZE, (kfGalleryPage + 1) * KF_GAL_PAGE_SIZE);
       if ($('kfGalleryCountText')) {
-        $('kfGalleryCountText').textContent = `解放済み ${unlockedCnt} / ${KF_RASTER.total} 種`;
+        $('kfGalleryCountText').textContent = totalArts > 0
+          ? `ごほうび図鑑 解放済み ${unlockedCnt} / ${totalArts} 種`
+          : 'ごほうび図鑑（データ読み込み中）';
       }
       if ($('kfNextUnlockHint')) {
-        const rem = Math.max(0, KF_RASTER.total - unlockedCnt);
-        $('kfNextUnlockHint').textContent = rem > 0
-          ? `🎁 次の1枚まで：単語ステージをあと1つクリアで新しい絵が解放されます（コンプリートまで残り ${rem} 種）`
-          : '👑 全144種コンプリート達成！すごい！';
+        const rem = Math.max(0, totalArts - unlockedCnt);
+        if (totalArts <= 0) {
+          $('kfNextUnlockHint').textContent = '🎨 図鑑データを読み込み中です（再読み込みすると144種が表示されます）';
+        } else if (rem > 0) {
+          $('kfNextUnlockHint').textContent = `🎁 次の1枚まで：単語ステージをあと1つクリアで新しい絵が解放されます（コンプリートまで残り ${rem} 種）`;
+        } else {
+          $('kfNextUnlockHint').textContent = `👑 全${totalArts}種コンプリート達成！すごい！`;
+        }
       }
 
       const gal = $('kfArtGallery');
@@ -431,7 +450,7 @@
       if ($('kfPlay') && $('kfPlay').classList && typeof $('kfPlay').classList.remove === 'function') $('kfPlay').classList.remove('kf-answered');
       const ratio = KF.solvedCnt / Math.max(1, KF.totalOrig);
       kfDrawPixelArt($('kfArtCanvas'), KF.art, ratio);
-      $('kfArtTitle').textContent = `${KF.art.name}（${Math.round(ratio * 100)}%）`;
+      $('kfArtTitle').textContent = `${(KF.art && KF.art.name) || 'ドット絵'}（${Math.round(ratio * 100)}%）`;
       const remWords = Math.max(0, KF.totalOrig - KF.solvedCnt);
       const isRo720 = typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__;
       $('kfProgText').textContent = isRo720

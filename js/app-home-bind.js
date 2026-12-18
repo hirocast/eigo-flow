@@ -67,7 +67,10 @@
       $('setReduce').classList.toggle('active', s.reduce);
       $('setTheme').textContent = s.theme === 'dark' ? '🌙 テーマ: ダーク' : '☀️ テーマ: ライト';
       $('setTheme').classList.toggle('active', s.theme === 'dark');
-      $('setPersist').checked = !!app.STORE.persist;
+      const isRo15 = typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__;
+      $('setPersist').checked = isRo15 ? false : !!app.STORE.persist;
+      $('setPersist').disabled = isRo15;
+      if ($('btnFbSignIn') && isRo15) $('btnFbSignIn').disabled = true;
       $('btnToggleSlash').setAttribute('aria-pressed', String(!!s.slash));
       $('btnKbLayout').textContent = `配列: ${s.kbLayout}`;
       if ($('appVersionDetail')) $('appVersionDetail').textContent = window.EIGO_FLOW_VERSION;
@@ -82,7 +85,9 @@
       $('stAlbum').textContent = `${clearedCnt}/${ALL_MISSIONS.length}`;
       $('stBestWpm').textContent = String(app.DATA.stats.bestWpm || 0);
       $('homeUnitDoneTxt').textContent = `達成 ${clearedCnt}/${ALL_MISSIONS.length}`;
-      $('storageBadge').textContent = !rawStore.persistent ? 'メモリのみ' : (app.STORE.persist ? '端末内保存 ON' : '保存 OFF');
+      $('storageBadge').textContent = (typeof window !== 'undefined' && window.__EIGO_FLOW_READONLY__)
+        ? '🔒 確認モード（保存なし）'
+        : (!rawStore.persistent ? 'メモリのみ' : (app.STORE.persist ? '端末内保存 ON' : '保存 OFF'));
       $('tsvCountBadge').textContent = `登録 ${app.STORE.custom.length}問`;
 
       document.querySelectorAll('[data-sc-step]').forEach(b => {
