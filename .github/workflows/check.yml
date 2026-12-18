@@ -6,6 +6,8 @@ on:
   pull_request:
     branches:
       - main
+  schedule:
+    - cron: '0 19 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -104,23 +106,31 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Detect app/runtime changes
+      - name: Detect app/runtime changes & E2E mode
         id: changes
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "run_e2e=true" >> "$GITHUB_OUTPUT"
-            echo "Non-PR event (${{ github.event_name }}): running E2E."
+            echo "e2e_mode=full" >> "$GITHUB_OUTPUT"
+            echo "Non-PR event (${{ github.event_name }}): running FULL E2E."
             exit 0
           fi
           BASE_SHA="${{ github.event.pull_request.base.sha }}"
           CHANGED="$(git diff --name-only "$BASE_SHA"...HEAD)"
           echo "Changed files:"
           echo "$CHANGED"
-          if echo "$CHANGED" | grep -qE '^(js/|css/|index\.html$|sw\.js$|manifest\.json$|scripts/e2e\.mjs$|\.github/workflows/check\.yml$)'; then
+          HAS_FULL_LABEL="${{ contains(github.event.pull_request.labels.*.name, 'full-e2e') }}"
+          if echo "$CHANGED" | grep -qE '^(index\.html$|scripts/e2e\.mjs$|\.github/workflows/check\.yml$)' || [ "$HAS_FULL_LABEL" = "true" ]; then
             echo "run_e2e=true" >> "$GITHUB_OUTPUT"
-            echo "App/runtime or E2E change detected: running E2E."
+            echo "e2e_mode=full" >> "$GITHUB_OUTPUT"
+            echo "Core/E2E change or full-e2e label detected: running FULL E2E."
+          elif echo "$CHANGED" | grep -qE '^(js/|css/|sw\.js$|manifest\.json$)'; then
+            echo "run_e2e=true" >> "$GITHUB_OUTPUT"
+            echo "e2e_mode=smoke" >> "$GITHUB_OUTPUT"
+            echo "App change detected: running FAST SMOKE E2E."
           else
             echo "run_e2e=false" >> "$GITHUB_OUTPUT"
+            echo "e2e_mode=skip" >> "$GITHUB_OUTPUT"
             echo "Skipping E2E (docs/audit/tests-only PR)."
           fi
 
@@ -151,9 +161,10 @@ jobs:
             /tmp/pw/node_modules/.bin/playwright install-deps chromium
           fi
 
-      - name: Run scripts/e2e.mjs
+      - name: Run scripts/e2e.mjs (${{ steps.changes.outputs.e2e_mode }})
         if: steps.changes.outputs.run_e2e == 'true'
         env:
           PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright-core/index.mjs
           CHROME_PATH: /usr/bin/google-chrome
+          E2E_MODE: ${{ steps.changes.outputs.e2e_mode }}
         run: node scripts/e2e.mjs
