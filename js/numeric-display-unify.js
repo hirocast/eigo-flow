@@ -653,7 +653,7 @@
     for (var i = 0; i < kids.length; i++) {
       var child = kids[i];
       if (!child || child === details) continue;
-      if (child.classList && child.classList.contains('p67-growth-pills')) continue;
+      if (child.classList && (child.classList.contains('p67-growth-pills') || child.classList.contains('k19-ahead-badge'))) continue;
       body.appendChild(child);
       moved++;
     }
