@@ -768,13 +768,51 @@
   // ❌ おしい！), the answer-time line and the one-line explanation (exp)
   // stay visible for both correct and wrong answers; only the hidden-point /
   // core-image box, the forgetting-curve box and audio buttons are folded.
+  function isCorrectFoldableDetailNode(node) {
+    if (!node) return false;
+    var cls = String(node.className || '');
+    if (cls.indexOf('answer-idiom-card') >= 0) return true;
+    if (cls.indexOf('answer-reasoning-line') >= 0) return true;
+    if (cls.indexOf('distractor-why-line') >= 0) return true;
+    return false;
+  }
+
+  function isExplainBoxCorrectHeading(box) {
+    if (!box) return false;
+    var head = (typeof box.querySelector === 'function') ? box.querySelector('.p268-result-heading') : null;
+    if (!head && box.children && box.children.length > 0) head = box.children[0];
+    var t = head ? String(head.textContent || '') : '';
+    return /⭕/.test(t) && !/❌/.test(t);
+  }
+
   function refineExplainBox() {
     var box = document.getElementById('ekExplainBox');
     if (!box || box.hidden) return;
     stripMeaninglessWrongReason(box);
-    if (box.querySelector('.p141-explain-more')) return;
+    var isCorrect = isExplainBoxCorrectHeading(box);
     var kids = Array.prototype.slice.call(box.children || []);
-    var supplements = kids.filter(isExplainSupplementNode);
+    var existingMore = (typeof box.querySelector === 'function') ? box.querySelector('.p141-explain-more') : null;
+    if (existingMore) {
+      if (!isCorrect) return;
+      var lateDetails = kids.filter(isCorrectFoldableDetailNode);
+      if (lateDetails.length === 0) return;
+      var existingBody = (typeof existingMore.querySelector === 'function') ? existingMore.querySelector('.p141-explain-more-body') : null;
+      if (!existingBody) return;
+      var firstExisting = (existingBody.children && existingBody.children.length > 0) ? existingBody.children[0] : null;
+      for (var li = 0; li < lateDetails.length; li++) {
+        if (firstExisting && typeof existingBody.insertBefore === 'function') {
+          existingBody.insertBefore(lateDetails[li], firstExisting);
+        } else {
+          existingBody.appendChild(lateDetails[li]);
+        }
+      }
+      if (existingMore.hidden) existingMore.hidden = false;
+      return;
+    }
+
+    var supplements = kids.filter(function (node) {
+      return isExplainSupplementNode(node) || (isCorrect && isCorrectFoldableDetailNode(node));
+    });
     if (supplements.length === 0) return;
 
     var more = document.createElement('details');
