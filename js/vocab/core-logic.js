@@ -55,7 +55,9 @@
   // Phase 108 (S6): 3-question reason-focused micro-quizzes per grammar core (8 themes x 3 = 24 Qs)
 
   function wordEpisodeForms(wLow) {
+    if (wLow === 'be') return ['be', 'am', 'is', 'are', 'was', 'were', 'been', 'being'];
     var forms = [wLow];
+    if (wLow === 'speak') forms.push('spoke', 'spoken');
     if (/ie$/.test(wLow)) forms.push(wLow.slice(0, -2) + 'ying');
     else if (/e$/.test(wLow) && wLow.length > 2) forms.push(wLow.slice(0, -1) + 'ing');
     if (/[^aeiou]y$/.test(wLow)) forms.push(wLow.slice(0, -1) + 'ies', wLow.slice(0, -1) + 'ied');
@@ -81,6 +83,11 @@
         continue;
       }
       if (new RegExp('\\b' + esc(wLow) + '\\b').test(low)) { exact.push(ep); continue; }
+      if (wLow === 'be') {
+        if (/\b(?:am|is|are|was|were|been|being)\b/.test(low)) inflected.push(ep);
+        continue;
+      }
+      if (wLow.length < 3) continue;
       var alt = wordEpisodeForms(wLow).map(esc).join('|');
       if (new RegExp('\\b(?:' + alt + ')(?:s|es|ed|d|ing|al)?\\b').test(low)) inflected.push(ep);
     }
@@ -108,6 +115,29 @@
       if (reB.test(wLow) && reA.test(rLow)) {
         return { wrong: wRaw, right: rRaw, wrongCore: cp.bCore, rightCore: cp.aCore, diff: cp.diff, jumpTab: 'grammar', jumpId: null };
       }
+    }
+
+    // 1b. Time / condition clause (if / when): present tense vs future "will" (#117)
+    var fullLow = String(fullText || '').toLowerCase();
+    var wHasWill = /\bwill\b/.test(wLow);
+    var rHasWill = /\bwill\b/.test(rLow);
+    if (/\b(?:if|when)\b/.test(fullLow) && (wHasWill !== rHasWill)) {
+      if (wHasWill && !rHasWill) {
+        return {
+          wrong: wRaw, right: rRaw,
+          wrongCore: `「${wRaw}」は未来形（will）。if / when の条件・時を表す節の中では使えません`,
+          rightCore: `「${rRaw}」は現在形。if / when 節の中では未来のことでも現在形を使います`,
+          diff: '条件（if〜）や時（when〜）の節の中では、未来の話でも will を使わず現在形にします！',
+          jumpTab: 'grammar', jumpId: 'if_when_present'
+        };
+      }
+      return {
+        wrong: wRaw, right: rRaw,
+        wrongCore: `「${wRaw}」は現在形。主節（結果の文）で未来の予定を表すには will が必要です`,
+        rightCore: `「${rRaw}」は未来形（will）。if / when 節の後ろの主節では未来に will を使います`,
+        diff: 'if / when 節の中は現在形、後ろの主節（〜するつもり）では will を使い分けます！',
+        jumpTab: 'grammar', jumpId: 'if_when_present'
+      };
     }
 
     // 2. to V vs -ing contrast
