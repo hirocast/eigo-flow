@@ -7,7 +7,7 @@ const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const eikenRunSrc = read('js/app-eiken-finish.js') + '\n' + read('js/app-eiken-run.js');
-const eikenStudySrc = read('js/app-eiken-study.js');
+const eikenStudySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
 const kumonCoreSrc = read('js/app-kumon-core.js');
 const instantSpkSrc = read('js/instant-speaking.js');
 const swSrc = read('sw.js');

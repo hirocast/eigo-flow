@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const css = fs.readFileSync('css/styles.css', 'utf8');
-const studyJs = fs.readFileSync('js/app-eiken-study.js', 'utf8');
+const studyJs = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
 const runJs = fs.readFileSync('js/app-eiken-run.js', 'utf8');
 const feedbackJs = fs.readFileSync('js/answer-feedback.js', 'utf8');
 const unifyJs = fs.readFileSync('js/numeric-display-unify.js', 'utf8');

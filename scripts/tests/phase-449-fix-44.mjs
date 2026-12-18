@@ -33,7 +33,7 @@ assert.ok(
   'Open line must NOT be highlighted for closed question'
 );
 
-const studySrc = fs.readFileSync('js/app-eiken-study.js', 'utf8');
+const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
 assert.ok(studySrc.includes('mExpCore449') && studySrc.includes('expCore449'), 'wrongReason627 should show concrete 【正解の理由】 directly');
 
 console.log('phase-449-fix-44 PASS (Midori Library Closed: Mondays behavior verified)');

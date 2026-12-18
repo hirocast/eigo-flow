@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
 const eikenRunJs = fs.readFileSync('js/app-eiken-run.js', 'utf8');
-const eikenCoreJs = fs.readFileSync('js/app-eiken-core.js', 'utf8');
+const eikenCoreJs = (fs.readFileSync('js/app-eiken-core.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-svg-scenes.js', 'utf8'));
 const pinnacleJs = fs.readFileSync('js/app-pinnacle-drill.js', 'utf8');
 
 // 1. Dynamic version parity (>= v220)

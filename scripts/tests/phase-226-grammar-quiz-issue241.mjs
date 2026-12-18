@@ -88,7 +88,7 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(read('js/data/core-logic-data.js'), sandbox);
 vm.runInContext(read('js/core-logic.js'), sandbox);
-vm.runInContext(read('js/app-core-modals.js'), sandbox);
+vm.runInContext((read('js/app-core-modals.js') + '\n' + read('js/core-logic-modal.js')), sandbox);
 
 const kmStore = {
   targetGrade: '3',

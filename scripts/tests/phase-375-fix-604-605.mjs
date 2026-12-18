@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
-const modalsSrc = fs.readFileSync(path.join(root, 'js/app-core-modals.js'), 'utf8');
+const modalsSrc = (fs.readFileSync(path.join(root, 'js/app-core-modals.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/core-logic-modal.js'), 'utf8'));
 const kumonSrc = fs.readFileSync(path.join(root, 'js/app-kumon-core.js'), 'utf8');
 
 // Size guards (< 80 KiB each)

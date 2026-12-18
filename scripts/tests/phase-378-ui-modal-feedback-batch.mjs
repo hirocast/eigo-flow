@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const coreModalsSrc = readFileSync('js/app-core-modals.js', 'utf8');
+const coreModalsSrc = (readFileSync('js/app-core-modals.js', 'utf8') + '\n' + readFileSync('js/core-logic-modal.js', 'utf8'));
 const storyRoadSrc = readFileSync('js/app-story-roadmap.js', 'utf8');
 const focusHomeSrc = readFileSync('js/app-focus-home.js', 'utf8');
 const eikenAuxSrc = readFileSync('js/app-eiken-aux.js', 'utf8');
-const eikenCoreSrc = readFileSync('js/app-eiken-core.js', 'utf8');
+const eikenCoreSrc = (readFileSync('js/app-eiken-core.js', 'utf8') + '\n' + readFileSync('js/eiken-svg-scenes.js', 'utf8'));
 const stylesCss = readFileSync('css/styles.css', 'utf8');
 const uxCss = readFileSync('css/ux-polish.css', 'utf8');
 

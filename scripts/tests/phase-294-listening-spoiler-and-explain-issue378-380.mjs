@@ -10,7 +10,7 @@ const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 240, `Version parity >= v240 failed: sw=${swVer} app=${appVer}`);
 
 // --- Part A: #378 Pre-answer listening scene anti-spoiler ---
-const coreJs = fs.readFileSync("js/app-eiken-core.js", "utf8");
+const coreJs = (fs.readFileSync("js/app-eiken-core.js", "utf8") + '\n' + fs.readFileSync("js/eiken-svg-scenes.js", "utf8"));
 const sbCore = { window: {}, Date, Math, Set, Object, Array, String, Number, RegExp };
 sbCore.window = sbCore;
 vm.createContext(sbCore);
@@ -59,7 +59,7 @@ const extraJs = fs.readFileSync("js/data/eiken-extra.js", "utf8");
 assert.ok(extraJs.includes("moving＝「感動させる」（主語がモノ）／moved＝「感動した」（主語が人）"), "#380: ev3_43 exp must lead with moving/moved contrast");
 
 // Verify p108BuildHiddenCoreBox does NOT attach unrelated "everyone" chip when missing ev3_43
-const modalsJs = fs.readFileSync("js/app-core-modals.js", "utf8");
+const modalsJs = (fs.readFileSync("js/app-core-modals.js", "utf8") + '\n' + fs.readFileSync("js/core-logic-modal.js", "utf8"));
 function makeEl(tag, props, ...children) {
   const node = { tag, props: props || {}, children: [], textContent: "" };
   for (const ch of children.flat()) {
@@ -102,7 +102,7 @@ const hiddenOnMiss = modalsMod.p108BuildHiddenCoreBox(ev3_43, false, "moved");
 assert.ok(!hiddenOnMiss || !String(hiddenOnMiss.textContent || "").includes("everyone"), "#380: miss on ev3_43 must not show unrelated everyone episode");
 
 // Verify ekFindRelatedUnit maps ev3_43 to k3_5 (so~that), NOT k3_4 (関係代名詞・分詞)
-const studyJs = fs.readFileSync("js/app-eiken-study.js", "utf8");
+const studyJs = (fs.readFileSync("js/app-eiken-study.js", "utf8") + '\n' + fs.readFileSync("js/eiken-answer-recorder.js", "utf8"));
 const sbStudy = { window: {}, Date, Math, Set, Object, Array, String, Number, RegExp };
 sbStudy.window = sbStudy;
 vm.createContext(sbStudy);

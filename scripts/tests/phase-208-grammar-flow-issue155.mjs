@@ -12,7 +12,7 @@ const mockStorage = {
   setItem: (k, v) => { store[k] = String(v); },
 };
 
-const cmSrc = read('js/app-core-modals.js');
+const cmSrc = (read('js/app-core-modals.js') + '\n' + read('js/core-logic-modal.js'));
 const sandbox = { window: {}, localStorage: mockStorage };
 sandbox.global = sandbox;
 sandbox.globalThis = sandbox;
@@ -48,8 +48,8 @@ assert.equal(nextDay[0].source, 'mock');
 // 3. Mastery separation & wiring anchors
 assert.ok(cmSrc.includes('understandingOnly: true'), 'Core Logic quiz must mark understandingOnly: true');
 assert.ok(cmSrc.includes('countsForMastery: false'), 'Core Logic quiz must mark countsForMastery: false');
-assert.ok(read('js/app-eiken-core.js').includes('filterPracticeDuplicates'), 'app-eiken-core.js must call filterPracticeDuplicates');
-assert.ok(read('js/app-eiken-study.js').includes('recordPracticeGrammarMiss'), 'app-eiken-study.js must call recordPracticeGrammarMiss');
+assert.ok((read('js/app-eiken-core.js') + '\n' + read('js/eiken-svg-scenes.js')).includes('filterPracticeDuplicates'), 'app-eiken-core.js must call filterPracticeDuplicates');
+assert.ok((read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js')).includes('recordPracticeGrammarMiss'), 'app-eiken-study.js must call recordPracticeGrammarMiss');
 assert.ok(read('js/study-coach.js').includes('nextday_practice_grammar_core'), 'study-coach.js must register nextday_practice_grammar_core');
 
 // 4. Version parity (>= v168) & module size guard

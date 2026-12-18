@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const studySrc = fs.readFileSync('js/app-eiken-study.js', 'utf8');
+const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
 const runSrc = fs.readFileSync('js/app-eiken-run.js', 'utf8');
 const htmlSrc = fs.readFileSync('index.html', 'utf8');
 const cssSrc = fs.readFileSync('css/styles.css', 'utf8');

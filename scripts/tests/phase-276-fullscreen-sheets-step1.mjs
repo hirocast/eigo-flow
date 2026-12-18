@@ -7,7 +7,7 @@ const uxCss = fs.readFileSync('css/ux-polish.css', 'utf8');
 const suiteJs = fs.readFileSync('js/study-suite-rlu-dictation.js', 'utf8') + '\n' + fs.readFileSync('js/study-suite.js', 'utf8');
 const vocabJs = fs.readFileSync('js/study-vocab.js', 'utf8');
 const drillJs = fs.readFileSync('js/kumon-drill-suite.js', 'utf8');
-const modalsJs = fs.readFileSync('js/app-core-modals.js', 'utf8');
+const modalsJs = (fs.readFileSync('js/app-core-modals.js', 'utf8') + '\n' + fs.readFileSync('js/core-logic-modal.js', 'utf8'));
 
 // 1. Dynamic version parity (>= v222)
 const swMatch = swJs.match(/eigo-flow-v(\d+)/);

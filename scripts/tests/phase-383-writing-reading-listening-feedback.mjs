@@ -83,7 +83,7 @@ function loadInCtx(files, extra = {}) {
   assert.ok(jaSrc.includes("❓ 設問の和訳："), '#649: reading-passage-ja must use canonical ❓ 設問の和訳 label');
   assert.ok(!jaSrc.includes("❓ 設問の意味："), '#649: duplicate ❓ 設問の意味 label must be removed');
 
-  const studySrc = fs.readFileSync('js/app-eiken-study.js', 'utf8');
+  const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
   assert.ok(studySrc.includes('const hasReadJaBox649 ='), '#649: app-eiken-study must suppress duplicate question translation when reading-passage-ja box is present');
 
   const fgSrc = fs.readFileSync('js/app-fluency-growth.js', 'utf8');
@@ -98,7 +98,7 @@ function loadInCtx(files, extra = {}) {
 // 3. #650: リスニング解説 — 汎用テンプレート除去＋問題固有の聞き取りポイント
 // =========================================================================
 {
-  const studySrc = fs.readFileSync('js/app-eiken-study.js', 'utf8');
+  const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
   assert.ok(studySrc.includes('p650BuildListeningPointLine'), '#650: listening explanation must build problem-specific listening point');
   assert.ok(studySrc.includes('🎧 聞き取りポイント'), '#650: listening explanation must display 🎧 聞き取りポイント');
   assert.ok(studySrc.includes('逆接・変更に注意') && studySrc.includes('数字・日時'), '#650: listening point must surface script-specific cue tags');

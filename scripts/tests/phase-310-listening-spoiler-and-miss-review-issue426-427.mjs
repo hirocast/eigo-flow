@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const studySrc = fs.readFileSync('js/app-eiken-study.js', 'utf8');
-const coreSrc = fs.readFileSync('js/app-eiken-core.js', 'utf8');
+const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
+const coreSrc = (fs.readFileSync('js/app-eiken-core.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-svg-scenes.js', 'utf8'));
 const runSrc = fs.readFileSync('js/app-eiken-run.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
