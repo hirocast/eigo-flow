@@ -497,7 +497,19 @@
         ? window.EigoFlowDistractorWhy.distractorNote(chosen) : null;
       if (dw && dw.note) return `「${chosen}」は「${dw.note}」の用法です。ここでは「${correct}」が正解です。`;
       if (item && item._part === 'listening') {
-        return chosen ? `選んだ「${chosen}」は音声の根拠と合いません。上の聞き取りポイントを確認しよう。` : '';
+        const rawScript = String(item.script || item.dialogue || item.audio || item.q || '').replace(/\s+/g, ' ').trim();
+        const sents = rawScript.split(/(?<=[.?!])\s+|\n+/).map(s => s.replace(/^[A-Z]:\s*/, '').trim()).filter(Boolean);
+        const corrTokens = String(correct || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length >= 2);
+        let cue = sents.find(s => corrTokens.some(t => s.toLowerCase().includes(t)))
+          || sents.find(s => /\b(?:how many|how much|what|where|when|who|why|which|can you|do you|does|did|is there|are there)\b/i.test(s))
+          || sents[0] || '';
+        if (cue.length > 76) cue = cue.slice(0, 75) + '…';
+        if (cue) {
+          return `音声では「${cue}」と話しているため、答えは「${correct}」になります（「${chosen}」とは内容が合いません）。`;
+        }
+        const evRaw = String(itemExp || '').replace(/\s*\d+\.\s*[\s\S]*$/, '').split(/[。！？]/)[0].trim();
+        const evClip = evRaw.length > 64 ? (evRaw.slice(0, 63) + '…') : evRaw;
+        return evClip ? `音声の根拠（${evClip}）より、答えは「${correct}」になります。` : '';
       }
       if (itemExp) return itemExp;
       return '';
