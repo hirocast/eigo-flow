@@ -773,6 +773,8 @@
       if ($('ekNextStickyBar')) $('ekNextStickyBar').hidden = false;
       const oldEkSkip = typeof document !== 'undefined' && document.getElementById ? document.getElementById('btnEkSkipFix') : null;
       if (oldEkSkip && typeof oldEkSkip.remove === 'function') oldEkSkip.remove();
+      const oldFixPrompt797 = typeof document !== 'undefined' && document.getElementById ? document.getElementById('ekFixPromptBanner') : null;
+      if (oldFixPrompt797 && typeof oldFixPrompt797.remove === 'function') oldFixPrompt797.remove();
       const p97NeedRevenge = false;
       const p268Rem = Math.max(0, app.EK.queue.length - app.EK.idx - 1);
       const p322Tot = app.EK.queue.length;
@@ -785,14 +787,19 @@
       if (needFix654 && !isIdk701) {
         const nb = $('btnEkNext');
         nb.disabled = true;
+        nb.hidden = true;
         const remSuffix654 = p268Rem > 0 ? `（残り${p268Rem}問）` : '';
-        nb.textContent = item._part === 'listening'
-          ? `👆 正解を選び直すか入力で次へ${remSuffix654}`
-          : `👆 正しい語順に並べ直すか入力で次へ${remSuffix654}`;
+        const fixHintText797 = item._part === 'listening'
+          ? `👆 正解を選び直すか入力して進もう${remSuffix654}`
+          : `👆 正しい語順に並べ直すか入力して進もう${remSuffix654}`;
+        nb.textContent = fixHintText797;
         const unlockFix654 = (praiseText) => {
           if (app.EK) app.EK._p654NeedFix = false;
+          nb.hidden = false;
           nb.disabled = false;
           nb.textContent = normalEkNextLabel;
+          const fp = typeof document !== 'undefined' && document.getElementById ? document.getElementById('ekFixPromptBanner') : null;
+          if (fp && typeof fp.remove === 'function') fp.remove();
           const sk = typeof document !== 'undefined' && document.getElementById ? document.getElementById('btnEkSkipFix') : null;
           if (sk && typeof sk.remove === 'function') sk.remove();
           if (praiseText && ex && typeof ex.appendChild === 'function') {
@@ -803,11 +810,18 @@
         };
         if (typeof window !== 'undefined') window._p654UnlockEkNext = unlockFix654;
         if (nb && nb.parentNode && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+          const promptBanner = document.createElement('div');
+          promptBanner.id = 'ekFixPromptBanner';
+          promptBanner.className = 'p797-fix-prompt';
+          promptBanner.setAttribute('role', 'status');
+          promptBanner.style.cssText = 'margin-bottom:6px;padding:8px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.86rem;font-weight:800;text-align:center;';
+          promptBanner.textContent = fixHintText797;
+          nb.parentNode.appendChild(promptBanner);
           const skipBtn = document.createElement('button');
           skipBtn.type = 'button';
           skipBtn.id = 'btnEkSkipFix';
-          skipBtn.className = 'btn xs soft p654-skip-fix-btn';
-          skipBtn.style.cssText = 'margin-top:6px;width:100%;font-weight:700;color:#64748b;';
+          skipBtn.className = 'btn soft p654-skip-fix-btn';
+          skipBtn.style.cssText = 'width:100%;min-height:46px;font-size:0.92rem;font-weight:800;color:#1e293b;border:1.5px solid #94a3b8;justify-content:center;';
           skipBtn.textContent = isRo743Post ? 'スキップして次へ' : 'スキップして次へ（苦手に残す）';
           skipBtn.onclick = () => {
             unlockFix654('');
@@ -818,6 +832,7 @@
       } else {
         if (app.EK) app.EK._p654NeedFix = false;
         if (typeof window !== 'undefined') window._p654UnlockEkNext = null;
+        $('btnEkNext').hidden = false;
         $('btnEkNext').disabled = false;
         $('btnEkNext').textContent = normalEkNextLabel;
       }

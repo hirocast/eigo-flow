@@ -400,6 +400,9 @@
       list.forEach(p => {
         const isCur = p.id === app.STORE.activeProfileId;
         const alb = Object.values(p.missions).filter(x => x.cleared).length;
+        const kfArtDone = (p && p.kotobaFlow && p.kotobaFlow.completed && typeof p.kotobaFlow.completed === 'object')
+          ? Object.keys(p.kotobaFlow.completed).filter(k => !!p.kotobaFlow.completed[k]).length
+          : (Array.isArray(p && p.awards) ? p.awards.length : 0);
         const dm = Object.values(p.dojo).filter(x => x.level >= 3).length;
         const nameInp = el('input', { type: 'text', value: p.name, maxlength: '20', style: 'width:110px;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);font-size:0.8rem;font-weight:700;' });
         const actCell = el('td', null,
@@ -434,7 +437,10 @@
             el('div', { style: 'font-size:0.7rem;color:var(--muted);' }, pSum.clearCountLine || pSum.sharedCountsLine),
             el('div', { style: 'font-size:0.65rem;color:#64748b;' }, '※本番出題済み率／本番クリア累計（重複除く）・ホームの復習予測込み進捗とは別指標')
           ),
-          el('td', null, `${alb}/${ALL_MISSIONS.length}`),
+          el('td', null,
+            el('div', { style: 'font-weight:800;white-space:nowrap;' }, `${kfArtDone}枚`),
+            el('div', { style: 'font-size:0.68rem;color:#64748b;white-space:nowrap;' }, `街 ${alb}/${ALL_MISSIONS.length}`)
+          ),
           el('td', null, `${dm}文`),
           el('td', null, `🔥${p.stats.streakDays || 0}日 / ${p.stats.bestWpm || 0}`),
           actCell
