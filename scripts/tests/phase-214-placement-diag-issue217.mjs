@@ -9,7 +9,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const html = read('index.html');
 const typingUi = read('js/app-typing-ui.js');
 const focusHome = read('js/app-focus-home.js') + '\n' + read('js/app-focus-home-cards.js');
-const diagClinicSrc = read('js/app-diag-clinic.js');
+const diagClinicSrc = read('js/diag-runner.js') + '\n' + read('js/app-diag-clinic.js');
 const placementSrc = read('js/placement-diag.js');
 const coreBanksSrc = read('js/data/core-banks.js');
 const eikenExtraSrc = read('js/data/eiken-extra.js');

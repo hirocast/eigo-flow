@@ -390,7 +390,8 @@ export function checkTestRunnerWiring(checkMjsText, testFileNames) {
 // ever returns to js/study-suite.js.
 export function checkDictationFinishWiring(jsEntries) {
   const errors = [];
-  const entry = (jsEntries || []).find((e) => e.name === 'study-suite.js');
+  const _sEntries = (jsEntries || []).filter((e) => e.name === 'study-suite-rlu-dictation.js' || e.name === 'study-suite.js');
+  const entry = _sEntries.length ? { name: 'study-suite.js', content: _sEntries.map((e) => e.content).join('\n') } : null;
   if (!entry) {
     errors.push('[DICTATION-FINISH] js/study-suite.js not found; cannot verify dictation finish wiring.');
     return { errors, wired: false };
@@ -475,7 +476,8 @@ export function checkInstantSpeakingFinishWiring(jsEntries) {
 // once-only recording wiring disappears from either activity.
 export function checkReadLookUpFinishWiring(jsEntries) {
   const errors = [];
-  const entry = (jsEntries || []).find((e) => e.name === 'study-suite.js');
+  const _rEntries = (jsEntries || []).filter((e) => e.name === 'study-suite-rlu-dictation.js' || e.name === 'study-suite.js');
+  const entry = _rEntries.length ? { name: 'study-suite.js', content: _rEntries.map((e) => e.content).join('\n') } : null;
   if (!entry) {
     errors.push('[READ-LOOK-UP-FINISH] js/study-suite.js not found; cannot verify Read & Look Up finish wiring.');
     return { errors, wired: false };

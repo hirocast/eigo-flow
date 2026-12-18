@@ -44,7 +44,7 @@ const conjIdx = P.KUMON_START_UNIT_MAP.g4_conj;
 assert.notEqual(res267.easyStart.startUnitIndex, conjIdx, '#267: must not recommend 100%-correct conjunction unit');
 
 // Static checks for #267 & #268 UI wiring
-const dcJs = fs.readFileSync('js/app-diag-clinic.js', 'utf8');
+const dcJs = fs.readFileSync('js/diag-runner.js', 'utf8') + '\n' + fs.readFileSync('js/app-diag-clinic.js', 'utf8');
 const coreJs = fs.readFileSync('js/app-kumon-core.js', 'utf8');
 const homeJs = fs.readFileSync('js/app-focus-home.js', 'utf8') + '\n' + fs.readFileSync('js/app-focus-home-cards.js', 'utf8');
 
