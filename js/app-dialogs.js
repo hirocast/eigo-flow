@@ -400,9 +400,11 @@
       list.forEach(p => {
         const isCur = p.id === app.STORE.activeProfileId;
         const alb = Object.values(p.missions).filter(x => x.cleared).length;
-        const kfArtDone = (p && p.kotobaFlow && p.kotobaFlow.completed && typeof p.kotobaFlow.completed === 'object')
-          ? Object.keys(p.kotobaFlow.completed).filter(k => !!p.kotobaFlow.completed[k]).length
-          : (Array.isArray(p && p.awards) ? p.awards.length : 0);
+        const kfArtDone = (p && p.kumon && p.kumon.kfArts && typeof p.kumon.kfArts === 'object')
+          ? Object.keys(p.kumon.kfArts).filter(k => !!p.kumon.kfArts[k]).length
+          : ((p && p.kotobaFlow && p.kotobaFlow.completed && typeof p.kotobaFlow.completed === 'object')
+              ? Object.keys(p.kotobaFlow.completed).filter(k => !!p.kotobaFlow.completed[k]).length
+              : (Array.isArray(p && p.awards) ? p.awards.length : 0));
         const dm = Object.values(p.dojo).filter(x => x.level >= 3).length;
         const nameInp = el('input', { type: 'text', value: p.name, maxlength: '20', style: 'width:110px;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);font-size:0.8rem;font-weight:700;' });
         const actCell = el('td', null,
@@ -438,9 +440,9 @@
             el('div', { style: 'font-size:0.65rem;color:#64748b;' }, '※本番出題済み率／本番クリア累計（重複除く）・ホームの復習予測込み進捗とは別指標')
           ),
           el('td', null,
-            el('div', { style: 'font-weight:800;white-space:nowrap;' }, 'ごほうび図鑑 ' + `${kfArtDone}枚` + ' / 144種'),
+            el('div', { style: 'font-weight:800;white-space:nowrap;' }, 'ごほうび図鑑 ' + `${kfArtDone} / 144種`),
             el('div', { style: 'font-size:0.68rem;color:#64748b;white-space:nowrap;' }, `街の図鑑 ${alb}/${ALL_MISSIONS.length}`),
-            el('button', { type: 'button', class: 'btn xs soft', style: 'margin-top:3px;font-size:0.68rem;white-space:nowrap;', onclick: () => { sfx.tap(); if (typeof closeDlg === 'function') closeDlg('dlgSettings'); if (app && typeof app.openKotobaFlow === 'function') app.openKotobaFlow(false); } }, '🎨 図鑑を開く')
+            el('button', { type: 'button', class: 'btn xs soft', style: 'margin-top:3px;font-size:0.68rem;white-space:nowrap;', onclick: () => { sfx.tap(); if (typeof closeDlg === 'function') closeDlg('dlgSettings'); if (window.EigoFlowEntryHubs && typeof window.EigoFlowEntryHubs.openHub === 'function') { window.EigoFlowEntryHubs.openHub('vocab', 'gallery'); } else if (app && typeof app.openKotobaFlow === 'function') { app.openKotobaFlow(false); } } }, '🎨 図鑑を開く')
           ),
           el('td', null, `${dm}文`),
           el('td', null, `🔥${p.stats.streakDays || 0}日 / ${p.stats.bestWpm || 0}`),

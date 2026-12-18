@@ -702,14 +702,17 @@
       galBtn.style.cssText = 'align-self:flex-start;font-weight:800;';
       var galCnt = 0;
       try {
-        var rArt = global.EIGO_FLOW_PIXEL_ART;
         var st = typeof global.kmState === 'function' ? global.kmState() : (global.DATA && global.DATA.kumon);
-        var doneMap = st && st.kfArtDone;
+        var doneMap = (st && st.kfArts && typeof st.kfArts === 'object') ? st.kfArts : (st && st.kfArtDone);
         if (Array.isArray(doneMap)) galCnt = doneMap.length;
-        else if (doneMap && typeof doneMap === 'object') galCnt = Object.keys(doneMap).filter(function (k) { return doneMap[k]; }).length;
+        else if (doneMap && typeof doneMap === 'object') galCnt = Object.keys(doneMap).filter(function (k) { return !!doneMap[k]; }).length;
       } catch (_) {}
       galBtn.textContent = '🎨 ごほうび図鑑を開く（' + galCnt + '/144種）';
       galBtn.onclick = function () {
+        if (global.EigoFlowEntryHubs && typeof global.EigoFlowEntryHubs.openHub === 'function') {
+          global.EigoFlowEntryHubs.openHub('vocab', 'gallery');
+          return;
+        }
         var openFn = doc.getElementById && doc.getElementById('btnOpenKotobaFlow');
         if (openFn && typeof openFn.click === 'function') openFn.click();
       };
