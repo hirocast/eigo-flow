@@ -304,11 +304,85 @@
       if (tab === 'pp') renderTmPpItem();
     }
 
+    function renderTmGrammarUnitList() {
+      const view = $('viewTenseMaster');
+      if (!view || typeof document === 'undefined') return null;
+      const shell = (view.querySelector && view.querySelector('.tm-shell')) || view;
+      const g = String(getTmTargetGrade() || '5');
+      const allUnits = (typeof window !== 'undefined' && Array.isArray(window.EIGO_FLOW_STUDY_UNITS))
+        ? window.EIGO_FLOW_STUDY_UNITS
+        : ((typeof globalThis !== 'undefined' && Array.isArray(globalThis.EIGO_FLOW_STUDY_UNITS)) ? globalThis.EIGO_FLOW_STUDY_UNITS : []);
+      const units = allUnits.filter(u => u && String(u.grade) === g);
+      if (!units.length) return null;
+
+      let det = document.getElementById('p131GrammarUnitList');
+      if (!det) {
+        det = document.createElement('details');
+        det.id = 'p131GrammarUnitList';
+        det.className = 'p131-grammar-unit-list card';
+        det.style.cssText = 'margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1.5px solid #cbd5e1;';
+        const tabs = shell.querySelector && shell.querySelector('.tm-tabs');
+        if (tabs && tabs.parentNode === shell) shell.insertBefore(det, tabs);
+        else shell.appendChild(det);
+      }
+      det.innerHTML = '';
+      const ks = (typeof kmState === 'function') ? (kmState() || {}) : {};
+      const passedMap = (ks.passed && typeof ks.passed === 'object') ? ks.passed : {};
+      let doneUnits = 0;
+      let nextUnitId = '';
+      const meta = units.map(u => {
+        let stDone = 0;
+        for (let st = 1; st <= 4; st++) { if (passedMap[u.id + '_' + st]) stDone++; }
+        const isDone = stDone >= 4;
+        if (isDone) doneUnits++;
+        else if (!nextUnitId) nextUnitId = u.id;
+        return { u, stDone, isDone };
+      });
+
+      const sum = document.createElement('summary');
+      sum.style.cssText = 'cursor:pointer;font-size:0.86rem;font-weight:900;color:#0f172a;list-style:none;';
+      sum.textContent = `📖 英検${g}級 文法単元一覧（${doneUnits}/${units.length}単元クリア・各単元へ入る）`;
+      det.appendChild(sum);
+
+      const listWrap = document.createElement('div');
+      listWrap.style.cssText = 'margin-top:8px;display:flex;flex-direction:column;gap:6px;';
+      meta.forEach(({ u, stDone, isDone }) => {
+        const isNext = u.id === nextUnitId;
+        const badge = isDone ? '✅ 定着' : (stDone > 0 ? `📝 出題済 ${stDone}/4` : '未挑戦');
+        const row = document.createElement('div');
+        row.className = 'p131-grammar-unit-row';
+        row.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:10px;background:${isNext ? '#eff6ff' : '#ffffff'};border:1px solid ${isNext ? '#93c5fd' : '#e2e8f0'};`;
+        const lbl = document.createElement('div');
+        lbl.style.cssText = 'min-width:0;flex:1;font-size:0.8rem;font-weight:800;color:#1e293b;line-height:1.4;';
+        lbl.textContent = `${isNext ? '★ 次はこれ｜' : ''}${u.title}（${badge}）`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn xs soft p131-open-unit-btn';
+        if (btn.dataset) btn.dataset.unitId = u.id;
+        btn.style.cssText = 'min-height:40px;padding:4px 10px;font-size:0.74rem;font-weight:800;flex-shrink:0;';
+        btn.textContent = '▶ この単元へ';
+        btn.onclick = () => {
+          sfx.tap();
+          if (typeof window !== 'undefined' && typeof window.openGrammarUnit === 'function') {
+            window.openGrammarUnit(u.id, 1);
+          } else if (app && typeof app.startKumonStage === 'function') {
+            app.startKumonStage(u, 1);
+          }
+        };
+        row.appendChild(lbl);
+        row.appendChild(btn);
+        listWrap.appendChild(row);
+      });
+      det.appendChild(listWrap);
+      return det;
+    }
+
     function openTenseMaster(initialTab) {
       sfx.tap();
       tmCurTense = getDefaultTenseForGrade(getTmTargetGrade());
       showView('viewTenseMaster');
       updateTmProgBadge();
+      renderTmGrammarUnitList();
       switchTmTab(initialTab || 'timeline');
     }
 
