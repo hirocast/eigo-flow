@@ -30,6 +30,7 @@ const sandbox = { document: { readyState: 'complete', body, documentElement: { d
     getElementById: () => null, querySelectorAll: () => [], createElement: makeEl, addEventListener() {} },
   localStorage: { getItem: () => null, setItem() {} }, console, Date, Math, setTimeout, clearTimeout };
 sandbox.window = sandbox; sandbox.globalThis = sandbox;
+vm.runInNewContext(fs.readFileSync('js/data/core-ui-data.js', 'utf8'), sandbox, { filename: 'js/data/core-ui-data.js' });
 vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon-promotion.js' });
 const ux = sandbox.EigoFlowHomeUx;
 assert.ok(ux && typeof ux.computePerfectMasteryPrintPlan === 'function');

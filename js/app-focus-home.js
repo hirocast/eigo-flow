@@ -121,12 +121,15 @@
         const nVocabG = p611EffPartSize(tg, 'vocab', 10);
         const nOrderG = p611EffPartSize(tg, 'order', 10);
         const nListenG = p611EffPartSize(tg, 'listening', 10);
+        const _mgT = (window.EigoFlowCoreUiData && window.EigoFlowCoreUiData.FOCUS_META_G_TPL) || {};
+        const _fmt = (s, n) => String(s || '').replace(/\{tg\}/g, tg).replace(/\{n\}/g, n);
+        const _mkG = (k, n, run) => ({ title: _fmt(_mgT[k] && _mgT[k].title, n), desc: _fmt(_mgT[k] && _mgT[k].desc, n), cta: _fmt(_mgT[k] && _mgT[k].cta, n), run });
         const metaG = {
-          vocab: { title: `${tg}級 短文・会話4択（次の${nVocabG}問）`, desc: `未クリア優先で${nVocabG}問ずつ完全制覇しよう！`, cta: `短文・会話4択（${nVocabG}問）をはじめる`, run: () => actions.gPartBatch(tg, 'vocab', 10) },
-          order: { title: `${tg}級 語順整序（次の${nOrderG}問）`, desc: `語順の基本を未クリア優先で${nOrderG}問ずつ完全マスター！`, cta: `語順整序（${nOrderG}問）をはじめる`, run: () => actions.gPartBatch(tg, 'order', 10) },
-          reading: { title: `${tg}級 長文読解（次の2題セット）`, desc: '掲示・メール・物語を未クリア優先でサクッと読解！', cta: '長文読解（2題）をはじめる', run: () => actions.gPartBatch(tg, 'reading', 6) },
-          listening: { title: silent ? `${tg}級 リスニング（声なしスクリプト・次の${nListenG}問）` : `${tg}級 リスニング（次の${nListenG}問）`, desc: silent ? `声なしモード中なので英文スクリプト付きで未クリア${nListenG}問を攻略！` : `本番形式で耳を鍛えながら未クリア${nListenG}問を完全制覇！`, cta: silent ? `スクリプト${nListenG}問を進める` : `リスニング（${nListenG}問）をはじめる`, run: () => actions.gPartBatch(tg, 'listening', 10) },
-          gvocab: { title: `${tg}級 重要単語（次の未クリア単元）`, desc: `英検${tg}級の重要語彙を1単元ずつ確実に定着させよう！`, cta: `次の${tg}級単語ステージへ`, run: () => actions.gVocabAuto(tg) }
+          vocab: _mkG('vocab', nVocabG, () => actions.gPartBatch(tg, 'vocab', 10)),
+          order: _mkG('order', nOrderG, () => actions.gPartBatch(tg, 'order', 10)),
+          reading: _mkG('reading', 0, () => actions.gPartBatch(tg, 'reading', 6)),
+          listening: { title: _fmt(_mgT.listening && _mgT.listening[silent ? 'titleSilent' : 'titleOn'], nListenG), desc: _fmt(_mgT.listening && _mgT.listening[silent ? 'descSilent' : 'descOn'], nListenG), cta: _fmt(_mgT.listening && _mgT.listening[silent ? 'ctaSilent' : 'ctaOn'], nListenG), run: () => actions.gPartBatch(tg, 'listening', 10) },
+          gvocab: _mkG('gvocab', 0, () => actions.gVocabAuto(tg))
         };
         let pG = null;
         if (topPlugin && (Number(topPlugin.priority) || 0) >= 90) {
@@ -190,16 +193,19 @@
       const nVocab3 = p611EffPartSize('3', 'vocab', 10);
       const nOrder3 = p611EffPartSize('3', 'order', 10);
       const nListen3 = p611EffPartSize('3', 'listening', 10);
+      const _dmT = (window.EigoFlowCoreUiData && window.EigoFlowCoreUiData.FOCUS_DOMAIN_META_TPL) || {};
+      const _fmtD = (s, n) => String(s || '').replace(/\{n\}/g, n);
+      const _mkD = (k, n, run) => ({ title: _fmtD(_dmT[k] && _dmT[k].title, n), desc: _fmtD(_dmT[k] && _dmT[k].desc, n), cta: _fmtD(_dmT[k] && _dmT[k].cta, n), run });
       const domainMeta = {
-        vocab: { title: `3級 短文・会話4択（次の${nVocab3}問）`, desc: `受動態・現在完了・関係代名詞を未クリア優先で${nVocab3}問ずつ完全制覇！`, cta: `短文・会話4択（${nVocab3}問）をはじめる`, run: actions.vocabBatch || actions.vocab },
-        order: { title: `3級 語順整序（次の${nOrder3}問）`, desc: `4級→3級の語順ギャップを未クリア優先で${nOrder3}問ずつゼロにしよう！`, cta: `語順整序（${nOrder3}問）をはじめる`, run: actions.orderBatch || actions.order },
-        reading: { title: '3級 長文読解（次の2題セット）', desc: '掲示・Eメール・説明文を未クリア優先でサクッと読解マスター！', cta: '長文読解（2題）をはじめる', run: actions.readingBatch || actions.reading },
-        listening: { title: silent ? `3級 リスニング（声なしスクリプト・次の${nListen3}問）` : `3級 リスニング（次の${nListen3}問）`, desc: silent ? `声なしモード中なので英文スクリプト付きで未クリア${nListen3}問を攻略！` : `本番と同じ回数制限＋10秒先読みで未クリア${nListen3}問を仕上げよう！`, cta: silent ? `スクリプト${nListen3}問を進める` : `リスニング（${nListen3}問）をはじめる`, run: actions.listeningBatch || actions.listening },
-        careless: { title: '3級 まちがい直し（次の10問）', desc: '不規則変化・三単現・頻出熟語のうっかりミスを未クリア優先で確認しよう！', cta: 'まちがい直し（10問）をはじめる', run: actions.careless },
-        writing: { title: '3級 英作文・Eメール（未クリアの1題）', desc: '全30題を1題ずつ100点制覇！未クリアの題を自動で開きます。', cta: '次の英作文・Eメールに挑戦', run: actions.writingAuto || actions.writing },
-        spell: { title: '3級 スペル0ミス道場（次の10語）', desc: '英作文で減点されない重要50語を未クリア優先で10語ずつ完全習得！', cta: 'スペル道場（10語）をはじめる', run: actions.spell },
-        interview: { title: '3級 二次面接（未クリアの1枚）', desc: '全10枚（50問）を1枚ずつ合格レベルへ！未クリアカードを自動で開きます。', cta: '次の二次面接カードに挑戦', run: actions.interviewAuto || actions.interview },
-        g3vocab: { title: '3級 重要単語814語（次の未クリア単元）', desc: '英検3級の頻出語彙を1単元ずつ確実に定着させよう！', cta: '次の3級単語ステージへ', run: actions.g3VocabAuto || actions.vocabTile }
+        vocab: _mkD('vocab', nVocab3, actions.vocabBatch || actions.vocab),
+        order: _mkD('order', nOrder3, actions.orderBatch || actions.order),
+        reading: _mkD('reading', 0, actions.readingBatch || actions.reading),
+        listening: { title: _fmtD(_dmT.listening && _dmT.listening[silent ? 'titleSilent' : 'titleOn'], nListen3), desc: _fmtD(_dmT.listening && _dmT.listening[silent ? 'descSilent' : 'descOn'], nListen3), cta: _fmtD(_dmT.listening && _dmT.listening[silent ? 'ctaSilent' : 'ctaOn'], nListen3), run: actions.listeningBatch || actions.listening },
+        careless: _mkD('careless', 0, actions.careless),
+        writing: _mkD('writing', 0, actions.writingAuto || actions.writing),
+        spell: _mkD('spell', 0, actions.spell),
+        interview: _mkD('interview', 0, actions.interviewAuto || actions.interview),
+        g3vocab: _mkD('g3vocab', 0, actions.g3VocabAuto || actions.vocabTile)
       };
 
       let primary = null;

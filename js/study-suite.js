@@ -236,32 +236,7 @@
   }
 
   // Phase 298 (#387): Synonymous Japanese distractor exclusion
-  var SYNONYM_JA_CLUSTERS = [
-    ['すぐに', 'すぐ', '素早く', 'すばやく', '速く', '早く', '急速に', '直ちに', 'ただちに'],
-    ['打つ', '叩く', 'たたく', '殴る', 'なぐる'],
-    ['急ぐ', '慌てる', '急いで', '素早く'],
-    ['許す', '赦す', '認める'],
-    ['見る', '眺める', '見つめる', '見守る'],
-    ['歩く', '歩む', '散歩する'],
-    ['走る', '駆ける', '疾走する'],
-    ['作る', '創る', '造る', '製作する'],
-    ['買う', '購入する'],
-    ['売る', '販売する'],
-    ['聞く', '尋ねる', '聴く'],
-    ['話す', '語る', '喋る', 'しゃべる', 'おしゃべりする'],
-    ['助ける', '救う', '手伝う'],
-    ['大きい', '大きな', '巨大な'],
-    ['小さい', '小さな', 'わずかな'],
-    ['美しい', 'きれいな', '綺麗'],
-    ['嬉しい', 'うれしい', '楽しい', '幸せな'],
-    ['悲しい', 'かなしい', '寂しい'],
-    ['難しい', 'むずかしい', '困難な'],
-    ['簡単な', 'やさしい', '易しい'],
-    ['重要な', '大切な', '大事な'],
-    ['有名な', '名高い'],
-    ['始める', '開始する', 'スタートする'],
-    ['終わる', '終える', '終了する', '完了する']
-  ];
+  var SYNONYM_JA_CLUSTERS = (global.EigoFlowCoreUiData && global.EigoFlowCoreUiData.SYNONYM_JA_CLUSTERS) || [];
 
   function normalizeVocabJaTokens(ja) {
     var s = String(ja || '').trim()
@@ -349,7 +324,7 @@
   // explanation, wrong answers flashed for 950ms, and the result never
   // listed the missed words. Pure helpers so CI can verify the timings,
   // the intro wording and the missed-word summary without a browser.
-  var MIKAN_INTRO_TEXT = '英単語を見て、3秒以内に正しい意味を4択からタップ。全10語で、間違えた語だけ最後にもう一度出ます。声なしでもOKです。';
+  var MIKAN_INTRO_TEXT = (global.EigoFlowCoreUiData && global.EigoFlowCoreUiData.MIKAN_INTRO_TEXT) || '';
   function mikanFeedbackDelayMs(passed) {
     // Correct: long enough to register the fact. Wrong/timeout: long
     // enough to actually read en = ja before auto-advancing.

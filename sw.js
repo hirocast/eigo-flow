@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eigo-flow-v417';
+const CACHE_NAME = 'eigo-flow-v418';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   './js/keyboard.js',
   './js/placement-diag.js',
   './js/data/core-banks.js',
+  './js/data/core-ui-data.js',
   './js/data/pixel-art.js',
   './js/data/vocab-banks.js',
   './js/data/eiken-extra.js',
