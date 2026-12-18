@@ -373,7 +373,7 @@
     const src = String(text || '');
     const words = src.match(/[A-Za-z0-9]+(?:'[A-Za-z]+)?/g) || [];
     const wordCount = words.length;
-    const hasClaim = /\b(?:i\s+think|i\s+do\s+not\s+think|i\s+don't\s+think|i\s+agree|i\s+disagree|i\s+like|i\s+prefer|i\s+want\s+to|in\s+my\s+opinion|yes,\s*i|no,\s*i)\b/i.test(src) && !/\bbecause\s*(?:\.{2,}|…)/i.test(src);
+    const hasClaim = /\b(?:i\s+think|i\s+do\s+not\s+think|i\s+don't\s+think|i\s+agree|i\s+disagree|in\s+my\s+opinion|yes,\s*i|no,\s*i)\b/i.test(src) && !/\bbecause\s*(?:\.{2,}|…)/i.test(src);
     const hasFirstReason = /\b(?:first(?:ly)?|one\s+reason|for\s+one\s+thing)\b[\s,:-]+(?!second(?:ly)?\b|also\b|another\b|\.{2,}|…)[A-Za-z]+/i.test(src);
     const hasSecondReason = /\b(?:second(?:ly)?|also|another\s+reason|in\s+addition)\b[\s,:-]+(?!first(?:ly)?\b|\.{2,}|…)[A-Za-z]+/i.test(src);
     const duplicateMatches = src.match(/\b([A-Za-z]+)\s+\1\b/gi) || [];
@@ -422,7 +422,7 @@
     const wordTag = wc === 0
       ? '0語'
       : (wc < minW ? wc + '語（あと' + (minW - wc) + '語）' : (wc <= maxW ? wc + '語 ✅' : wc + '語（長め注意）'));
-    const claimTag = stats.hasClaim ? '主張✅' : '主張…';
+    const claimTag = stats.hasClaim ? '主張✅' : '主張⬜';
     const r1Tag = stats.hasFirstReason ? 'First✅' : 'First…';
     const r2Tag = stats.hasSecondReason ? 'Second✅' : 'Second…';
     return {
@@ -1236,6 +1236,13 @@
           }
 
           const hasRubricWcWarn111 = !!(typeof document !== 'undefined' && document.querySelector && document.querySelector('#p41RubricOut .p309-writing-warn-head'));
+          const hasSpellIssue121 = Array.isArray(result.issues) && result.issues.some((iss) => String(iss.category || '').includes('スペル'));
+          if (hasSpellIssue121 && typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+            const weakRem121 = document.getElementById('p161WeakReminder');
+            if (weakRem121 && String(weakRem121.textContent || '').includes('スペル')) {
+              weakRem121.hidden = true;
+            }
+          }
           result.issues.forEach((iss) => {
             if (hasRubricWcWarn111 && String(iss.category || '').includes('語数')) return;
             const card = document.createElement('div');
