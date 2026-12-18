@@ -5,12 +5,12 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const eikenCoreSrc = fs.readFileSync(path.join(root, 'js/app-eiken-core.js'), 'utf8');
-const dialogsSrc = fs.readFileSync(path.join(root, 'js/app-dialogs.js'), 'utf8');
+const eikenCoreSrc = fs.readFileSync(path.join(root, 'js/eiken/app-eiken-core.js'), 'utf8');
+const dialogsSrc = fs.readFileSync(path.join(root, 'js/home/app-dialogs.js'), 'utf8');
 const stylesCss = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
-const unifySrc = fs.readFileSync(path.join(root, 'js/numeric-display-unify.js'), 'utf8');
-const growthSrc = (fs.readFileSync(path.join(root, 'js/app-fluency-growth.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/fluency-weak-box.js'), 'utf8'));
-const shunkanSrc = fs.readFileSync(path.join(root, 'js/app-shunkan.js'), 'utf8');
+const unifySrc = fs.readFileSync(path.join(root, 'js/home/numeric-display-unify.js'), 'utf8');
+const growthSrc = (fs.readFileSync(path.join(root, 'js/fluency/app-fluency-growth.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/fluency/fluency-weak-box.js'), 'utf8'));
+const shunkanSrc = fs.readFileSync(path.join(root, 'js/fluency/app-shunkan.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 // 1. #773: Parenthesized units wrapped whole (no orphan opening paren) + history weak/mode cells nowrap

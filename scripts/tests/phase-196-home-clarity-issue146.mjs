@@ -13,9 +13,9 @@ assert.ok(html.includes('class="btn sm soft" id="btnP9StartDiag"'), '#btnP9Start
 assert.ok(!html.includes('class="btn sm primary" id="btnP9StartDiag"'), '#btnP9StartDiag must not use primary class');
 
 // 2. Issue #146: Hero CTA deduplicates trailing をはじめる and avoids 続き when unstarted
-const fh = read('js/app-focus-home.js');
+const fh = read('js/home/app-focus-home.js');
 assert.ok(fh.includes("todayDoneShown === 0 ? '▶ 今日のプリントをはじめる：' : '▶ 今日の続きをはじめる：'"), 'Unstarted hero CTA must say 今日のプリントをはじめる');
-assert.ok(fh.includes('p196FormatCtaLabel'), 'js/app-focus-home.js must define p196FormatCtaLabel');
+assert.ok(fh.includes('p196FormatCtaLabel'), 'js/home/app-focus-home.js must define p196FormatCtaLabel');
 
 // Functional check of CTA deduplication logic
 const formatCta = (prefix, rawCta) => {
@@ -42,7 +42,7 @@ assert.ok(fh.includes('p196-other-grades-details'), 'Non-target grades must be p
 assert.ok(fh.includes("otherGrades = ['5', '4', '3'].filter(g => g !== tg)"), 'Only non-target grades should be folded');
 
 // 4. Issue #146: Duplicate 全体の進捗 / 今日 X/Y枚 suppressed on k19BadgeNode
-assert.ok(fh.includes("txt.includes('全体の進捗')"), 'Duplicate 全体の進捗 suppression must exist in js/app-focus-home.js');
+assert.ok(fh.includes("txt.includes('全体の進捗')"), 'Duplicate 全体の進捗 suppression must exist in js/home/app-focus-home.js');
 
 // 5. PDCA/CI guard: sw.js & js/app.js version parity (>= v162) and JS size limits
 const swVer = read('sw.js').match(/CACHE_NAME\s*=\s*'eigo-flow-v(\d+)'/)?.[1];

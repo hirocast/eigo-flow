@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const homeSrc = fs.readFileSync('js/app-focus-home.js', 'utf8');
-const suiteSrc = fs.readFileSync('js/study-suite.js', 'utf8');
-const drillSrc = fs.readFileSync('js/app-pinnacle-drill.js', 'utf8');
-const kDrillSrc = fs.readFileSync('js/kumon-drill-suite.js', 'utf8');
+const homeSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
+const suiteSrc = fs.readFileSync('js/fluency/study-suite.js', 'utf8');
+const drillSrc = fs.readFileSync('js/fluency/app-pinnacle-drill.js', 'utf8');
+const kDrillSrc = fs.readFileSync('js/kumon/kumon-drill-suite.js', 'utf8');
 const cssSrc = fs.readFileSync('css/ux-polish.css', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');

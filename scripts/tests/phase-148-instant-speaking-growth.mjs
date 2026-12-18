@@ -151,7 +151,7 @@ function createEnv() {
   };
   sb.window = sb;
   sb.globalThis = sb;
-  vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon-promotion.js' });
+  vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon/kumon-promotion.js' });
   return { sb, doc, body, store, spoken };
 }
 

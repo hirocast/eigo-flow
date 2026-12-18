@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const runSrc = readFileSync('js/app-eiken-run.js', 'utf8');
-const rehSrc = readFileSync('js/app-exam-rehearsal.js', 'utf8');
+const runSrc = readFileSync('js/eiken/app-eiken-run.js', 'utf8');
+const rehSrc = readFileSync('js/eiken/app-exam-rehearsal.js', 'utf8');
 
 // #165: 2-step pre-answer warnings for listening script & reading evidence highlight + Question-first preread hint
 assert.ok(runSrc.includes('文字で確認してから、もう一度音声を聞いてみよう'), 'Listening script must guide non-punitively before answering (#285)');

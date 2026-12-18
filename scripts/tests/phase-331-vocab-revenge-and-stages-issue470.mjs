@@ -6,18 +6,18 @@ import vm from 'node:vm';
 const root = process.cwd();
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
-const vrSrc = read('js/vocab-revenge-stages.js');
-const kfSrc = read('js/app-kotoba-flow.js');
-const svSrc = read('js/study-vocab.js');
-const fhSrc = read('js/focus-home-plan.js') + '\n' + read('js/app-focus-home.js');
-const mlSrc = read('js/mastery-ledger.js');
-const srSrc = read('js/app-story-roadmap.js');
+const vrSrc = read('js/vocab/vocab-revenge-stages.js');
+const kfSrc = read('js/vocab/app-kotoba-flow.js');
+const svSrc = read('js/vocab/study-vocab.js');
+const fhSrc = read('js/home/focus-home-plan.js') + '\n' + read('js/home/app-focus-home.js');
+const mlSrc = read('js/kumon/mastery-ledger.js');
+const srSrc = read('js/kumon/app-story-roadmap.js');
 const idxHtml = read('index.html');
 const swSrc = read('sw.js');
 
 // 1. Registration & safety guards (PDCA/CI guard included)
-assert.ok(idxHtml.includes('./js/vocab-revenge-stages.js'), 'index.html must load vocab-revenge-stages.js');
-assert.ok(swSrc.includes("'./js/vocab-revenge-stages.js'"), 'sw.js ASSETS must precache vocab-revenge-stages.js');
+assert.ok(idxHtml.includes('./js/vocab/vocab-revenge-stages.js'), 'index.html must load vocab-revenge-stages.js');
+assert.ok(swSrc.includes("'./js/vocab/vocab-revenge-stages.js'"), 'sw.js ASSETS must precache vocab-revenge-stages.js');
 assert.ok(!vrSrc.includes('confirm(') && !vrSrc.includes('alert('), 'no confirm/alert in vocab-revenge-stages.js');
 assert.ok(!vrSrc.includes('toISOString().slice(0, 10)'), 'no UTC date slice in vocab-revenge-stages.js');
 assert.ok(Buffer.byteLength(vrSrc, 'utf8') < 100 * 1024, 'vocab-revenge-stages.js < 100 KiB');
@@ -27,8 +27,8 @@ assert.ok(Buffer.byteLength(fhSrc, 'utf8') < 81920, 'app-focus-home.js must rema
 const sb = { window: {}, Date };
 sb.globalThis = sb.window;
 vm.createContext(sb);
-vm.runInContext(vrSrc, sb, { filename: 'js/vocab-revenge-stages.js' });
-vm.runInContext(mlSrc, sb, { filename: 'js/mastery-ledger.js' });
+vm.runInContext(vrSrc, sb, { filename: 'js/vocab/vocab-revenge-stages.js' });
+vm.runInContext(mlSrc, sb, { filename: 'js/kumon/mastery-ledger.js' });
 
 const VR = sb.window.EigoFlowVocabRevenge;
 const ML = sb.window.EigoFlowMasteryLedger;

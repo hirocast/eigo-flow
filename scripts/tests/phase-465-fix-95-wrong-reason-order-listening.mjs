@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const fbSrc = fs.readFileSync(new URL('../../js/answer-feedback.js', import.meta.url), 'utf8');
-const dwSrc = fs.readFileSync(new URL('../../js/distractor-why.js', import.meta.url), 'utf8');
+const fbSrc = fs.readFileSync(new URL('../../js/core/answer-feedback.js', import.meta.url), 'utf8');
+const dwSrc = fs.readFileSync(new URL('../../js/core/distractor-why.js', import.meta.url), 'utf8');
 const sw = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8');
 

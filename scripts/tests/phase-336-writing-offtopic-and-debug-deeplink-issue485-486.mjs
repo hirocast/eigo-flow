@@ -6,13 +6,13 @@ import vm from 'node:vm';
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-const coachSrc = read('js/writing-coach.js');
-const outputSrc = read('js/app-eiken-output.js');
-const accentSrc = read('js/app-writing-accent.js');
-const pluginsSrc = read('js/auto-nav-plugins.js');
-const debugSrc = read('js/debug-tools.js');
-const eikenCoreSrc = read('js/app-eiken-core.js');
-const kumonCoreSrc = read('js/app-kumon-core.js');
+const coachSrc = read('js/eiken/writing-coach.js');
+const outputSrc = read('js/eiken/app-eiken-output.js');
+const accentSrc = read('js/eiken/app-writing-accent.js');
+const pluginsSrc = read('js/home/auto-nav-plugins.js');
+const debugSrc = read('js/core/debug-tools.js');
+const eikenCoreSrc = read('js/eiken/app-eiken-core.js');
+const kumonCoreSrc = read('js/kumon/app-kumon-core.js');
 
 // === #485: Off-topic 1-sentence + 1-button consolidation, single word-count guideline, no brand names in AI fold ===
 assert.ok(

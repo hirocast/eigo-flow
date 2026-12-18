@@ -4,16 +4,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const sprintSrc = fs.readFileSync('js/vocab-sprint.js', 'utf8');
-const homeSrc = fs.readFileSync('js/app-focus-home.js', 'utf8');
-const cardsSrc = fs.readFileSync('js/app-focus-home-cards.js', 'utf8');
+const sprintSrc = fs.readFileSync('js/vocab/vocab-sprint.js', 'utf8');
+const homeSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
+const cardsSrc = fs.readFileSync('js/home/app-focus-home-cards.js', 'utf8');
 const indexSrc = fs.readFileSync('index.html', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 
 // 1. Module registration & version parity >= v307
-assert.ok(indexSrc.includes('<script src="./js/vocab-sprint.js"></script>'), '#554: index.html must load js/vocab-sprint.js');
-assert.ok(swSrc.includes("'./js/vocab-sprint.js'"), '#554: sw.js ASSETS must include ./js/vocab-sprint.js');
+assert.ok(indexSrc.includes('<script src="./js/vocab/vocab-sprint.js"></script>'), '#554: index.html must load js/vocab/vocab-sprint.js');
+assert.ok(swSrc.includes("'./js/vocab/vocab-sprint.js'"), '#554: sw.js ASSETS must include ./js/vocab/vocab-sprint.js');
 const swVer = Number((swSrc.match(/eigo-flow-v(\d+)/) || [])[1] || 0);
 const appVer = Number((appSrc.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1] || 0);
 assert.ok(swVer >= 307 && swVer === appVer, `Version parity >= v307 required: sw=${swVer} app=${appVer}`);

@@ -19,7 +19,7 @@ import { runAuditGuard } from '../audit-guard.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const repoRoot = path.resolve(path.dirname(__filename), '..', '..');
-const instantSrc = fs.readFileSync(path.join(repoRoot, 'js', 'instant-speaking.js'), 'utf8');
+const instantSrc = fs.readFileSync(path.join(repoRoot, 'js', 'fluency/instant-speaking.js'), 'utf8');
 
 class MiniEl {
   constructor(tag, id = '', cls = '', text = '') {
@@ -117,7 +117,7 @@ function createEnv({ initialState = null, silent = false } = {}) {
   };
   sb.window = sb;
   sb.globalThis = sb;
-  vm.runInNewContext(instantSrc, sb, { filename: 'js/instant-speaking.js' });
+  vm.runInNewContext(instantSrc, sb, { filename: 'js/fluency/instant-speaking.js' });
   return { sb, body, spoken, observers };
 }
 

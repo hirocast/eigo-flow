@@ -4,12 +4,12 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const suitePath = path.join(root, 'js', 'kumon-drill-suite.js');
+const suitePath = path.join(root, 'js', 'kumon/kumon-drill-suite.js');
 const suiteSrc = fs.readFileSync(suitePath, 'utf8');
 
 // 1. File size & source invariants
 const sizeKB = Buffer.byteLength(suiteSrc, 'utf8') / 1024;
-assert.ok(sizeKB < 80, `js/kumon-drill-suite.js should stay under 80 KB (got ${sizeKB.toFixed(1)} KB)`);
+assert.ok(sizeKB < 80, `js/kumon/kumon-drill-suite.js should stay under 80 KB (got ${sizeKB.toFixed(1)} KB)`);
 assert.ok(!suiteSrc.includes('renderStep(); }, 650);'), 'Legacy 650ms premature auto-advance timeout must be removed');
 assert.ok(suiteSrc.includes('waitForSpeechThen(step.en, advanceToNextStep'), 'openPatternDrillModal must wait for speech before advancing');
 assert.ok(suiteSrc.includes("checkBtn.textContent = '▶ 次のステップへ';"), 'Manual skip CTA should be offered while waiting for speech');
@@ -35,7 +35,7 @@ const sandbox = {
 };
 sandbox.globalThis = sandbox;
 sandbox.window = sandbox;
-vm.runInNewContext(suiteSrc, sandbox, { filename: 'js/kumon-drill-suite.js' });
+vm.runInNewContext(suiteSrc, sandbox, { filename: 'js/kumon/kumon-drill-suite.js' });
 
 const api = sandbox.EigoFlowKumonSuite;
 assert.ok(api && typeof api.waitForSpeechThen === 'function', 'waitForSpeechThen must be exported on EigoFlowKumonSuite');

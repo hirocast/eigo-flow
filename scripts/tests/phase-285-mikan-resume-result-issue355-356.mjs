@@ -4,8 +4,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const suiteSrc = fs.readFileSync(path.join(root, 'js/study-suite.js'), 'utf8');
-const homeSrc = fs.readFileSync(path.join(root, 'js/app-focus-home.js'), 'utf8');
+const suiteSrc = fs.readFileSync(path.join(root, 'js/fluency/study-suite.js'), 'utf8');
+const homeSrc = fs.readFileSync(path.join(root, 'js/home/app-focus-home.js'), 'utf8');
 const swJs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
 

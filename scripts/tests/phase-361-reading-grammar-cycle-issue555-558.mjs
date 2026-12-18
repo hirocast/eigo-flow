@@ -4,18 +4,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const cycleSrc = fs.readFileSync('js/reading-grammar-cycle.js', 'utf8');
-const storySrc = fs.readFileSync('js/app-story-roadmap.js', 'utf8');
-const homeSrc = fs.readFileSync('js/app-focus-home.js', 'utf8');
-const kfSrc = fs.readFileSync('js/app-kotoba-flow.js', 'utf8');
-const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
+const cycleSrc = fs.readFileSync('js/vocab/reading-grammar-cycle.js', 'utf8');
+const storySrc = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
+const homeSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
+const kfSrc = fs.readFileSync('js/vocab/app-kotoba-flow.js', 'utf8');
+const studySrc = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
 const indexSrc = fs.readFileSync('index.html', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 
 // 1. Module registration & version parity >= v308
-assert.ok(indexSrc.includes('<script src="./js/reading-grammar-cycle.js"></script>'), '#555/#558: index.html must load js/reading-grammar-cycle.js');
-assert.ok(swSrc.includes("'./js/reading-grammar-cycle.js'"), '#555/#558: sw.js ASSETS must include ./js/reading-grammar-cycle.js');
+assert.ok(indexSrc.includes('<script src="./js/vocab/reading-grammar-cycle.js"></script>'), '#555/#558: index.html must load js/vocab/reading-grammar-cycle.js');
+assert.ok(swSrc.includes("'./js/vocab/reading-grammar-cycle.js'"), '#555/#558: sw.js ASSETS must include ./js/vocab/reading-grammar-cycle.js');
 const swVer = Number((swSrc.match(/eigo-flow-v(\d+)/) || [])[1] || 0);
 const appVer = Number((appSrc.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1] || 0);
 assert.ok(swVer >= 308 && swVer === appVer, `Version parity >= v308 required: sw=${swVer} app=${appVer}`);

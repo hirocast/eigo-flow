@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const focusSrc = fs.readFileSync('js/app-focus-home.js', 'utf8');
-const kumonCoreSrc = fs.readFileSync('js/app-kumon-core.js', 'utf8');
-const roadmapSrc = fs.readFileSync('js/app-story-roadmap.js', 'utf8');
-const coreModalsSrc = fs.readFileSync('js/app-core-modals.js', 'utf8');
-const eikenRunSrc = fs.readFileSync('js/app-eiken-run.js', 'utf8');
+const focusSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
+const kumonCoreSrc = fs.readFileSync('js/kumon/app-kumon-core.js', 'utf8');
+const roadmapSrc = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
+const coreModalsSrc = fs.readFileSync('js/home/app-core-modals.js', 'utf8');
+const eikenRunSrc = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 

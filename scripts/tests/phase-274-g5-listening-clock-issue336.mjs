@@ -3,9 +3,9 @@ import fs from 'node:fs';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const eikenRunJs = fs.readFileSync('js/app-eiken-run.js', 'utf8');
-const eikenCoreJs = (fs.readFileSync('js/app-eiken-core.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-svg-scenes.js', 'utf8'));
-const pinnacleJs = fs.readFileSync('js/app-pinnacle-drill.js', 'utf8');
+const eikenRunJs = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
+const eikenCoreJs = (fs.readFileSync('js/eiken/app-eiken-core.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-svg-scenes.js', 'utf8'));
+const pinnacleJs = fs.readFileSync('js/fluency/app-pinnacle-drill.js', 'utf8');
 
 // 1. Dynamic version parity (>= v220)
 const swMatch = swJs.match(/eigo-flow-v(\d+)/);
@@ -49,6 +49,6 @@ assert.ok(!pinnacleJs.includes("p30_time:   { bg: '#eef2ff', icon: '🕒'"), '#3
 assert.ok(pinnacleJs.includes("p30_time:   { bg: '#eef2ff', icon: '🗓️'"), '#336: p30_time should use neutral calendar icon');
 
 // 5. Stage 4 file-size cap check (< 81,920 B)
-assert.ok(fs.statSync('js/app-eiken-run.js').size < 81920, 'js/app-eiken-run.js must stay < 80KB');
+assert.ok(fs.statSync('js/eiken/app-eiken-run.js').size < 81920, 'js/eiken/app-eiken-run.js must stay < 80KB');
 
 console.log(`PASS: phase-274-g5-listening-clock-issue336 (#336, v220+, clock7=${ang7.toFixed(1)}deg, clock2=${ang2.toFixed(1)}deg)`);

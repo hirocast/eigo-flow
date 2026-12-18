@@ -9,13 +9,13 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 // 1. #12: Listening explanation renumbering (no 1 -> 3 -> 4 -> 5 gap) & deduplication
 {
-  const studySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
+  const studySrc = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
   assert.ok(/seq439/.test(studySrc) || /\.replace\(\/\(\^\|\\s\)3\\\.\//.test(studySrc), 'p650BuildListeningPointLine must renumber sequentially after removing 2. 和訳');
   assert.ok(/seq439/.test(studySrc) || /\.replace\(\/\(\^\|\\s\)4\\\.\//.test(studySrc), 'p650BuildListeningPointLine must renumber sequentially');
   assert.ok(/seq439/.test(studySrc) || /\.replace\(\/\(\^\|\\s\)5\\\.\//.test(studySrc), 'p650BuildListeningPointLine must renumber sequentially');
 
   // Behavioral check of dedupeListeningFeedback
-  const fbSrc = read('js/answer-feedback.js');
+  const fbSrc = read('js/core/answer-feedback.js');
   const sandbox = { window: {}, globalThis: {} };
   sandbox.window = sandbox;
   vm.runInNewContext(fbSrc, sandbox);
@@ -46,7 +46,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 // 2. #13: Wrong-answer sticky bar has clickable scroll-to-choices button & primary-sized Skip CTA
 {
-  const studySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
+  const studySrc = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
   assert.match(studySrc, /promptBanner\s*=\s*document\.createElement\('button'\)/, '#ekFixPromptBanner must be a real clickable button');
   assert.match(studySrc, /promptBanner\.onclick\s*=/, '#ekFixPromptBanner must have a click handler to scroll to choices/chips');
   assert.match(studySrc, /skipBtn\.className\s*=\s*'btn primary p654-skip-fix-btn'/, '#btnEkSkipFix must be promoted to primary button');
@@ -62,7 +62,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
   assert.match(cssSrc, /\.k13-step-pill,\s*\.k13-master-stamp\s*\{[^}]*word-break:\s*keep-all/, 'step pills must prevent mid-word wrapping');
   assert.match(cssSrc, /#viewHome\s+\.p85-hero-card\[data-goal-met="1"\]/, 'Home goal-met hero card must have contrast rules');
 
-  const unifySrc = read('js/numeric-display-unify.js');
+  const unifySrc = read('js/home/numeric-display-unify.js');
   const sandbox = { window: {}, globalThis: {} };
   sandbox.window = sandbox;
   vm.runInNewContext(unifySrc, sandbox);

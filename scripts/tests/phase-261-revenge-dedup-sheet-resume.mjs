@@ -3,13 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const coreJs = (fs.readFileSync(path.join(root, 'js/app-eiken-core.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/eiken-svg-scenes.js'), 'utf8'));
-const runJs = fs.readFileSync(path.join(root, 'js/app-eiken-run.js'), 'utf8');
-const stJs = (fs.readFileSync(path.join(root, 'js/app-eiken-study.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/eiken-answer-recorder.js'), 'utf8'));
-const kcJs = fs.readFileSync(path.join(root, 'js/app-kumon-core.js'), 'utf8');
-const fhJs = fs.readFileSync(path.join(root, 'js/app-focus-home.js'), 'utf8');
+const coreJs = (fs.readFileSync(path.join(root, 'js/eiken/app-eiken-core.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/eiken/eiken-svg-scenes.js'), 'utf8'));
+const runJs = fs.readFileSync(path.join(root, 'js/eiken/app-eiken-run.js'), 'utf8');
+const stJs = (fs.readFileSync(path.join(root, 'js/eiken/app-eiken-study.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/eiken/eiken-answer-recorder.js'), 'utf8'));
+const kcJs = fs.readFileSync(path.join(root, 'js/kumon/app-kumon-core.js'), 'utf8');
+const fhJs = fs.readFileSync(path.join(root, 'js/home/app-focus-home.js'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const runBytes = fs.statSync(path.join(root, 'js/app-eiken-run.js')).size;
+const runBytes = fs.statSync(path.join(root, 'js/eiken/app-eiken-run.js')).size;
 
 assert.ok(runBytes < 81920, `app-eiken-run.js must stay < 80KB (got ${runBytes})`);
 assert.ok(stJs.includes('ksRev.revengeFixedToday') && coreJs.includes('p261GetRevengeFixedTodayMap'), 'same-day instant-revenge fixed IDs must be tracked and excluded from same-day new sheets');

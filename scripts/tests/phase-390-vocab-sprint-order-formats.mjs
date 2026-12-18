@@ -6,17 +6,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const sprintSrc = fs.readFileSync('js/vocab-sprint.js', 'utf8');
-const hubsSrc = fs.readFileSync('js/entry-hubs.js', 'utf8');
-const kfSrc = fs.readFileSync('js/app-kotoba-flow.js', 'utf8');
-const writingSrc = fs.readFileSync('js/app-writing-accent.js', 'utf8');
+const sprintSrc = fs.readFileSync('js/vocab/vocab-sprint.js', 'utf8');
+const hubsSrc = fs.readFileSync('js/home/entry-hubs.js', 'utf8');
+const kfSrc = fs.readFileSync('js/vocab/app-kotoba-flow.js', 'utf8');
+const writingSrc = fs.readFileSync('js/eiken/app-writing-accent.js', 'utf8');
 const vocabBanksSrc = fs.readFileSync('js/data/vocab-banks.js', 'utf8');
 
-// 1. VM test for #595 & #631 in js/vocab-sprint.js
+// 1. VM test for #595 & #631 in js/vocab/vocab-sprint.js
 const sbSprint = { console, Date, Math, Array, Object, String, Number, Boolean };
 sbSprint.window = sbSprint;
 sbSprint.globalThis = sbSprint;
-vm.runInNewContext(sprintSrc, sbSprint, { filename: 'js/vocab-sprint.js' });
+vm.runInNewContext(sprintSrc, sbSprint, { filename: 'js/vocab/vocab-sprint.js' });
 const vs = sbSprint.EigoFlowVocabSprint;
 
 assert.ok(vs, 'EigoFlowVocabSprint must exist');
@@ -49,11 +49,11 @@ assert.deepEqual(
   '#631: unseen words must strictly follow canonical grade 5 -> 4 -> 3 learning order'
 );
 
-// 2. VM test for #639 & #647 in js/entry-hubs.js
+// 2. VM test for #639 & #647 in js/home/entry-hubs.js
 const sbHub = { console, Array, Object, String, Number, Boolean };
 sbHub.window = sbHub;
 sbHub.globalThis = sbHub;
-vm.runInNewContext(hubsSrc, sbHub, { filename: 'js/entry-hubs.js' });
+vm.runInNewContext(hubsSrc, sbHub, { filename: 'js/home/entry-hubs.js' });
 const hubs = sbHub.EigoFlowEntryHubs;
 
 assert.ok(Array.isArray(hubs.VOCAB_FORMAT_CATALOG) && hubs.VOCAB_FORMAT_CATALOG.length >= 5, '#639: VOCAB_FORMAT_CATALOG must list all vocab modes with roles');
@@ -81,8 +81,8 @@ const sbSpell = {
 sbSpell.window = sbSpell;
 sbSpell.globalThis = sbSpell;
 vm.runInNewContext(vocabBanksSrc, sbSpell, { filename: 'js/data/vocab-banks.js' });
-vm.runInNewContext(fs.readFileSync('js/writing-spell-dojo.js', 'utf8'), sbSpell, { filename: 'js/writing-spell-dojo.js' });
-vm.runInNewContext(writingSrc, sbSpell, { filename: 'js/app-writing-accent.js' });
+vm.runInNewContext(fs.readFileSync('js/eiken/writing-spell-dojo.js', 'utf8'), sbSpell, { filename: 'js/eiken/writing-spell-dojo.js' });
+vm.runInNewContext(writingSrc, sbSpell, { filename: 'js/eiken/app-writing-accent.js' });
 sbSpell.EigoFlowWritingAccent.create({
   $: () => null, el: () => ({}), kmState: () => ({}), saveData: () => {},
   wrapFn: () => {},

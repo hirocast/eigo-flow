@@ -9,11 +9,11 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 const sw = read('sw.js');
 const app = read('js/app.js');
-const eikenCore = read('js/app-eiken-core.js');
-const focusHome = read('js/focus-home-plan.js') + '\n' + read('js/app-focus-home.js');
-const dialogs = read('js/app-dialogs.js');
-const distractorWhy = read('js/distractor-why.js');
-const ansTr = read('js/answer-translation.js');
+const eikenCore = read('js/eiken/app-eiken-core.js');
+const focusHome = read('js/home/focus-home-plan.js') + '\n' + read('js/home/app-focus-home.js');
+const dialogs = read('js/home/app-dialogs.js');
+const distractorWhy = read('js/core/distractor-why.js');
+const ansTr = read('js/core/answer-translation.js');
 
 // 1. Version parity (>= v305)
 const swVer = sw.match(/eigo-flow-v(\d+)/)?.[1];

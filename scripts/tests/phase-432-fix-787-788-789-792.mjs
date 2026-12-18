@@ -6,11 +6,11 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const finishSrc = fs.readFileSync(path.join(root, 'js/app-eiken-finish.js'), 'utf8');
-const typingUiSrc = fs.readFileSync(path.join(root, 'js/app-typing-ui.js'), 'utf8');
-const unifySrc = fs.readFileSync(path.join(root, 'js/numeric-display-unify.js'), 'utf8');
-const studySrc = fs.readFileSync(path.join(root, 'js/app-eiken-study.js'), 'utf8');
-const runSrc = fs.readFileSync(path.join(root, 'js/app-eiken-run.js'), 'utf8');
+const finishSrc = fs.readFileSync(path.join(root, 'js/eiken/app-eiken-finish.js'), 'utf8');
+const typingUiSrc = fs.readFileSync(path.join(root, 'js/core/app-typing-ui.js'), 'utf8');
+const unifySrc = fs.readFileSync(path.join(root, 'js/home/numeric-display-unify.js'), 'utf8');
+const studySrc = fs.readFileSync(path.join(root, 'js/eiken/app-eiken-study.js'), 'utf8');
+const runSrc = fs.readFileSync(path.join(root, 'js/eiken/app-eiken-run.js'), 'utf8');
 
 function makeFakeEl(tag = 'div') {
   const node = {

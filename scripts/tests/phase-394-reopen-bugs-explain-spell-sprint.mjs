@@ -6,18 +6,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const dwSrc = fs.readFileSync('js/distractor-why.js', 'utf8');
+const dwSrc = fs.readFileSync('js/core/distractor-why.js', 'utf8');
 const exSrc = fs.readFileSync('js/data/eiken-extra.js', 'utf8');
-const cardsSrc = fs.readFileSync('js/app-focus-home-cards.js', 'utf8');
-const scoreSrc = fs.readFileSync('js/app-score-typing.js', 'utf8');
+const cardsSrc = fs.readFileSync('js/home/app-focus-home-cards.js', 'utf8');
+const scoreSrc = fs.readFileSync('js/fluency/app-score-typing.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
-const hubsSrc = fs.readFileSync('js/entry-hubs.js', 'utf8');
+const hubsSrc = fs.readFileSync('js/home/entry-hubs.js', 'utf8');
 
 // #687: VM behavior test for cleanupEmptyExplainMore (keeps reading detail visible, hides empty without removing from DOM)
 const sbDw = { console, Array, Object, String, Number, Boolean, RegExp, Date, setTimeout };
 sbDw.window = sbDw;
 sbDw.globalThis = sbDw;
-vm.runInNewContext(dwSrc, sbDw, { filename: 'js/distractor-why.js' });
+vm.runInNewContext(dwSrc, sbDw, { filename: 'js/core/distractor-why.js' });
 const dw = sbDw.EigoFlowDistractorWhy;
 assert.equal(typeof dw.cleanupEmptyExplainMore, 'function', '#687: cleanupEmptyExplainMore must be exported');
 
@@ -94,7 +94,7 @@ assert.ok(appSrc.includes('openVocabSprint: (g) =>'), '#689: openVocabSprint mus
 const sbHubs = { console, Array, Object, String, Number, Boolean, RegExp };
 sbHubs.window = sbHubs;
 sbHubs.globalThis = sbHubs;
-vm.runInNewContext(hubsSrc, sbHubs, { filename: 'js/entry-hubs.js' });
+vm.runInNewContext(hubsSrc, sbHubs, { filename: 'js/home/entry-hubs.js' });
 let sprintCalledWith = null;
 sbHubs.EigoFlowEntryHubs.registerActions({
   getTargetGrade: () => '3',

@@ -9,8 +9,8 @@ const appM = appSrc.match(/'v(\d+)'/);
 assert.ok(swM && appM, 'sw.js and js/app.js must define version tokens');
 assert.ok(Number(swM[1]) >= 184 && swM[1] === appM[1], `Version parity failed: sw=${swM[1]} app=${appM[1]}`);
 
-// 2. Load js/app-shunkan.js in isolated VM context
-const shunkanSrc = readFileSync('js/app-shunkan.js', 'utf8');
+// 2. Load js/fluency/app-shunkan.js in isolated VM context
+const shunkanSrc = readFileSync('js/fluency/app-shunkan.js', 'utf8');
 const store = new Map();
 const mockLs = {
   getItem: (k) => (store.has(k) ? store.get(k) : null),

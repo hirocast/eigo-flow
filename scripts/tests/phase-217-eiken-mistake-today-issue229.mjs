@@ -25,12 +25,12 @@ for (const f of jsFiles) {
   assert.ok(bytes < 100 * 1024, `js/${f} exceeds 100 KiB (${bytes} bytes)`);
 }
 
-// 2. Load js/app-eiken-study.js in VM and verify buildEikenMistakeLogEntry + countGradeEikenWeak + recordEikenAnswerBase
-const eikenStudySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
+// 2. Load js/eiken/app-eiken-study.js in VM and verify buildEikenMistakeLogEntry + countGradeEikenWeak + recordEikenAnswerBase
+const eikenStudySrc = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
 const sandbox = { window: {}, globalThis: {} };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
-vm.runInNewContext(eikenStudySrc, sandbox, { filename: 'js/app-eiken-study.js' });
+vm.runInNewContext(eikenStudySrc, sandbox, { filename: 'js/eiken/app-eiken-study.js' });
 
 const mod = sandbox.EigoFlowEikenStudy;
 assert.ok(mod && typeof mod.buildEikenMistakeLogEntry === 'function', 'buildEikenMistakeLogEntry must be exported');
@@ -135,14 +135,14 @@ assert.ok(explainAfterMiss.includes('p217-saved-notice'), 'Explain box must incl
 assert.ok(explainAfterMiss.includes('あと4問') && explainAfterMiss.includes('間違いの記録'), 'Saved notice must show updated grade weak count (あと4問) and 間違いの記録');
 
 // 4. Verify app-diag-clinic.js avoids double-counting dailyHistory, app-fluency-growth.js reads newest-first + shows ekWeakCnt, app-dialogs.js maps mode labels, index.html adds unit
-const diagSrc = read('js/app-diag-clinic.js');
+const diagSrc = read('js/kumon/app-diag-clinic.js');
 assert.ok(diagSrc.includes('const skippedActivity = !!(app.EK && (app.EK.reviewMode || app.EK._p97InRevenge))'), 'app-diag-clinic.js must skip duplicate dailyHistory bump when recordStudyActivity ran');
 
-const growthSrc = (read('js/app-fluency-growth.js') + '\n' + read('js/fluency-weak-box.js'));
+const growthSrc = (read('js/fluency/app-fluency-growth.js') + '\n' + read('js/fluency/fluency-weak-box.js'));
 assert.ok(growthSrc.includes('for (let i = 0; i < logs.length; i++)'), 'p6RenderCustomWeakBox must iterate newest-first');
 assert.ok(growthSrc.includes('苦手の残り全体は${ekWeakCnt}問') || growthSrc.includes('いま残る本番苦手 ${ekWeakCnt}問'), 'Growth Hub must explain active Eiken weak count alongside mistakeLogs count');
 
-const dialogsSrc = read('js/app-dialogs.js');
+const dialogsSrc = read('js/home/app-dialogs.js');
 assert.ok(dialogsSrc.includes("eiken_vocab: '短文・会話4択'"), 'app-dialogs.js must format eiken_vocab to learner-friendly Japanese');
 
 const htmlSrc = read('index.html');

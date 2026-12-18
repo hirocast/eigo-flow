@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const focusHomeJs = fs.readFileSync('js/app-focus-home.js', 'utf8');
+const focusHomeJs = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
 
 // 1. Dynamic version parity (>= v219)
 const swMatch = swJs.match(/eigo-flow-v(\d+)/);

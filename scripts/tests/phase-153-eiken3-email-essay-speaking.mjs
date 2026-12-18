@@ -15,12 +15,12 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const instantPath = path.join(repoRoot, 'js', 'instant-speaking.js');
+const instantPath = path.join(repoRoot, 'js', 'fluency/instant-speaking.js');
 const instantSrc = fs.readFileSync(instantPath, 'utf8');
 
 // 1. Size guard (< 100KB)
 const bytes = Buffer.byteLength(instantSrc, 'utf8');
-assert.ok(bytes < 100 * 1024, `js/instant-speaking.js must stay under 100KB (got ${(bytes / 1024).toFixed(1)}KB)`);
+assert.ok(bytes < 100 * 1024, `js/fluency/instant-speaking.js must stay under 100KB (got ${(bytes / 1024).toFixed(1)}KB)`);
 
 function loadModule(extraGlobals = {}) {
   const store = new Map();
@@ -35,7 +35,7 @@ function loadModule(extraGlobals = {}) {
   };
   sb.window = sb;
   sb.globalThis = sb;
-  vm.runInNewContext(instantSrc, sb, { filename: 'js/instant-speaking.js' });
+  vm.runInNewContext(instantSrc, sb, { filename: 'js/fluency/instant-speaking.js' });
   return sb.EigoFlowPhase148;
 }
 

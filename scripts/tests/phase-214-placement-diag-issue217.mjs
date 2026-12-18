@@ -7,10 +7,10 @@ const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const html = read('index.html');
-const typingUi = read('js/app-typing-ui.js');
-const focusHome = read('js/app-focus-home.js') + '\n' + read('js/app-focus-home-cards.js');
-const diagClinicSrc = read('js/diag-runner.js') + '\n' + read('js/app-diag-clinic.js');
-const placementSrc = read('js/placement-diag.js');
+const typingUi = read('js/core/app-typing-ui.js');
+const focusHome = read('js/home/app-focus-home.js') + '\n' + read('js/home/app-focus-home-cards.js');
+const diagClinicSrc = read('js/kumon/diag-runner.js') + '\n' + read('js/kumon/app-diag-clinic.js');
+const placementSrc = read('js/kumon/placement-diag.js');
 const coreBanksSrc = read('js/data/core-banks.js');
 const eikenExtraSrc = read('js/data/eiken-extra.js');
 const swSrc = read('sw.js');
@@ -18,7 +18,7 @@ const appSrc = read('js/app.js');
 
 // 1. Static wiring & version sync checks
 assert.ok(html.includes('id="viewPlacementDiag"') && html.includes('id="p214DiagRoot"'), 'Full-screen viewPlacementDiag must exist in index.html');
-assert.ok(typingUi.includes("'viewPlacementDiag'"), 'showView in js/app-typing-ui.js must include viewPlacementDiag');
+assert.ok(typingUi.includes("'viewPlacementDiag'"), 'showView in js/core/app-typing-ui.js must include viewPlacementDiag');
 assert.ok(!focusHome.includes("$('p9WelcomeBar').hidden = false"), 'Home menu diagnostic button must not rely on #p9WelcomeBar.hidden = false race');
 assert.ok(focusHome.includes('診断を読み込めませんでした。もう一度お試しください'), 'Home menu diagnostic button must include error fallback message');
 const swVer214 = (swSrc.match(/eigo-flow-v(\d+)/) || [])[1];

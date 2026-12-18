@@ -9,7 +9,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 // 1. #742: Home folds extra CTA buttons (#btnHomeVocabSprint, #btnHomeReadingCycle, .p116-alt-details) into #p735HomeMoreDetails and deduplicates 苦手の残り全体 N問
 {
-  const cardsSrc = read('js/app-focus-home-cards.js');
+  const cardsSrc = read('js/home/app-focus-home-cards.js');
   assert.ok(
     cardsSrc.includes('#btnHomeVocabSprint') &&
     cardsSrc.includes('#btnHomeReadingCycle') &&
@@ -24,10 +24,10 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 // 2. #743: Readonly mode prevents in-memory mutations, removes save-assumed copy, adds top-level result readonly notice, and injects modal readonly banners into open <dialog>
 {
-  const studySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
-  const finishSrc = read('js/app-eiken-finish.js');
+  const studySrc = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
+  const finishSrc = read('js/eiken/app-eiken-finish.js');
   const appSrc = read('js/app.js');
-  const vocabSrc = read('js/study-vocab.js');
+  const vocabSrc = read('js/vocab/study-vocab.js');
 
   assert.ok(studySrc.includes('const isRo743 = typeof window !== \'undefined\' && Boolean(window.__EIGO_FLOW_READONLY__);'), '#743: app-eiken-study.js must guard sm/wm mutations under readonly');
   assert.ok(studySrc.includes("skipBtn.textContent = isRo743Post ? 'スキップして次へ' : 'スキップして次へ（苦手に残す）';"), '#743: skip button omits 苦手に残す under readonly');
@@ -37,7 +37,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
   assert.ok(vocabSrc.includes("? '分からない（正解を見て次へ）' : '分からない（正解を見て次へ・苦手として記録）'"), '#743: falling vocab idkBtn omits 苦手として記録 under readonly');
 
   // Behavioral test for syncModalReadonlyBanners in debug-tools.js
-  const debugSrc = read('js/debug-tools.js');
+  const debugSrc = read('js/core/debug-tools.js');
   const created = [];
   const openDialog = {
     firstChild: null,
@@ -70,11 +70,11 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 {
   const vocabBanksSrc = read('js/data/vocab-banks.js');
   assert.ok(!vocabBanksSrc.includes('👨‍👩‍👧‍👦'), '#744: vocab-banks.js must not contain ZWJ family emoji 👨‍👩‍👧‍👦');
-  for (const rel of ['js/study-vocab.js', 'js/app-eiken-run.js', 'js/writing-coach.js', 'js/instant-speaking.js', 'js/app-kumon-run.js', 'js/kumon-drill-suite.js']) {
+  for (const rel of ['js/vocab/study-vocab.js', 'js/eiken/app-eiken-run.js', 'js/eiken/writing-coach.js', 'js/fluency/instant-speaking.js', 'js/kumon/app-kumon-run.js', 'js/kumon/kumon-drill-suite.js']) {
     assert.ok(!read(rel).includes('↺'), `#744: ${rel} must not contain tofu-prone ↺ glyph`);
   }
 
-  const unifySrc = read('js/numeric-display-unify.js');
+  const unifySrc = read('js/home/numeric-display-unify.js');
   const sb = { window: {}, globalThis: {} };
   sb.globalThis = sb.window;
   vm.runInNewContext(unifySrc, sb);

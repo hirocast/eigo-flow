@@ -24,8 +24,8 @@ for (const file of episodeFiles) {
   );
 }
 
-// 2. js/debug-tools.js readonly mode invariants & extended deep links
-const debugSrc = read('js/debug-tools.js');
+// 2. js/core/debug-tools.js readonly mode invariants & extended deep links
+const debugSrc = read('js/core/debug-tools.js');
 assert.ok(debugSrc.includes('eigo-readonly-mode'), 'debug-tools.js must keep eigo-readonly-mode class');
 assert.ok(debugSrc.includes('--p478-readonly-bar-h'), 'debug-tools.js must keep --p478-readonly-bar-h .topbar offset');
 assert.ok(debugSrc.includes('syncReadonlySaveCopy'), 'debug-tools.js must keep readonly auto-save copy replacement');
@@ -42,7 +42,7 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
-vm.runInNewContext(debugSrc, sandbox, { filename: 'js/debug-tools.js' });
+vm.runInNewContext(debugSrc, sandbox, { filename: 'js/core/debug-tools.js' });
 
 const dt = sandbox.EigoFlowDebugTools;
 assert.ok(dt && Array.isArray(dt.SUPPORTED_SCREENS), 'EigoFlowDebugTools.SUPPORTED_SCREENS must be exposed');
@@ -73,12 +73,12 @@ assert.deepEqual(calls, [
   ['leech', '3']
 ]);
 
-// 3. js/app-writing-accent.js must not reintroduce duplicate p582-key-enter button
-const writingSrc = read('js/app-writing-accent.js');
+// 3. js/eiken/app-writing-accent.js must not reintroduce duplicate p582-key-enter button
+const writingSrc = read('js/eiken/app-writing-accent.js');
 assert.ok(!writingSrc.includes('p582-key-enter'), 'app-writing-accent.js must not contain duplicate p582-key-enter button');
 
-// 4. js/answer-feedback.js must recognise compact speed badges
-const feedbackSrc = read('js/answer-feedback.js');
+// 4. js/core/answer-feedback.js must recognise compact speed badges
+const feedbackSrc = read('js/core/answer-feedback.js');
 assert.ok(feedbackSrc.includes('秒・初見クリア'), 'answer-feedback.js must recognise 秒・初見クリア speed badge');
 assert.ok(feedbackSrc.includes('秒・スラスラ正解'), 'answer-feedback.js must recognise 秒・スラスラ正解 speed badge');
 

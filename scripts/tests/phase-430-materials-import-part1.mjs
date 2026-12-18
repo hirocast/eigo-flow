@@ -16,7 +16,7 @@ loadScript('js/data/g54-foundation-pack.js', ctx);
 loadScript('js/data/g3-master-pack.js', ctx);
 loadScript('js/data/reading-passage-ja.js', ctx);
 loadScript('js/data/reading-vocab-bridge.js', ctx);
-loadScript('js/answer-translation.js', ctx);
+loadScript('js/core/answer-translation.js', ctx);
 
 // 1. materials-guide.md moved to private ops repo; runtime data assertions below
 

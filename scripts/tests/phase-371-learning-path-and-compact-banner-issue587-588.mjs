@@ -6,17 +6,17 @@ const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const appSrc = read('js/app.js');
-const homeSrc = read('js/app-focus-home.js');
-const roadmapSrc = read('js/app-story-roadmap.js');
-const studySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
-const writingSrc = read('js/writing-spell-dojo.js') + '\n' + read('js/app-writing-accent.js');
+const homeSrc = read('js/home/app-focus-home.js');
+const roadmapSrc = read('js/kumon/app-story-roadmap.js');
+const studySrc = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
+const writingSrc = read('js/eiken/writing-spell-dojo.js') + '\n' + read('js/eiken/app-writing-accent.js');
 const swSrc = read('sw.js');
 
 // Size guards
 const homeBytes = Buffer.byteLength(homeSrc, 'utf8');
 const roadmapBytes = Buffer.byteLength(roadmapSrc, 'utf8');
-assert.ok(homeBytes < 80 * 1024, `js/app-focus-home.js must be < 80KiB, got ${homeBytes}`);
-assert.ok(roadmapBytes < 80 * 1024, `js/app-story-roadmap.js must be < 80KiB, got ${roadmapBytes}`);
+assert.ok(homeBytes < 80 * 1024, `js/home/app-focus-home.js must be < 80KiB, got ${homeBytes}`);
+assert.ok(roadmapBytes < 80 * 1024, `js/kumon/app-story-roadmap.js must be < 80KiB, got ${roadmapBytes}`);
 
 // 1. #587: Visual learning path synced with overallPct, zero third-party trademarks
 assert.ok(

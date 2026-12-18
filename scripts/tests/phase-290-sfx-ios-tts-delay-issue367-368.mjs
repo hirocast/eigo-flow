@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const audioJs = fs.readFileSync('js/app-audio-speech.js', 'utf8');
+const audioJs = fs.readFileSync('js/core/app-audio-speech.js', 'utf8');
 
 // 1. Version parity >= v236
 const swVer = swJs.match(/eigo-flow-v(\d+)/);

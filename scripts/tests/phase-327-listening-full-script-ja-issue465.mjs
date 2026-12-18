@@ -30,10 +30,10 @@ for (const p of packs) {
 assert.ok(checked >= 102, `#465: expected >= 102 listening scripts, got ${checked}`);
 
 // 3. UI renders speaker-by-speaker full JA & reasoning path
-const runJs = read('js/app-eiken-run.js');
+const runJs = read('js/eiken/app-eiken-run.js');
 assert.ok(runJs.includes('p465-script-ja') && runJs.includes('和訳・内容ポイント'), '#465: app-eiken-run.js must format full scriptJa');
 
-const studyJs = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
+const studyJs = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
 assert.ok(studyJs.includes('p465-listening-full-ja'), '#465: app-eiken-study.js must render p465-listening-full-ja box');
 assert.ok(studyJs.includes('台本全文の日本語訳') && studyJs.includes('思考の道筋'), '#465: explain box must show full JA and reasoning path');
 

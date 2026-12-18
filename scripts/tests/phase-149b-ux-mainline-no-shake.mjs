@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const repoRoot = path.resolve(path.dirname(__filename), '..', '..');
 
-const suiteCode = fs.readFileSync(path.join(repoRoot, 'js', 'study-suite.js'), 'utf8');
-const vocabCode = fs.readFileSync(path.join(repoRoot, 'js', 'study-vocab.js'), 'utf8');
+const suiteCode = fs.readFileSync(path.join(repoRoot, 'js', 'fluency/study-suite.js'), 'utf8');
+const vocabCode = fs.readFileSync(path.join(repoRoot, 'js', 'vocab/study-vocab.js'), 'utf8');
 
 // 1. Primary completion CTAs must clearly mark ★ おすすめ本線 and use full-width primary layout
 assert.ok(

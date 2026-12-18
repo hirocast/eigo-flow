@@ -3,8 +3,8 @@ import fs from 'node:fs';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const homeJs = fs.readFileSync('js/focus-home-plan.js', 'utf8') + '\n' + fs.readFileSync('js/app-focus-home.js', 'utf8');
-const cloudJs = fs.readFileSync('js/cloud-sync.js', 'utf8');
+const homeJs = fs.readFileSync('js/home/focus-home-plan.js', 'utf8') + '\n' + fs.readFileSync('js/home/app-focus-home.js', 'utf8');
+const cloudJs = fs.readFileSync('js/core/cloud-sync.js', 'utf8');
 const indexHtml = fs.readFileSync('index.html', 'utf8');
 
 // 1. Version parity >= v216
@@ -36,11 +36,11 @@ assert.ok(homeJs.includes('/次の進級テスト|合格ロード|開始〜準�
 
 // 6. #249/#251 P3: Shorten #p9WelcomeBar copy and remove always-visible boilerplate
 assert.ok(!indexHtml.includes('塾も参考書もいらない'), 'Verbose welcome tagline must be removed from #p9WelcomeBar');
-assert.ok(!cloudJs.includes('登録不要・開くだけで自分のペースで学習スタート'), 'Always-visible welcome boilerplate injection must be removed from js/cloud-sync.js');
+assert.ok(!cloudJs.includes('登録不要・開くだけで自分のペースで学習スタート'), 'Always-visible welcome boilerplate injection must be removed from js/core/cloud-sync.js');
 assert.ok(indexHtml.includes('迷ったら12問のレベル診断で今の級を自動セットできます'), 'Concise 1-line placement diag prompt must exist in #p9WelcomeBar');
 
-// 7. Module size cap guard (< 81,920 B for js/app-focus-home.js)
-const homeBytes = fs.statSync('js/app-focus-home.js').size;
-assert.ok(homeBytes < 81920, `js/app-focus-home.js exceeds 80 KiB cap (${homeBytes} B)`);
+// 7. Module size cap guard (< 81,920 B for js/home/app-focus-home.js)
+const homeBytes = fs.statSync('js/home/app-focus-home.js').size;
+assert.ok(homeBytes < 81920, `js/home/app-focus-home.js exceeds 80 KiB cap (${homeBytes} B)`);
 
 console.log(`PASS: phase-270-home-priority-declutter (v${swVer}, app-focus-home.js=${homeBytes} B, #249/#251 OK)`);

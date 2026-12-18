@@ -16,7 +16,7 @@ function loadSrc(rel) {
   const sandbox = { window: {}, console };
   sandbox.window = sandbox;
   sandbox.__EIGO_FLOW_READONLY__ = true;
-  vm.runInNewContext(loadSrc('js/vocab-revenge-stages.js'), sandbox);
+  vm.runInNewContext(loadSrc('js/vocab/vocab-revenge-stages.js'), sandbox);
   const vr = sandbox.EigoFlowVocabRevenge;
   const ks = { vocabWeak: {}, vocabStages: {}, dailyPrintHistory: { '2026-12-18': 12 } };
   assert.equal(vr.recordVocabHit(ks, { en: 'apple', ja: 'りんご', grade: '5' }, { level: 1 }), null, '#720: recordVocabHit must be no-op in readonly');
@@ -32,7 +32,7 @@ function loadSrc(rel) {
   const soBox = { window: {}, console };
   soBox.window = soBox;
   soBox.__EIGO_FLOW_READONLY__ = true;
-  vm.runInNewContext(loadSrc('js/study-order.js'), soBox);
+  vm.runInNewContext(loadSrc('js/vocab/study-order.js'), soBox);
   const ksPrint = { dailyPrintHistory: {} };
   const today = new Date();
   const tKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -48,16 +48,16 @@ function loadSrc(rel) {
 
   // Verify readonly guards & UI messaging in callers
   assert.ok(loadSrc('js/app.js').includes('isSchoolModeActive() || window.__EIGO_FLOW_READONLY__'), '#720: app.js recordStudyActivity guarded');
-  assert.ok(loadSrc('js/app-kumon-core.js').includes('if (window.__EIGO_FLOW_READONLY__) return p116GetDailyPrintStats(t);'), '#720: p116RecordDailyPrintDone guarded');
-  assert.ok(loadSrc('js/app-eiken-core.js').includes('確認モードのため今日の枚数は記録されません'), '#720: sheet print summary shows readonly notice');
-  assert.ok(loadSrc('js/study-vocab.js').includes('確認モードのため今日の枚数・記憶は記録されません'), '#720: vocab result sync note shows readonly notice');
-  assert.ok(loadSrc('js/app-kotoba-flow.js').includes('確認モード ${KF.solvedCnt} / ${KF.totalOrig} 語（記録は保存されません）'), '#720: kotoba flow shows readonly label instead of 習得');
+  assert.ok(loadSrc('js/kumon/app-kumon-core.js').includes('if (window.__EIGO_FLOW_READONLY__) return p116GetDailyPrintStats(t);'), '#720: p116RecordDailyPrintDone guarded');
+  assert.ok(loadSrc('js/eiken/app-eiken-core.js').includes('確認モードのため今日の枚数は記録されません'), '#720: sheet print summary shows readonly notice');
+  assert.ok(loadSrc('js/vocab/study-vocab.js').includes('確認モードのため今日の枚数・記憶は記録されません'), '#720: vocab result sync note shows readonly notice');
+  assert.ok(loadSrc('js/vocab/app-kotoba-flow.js').includes('確認モード ${KF.solvedCnt} / ${KF.totalOrig} 語（記録は保存されません）'), '#720: kotoba flow shows readonly label instead of 習得');
   console.log('PASS #720: readonly in-memory freeze & UI messaging verified');
 }
 
 // 2. #721: Learning policy mounts above .p85-hero-card & Home numeric duplicates are deduplicated
 {
-  const cardsSrc = loadSrc('js/app-focus-home-cards.js');
+  const cardsSrc = loadSrc('js/home/app-focus-home-cards.js');
   assert.ok(cardsSrc.includes('host.insertBefore(pEl, heroCardEl)'), '#721: #p700HomeStudyPolicy inserted before .p85-hero-card for initial above-the-fold view');
 
   function makeNode(tag, text, opts = {}) {
@@ -96,7 +96,7 @@ function loadSrc(rel) {
 
   const sandbox = { window: {} };
   sandbox.window = sandbox;
-  vm.runInNewContext(loadSrc('js/numeric-display-unify.js'), sandbox);
+  vm.runInNewContext(loadSrc('js/home/numeric-display-unify.js'), sandbox);
   const unify = sandbox.EigoFlowNumericDisplayUnify;
 
   const root = makeNode('div', '', { id: 'viewHome' });
@@ -125,7 +125,7 @@ function loadSrc(rel) {
 
 // 3. #722: Pronunciation diagnosis shows upfront recording + playback comparison guidance & front button
 {
-  const auxSrc = loadSrc('js/app-eiken-aux.js');
+  const auxSrc = loadSrc('js/eiken/app-eiken-aux.js');
   assert.ok(auxSrc.includes("id: 'p722PronPlaybackGuide'"), '#722: upfront playback guide element present');
   assert.ok(auxSrc.includes('自動録音され、診断後に自分の声を再生して聞き比べられます（任意）'), '#722: initial guidance explains recording and playback comparison before mic press');
   assert.ok(auxSrc.includes('const playMyBtn = (autoAudioUrl || hasRec) ? el('), '#722: playback button rendered upfront even before autoAudioUrl exists');

@@ -107,9 +107,9 @@ function createDomEnv() {
   sb.window = sb;
   sb.globalThis = sb;
   vm.runInNewContext(fs.readFileSync(path.join(repoRoot, 'js/data/core-ui-data.js'), 'utf8'), sb);
-  vm.runInNewContext(fs.readFileSync(path.join(repoRoot, 'js/study-suite.js'), 'utf8'), sb);
-  vm.runInNewContext(fs.readFileSync(path.join(repoRoot, 'js/study-vocab.js'), 'utf8'), sb);
-  vm.runInNewContext(fs.readFileSync(path.join(repoRoot, 'js/instant-speaking.js'), 'utf8'), sb);
+  vm.runInNewContext(fs.readFileSync(path.join(repoRoot, 'js/fluency/study-suite.js'), 'utf8'), sb);
+  vm.runInNewContext(fs.readFileSync(path.join(repoRoot, 'js/vocab/study-vocab.js'), 'utf8'), sb);
+  vm.runInNewContext(fs.readFileSync(path.join(repoRoot, 'js/fluency/instant-speaking.js'), 'utf8'), sb);
   return { sb, body, doc };
 }
 

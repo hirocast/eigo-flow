@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const audioSrc = fs.readFileSync(path.join(root, 'js/app-audio-speech.js'), 'utf8');
+const audioSrc = fs.readFileSync(path.join(root, 'js/core/app-audio-speech.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const appSrc = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');

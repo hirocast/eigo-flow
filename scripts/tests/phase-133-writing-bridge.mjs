@@ -59,10 +59,10 @@ function loadScripts(relPaths) {
 }
 
 const sb = loadScripts([
-  'js/study-suite.js',
-  'js/study-bridge.js',
-  'js/study-vocab.js',
-  'js/auto-nav-plugins.js'
+  'js/fluency/study-suite.js',
+  'js/core/study-bridge.js',
+  'js/vocab/study-vocab.js',
+  'js/home/auto-nav-plugins.js'
 ]);
 
 const suite = sb.EigoFlowStudySuite;
@@ -219,7 +219,7 @@ function createMockDom() {
 }
 
 {
-  const sbModal = loadScripts(['js/study-suite.js', 'js/study-bridge.js']);
+  const sbModal = loadScripts(['js/fluency/study-suite.js', 'js/core/study-bridge.js']);
   const dom = createMockDom();
   sbModal.document = dom.document;
   let nextPrintCalled = 0;

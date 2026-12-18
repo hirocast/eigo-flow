@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const fluencySrc = fs.readFileSync('js/app-fluency-rally.js', 'utf8');
+const fluencySrc = fs.readFileSync('js/fluency/app-fluency-rally.js', 'utf8');
 const htmlSrc = fs.readFileSync('index.html', 'utf8');
-const pinnacleSrc = fs.readFileSync('js/app-pinnacle-drill.js', 'utf8');
+const pinnacleSrc = fs.readFileSync('js/fluency/app-pinnacle-drill.js', 'utf8');
 const vocabBanksSrc = fs.readFileSync('js/data/vocab-banks.js', 'utf8');
 const stylesCss = fs.readFileSync('css/styles.css', 'utf8');
-const eikenStudySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
+const eikenStudySrc = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
 
 // --- #674: Growth dashboard listening metrics (ekWeak + fsrs + mistakeLog + ekPassed) & report collapse ---
 assert.ok(fluencySrc.includes('ekLisWeak') && fluencySrc.includes('ekLisFsrs'),

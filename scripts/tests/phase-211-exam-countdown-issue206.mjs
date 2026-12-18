@@ -6,15 +6,15 @@ import assert from 'node:assert/strict';
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-// 1. Load js/app-focus-home.js helper exports in isolated VM
-const homeSrc = read('js/app-focus-home.js');
-assert.ok(homeSrc.includes('normalizeExamDateStr'), 'js/app-focus-home.js must define normalizeExamDateStr');
-assert.ok(homeSrc.includes('computeExamCountdown'), 'js/app-focus-home.js must define computeExamCountdown');
+// 1. Load js/home/app-focus-home.js helper exports in isolated VM
+const homeSrc = read('js/home/app-focus-home.js');
+assert.ok(homeSrc.includes('normalizeExamDateStr'), 'js/home/app-focus-home.js must define normalizeExamDateStr');
+assert.ok(homeSrc.includes('computeExamCountdown'), 'js/home/app-focus-home.js must define computeExamCountdown');
 
 const sandbox = { window: {}, globalThis: {} };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
-vm.runInNewContext(homeSrc, sandbox, { filename: 'js/app-focus-home.js' });
+vm.runInNewContext(homeSrc, sandbox, { filename: 'js/home/app-focus-home.js' });
 
 const api = sandbox.EigoFlowExamDate;
 assert.ok(api && typeof api.normalizeExamDateStr === 'function', 'window.EigoFlowExamDate.normalizeExamDateStr must be exported');
@@ -68,9 +68,9 @@ for (const bad of ['', null, undefined, 'invalid', '2027-02-30', '99-99']) {
   assert.ok(!rb.daysLabel.includes('受験お疲れさま'));
 }
 
-// 3. Cross-module alignment: js/app-eiken-core.js reads g3ExamDate consistently
-const eikenCoreSrc = read('js/app-eiken-core.js');
-assert.ok(eikenCoreSrc.includes('g3ExamDate'), 'js/app-eiken-core.js must read settings.g3ExamDate consistently');
+// 3. Cross-module alignment: js/eiken/app-eiken-core.js reads g3ExamDate consistently
+const eikenCoreSrc = read('js/eiken/app-eiken-core.js');
+assert.ok(eikenCoreSrc.includes('g3ExamDate'), 'js/eiken/app-eiken-core.js must read settings.g3ExamDate consistently');
 
 // 4. Version sync (>= v170) & split JS < 100 KiB guard
 const swSrc = read('sw.js');

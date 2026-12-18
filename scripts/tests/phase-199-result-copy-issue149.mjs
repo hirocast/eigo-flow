@@ -6,12 +6,12 @@ import vm from 'node:vm';
 const root = process.cwd();
 const readText = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-// 1. Load js/study-vocab.js in an isolated VM and verify formatVocabResultCopy across all score bands
-const vocabSrc = readText('js/study-vocab.js');
+// 1. Load js/vocab/study-vocab.js in an isolated VM and verify formatVocabResultCopy across all score bands
+const vocabSrc = readText('js/vocab/study-vocab.js');
 const sandbox = { window: {}, globalThis: {}, console };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
-vm.runInNewContext(vocabSrc, sandbox, { filename: 'js/study-vocab.js' });
+vm.runInNewContext(vocabSrc, sandbox, { filename: 'js/vocab/study-vocab.js' });
 
 const formatCopy = sandbox.EigoFlowStudySuite && sandbox.EigoFlowStudySuite.formatVocabResultCopy;
 assert.equal(typeof formatCopy, 'function', 'EigoFlowStudySuite.formatVocabResultCopy must be exported');
@@ -49,21 +49,21 @@ assert.equal(r10.band, 'perfect');
 assert.match(r10.title, /10語 0ミス完全突破/);
 
 // 2. Verify Eiken & Kumon result screens also branch low scores (< 40%) honestly
-const eikenRun = readText('js/app-eiken-run.js') + '\n' + readText('js/app-eiken-finish.js');
+const eikenRun = readText('js/eiken/app-eiken-run.js') + '\n' + readText('js/eiken/app-eiken-finish.js');
 assert.match(eikenRun, /data-p149-band.*review_first/);
 assert.match(eikenRun, /score >= 40/);
 assert.match(eikenRun, /まずはミスした\$\{app\.EK\.missed\.length\}問を見直そう/);
 
-const kumonRun = readText('js/app-kumon-run.js');
+const kumonRun = readText('js/kumon/app-kumon-run.js');
 assert.match(kumonRun, /data-p149-band.*review_first/);
 assert.match(kumonRun, /score >= 80/);
 assert.match(kumonRun, /まずはミスした\$\{app\.KM\.missedItems\.length\}問を見直そう/);
 
 // 3. Verify study-coach.js keeps primary CTA + collapsed secondary menu for .p149-vocab-result
 //    and instant-speaking.js suppresses vague growth pill on review_first
-const studyCoach = readText('js/study-coach.js');
+const studyCoach = readText('js/core/study-coach.js');
 assert.ok(studyCoach.includes('.p149-vocab-result'), 'study-coach.js must detect .p149-vocab-result');
-const instantSpeaking = readText('js/instant-speaking.js');
+const instantSpeaking = readText('js/fluency/instant-speaking.js');
 assert.ok(instantSpeaking.includes("data-p149-band') === 'review_first'"), 'instant-speaking.js must suppress growth pill on review_first');
 
 // 4. PDCA/CI guard: sw.js / js/app.js v164+ parity & 100 KiB JS budget

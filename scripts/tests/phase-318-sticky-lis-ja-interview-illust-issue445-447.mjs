@@ -9,11 +9,11 @@ assert.ok(/#ekNextStickyBar\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0;/s.test(
 assert.ok(/#ekStageWrap\s*\{[^}]*padding-bottom:\s*92px;/s.test(css), '#445: #ekStageWrap must reserve bottom padding for fixed next bar');
 assert.ok(/\.ek-stage-sticky-hdr\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/s.test(css), '#445: .ek-stage-sticky-hdr must remain sticky at top: 0');
 
-const fg = fs.readFileSync('js/app-fluency-growth.js', 'utf8');
+const fg = fs.readFileSync('js/fluency/app-fluency-growth.js', 'utf8');
 assert.ok(!fg.includes('nextBtn.scrollIntoView'), '#445/#446: must not auto-scroll header/script off screen after answering');
 
 // 2. #446: Listening question banner shows full Japanese translations, NEVER bare interrogative fragments
-const atSrc = fs.readFileSync('js/data/answer-translation-data.js', 'utf8') + '\n' + fs.readFileSync('js/answer-translation.js', 'utf8');
+const atSrc = fs.readFileSync('js/data/answer-translation-data.js', 'utf8') + '\n' + fs.readFileSync('js/core/answer-translation.js', 'utf8');
 const atSb = { window: {}, globalThis: {} };
 atSb.window = atSb;
 atSb.globalThis = atSb;
@@ -68,7 +68,7 @@ for (const q of allQs) {
 assert.equal(atApi.lookupListeningQuestionJa('What is an unknown test question?'), '', '#446: unknown question must return empty string');
 
 // 3. #447: Interview cards render real <img> illustration (data:image/svg+xml) directly above questions
-const eoSrc = fs.readFileSync('js/app-eiken-output.js', 'utf8');
+const eoSrc = fs.readFileSync('js/eiken/app-eiken-output.js', 'utf8');
 assert.ok(eoSrc.includes('ek-iv-illust-img') && eoSrc.includes('data:image/svg+xml;charset=utf-8,'),
   '#447: interview cards must render illustration as real <img> with SVG data URI');
 const illustPos = eoSrc.indexOf('const ivIllustBox = p318BuildInterviewIllustBox(iv);');

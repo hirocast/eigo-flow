@@ -12,10 +12,10 @@ const indexHtml = read('index.html');
 const appSrc = read('js/app.js');
 const appBundleSrc = [
   appSrc,
-  ...fs.readdirSync(path.join(repoRoot, 'js')).filter((n) => /^app-.*\.js$/.test(n)).sort().map((n) => read(`js/${n}`))
+  ...(function walkJsNonData(d, p = '') { const r = []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) { if (!p && e.name === 'data') continue; r.push(...walkJsNonData(path.join(d, e.name), p ? p + '/' + e.name : e.name)); } else if (e.name.endsWith('.js')) r.push(p ? p + '/' + e.name : e.name); } return r; })(path.join(repoRoot, 'js')).filter((n) => /^app-.*\.js$/.test(path.basename(n))).sort().map((n) => read(`js/${n}`))
 ].join('\n');
-const cloudSyncSrc = read('js/cloud-sync.js');
-const promoSrc = read('js/kumon-promotion.js');
+const cloudSyncSrc = read('js/core/cloud-sync.js');
+const promoSrc = read('js/kumon/kumon-promotion.js');
 const swJs = read('sw.js');
 
 // 1. ?dev=1 gating checks (#btnSwitchToClassic removed with #simpleMoreDrawer in Stage 2)
@@ -27,13 +27,13 @@ for (const marker of ['p85DevOn', "id: 'btnP85GhSync'", "id: 'btnP85ClassicMenu'
   assert.ok(appBundleSrc.includes(marker), `app bundle missing P85 ?dev=1 gating marker: ${marker}`);
 }
 for (const id of ['btnSwitchToClassic', 'btnP85GhSync', 'btnP85ClassicMenu']) {
-  assert.ok(cloudSyncSrc.includes(`'${id}'`), `js/cloud-sync.js devIds missing ${id}`);
+  assert.ok(cloudSyncSrc.includes(`'${id}'`), `js/core/cloud-sync.js devIds missing ${id}`);
 }
-assert.ok(cloudSyncSrc.includes('applyDevAndSharedModeSecurityLocks'), 'js/cloud-sync.js must enforce dev locks');
+assert.ok(cloudSyncSrc.includes('applyDevAndSharedModeSecurityLocks'), 'js/core/cloud-sync.js must enforce dev locks');
 
 // 2. Grade 2p meta copy contradiction resolved
 assert.ok(!indexHtml.includes('準2級は準備中'), 'index.html must not contain 準2級は準備中');
-assert.ok(!cloudSyncSrc.includes('準2級は準備中'), 'js/cloud-sync.js must not contain 準2級は準備中');
+assert.ok(!cloudSyncSrc.includes('準2級は準備中'), 'js/core/cloud-sync.js must not contain 準2級は準備中');
 
 // 3. Learner-facing UI jargon must be 0 across index.html & js/*.js (excl. js/data/)
 const UI_JARGON_RE = /忘却曲線|FSRS|コアイメージ|プリント束|A4\s*Anki|リーチ救済|難敵[（(]Leech[）)]|SRS記憶UP|mikan式/;
@@ -72,7 +72,7 @@ const swVer = (swJs.match(/eigo-flow-(v\d+)/) || [])[1];
 assert.ok(swVer, 'sw.js cache version present');
 assert.ok(appSrc.includes(`EIGO_FLOW_VERSION = '${swVer}'`), `js/app.js EIGO_FLOW_VERSION must match sw.js (${swVer})`);
 const promoBytes = Buffer.byteLength(promoSrc, 'utf8');
-assert.ok(promoBytes < 80 * 1024, `js/kumon-promotion.js must stay < 80 KiB (got ${promoBytes} bytes)`);
+assert.ok(promoBytes < 80 * 1024, `js/kumon/kumon-promotion.js must stay < 80 KiB (got ${promoBytes} bytes)`);
 
 // 5. Runtime test: sanitizeVisibleJargon normalizes all legacy terms and is idempotent
 function makeEl(tag, text) {

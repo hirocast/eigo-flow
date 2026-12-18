@@ -3,7 +3,7 @@
 // the correct answer ("複数名詞 times の前に置ける『いくつかの・数回の』は
 // several。"), so why "every" was wrong never reached the learner.
 // Question data has no per-distractor notes (measured 0), so
-// js/distractor-why.js adds short usage notes for frequent closed-class
+// js/core/distractor-why.js adds short usage notes for frequent closed-class
 // distractors and nothing at all for unknown choices -- no templates.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/distractor-why.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/core/distractor-why.js'), 'utf8');
 const guardSrc = fs.readFileSync(path.join(repoRoot, 'scripts/audit-guard.mjs'), 'utf8');
 const checkSrc = fs.readFileSync(path.join(repoRoot, 'scripts/check.mjs'), 'utf8');
 const indexSrc = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
@@ -23,8 +23,8 @@ for (const sym of ['DISTRACTOR_NOTES', 'buildDistractorWhyLines', 'refineDistrac
 assert.ok(guardSrc.includes('[DISTRACTOR-WHY]'), 'audit-guard has distractor-why guard');
 assert.ok(checkSrc.includes('distractor-why-guard'), 'check.mjs runner executes this guard test');
 assert.ok(guardSrc.includes('distractor-why-guard'), 'audit-guard runner rule in sync with check.mjs');
-assert.ok(indexSrc.includes('./js/distractor-why.js'), 'index.html loads distractor-why.js');
-assert.ok(swSrc.includes('./js/distractor-why.js'), 'sw.js precaches distractor-why.js');
+assert.ok(indexSrc.includes('./js/core/distractor-why.js'), 'index.html loads distractor-why.js');
+assert.ok(swSrc.includes('./js/core/distractor-why.js'), 'sw.js precaches distractor-why.js');
 assert.ok(!/\bconfirm\s*\(|\balert\s*\(/.test(src), 'no confirm()/alert()');
 assert.ok(Buffer.byteLength(src, 'utf8') < 100 * 1024, 'distractor-why.js under 100KB');
 for (const template of ['文法ルール・文脈には', '文脈や文法の形と合いません', '自然な表現になります', '当てはまりません']) {

@@ -11,7 +11,7 @@ const indexHtml = read('index.html');
 const appSrc = read('js/app.js');
 const appBundleSrc = [
   appSrc,
-  ...fs.readdirSync(path.join(repoRoot, 'js')).filter((n) => /^app-.*\.js$/.test(n)).sort().map((n) => read(`js/${n}`))
+  ...(function walkJsNonData(d, p = '') { const r = []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) { if (!p && e.name === 'data') continue; r.push(...walkJsNonData(path.join(d, e.name), p ? p + '/' + e.name : e.name)); } else if (e.name.endsWith('.js')) r.push(p ? p + '/' + e.name : e.name); } return r; })(path.join(repoRoot, 'js')).filter((n) => /^app-.*\.js$/.test(path.basename(n))).sort().map((n) => read(`js/${n}`))
 ].join('\n');
 const fluencyDataSrc = read('js/data/fluency-lessons.js');
 const stylesCss = read('css/styles.css');
@@ -134,7 +134,7 @@ assert.equal(openBraces, closeBraces, `css/styles.css brace mismatch: ${openBrac
 for (const holdId of ['btnDailyFive', 'btnHomeDojoSmart', 'navAlbum', 'btnOpenAiMcp']) {
   assert.ok(indexHtml.includes(`id="${holdId}"`), `HOLD element missing from index.html: ${holdId}`);
 }
-for (const holdFile of ['js/data/grade-2p.js', 'js/cloud-sync.js', 'js/firebase-sync.js', 'js/ask-chatgpt.js']) {
+for (const holdFile of ['js/data/grade-2p.js', 'js/core/cloud-sync.js', 'js/core/firebase-sync.js', 'js/core/ask-chatgpt.js']) {
   assert.ok(fs.existsSync(path.join(repoRoot, holdFile)), `HOLD file missing: ${holdFile}`);
   assert.ok(indexHtml.includes(`./${holdFile}`), `HOLD file missing from index.html: ${holdFile}`);
 }

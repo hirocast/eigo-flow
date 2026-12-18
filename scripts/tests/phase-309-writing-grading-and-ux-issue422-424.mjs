@@ -6,11 +6,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 
-const gradingSrc = fs.readFileSync("js/grading.js", "utf8");
-const writingCoachSrc = fs.readFileSync("js/writing-coach.js", "utf8");
-const writingAccentSrc = fs.readFileSync("js/app-writing-accent.js", "utf8");
-const eikenOutputSrc = fs.readFileSync("js/app-eiken-output.js", "utf8");
-const autoNavSrc = fs.readFileSync("js/auto-nav-plugins.js", "utf8");
+const gradingSrc = fs.readFileSync("js/core/grading.js", "utf8");
+const writingCoachSrc = fs.readFileSync("js/eiken/writing-coach.js", "utf8");
+const writingAccentSrc = fs.readFileSync("js/eiken/app-writing-accent.js", "utf8");
+const eikenOutputSrc = fs.readFileSync("js/eiken/app-eiken-output.js", "utf8");
+const autoNavSrc = fs.readFileSync("js/home/auto-nav-plugins.js", "utf8");
 
 // Load grading + writing-coach + auto-nav-plugins into VM
 const ctx = {

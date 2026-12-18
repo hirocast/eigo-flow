@@ -83,7 +83,7 @@ function collectByTagOrClass(root, predicate, out = []) {
 
   vm.runInContext(read('js/data/core-banks.js'), sandbox);
   vm.runInContext(read('js/data/reading-passage-ja.js'), sandbox);
-  vm.runInContext(read('js/reading-slash-flow.js'), sandbox);
+  vm.runInContext(read('js/vocab/reading-slash-flow.js'), sandbox);
 
   const flow = sandbox.EigoFlowReadingSlashFlow;
   assert.ok(flow && typeof flow.splitPassageSentences === 'function', 'splitPassageSentences exported');
@@ -145,7 +145,7 @@ function collectByTagOrClass(root, predicate, out = []) {
 // 2. #734: Pronunciation clinic initial playback/comparison & no-mic guidance
 // ---------------------------------------------------------------------------
 {
-  const src = read('js/app-diag-clinic.js');
+  const src = read('js/kumon/app-diag-clinic.js');
   assert.ok(src.includes('p734PronPlaybackGuide'), 'Pron clinic renders #p734PronPlaybackGuide');
   assert.ok(src.includes('録音した自分の声を再生して、お手本と聞き比べられます'), 'Guide explains playback and comparison');
   assert.ok(src.includes('マイクなしでも'), 'Guide explains no-mic ear-training path');
@@ -155,13 +155,13 @@ function collectByTagOrClass(root, predicate, out = []) {
 // 3. #735: Home screen folds secondary resume/queue cards under details toggle
 // ---------------------------------------------------------------------------
 {
-  const src = read('js/app-focus-home-cards.js');
+  const src = read('js/home/app-focus-home-cards.js');
   assert.ok(src.includes('p735HomeMoreDetails'), 'Home mounts collapsible #p735HomeMoreDetails');
   assert.ok(src.includes('くわしい数字・続きから再開を見る'), 'Toggle label is learner-friendly');
   assert.ok(src.includes('p261-home-resume-card'), 'Folds secondary resume card inside toggle');
   assert.ok(src.includes('p597UpcomingQueue') || src.includes('qEl'), 'Folds upcoming queue inside toggle');
-  const freezeHome = read('js/app-focus-home.js');
-  assert.ok(freezeHome.length > 0 && !freezeHome.includes('p735HomeMoreDetails'), 'FREEZE js/app-focus-home.js remains untouched');
+  const freezeHome = read('js/home/app-focus-home.js');
+  assert.ok(freezeHome.length > 0 && !freezeHome.includes('p735HomeMoreDetails'), 'FREEZE js/home/app-focus-home.js remains untouched');
 }
 
 console.log('PASS phase-411-reopen-slash-pron-home-issue733-734-735');

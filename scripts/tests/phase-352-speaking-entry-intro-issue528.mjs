@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const html = fs.readFileSync('index.html', 'utf8');
-const g5Talk = fs.readFileSync('js/app-g5-talk.js', 'utf8');
-const hubs = fs.readFileSync('js/entry-hubs.js', 'utf8');
-const cards = fs.readFileSync('js/app-focus-home-cards.js', 'utf8');
+const g5Talk = fs.readFileSync('js/fluency/app-g5-talk.js', 'utf8');
+const hubs = fs.readFileSync('js/home/entry-hubs.js', 'utf8');
+const cards = fs.readFileSync('js/home/app-focus-home-cards.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
 

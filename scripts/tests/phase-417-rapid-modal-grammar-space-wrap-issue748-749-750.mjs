@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const uxCss = fs.readFileSync(path.join(ROOT, 'css', 'ux-polish.css'), 'utf8');
 const stylesCss = fs.readFileSync(path.join(ROOT, 'css', 'styles.css'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const debugToolsSrc = fs.readFileSync(path.join(ROOT, 'js', 'debug-tools.js'), 'utf8');
+const debugToolsSrc = fs.readFileSync(path.join(ROOT, 'js', 'core/debug-tools.js'), 'utf8');
 const fluencySrc = fs.readFileSync(path.join(ROOT, 'js', 'data', 'fluency-lessons.js'), 'utf8');
 
 // ---------------------------------------------------------------------------
@@ -78,7 +78,7 @@ assert.ok(
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
   sandbox.__EIGO_FLOW_READONLY__ = true;
-  vm.runInNewContext(debugToolsSrc, sandbox, { filename: 'js/debug-tools.js' });
+  vm.runInNewContext(debugToolsSrc, sandbox, { filename: 'js/core/debug-tools.js' });
   const api = sandbox.EigoFlowDebugTools;
   assert.ok(api && typeof api.syncModalReadonlyBanners === 'function', 'EigoFlowDebugTools.syncModalReadonlyBanners must exist');
   const added = api.syncModalReadonlyBanners(docStub);

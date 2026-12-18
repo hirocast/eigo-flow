@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-// 1. Load js/app-core-modals.js and verify pickTodayGrammarCore
-const cmSrc = (read('js/app-core-modals.js') + '\n' + read('js/core-logic-modal.js'));
+// 1. Load js/home/app-core-modals.js and verify pickTodayGrammarCore
+const cmSrc = (read('js/home/app-core-modals.js') + '\n' + read('js/home/core-logic-modal.js'));
 const sandbox = { window: {} };
 sandbox.global = sandbox;
 sandbox.globalThis = sandbox;
@@ -53,7 +53,7 @@ const appSrc = read('js/app.js');
 assert.ok(appSrc.includes('p107OpenCoreLogicModal(initialTab, focusId, opts)'), 'app.js must forward opts');
 assert.ok(appSrc.includes("openCoreLogic: (tab, opts)"), 'openCoreLogic action must forward opts');
 
-const coachSrc = read('js/study-coach.js');
+const coachSrc = read('js/core/study-coach.js');
 assert.ok(coachSrc.includes('singleMode: true'), 'study-coach.js must open grammar guide in singleMode');
 assert.ok(coachSrc.includes('preferredCategory: analysis.topCategory'), 'weakness_core_logic must pass preferredCategory');
 
@@ -65,12 +65,12 @@ assert.ok(swMatch && appMatch && swMatch[1] === appMatch[1], 'sw.js and js/app.j
 assert.ok(Number(swMatch[1]) >= 167, 'version must be >= v167');
 
 const jsDir = path.join(root, 'js');
-const jsFiles = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js'));
+const jsFiles = (function walkJsNonData(d, p = '') { const r = []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) { if (!p && e.name === 'data') continue; r.push(...walkJsNonData(path.join(d, e.name), p ? p + '/' + e.name : e.name)); } else if (e.name.endsWith('.js')) r.push(p ? p + '/' + e.name : e.name); } return r; })(jsDir);
 for (const file of jsFiles) {
   const bytes = fs.statSync(path.join(jsDir, file)).size;
   assert.ok(bytes < 100 * 1024, 'js/' + file + ' exceeds 100 KiB');
 }
-assert.ok(fs.statSync(path.join(jsDir, 'kumon-promotion.js')).size <= 82 * 1024, 'kumon-promotion.js <= 82 KiB');
-assert.ok(fs.existsSync(path.join(jsDir, 'study-order.js')), 'study-order.js must remain intact');
+assert.ok(fs.statSync(path.join(jsDir, 'kumon/kumon-promotion.js')).size <= 82 * 1024, 'kumon-promotion.js <= 82 KiB');
+assert.ok(fs.existsSync(path.join(jsDir, 'vocab/study-order.js')), 'study-order.js must remain intact');
 
 console.log('phase-206-grammar-guide-issue154: PASS (v' + swMatch[1] + ', pickTodayGrammarCore 4-tier priority + single-item UI verified)');

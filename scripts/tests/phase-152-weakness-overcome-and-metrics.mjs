@@ -8,7 +8,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const instantSrc = fs.readFileSync(path.join(repoRoot, 'js', 'instant-speaking.js'), 'utf8');
+const instantSrc = fs.readFileSync(path.join(repoRoot, 'js', 'fluency/instant-speaking.js'), 'utf8');
 
 class MiniEl {
   constructor(tag, id = '', cls = '', text = '') {
@@ -100,7 +100,7 @@ function createEnv(initialState = null) {
   };
   sb.window = sb;
   sb.globalThis = sb;
-  vm.runInNewContext(instantSrc, sb, { filename: 'js/instant-speaking.js' });
+  vm.runInNewContext(instantSrc, sb, { filename: 'js/fluency/instant-speaking.js' });
   return { sb, body, spoken };
 }
 

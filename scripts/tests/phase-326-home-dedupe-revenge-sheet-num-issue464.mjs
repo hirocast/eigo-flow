@@ -8,7 +8,7 @@ const appVer = Number((fs.readFileSync("js/app.js", "utf8").match(/EIGO_FLOW_VER
 assert.ok(swVer >= 272 && swVer === appVer, `Version parity >= v272 failed: sw=${swVer} app=${appVer}`);
 
 // 1. Test dedupeHomeProgressAndGoal removes duplicate 全体の進捗 (div), 連続3日 in 積み上げ実績, 今日の目安クリア済み pill, and 今やる級 duplicate
-const uniSrc = fs.readFileSync("js/numeric-display-unify.js", "utf8");
+const uniSrc = fs.readFileSync("js/home/numeric-display-unify.js", "utf8");
 const ctx = { window: {}, globalThis: {} };
 ctx.window = ctx; ctx.globalThis = ctx;
 vm.runInNewContext(uniSrc, ctx);
@@ -41,16 +41,16 @@ assert.equal(clearPill.style.display, "none", "#464 redundant 今日の目安ク
 assert.equal(dupGrade.style.display, "none", "#464 duplicate 今やる級 node must be hidden");
 
 // 2. Revenge mode clears wm[item.id] immediately on correct answer
-const studySrc = (fs.readFileSync("js/app-eiken-study.js", "utf8") + '\n' + fs.readFileSync("js/eiken-answer-recorder.js", "utf8"));
+const studySrc = (fs.readFileSync("js/eiken/app-eiken-study.js", "utf8") + '\n' + fs.readFileSync("js/eiken/eiken-answer-recorder.js", "utf8"));
 assert.ok(studySrc.includes("const isRev464 = !!(app.EK && (app.EK.kind === 'weak' || app.EK.reviewMode || app.EK._p97InRevenge || app.EK.partKey === 'weak'));"), "#464 revenge mode check missing");
 assert.ok(studySrc.includes("wm[item.id] = isRev464 ? 0 : Math.max(0, wm[item.id] - 1);"), "#464 revenge mode must clear wm[item.id] to 0 on correct answer");
 
 // 3. Writing screen updates ekPrintNumBadge from p116GetDailyPrintStats
-const outSrc = fs.readFileSync("js/app-eiken-output.js", "utf8");
+const outSrc = fs.readFileSync("js/eiken/app-eiken-output.js", "utf8");
 assert.ok(outSrc.includes("window.p116GetDailyPrintStats()") && outSrc.includes("ekPrintNumBadge"), "#464 Writing screen must sync ekPrintNumBadge");
 
 // 4. Growth screen separates recent mistake log count cleanly
-const growthSrc = (fs.readFileSync("js/app-fluency-growth.js", "utf8") + '\n' + fs.readFileSync("js/fluency-weak-box.js", "utf8"));
+const growthSrc = (fs.readFileSync("js/fluency/app-fluency-growth.js", "utf8") + '\n' + fs.readFileSync("js/fluency/fluency-weak-box.js", "utf8"));
 assert.ok(growthSrc.includes("内訳：間違いノート") || growthSrc.includes("内訳：いま残る本番苦手"), "#464 Growth screen sub-label updated");
 
 console.log(`PASS phase-326-home-dedupe-revenge-sheet-num-issue464 (v${swVer}, all 4 #464 fixes verified)`);

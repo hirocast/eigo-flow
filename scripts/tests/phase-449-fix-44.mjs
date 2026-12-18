@@ -8,7 +8,7 @@ const swVer = Number((sw.match(/eigo-flow-v(\d+)/) || [])[1] || 0);
 const appVer = Number((app.match(/EIGO_FLOW_VERSION\s*=\s*'v(\d+)'/) || [])[1] || 0);
 assert.ok(swVer === appVer && swVer >= 393, `version mismatch or too old: sw=${swVer} app=${appVer}`);
 
-const exh = fs.readFileSync('js/app-exam-rehearsal.js', 'utf8');
+const exh = fs.readFileSync('js/eiken/app-exam-rehearsal.js', 'utf8');
 const mFn = exh.match(/function p37HighlightEvidence\(passageEl, item\) \{[\s\S]*?\n    \}/);
 assert.ok(mFn, 'p37HighlightEvidence function must exist');
 
@@ -33,7 +33,7 @@ assert.ok(
   'Open line must NOT be highlighted for closed question'
 );
 
-const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
+const studySrc = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
 assert.ok(studySrc.includes('mExpCore449') && studySrc.includes('expCore449'), 'wrongReason627 should show concrete 【正解の理由】 directly');
 
 console.log('phase-449-fix-44 PASS (Midori Library Closed: Mondays behavior verified)');

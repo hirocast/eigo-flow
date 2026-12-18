@@ -8,11 +8,11 @@ const appJs = fs.readFileSync("js/app.js", "utf8");
 const swVer = (sw.match(/eigo-flow-v(\d+)/) || [])[1];
 const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 242, `Version parity >= v242 failed: sw=${swVer} app=${appVer}`);
-assert.ok(fs.statSync("js/app-focus-home.js").size < 81920, "app-focus-home.js must stay < 80 KB (81920 B)");
+assert.ok(fs.statSync("js/home/app-focus-home.js").size < 81920, "app-focus-home.js must stay < 80 KB (81920 B)");
 
-const coreJs = fs.readFileSync("js/app-eiken-core.js", "utf8");
-const runJs = fs.readFileSync("js/app-eiken-run.js", "utf8") + "\n" + fs.readFileSync("js/app-eiken-finish.js", "utf8");
-const fhJs = fs.readFileSync("js/app-focus-home.js", "utf8") + "\n" + fs.readFileSync("js/app-focus-home-cards.js", "utf8");
+const coreJs = fs.readFileSync("js/eiken/app-eiken-core.js", "utf8");
+const runJs = fs.readFileSync("js/eiken/app-eiken-run.js", "utf8") + "\n" + fs.readFileSync("js/eiken/app-eiken-finish.js", "utf8");
+const fhJs = fs.readFileSync("js/home/app-focus-home.js", "utf8") + "\n" + fs.readFileSync("js/home/app-focus-home-cards.js", "utf8");
 
 // #377 static checks
 assert.ok(fhJs.includes("const isRecPacing = p117Pacing.mode === 'recovery';"), "#377: recovery pacing must override reverseActive goal");

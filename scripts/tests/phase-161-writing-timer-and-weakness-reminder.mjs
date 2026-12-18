@@ -23,12 +23,12 @@ const repoRoot = path.resolve(path.dirname(__filename), '..', '..');
 const jsDir = path.join(repoRoot, 'js');
 
 const modules = [
-  'kumon-promotion.js',
-  'study-order.js',
-  'study-coach.js',
-  'instant-speaking.js',
-  'auto-nav-plugins.js',
-  'writing-coach.js',
+  'kumon/kumon-promotion.js',
+  'vocab/study-order.js',
+  'core/study-coach.js',
+  'fluency/instant-speaking.js',
+  'home/auto-nav-plugins.js',
+  'eiken/writing-coach.js',
 ];
 
 function loadWritingPipeline() {
@@ -137,7 +137,7 @@ assert.equal(typeof coach.buildTopWeaknessReminder, 'function', 'buildTopWeaknes
 
 // 4. CI/PDCA Guard: live hook wiring, DOM/auto-stop guard, <80KB, safety, runAuditGuard, >=36 tests
 {
-  const wcSrc = fs.readFileSync(path.join(jsDir, 'writing-coach.js'), 'utf8');
+  const wcSrc = fs.readFileSync(path.join(jsDir, 'eiken/writing-coach.js'), 'utf8');
   for (const hook of ['formatWritingTimerDisplay', 'buildWritingTimerState', 'buildTopWeaknessReminder']) {
     const callMatches = wcSrc.match(new RegExp(`\\b${hook}\\s*\\(`, 'g')) || [];
     assert.ok(callMatches.length >= 2, `Hook ${hook} must be defined and actively invoked (found ${callMatches.length})`);
@@ -147,8 +147,8 @@ assert.equal(typeof coach.buildTopWeaknessReminder, 'function', 'buildTopWeaknes
   assert.ok(!wcSrc.includes('toISOString().slice(0, 10)'), 'writing-coach.js must not use UTC date slicing');
   assert.ok(!/\b(?:alert|confirm)\s*\(/.test(wcSrc), 'writing-coach.js must not call alert() or confirm()');
 
-  const wcBytes = fs.statSync(path.join(jsDir, 'writing-coach.js')).size;
-  assert.ok(wcBytes < 80 * 1024, `js/writing-coach.js (${(wcBytes / 1024).toFixed(1)} KB) must stay below 80KB`);
+  const wcBytes = fs.statSync(path.join(jsDir, 'eiken/writing-coach.js')).size;
+  assert.ok(wcBytes < 80 * 1024, `js/eiken/writing-coach.js (${(wcBytes / 1024).toFixed(1)} KB) must stay below 80KB`);
 
   const report = runAuditGuard(repoRoot);
   assert.equal(report.ok, true, `Audit Guard failed: ${report.errors.join('; ')}`);

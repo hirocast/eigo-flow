@@ -6,11 +6,11 @@ import vm from 'node:vm';
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-const kumonCoreSrc = read('js/app-kumon-core.js');
-const numericUnifySrc = read('js/numeric-display-unify.js');
-const focusHomeSrc = read('js/focus-home-plan.js') + '\n' + read('js/app-focus-home.js');
-const eikenCoreSrc = (read('js/app-eiken-core.js') + '\n' + read('js/eiken-svg-scenes.js'));
-const eikenStudySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
+const kumonCoreSrc = read('js/kumon/app-kumon-core.js');
+const numericUnifySrc = read('js/home/numeric-display-unify.js');
+const focusHomeSrc = read('js/home/focus-home-plan.js') + '\n' + read('js/home/app-focus-home.js');
+const eikenCoreSrc = (read('js/eiken/app-eiken-core.js') + '\n' + read('js/eiken/eiken-svg-scenes.js'));
+const eikenStudySrc = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
 
 // 1. #482: Kumon extra-sheets pill omits duplicate （計N枚）
 assert.ok(

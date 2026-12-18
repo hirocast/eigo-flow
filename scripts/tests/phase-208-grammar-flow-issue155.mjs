@@ -12,7 +12,7 @@ const mockStorage = {
   setItem: (k, v) => { store[k] = String(v); },
 };
 
-const cmSrc = (read('js/app-core-modals.js') + '\n' + read('js/core-logic-modal.js'));
+const cmSrc = (read('js/home/app-core-modals.js') + '\n' + read('js/home/core-logic-modal.js'));
 const sandbox = { window: {}, localStorage: mockStorage };
 sandbox.global = sandbox;
 sandbox.globalThis = sandbox;
@@ -48,9 +48,9 @@ assert.equal(nextDay[0].source, 'mock');
 // 3. Mastery separation & wiring anchors
 assert.ok(cmSrc.includes('understandingOnly: true'), 'Core Logic quiz must mark understandingOnly: true');
 assert.ok(cmSrc.includes('countsForMastery: false'), 'Core Logic quiz must mark countsForMastery: false');
-assert.ok((read('js/app-eiken-core.js') + '\n' + read('js/eiken-svg-scenes.js')).includes('filterPracticeDuplicates'), 'app-eiken-core.js must call filterPracticeDuplicates');
-assert.ok((read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js')).includes('recordPracticeGrammarMiss'), 'app-eiken-study.js must call recordPracticeGrammarMiss');
-assert.ok(read('js/study-coach.js').includes('nextday_practice_grammar_core'), 'study-coach.js must register nextday_practice_grammar_core');
+assert.ok((read('js/eiken/app-eiken-core.js') + '\n' + read('js/eiken/eiken-svg-scenes.js')).includes('filterPracticeDuplicates'), 'app-eiken-core.js must call filterPracticeDuplicates');
+assert.ok((read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js')).includes('recordPracticeGrammarMiss'), 'app-eiken-study.js must call recordPracticeGrammarMiss');
+assert.ok(read('js/core/study-coach.js').includes('nextday_practice_grammar_core'), 'study-coach.js must register nextday_practice_grammar_core');
 
 // 4. Version parity (>= v168) & module size guard
 const swSrc = read('sw.js');
@@ -61,12 +61,12 @@ assert.ok(swMatch && appMatch && swMatch[1] === appMatch[1], 'sw.js and js/app.j
 assert.ok(Number(swMatch[1]) >= 168, 'version must be >= v168');
 
 const jsDir = path.join(root, 'js');
-const jsFiles = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js'));
+const jsFiles = (function walkJsNonData(d, p = '') { const r = []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) { if (!p && e.name === 'data') continue; r.push(...walkJsNonData(path.join(d, e.name), p ? p + '/' + e.name : e.name)); } else if (e.name.endsWith('.js')) r.push(p ? p + '/' + e.name : e.name); } return r; })(jsDir);
 for (const file of jsFiles) {
   const bytes = fs.statSync(path.join(jsDir, file)).size;
   assert.ok(bytes < 100 * 1024, 'js/' + file + ' exceeds 100 KiB');
 }
-assert.ok(fs.statSync(path.join(jsDir, 'kumon-promotion.js')).size <= 82 * 1024, 'kumon-promotion.js <= 82 KiB');
-assert.ok(fs.existsSync(path.join(jsDir, 'study-order.js')), 'study-order.js must remain intact');
+assert.ok(fs.statSync(path.join(jsDir, 'kumon/kumon-promotion.js')).size <= 82 * 1024, 'kumon-promotion.js <= 82 KiB');
+assert.ok(fs.existsSync(path.join(jsDir, 'vocab/study-order.js')), 'study-order.js must remain intact');
 
 console.log('phase-208-grammar-flow-issue155: PASS (v' + swMatch[1] + ', dedup + next-day grammar review + mastery separation verified)');

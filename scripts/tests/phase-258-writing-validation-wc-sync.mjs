@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const sandbox = { window: {}, globalThis: {} };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync('js/grading.js', 'utf8'), sandbox);
+vm.runInContext(fs.readFileSync('js/core/grading.js', 'utf8'), sandbox);
 const G = sandbox.EigoFlowGrading;
 
 // Dynamic version parity >= 206
@@ -41,9 +41,9 @@ const topicChk = zkaiOff.checks.find(c => c.id === 'email_q');
 assert.equal(topicChk.ok, false, 'Off-topic opinion must not pass topic check');
 
 // 4. Wiring guards in output, accent, and coach
-const outJs = fs.readFileSync('js/app-eiken-output.js', 'utf8');
-const accJs = fs.readFileSync('js/app-writing-accent.js', 'utf8');
-const coachJs = fs.readFileSync('js/writing-coach.js', 'utf8');
+const outJs = fs.readFileSync('js/eiken/app-eiken-output.js', 'utf8');
+const accJs = fs.readFileSync('js/eiken/app-writing-accent.js', 'utf8');
+const coachJs = fs.readFileSync('js/eiken/writing-coach.js', 'utf8');
 assert.ok(outJs.includes('validateWritingInput'), 'app-eiken-output.js must validate before grading');
 assert.ok(accJs.includes('validateWritingInput'), 'app-writing-accent.js must validate before rubric grading');
 assert.ok(coachJs.includes('validateWritingInput'), 'writing-coach.js must validate before unified grading');

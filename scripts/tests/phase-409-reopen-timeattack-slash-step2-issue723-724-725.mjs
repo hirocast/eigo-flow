@@ -15,7 +15,7 @@ function loadSrc(rel) {
 {
   const sandbox = { window: {}, console };
   sandbox.window = sandbox;
-  vm.runInNewContext(loadSrc('js/vocab-time-attack.js'), sandbox);
+  vm.runInNewContext(loadSrc('js/vocab/vocab-time-attack.js'), sandbox);
   const ta = sandbox.EigoFlowVocabTimeAttack;
   const batch20 = Array.from({ length: 20 }, (_, i) => ({ en: 'word' + i, ja: '意味' + i, grade: '5' }));
   const records = [
@@ -27,7 +27,7 @@ function loadSrc(rel) {
   assert.equal(summary.unansweredCount, 18, '#723: 18 unanswered words tracked');
   assert.equal(summary.drillWords.length, 19, '#723: 1 slow + 18 unanswered = 19 drill words');
 
-  const src = loadSrc('js/vocab-time-attack.js');
+  const src = loadSrc('js/vocab/vocab-time-attack.js');
   assert.ok(src.includes('renderStartIntro();') && !src.includes('\n    startTimedRound(1);\n    return modal;'), '#723: opens intro screen before starting 60s timer');
   assert.ok(src.includes("intro.id = 'p723TimeAttackIntro'") && src.includes("btnStart.id = 'p666StartBtn'"), '#723: intro card and start button present');
   assert.ok(src.includes('background:#f8fafc;') && src.includes('min-height:100vh;'), '#723: opaque fullscreen overlay');
@@ -42,7 +42,7 @@ function loadSrc(rel) {
   vm.runInNewContext(loadSrc('js/data/core-banks.js'), sandbox);
   vm.runInNewContext(loadSrc('js/data/reading-vocab-bridge.js'), sandbox);
   vm.runInNewContext(loadSrc('js/data/reading-passage-ja.js'), sandbox);
-  vm.runInNewContext(loadSrc('js/reading-slash-flow.js'), sandbox);
+  vm.runInNewContext(loadSrc('js/vocab/reading-slash-flow.js'), sandbox);
 
   const rsf = sandbox.EigoFlowReadingSlashFlow;
   const bridge = sandbox.EIGO_FLOW_READING_VOCAB_BRIDGE;
@@ -61,9 +61,9 @@ function loadSrc(rel) {
     }
   }
 
-  const rsfSrc = loadSrc('js/reading-slash-flow.js');
+  const rsfSrc = loadSrc('js/vocab/reading-slash-flow.js');
   assert.ok(rsfSrc.includes('p724-chunk-ja-btn') && rsfSrc.includes('p724-chunk-ja-box'), '#724: toggleable chunk translation UI present');
-  assert.ok(loadSrc('js/app-eiken-aux.js').includes('EigoFlowReadingSlashFlow.countEnglishWords(passageText)'), '#724: word count unified with ReadingSlashFlow.countEnglishWords');
+  assert.ok(loadSrc('js/eiken/app-eiken-aux.js').includes('EigoFlowReadingSlashFlow.countEnglishWords(passageText)'), '#724: word count unified with ReadingSlashFlow.countEnglishWords');
   console.log('PASS #724: Short slash 0 duplicates, chunkJa toggle & unified word count verified');
 }
 
@@ -73,7 +73,7 @@ function loadSrc(rel) {
   sandbox.window = sandbox;
   vm.runInNewContext(loadSrc('js/data/core-banks.js'), sandbox);
   vm.runInNewContext(loadSrc('js/data/reading-vocab-bridge.js'), sandbox);
-  vm.runInNewContext(loadSrc('js/app-eiken-study.js'), sandbox);
+  vm.runInNewContext(loadSrc('js/eiken/app-eiken-study.js'), sandbox);
 
   const studyMod = sandbox.EigoFlowEikenStudy.create({
     KUMON_UNITS: sandbox.EIGO_FLOW_STUDY_UNITS,
@@ -99,7 +99,7 @@ function loadSrc(rel) {
     }
   }
 
-  const auxSrc = loadSrc('js/app-eiken-aux.js');
+  const auxSrc = loadSrc('js/eiken/app-eiken-aux.js');
   assert.ok(auxSrc.includes('p96BuildGrammarMiniQuiz(unit, 2, g)'), '#725: p94OpenGrammarBridge passes heading grammar filter');
   assert.ok(auxSrc.includes("id: 'p725GrammarPatternLine'"), '#725: upfront 1-line pattern box always shown');
   assert.ok(auxSrc.includes('min-height:calc(100vh - 24px);'), '#725: Step 2 renders fullscreen');

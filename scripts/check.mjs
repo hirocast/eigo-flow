@@ -9,12 +9,16 @@ function fail(msg) {
 }
 
 // 1. Collect and syntax-check all JS files under js/
-const jsFiles = readdirSync('js').filter(n => n.endsWith('.js')).map(n => join('js', n));
-if (existsSync('js/data')) {
-  for (const name of readdirSync('js/data')) {
-    if (name.endsWith('.js')) jsFiles.push(join('js/data', name));
+function walkJs(dir) {
+  const out = [];
+  for (const ent of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, ent.name);
+    if (ent.isDirectory()) out.push(...walkJs(p));
+    else if (ent.name.endsWith('.js')) out.push(p);
   }
+  return out;
 }
+const jsFiles = walkJs('js').sort();
 
 {
   const syntaxConcurrency = Math.max(1, Math.min(12, Number(process.env.EIGO_FLOW_TEST_CONCURRENCY) || Math.min(8, availableParallelism())));
@@ -53,7 +57,7 @@ for (const requiredTag of [
   '<html', '<head>', '<meta charset="UTF-8">', '<meta name="viewport"',
   '<title>', '</head>', '<body', '</body>', '</html>',
   'href="./css/styles.css"', 'href="./manifest.json"',
-  'src="./js/grading.js"', 'src="./js/keyboard.js"',
+  'src="./js/core/grading.js"', 'src="./js/core/keyboard.js"',
   'src="./js/data/core-banks.js"', 'src="./js/data/pixel-art.js"',
   'src="./js/data/vocab-banks.js"', 'src="./js/data/eiken-extra.js"',
   'src="./js/data/fluency-lessons.js"', 'src="./js/app.js"'
@@ -104,15 +108,15 @@ const appVerMatch = appSrc.match(/window\.EIGO_FLOW_VERSION\s*=\s*['"](v\d+)['"]
 if (!swVerMatch || !appVerMatch || swVerMatch[1] !== appVerMatch[1]) {
   fail(`Version mismatch: sw.js=${swVerMatch ? swVerMatch[1] : 'missing'} vs js/app.js=${appVerMatch ? appVerMatch[1] : 'missing'}`);
 }
-const appModuleFiles = readdirSync('js').filter(n => n === 'app.js' || /^app-.*\.js$/.test(n) || n === 'writing-spell-dojo.js' || n === 'diag-runner.js' || n === 'focus-home-plan.js' || n === 'core-logic-modal.js' || n === 'eiken-answer-recorder.js' || n === 'eiken-svg-scenes.js' || n === 'fluency-weak-box.js').sort();
+const appModuleFiles = jsFiles.filter(p => !p.startsWith('js/data/')).map(p => p.slice(3)).filter(rel => { const n = rel.split('/').pop(); return n === 'app.js' || /^app-.*\.js$/.test(n) || n === 'writing-spell-dojo.js' || n === 'diag-runner.js' || n === 'focus-home-plan.js' || n === 'core-logic-modal.js' || n === 'eiken-answer-recorder.js' || n === 'eiken-svg-scenes.js' || n === 'fluency-weak-box.js'; }).sort((a, b) => (a === 'app.js') - (b === 'app.js') || a.localeCompare(b));
 const appBundleSrc = appModuleFiles.map(n => readFileSync(join('js', n), 'utf8')).join('\n');
 
-// 5. Automated Unit Tests: js/grading.js (strict uppercase & contractions)
-if (existsSync('js/grading.js')) {
+// 5. Automated Unit Tests: js/core/grading.js (strict uppercase & contractions)
+if (existsSync('js/core/grading.js')) {
   const win = {};
-  new Function('window', readFileSync('js/grading.js', 'utf8'))(win);
+  new Function('window', readFileSync('js/core/grading.js', 'utf8'))(win);
   const g = win.EigoFlowGrading;
-  if (!g || typeof g.evaluateAnswer !== 'function') fail('js/grading.js did not export EigoFlowGrading');
+  if (!g || typeof g.evaluateAnswer !== 'function') fail('js/core/grading.js did not export EigoFlowGrading');
   const cases = [
     ['I like English.', 'I like English.', true, false, 'exact match'],
     ['i like english.', 'I like English.', false, true, 'reject all-lowercase sentence & proper noun'],
@@ -217,12 +221,12 @@ if (existsSync('js/data/grade-2p.js')) {
 }
 
 // 8. Verify Phase 58 modular splits (keyboard, pixel-art, vocab-banks, eiken-extra, fluency-lessons)
-if (existsSync('js/keyboard.js')) {
+if (existsSync('js/core/keyboard.js')) {
   const win = {};
-  new Function('window', readFileSync('js/keyboard.js', 'utf8'))(win);
+  new Function('window', readFileSync('js/core/keyboard.js', 'utf8'))(win);
   const kb = win.EigoFlowKeyboard;
   if (!kb || typeof kb.bind !== 'function' || typeof kb.setShift !== 'function') {
-    fail('js/keyboard.js did not export EigoFlowKeyboard API');
+    fail('js/core/keyboard.js did not export EigoFlowKeyboard API');
   }
 }
 if (existsSync('js/data/pixel-art.js')) {
@@ -389,10 +393,10 @@ console.log('PASS: Modular data & keyboard packs verified (pixel-art 144, vocab-
 // 13. Phase 68: Writing 5-Trap Grammar Detector & Mastery Gap Scan / Revenge / Paper Checklist
 {
   const gWin = {};
-  new Function('window', readFileSync('js/grading.js', 'utf8'))(gWin);
+  new Function('window', readFileSync('js/core/grading.js', 'utf8'))(gWin);
   const g = gWin.EigoFlowGrading;
   if (!g || typeof g.evaluateWritingGrammarTraps !== 'function') {
-    fail('js/grading.js did not export evaluateWritingGrammarTraps');
+    fail('js/core/grading.js did not export evaluateWritingGrammarTraps');
   }
   const trapCases = [
     ['I am like soccer very much.', true, 'be+verb collision'],
@@ -450,23 +454,23 @@ console.log('PASS: Modular data & keyboard packs verified (pixel-art 144, vocab-
 // 16. Phase 79: PC-Smartphone Two-Way Cloud Save Sync
 {
   const appSrc = appBundleSrc;
-  const syncSrc = readFileSync('js/cloud-sync.js', 'utf8');
+  const syncSrc = readFileSync('js/core/cloud-sync.js', 'utf8');
   for (const m of ['getEigoFlowStoreState', 'applyRemoteEigoFlowStore', 'eigoFlowScheduleSaveSync']) {
     if (!appSrc.includes(m)) fail(`Phase 79 hook missing in js/app.js: ${m}`);
   }
   for (const m of ['syncStoreTwoWay', 'save/eigo-flow-store.json', 'btnCopySyncLink']) {
-    if (!syncSrc.includes(m)) fail(`Phase 79 sync feature missing in js/cloud-sync.js: ${m}`);
+    if (!syncSrc.includes(m)) fail(`Phase 79 sync feature missing in js/core/cloud-sync.js: ${m}`);
   }
   console.log('PASS: Phase 79 PC-Smartphone two-way cloud save sync verified');
 }
 
 // 17. Phase 80: Firebase Google Sign-In & Firestore Two-Way Sync
-if (existsSync('js/firebase-sync.js')) {
+if (existsSync('js/core/firebase-sync.js')) {
   const fbWin = {};
-  new Function('window', readFileSync('js/firebase-sync.js', 'utf8'))(fbWin);
+  new Function('window', readFileSync('js/core/firebase-sync.js', 'utf8'))(fbWin);
   const fb = fbWin.eigoFlowFirebaseSync;
   if (!fb || typeof fb.signIn !== 'function' || typeof fb.syncNow !== 'function' || typeof fb.scheduleSaveSync !== 'function') {
-    fail('js/firebase-sync.js did not export eigoFlowFirebaseSync API');
+    fail('js/core/firebase-sync.js did not export eigoFlowFirebaseSync API');
   }
   console.log('PASS: Phase 80 Firebase Google Sign-In sync module verified');
 }
@@ -481,15 +485,15 @@ if (existsSync('js/firebase-sync.js')) {
 }
 
 // 19. Phase 86: Adaptive 12-Question Placement Diagnostic Unit Tests
-if (existsSync('js/placement-diag.js')) {
+if (existsSync('js/kumon/placement-diag.js')) {
   const pdWin = {};
-  new Function('window', readFileSync('js/placement-diag.js', 'utf8'))(pdWin);
+  new Function('window', readFileSync('js/kumon/placement-diag.js', 'utf8'))(pdWin);
   const pd = pdWin.EigoFlowPlacement;
   if (!pd || !Array.isArray(pd.QUESTIONS) || pd.QUESTIONS.length < 24 || pd.TOTAL_QUESTIONS !== 12) {
-    fail('js/placement-diag.js missing required 24-question pool or 12-question adaptive config');
+    fail('js/kumon/placement-diag.js missing required 24-question pool or 12-question adaptive config');
   }
   const pdIds = pd.QUESTIONS.map(q => q.id);
-  if (new Set(pdIds).size !== pdIds.length) fail('Duplicate question IDs in js/placement-diag.js');
+  if (new Set(pdIds).size !== pdIds.length) fail('Duplicate question IDs in js/kumon/placement-diag.js');
   for (const g of ['5', '4', '3', '2p']) {
     const cnt = pd.QUESTIONS.filter(q => q.grade === g).length;
     if (cnt < 6) fail(`Placement diagnostic grade ${g} expected >=6 questions, got ${cnt}`);
@@ -689,9 +693,9 @@ if (existsSync('js/placement-diag.js')) {
   console.log('PASS: Phase 103 Pronunciation Accuracy Engine verified (5/5 precision unit tests: numbers, homophones, contractions, JP proper nouns, top-5 alts)');
 
   // Phase 104: Anki / SuperMemo FSRS DSR Engine, Auto 4-Grade, Fuzzing & App Integration
-  if (!existsSync('js/fsrs.js')) fail('Phase 104 js/fsrs.js missing');
+  if (!existsSync('js/kumon/fsrs.js')) fail('Phase 104 js/kumon/fsrs.js missing');
   const fWin104 = {};
-  new Function('window', 'globalThis', readFileSync('js/fsrs.js', 'utf8'))(fWin104, fWin104);
+  new Function('window', 'globalThis', readFileSync('js/kumon/fsrs.js', 'utf8'))(fWin104, fWin104);
   const F104 = fWin104.EigoFlowFSRS;
   if (!F104 || typeof F104.review !== 'function' || typeof F104.autoGrade !== 'function') {
     fail('Phase 104 EigoFlowFSRS API missing');
@@ -784,10 +788,10 @@ if (existsSync('js/placement-diag.js')) {
   console.log('PASS: Phase 106 Anki/SuperMemo A4/A8 verified — ALL 8/8 ANKI/SUPERMEMO PILLARS COMPLETE (Leech rescue + memory stability & exam forecast dashboard)');
 
   // Phase 107: Seki Masao Method Core-Image SVG & 10-Verb Character Encyclopedia (S1/S2/S4/S5)
-  if (!existsSync('js/data/core-logic-data.js') || !existsSync('js/core-logic.js')) fail('Phase 107 js/data/core-logic-data.js or js/core-logic.js missing');
+  if (!existsSync('js/data/core-logic-data.js') || !existsSync('js/vocab/core-logic.js')) fail('Phase 107 js/data/core-logic-data.js or js/vocab/core-logic.js missing');
   const clWin107 = {};
   new Function('window', 'globalThis', readFileSync('js/data/core-logic-data.js', 'utf8'))(clWin107, clWin107);
-  new Function('window', 'globalThis', readFileSync('js/core-logic.js', 'utf8'))(clWin107, clWin107);
+  new Function('window', 'globalThis', readFileSync('js/vocab/core-logic.js', 'utf8'))(clWin107, clWin107);
   const CL107 = clWin107.EIGO_FLOW_CORE_LOGIC;
   if (!CL107 || !Array.isArray(CL107.GRAMMAR_CORES) || CL107.GRAMMAR_CORES.length < 8) {
     fail('Phase 107 GRAMMAR_CORES missing or fewer than 8 items');
@@ -891,12 +895,12 @@ if (existsSync('js/placement-diag.js')) {
   console.log('PASS: Phase 110 Strict Seki Masao S1/S2/S3/S4/S5/S6/S7/S12/S13 verified (13 grammar cores, 51 reason quizzes, wrong-option core contrast & S3 dedup)');
 
   // Phase 111: Studysapuri / Seki Masao 4-Skill Suite (S9 Read & Look Up, S10 Post-Listening Dictation, S11 1-Word/1-Sec Rapid Vocab Rotation + FSRS)
-  if (!existsSync('js/study-suite.js')) fail('Phase 111 js/study-suite.js missing');
+  if (!existsSync('js/fluency/study-suite.js')) fail('Phase 111 js/fluency/study-suite.js missing');
   const ssWin111 = {};
-  new Function('window', 'globalThis', readFileSync('js/study-suite-rlu-dictation.js', 'utf8'))(ssWin111, ssWin111);
-  new Function('window', 'globalThis', readFileSync('js/study-suite.js', 'utf8'))(ssWin111, ssWin111);
-  new Function('window', 'globalThis', readFileSync('js/study-bridge.js', 'utf8'))(ssWin111, ssWin111);
-  new Function('window', 'globalThis', readFileSync('js/study-vocab.js', 'utf8'))(ssWin111, ssWin111);
+  new Function('window', 'globalThis', readFileSync('js/fluency/study-suite-rlu-dictation.js', 'utf8'))(ssWin111, ssWin111);
+  new Function('window', 'globalThis', readFileSync('js/fluency/study-suite.js', 'utf8'))(ssWin111, ssWin111);
+  new Function('window', 'globalThis', readFileSync('js/core/study-bridge.js', 'utf8'))(ssWin111, ssWin111);
+  new Function('window', 'globalThis', readFileSync('js/vocab/study-vocab.js', 'utf8'))(ssWin111, ssWin111);
   const SS111 = ssWin111.EigoFlowStudySuite;
   if (!SS111 || typeof SS111.openReadAndLookUpModal !== 'function' || typeof SS111.openSentenceDictationModal !== 'function' || typeof SS111.openRapidVocabModal !== 'function') {
     fail('Phase 111 EigoFlowStudySuite exports incomplete');
@@ -906,7 +910,7 @@ if (existsSync('js/placement-diag.js')) {
   for (const sym of ['function p111OpenReadAndLookUpModal(', 'function p111OpenSentenceDictationModal(', 'function p111OpenRapidVocabModal(', '👀 リード＆ルックアップ', '✍️ 1文ディクテーション（音声変化チェック）', '⚡ 1語1秒・高速単語回転']) {
     if (!appSrc87.includes(sym)) fail('Phase 111 integration missing in js/app.js: ' + sym);
   }
-  console.log('PASS: Phase 111 Studysapuri/Seki Masao S9/S10/S11 verified (js/study-suite.js + Read & Look Up + post-listening dictation + rapid vocab rotation)');
+  console.log('PASS: Phase 111 Studysapuri/Seki Masao S9/S10/S11 verified (js/fluency/study-suite.js + Read & Look Up + post-listening dictation + rapid vocab rotation)');
 
   // Phase 112: Stock-Method Word Episodes Expansion (S8: 200+ words auto-merged into EIGO_FLOW_CORE_LOGIC)
   if (!existsSync('js/data/word-episodes-ext.js')) fail('Phase 112 js/data/word-episodes-ext.js missing');
@@ -1109,10 +1113,10 @@ if (existsSync('js/placement-diag.js')) {
 
 // Phase 117: Kumon Core Suite (K15 Pattern Drills 90 steps, K16 4-Stage Writing Fading, K18 Dynamic Pacing)
 {
-  if (!existsSync('js/kumon-drill-suite.js')) fail('Phase 117 missing js/kumon-drill-suite.js');
+  if (!existsSync('js/kumon/kumon-drill-suite.js')) fail('Phase 117 missing js/kumon/kumon-drill-suite.js');
   const kWin = {};
   new Function('window', 'globalThis', readFileSync('js/data/kumon-drill-data.js', 'utf8'))(kWin, kWin);
-  new Function('window', 'globalThis', readFileSync('js/kumon-drill-suite.js', 'utf8'))(kWin, kWin);
+  new Function('window', 'globalThis', readFileSync('js/kumon/kumon-drill-suite.js', 'utf8'))(kWin, kWin);
   const KS = kWin.EigoFlowKumonSuite;
   if (!KS || !Array.isArray(KS.PATTERN_DRILLS)) fail('Phase 117 EigoFlowKumonSuite missing');
   if (KS.PATTERN_DRILLS.length < 18) fail('Phase 117 expected >= 18 pattern drill sets, got ' + KS.PATTERN_DRILLS.length);
@@ -1148,7 +1152,7 @@ if (existsSync('js/placement-diag.js')) {
 {
   const promoWin = {};
   new Function('window', 'globalThis', readFileSync('js/data/core-ui-data.js', 'utf8'))(promoWin, promoWin);
-  new Function('window', 'globalThis', readFileSync('js/kumon-promotion.js', 'utf8'))(promoWin, promoWin);
+  new Function('window', 'globalThis', readFileSync('js/kumon/kumon-promotion.js', 'utf8'))(promoWin, promoWin);
   const KP = promoWin.EigoFlowKumonPromotion;
   if (!KP || typeof KP.computeGradeAheadStatus !== 'function' || typeof KP.evaluatePromotionExam !== 'function') {
     fail('Phase 123 EigoFlowKumonPromotion missing');
@@ -1165,7 +1169,7 @@ if (existsSync('js/placement-diag.js')) {
     EigoFlowKumonSuite: { PATTERN_DRILLS: [] },
     EIGO_FLOW_STORY_READERS: { STORIES: [] }
   };
-  new Function('window', 'globalThis', readFileSync('js/auto-nav-plugins.js', 'utf8'))(pluginWin, pluginWin);
+  new Function('window', 'globalThis', readFileSync('js/home/auto-nav-plugins.js', 'utf8'))(pluginWin, pluginWin);
   const hooks = pluginWin.EigoFlowAutoNavHooks;
   if (!hooks || typeof hooks.register !== 'function' || typeof hooks.evaluate !== 'function') {
     fail('Phase 123 EigoFlowAutoNavHooks missing');
@@ -1278,7 +1282,7 @@ if (existsSync('js/placement-diag.js')) {
   if (typeof sr127.getNextUnreadStory !== 'function') fail('Phase 127 getNextUnreadStory missing');
   const nextSt = sr127.getNextUnreadStory('3', ['sr3_1']);
   if (!nextSt || nextSt.id !== 'sr3_2') fail('Phase 127 getNextUnreadStory returned unexpected story');
-  const navSrc127 = readFileSync('js/auto-nav-plugins.js', 'utf8');
+  const navSrc127 = readFileSync('js/home/auto-nav-plugins.js', 'utf8');
   if (!navSrc127.includes('getNextUnreadStory')) fail('Phase 127 auto-nav-plugins.js must use getNextUnreadStory');
   console.log(`PASS: Phase 127 K10/ORT Story Readers (${sr127.STORIES.length} stories, ${totalWords127} words, G5/G4/G3 x12) & next-unread home auto-nav verified`);
 }
@@ -1301,7 +1305,7 @@ if (existsSync('js/placement-diag.js')) {
     },
     EigoFlowStudySuite: { openRapidVocabModal: () => {}, openReadAndLookUpModal: () => {}, openSentenceDictationModal: () => {} }
   };
-  new Function('window', 'globalThis', 'localStorage', readFileSync('js/auto-nav-plugins.js', 'utf8'))(p128Win, p128Win, p128Win.localStorage);
+  new Function('window', 'globalThis', 'localStorage', readFileSync('js/home/auto-nav-plugins.js', 'utf8'))(p128Win, p128Win, p128Win.localStorage);
   const p128Hooks = p128Win.EigoFlowAutoNavHooks;
   const g3Actions = {
     writingAuto: () => {},
@@ -1345,7 +1349,7 @@ if (existsSync('js/placement-diag.js')) {
 
   // 2) Z-kai compareWritingRevision unit tests
   const g128Win = {};
-  new Function('window', 'globalThis', readFileSync('js/grading.js', 'utf8'))(g128Win, g128Win);
+  new Function('window', 'globalThis', readFileSync('js/core/grading.js', 'utf8'))(g128Win, g128Win);
   const g128 = g128Win.EigoFlowGrading;
   if (!g128 || typeof g128.compareWritingRevision !== 'function') {
     fail('Phase 128 compareWritingRevision missing from EigoFlowGrading');
@@ -1379,10 +1383,10 @@ if (existsSync('js/placement-diag.js')) {
     removeItem: (k) => { delete p130Store[k]; }
   });
   const g130Win = {};
-  new Function('window', 'globalThis', readFileSync('js/grading.js', 'utf8'))(g130Win, g130Win);
+  new Function('window', 'globalThis', readFileSync('js/core/grading.js', 'utf8'))(g130Win, g130Win);
 
   const p130Win = { EigoFlowGrading: g130Win.EigoFlowGrading, localStorage: makeLs() };
-  new Function('window', 'globalThis', 'localStorage', readFileSync('js/auto-nav-plugins.js', 'utf8'))(p130Win, p130Win, p130Win.localStorage);
+  new Function('window', 'globalThis', 'localStorage', readFileSync('js/home/auto-nav-plugins.js', 'utf8'))(p130Win, p130Win, p130Win.localStorage);
 
   // 1) Daily Quest & Live Streak Shield earn + 1-day-gap consumption
   const dq = p130Win.EigoFlowDailyQuest;
@@ -1414,7 +1418,7 @@ if (existsSync('js/placement-diag.js')) {
   if (r1.comparison !== null) fail('Phase 130 first submission must have null comparison');
 
   const p130WinReload = { EigoFlowGrading: g130Win.EigoFlowGrading, localStorage: makeLs() };
-  new Function('window', 'globalThis', 'localStorage', readFileSync('js/auto-nav-plugins.js', 'utf8'))(p130WinReload, p130WinReload, p130WinReload.localStorage);
+  new Function('window', 'globalThis', 'localStorage', readFileSync('js/home/auto-nav-plugins.js', 'utf8'))(p130WinReload, p130WinReload, p130WinReload.localStorage);
   const r2 = p130WinReload.EigoFlowZkaiRewriteHelper.evaluateAndCompareWriting(
     'g3_w_test',
     'I like playing soccer because it is very exciting. First, I can make many friends on the school team. Second, soccer helps me stay healthy and strong.',

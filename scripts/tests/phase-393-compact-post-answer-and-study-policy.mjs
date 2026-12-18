@@ -6,8 +6,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const cssSrc = fs.readFileSync('css/styles.css', 'utf8');
-const afSrc = fs.readFileSync('js/answer-feedback.js', 'utf8');
-const vrSrc = fs.readFileSync('js/vocab-revenge-stages.js', 'utf8');
+const afSrc = fs.readFileSync('js/core/answer-feedback.js', 'utf8');
+const vrSrc = fs.readFileSync('js/vocab/vocab-revenge-stages.js', 'utf8');
 
 // #684: CSS compact layout rules after grading
 assert.ok(cssSrc.includes('#ekStageWrap:has(#ekExplainBox:not([hidden])) .ek-choices'), '#684: graded choices must compact into 2-col grid');
@@ -18,7 +18,7 @@ assert.ok(cssSrc.includes('min-height: 36px'), '#684: compact choice min-height 
 const sbAf = { console, Array, Object, String, Number, Boolean, RegExp, Date };
 sbAf.window = sbAf;
 sbAf.globalThis = sbAf;
-vm.runInNewContext(afSrc, sbAf, { filename: 'js/answer-feedback.js' });
+vm.runInNewContext(afSrc, sbAf, { filename: 'js/core/answer-feedback.js' });
 const af = sbAf.EigoFlowAnswerFeedback;
 assert.equal(typeof af.dedupeExplanationLines, 'function', '#684: dedupeExplanationLines must be exported');
 
@@ -39,7 +39,7 @@ assert.equal(mockBox.children[2].hidden, false);
 const sbVr = { console, Date, Math, Array, Object, String, Number, Boolean, RegExp };
 sbVr.window = sbVr;
 sbVr.globalThis = sbVr;
-vm.runInNewContext(vrSrc, sbVr, { filename: 'js/vocab-revenge-stages.js' });
+vm.runInNewContext(vrSrc, sbVr, { filename: 'js/vocab/vocab-revenge-stages.js' });
 const vr = sbVr.EigoFlowVocabRevenge;
 
 assert.ok(vr.STUDY_PRIORITY_POLICY && Array.isArray(vr.STUDY_PRIORITY_POLICY.steps) && vr.STUDY_PRIORITY_POLICY.steps.length === 5, '#645: 5-step study policy required');

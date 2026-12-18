@@ -25,12 +25,12 @@ function loadScript(ctx, relPath) {
   ctx.window = ctx;
   ctx.globalThis = ctx;
   loadScript(ctx, 'js/data/core-logic-data.js');
-  loadScript(ctx, 'js/core-logic.js');
+  loadScript(ctx, 'js/vocab/core-logic.js');
   loadScript(ctx, 'js/data/vocab-banks.js');
   loadScript(ctx, 'js/data/word-episodes-g5-a.js');
   loadScript(ctx, 'js/data/word-episodes-g5-b.js');
   loadScript(ctx, 'js/data/word-episodes-ext.js');
-  loadScript(ctx, 'js/app-pinnacle-drill.js');
+  loadScript(ctx, 'js/fluency/app-pinnacle-drill.js');
 
   ctx.EigoFlowPinnacleDrill.create({
     EIKEN_EXAM_DATA: {},
@@ -79,7 +79,7 @@ function loadScript(ctx, relPath) {
   }
 
   // Verify study-vocab.js normalizes object w.ex cleanly
-  const studyVocabSrc = fs.readFileSync(new URL('../../js/study-vocab.js', import.meta.url), 'utf8');
+  const studyVocabSrc = fs.readFileSync(new URL('../../js/vocab/study-vocab.js', import.meta.url), 'utf8');
   assert.ok(studyVocabSrc.includes('rawEx705') && studyVocabSrc.includes('[object Object]'), 'study-vocab.js must guard against object w.ex');
   console.log(`PASS #705: ${checked} vocab items verified with zero [object Object]`);
 }
@@ -91,7 +91,7 @@ function loadScript(ctx, relPath) {
   const ctx = vm.createContext({ window: {}, globalThis: {}, console });
   ctx.window = ctx;
   ctx.globalThis = ctx;
-  loadScript(ctx, 'js/distractor-why.js');
+  loadScript(ctx, 'js/core/distractor-why.js');
   loadScript(ctx, 'js/data/eiken-extra.js');
 
   const api = ctx.EigoFlowDistractorWhy;
@@ -143,7 +143,7 @@ function loadScript(ctx, relPath) {
 // 3. #707: Home study-order policy card mounts into #viewHome .p85-focus-shell
 // =========================================================================
 {
-  const cardsSrc = fs.readFileSync(new URL('../../js/app-focus-home-cards.js', import.meta.url), 'utf8');
+  const cardsSrc = fs.readFileSync(new URL('../../js/home/app-focus-home-cards.js', import.meta.url), 'utf8');
   assert.ok(cardsSrc.includes("querySelector('#viewHome .p85-focus-shell')"), 'home cards must target #viewHome .p85-focus-shell');
   assert.ok(cardsSrc.includes('p700HomeStudyPolicy'), 'home cards must mount #p700HomeStudyPolicy');
   console.log('PASS #707: #p700HomeStudyPolicy mount target verified');

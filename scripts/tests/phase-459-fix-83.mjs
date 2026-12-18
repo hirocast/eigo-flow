@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const distSrc = fs.readFileSync(new URL('../../js/distractor-why.js', import.meta.url), 'utf8');
-const runSrc = fs.readFileSync(new URL('../../js/app-eiken-run.js', import.meta.url), 'utf8');
+const distSrc = fs.readFileSync(new URL('../../js/core/distractor-why.js', import.meta.url), 'utf8');
+const runSrc = fs.readFileSync(new URL('../../js/eiken/app-eiken-run.js', import.meta.url), 'utf8');
 const sw = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8');
 

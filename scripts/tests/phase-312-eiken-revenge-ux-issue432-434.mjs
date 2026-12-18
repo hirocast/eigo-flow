@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
-const runSrc = fs.readFileSync('js/app-eiken-run.js', 'utf8');
+const studySrc = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
+const runSrc = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
 const htmlSrc = fs.readFileSync('index.html', 'utf8');
 const cssSrc = fs.readFileSync('css/styles.css', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
@@ -62,6 +62,6 @@ assert.match(cssSrc, /#ekNextStickyBar\s*\{[\s\S]*?position:\s*(?:sticky|fixed);
 const swVer = Number((swSrc.match(/eigo-flow-v(\d+)/) || [])[1] || 0);
 const appVer = Number((appSrc.match(/EIGO_FLOW_VERSION\s*=\s*'v(\d+)'/) || [])[1] || 0);
 assert.ok(swVer >= 258 && swVer === appVer, `sw/app version must be >= v258 and synced: sw=${swVer} app=${appVer}`);
-assert.ok(fs.statSync('js/app-eiken-run.js').size < 81920, 'js/app-eiken-run.js must stay < 81920B');
+assert.ok(fs.statSync('js/eiken/app-eiken-run.js').size < 81920, 'js/eiken/app-eiken-run.js must stay < 81920B');
 
 console.log('PASS: phase-312-eiken-revenge-ux-issue432-434');

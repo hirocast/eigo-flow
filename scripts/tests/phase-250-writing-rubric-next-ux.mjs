@@ -4,10 +4,10 @@ import vm from 'node:vm';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const audioJs = fs.readFileSync('js/app-audio-speech.js', 'utf8');
-const writingAccentJs = fs.readFileSync('js/app-writing-accent.js', 'utf8');
-const eikenOutputJs = fs.readFileSync('js/app-eiken-output.js', 'utf8');
-const autoNavJs = fs.readFileSync('js/auto-nav-plugins.js', 'utf8');
+const audioJs = fs.readFileSync('js/core/app-audio-speech.js', 'utf8');
+const writingAccentJs = fs.readFileSync('js/eiken/app-writing-accent.js', 'utf8');
+const eikenOutputJs = fs.readFileSync('js/eiken/app-eiken-output.js', 'utf8');
+const autoNavJs = fs.readFileSync('js/home/auto-nav-plugins.js', 'utf8');
 
 // 1. Dynamic version parity (>= v200)
 const swMatch = swJs.match(/eigo-flow-v(\d+)/);

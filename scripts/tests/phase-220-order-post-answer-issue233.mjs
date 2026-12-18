@@ -147,10 +147,10 @@ sandbox.window.EIGO_FLOW_CORE_LOGIC = {
   compareWrongVsRight: () => null,
 };
 vm.createContext(sandbox);
-vm.runInContext((read('js/app-core-modals.js') + '\n' + read('js/core-logic-modal.js')), sandbox);
-vm.runInContext((read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js')), sandbox);
-vm.runInContext(read('js/app-eiken-run.js'), sandbox);
-vm.runInContext(read('js/app-fluency-growth.js'), sandbox);
+vm.runInContext((read('js/home/app-core-modals.js') + '\n' + read('js/home/core-logic-modal.js')), sandbox);
+vm.runInContext((read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js')), sandbox);
+vm.runInContext(read('js/eiken/app-eiken-run.js'), sandbox);
+vm.runInContext(read('js/fluency/app-fluency-growth.js'), sandbox);
 
 const kmStore = { targetGrade: '3', weak: {}, passed: {}, provisional: {}, scanned: {}, mistakeLogs: [], readingReadAloudDone: {}, overcomeCount: 0, eikenSolved: {}, slowMasterMap: {} };
 let soundOn = true;

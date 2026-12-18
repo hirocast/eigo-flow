@@ -24,9 +24,9 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const repoRoot = path.resolve(path.dirname(__filename), '..', '..');
-const suiteSrc = fs.readFileSync(path.join(repoRoot, 'js', 'study-suite.js'), 'utf8');
-const bridgeSrc = fs.readFileSync(path.join(repoRoot, 'js', 'study-bridge.js'), 'utf8');
-const instantSrc = fs.readFileSync(path.join(repoRoot, 'js', 'instant-speaking.js'), 'utf8');
+const suiteSrc = fs.readFileSync(path.join(repoRoot, 'js', 'fluency/study-suite.js'), 'utf8');
+const bridgeSrc = fs.readFileSync(path.join(repoRoot, 'js', 'core/study-bridge.js'), 'utf8');
+const instantSrc = fs.readFileSync(path.join(repoRoot, 'js', 'fluency/instant-speaking.js'), 'utf8');
 
 function createMockDom() {
   const byId = new Map();
@@ -135,9 +135,9 @@ function loadEnv() {
   };
   sb.window = sb;
   sb.globalThis = sb;
-  vm.runInNewContext(suiteSrc, sb, { filename: 'js/study-suite.js' });
-  vm.runInNewContext(bridgeSrc, sb, { filename: 'js/study-bridge.js' });
-  vm.runInNewContext(instantSrc, sb, { filename: 'js/instant-speaking.js' });
+  vm.runInNewContext(suiteSrc, sb, { filename: 'js/fluency/study-suite.js' });
+  vm.runInNewContext(bridgeSrc, sb, { filename: 'js/core/study-bridge.js' });
+  vm.runInNewContext(instantSrc, sb, { filename: 'js/fluency/instant-speaking.js' });
   return { sb, dom, spoken };
 }
 

@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/data/core-logic-data.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/core-logic.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/data/core-logic-data.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/vocab/core-logic.js'), 'utf8');
 const guardSrc = fs.readFileSync(path.join(repoRoot, 'scripts/audit-guard.mjs'), 'utf8');
 const checkSrc = fs.readFileSync(path.join(repoRoot, 'scripts/check.mjs'), 'utf8');
 
@@ -23,7 +23,7 @@ assert.ok(
   'check.mjs runner executes this guard test'
 );
 assert.ok(!/\bconfirm\s*\(|\balert\s*\(/.test(src), 'no confirm()/alert()');
-assert.ok(Buffer.byteLength(fs.readFileSync(path.join(repoRoot, 'js/core-logic.js'), 'utf8'), 'utf8') < 100 * 1024, 'core-logic.js under 100KB');
+assert.ok(Buffer.byteLength(fs.readFileSync(path.join(repoRoot, 'js/vocab/core-logic.js'), 'utf8'), 'utf8') < 100 * 1024, 'core-logic.js under 100KB');
 
 // --- load module in a fake window ---
 const sandbox = { console };

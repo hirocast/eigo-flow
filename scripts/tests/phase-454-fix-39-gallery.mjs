@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const unifySrc = fs.readFileSync(new URL('../../js/numeric-display-unify.js', import.meta.url), 'utf8');
-const dialogsSrc = fs.readFileSync(new URL('../../js/app-dialogs.js', import.meta.url), 'utf8');
+const unifySrc = fs.readFileSync(new URL('../../js/home/numeric-display-unify.js', import.meta.url), 'utf8');
+const dialogsSrc = fs.readFileSync(new URL('../../js/home/app-dialogs.js', import.meta.url), 'utf8');
 const sw = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8');
 

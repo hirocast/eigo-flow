@@ -13,8 +13,8 @@ const ctx = vm.createContext({ window: {}, globalThis: {}, console });
 ctx.window = ctx;
 ctx.globalThis = ctx;
 vm.runInContext(bridgeSrc, ctx, { filename: 'js/data/reading-vocab-bridge.js' });
-const slashSrc = fs.readFileSync(new URL('../../js/reading-slash-flow.js', import.meta.url), 'utf8');
-vm.runInContext(slashSrc, ctx, { filename: 'js/reading-slash-flow.js' });
+const slashSrc = fs.readFileSync(new URL('../../js/vocab/reading-slash-flow.js', import.meta.url), 'utf8');
+vm.runInContext(slashSrc, ctx, { filename: 'js/vocab/reading-slash-flow.js' });
 
 const bridge = ctx.EIGO_FLOW_READING_VOCAB_BRIDGE;
 const slashApi = ctx.EigoFlowReadingSlashFlow;

@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const studyVocabSrc = fs.readFileSync('js/study-vocab.js', 'utf8');
-const gradingSrc = fs.readFileSync('js/grading.js', 'utf8');
-const audioSpeechSrc = fs.readFileSync('js/app-audio-speech.js', 'utf8');
-const placementSrc = fs.readFileSync('js/placement-diag.js', 'utf8');
+const studyVocabSrc = fs.readFileSync('js/vocab/study-vocab.js', 'utf8');
+const gradingSrc = fs.readFileSync('js/core/grading.js', 'utf8');
+const audioSpeechSrc = fs.readFileSync('js/core/app-audio-speech.js', 'utf8');
+const placementSrc = fs.readFileSync('js/kumon/placement-diag.js', 'utf8');
 
 // --- #669: Linked reading Step 1 clear must not infinite-loop MutationObserver ---
 {

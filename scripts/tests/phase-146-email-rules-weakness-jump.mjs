@@ -139,8 +139,8 @@ class MiniEl {
   sb.globalThis = sb;
   sb.self = sb;
 
-  vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon-promotion.js' });
-  vm.runInNewContext(pluginsSrc, sb, { filename: 'js/auto-nav-plugins.js' });
+  vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon/kumon-promotion.js' });
+  vm.runInNewContext(pluginsSrc, sb, { filename: 'js/home/auto-nav-plugins.js' });
 
   const coach = sb.EigoFlowWritingCoach;
   assert.ok(coach && coach.__p146EmailEnhanced, 'EigoFlowWritingCoach must be auto-enhanced by Phase 146 hook');
@@ -265,7 +265,7 @@ class MiniEl {
   sb.window = sb;
   sb.globalThis = sb;
 
-  vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon-promotion.js' });
+  vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon/kumon-promotion.js' });
   const p146 = sb.EigoFlowPhase146;
   assert.ok(p146, 'EigoFlowPhase146 must be exported');
 

@@ -7,9 +7,9 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const vocabBanks = read('js/data/vocab-banks.js');
 const coreBanks = read('js/data/core-banks.js');
-const audioSrc = read('js/app-audio-speech.js');
-const suiteSrc = read('js/study-suite.js');
-const vocabSrc = read('js/study-vocab.js');
+const audioSrc = read('js/core/app-audio-speech.js');
+const suiteSrc = read('js/fluency/study-suite.js');
+const vocabSrc = read('js/vocab/study-vocab.js');
 const swSrc = read('sw.js');
 const appSrc = read('js/app.js');
 

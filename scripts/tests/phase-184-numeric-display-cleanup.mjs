@@ -9,12 +9,12 @@ import path from 'node:path';
 
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
-const focus = read('js/app-focus-home.js');
-const promo = read('js/kumon-roadmap.js') + '\n' + read('js/kumon-promotion.js');
-const roadmap = read('js/app-story-roadmap.js');
-const study = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
-const growth = read('js/app-fluency-growth.js');
-const unify = read('js/numeric-display-unify.js');
+const focus = read('js/home/app-focus-home.js');
+const promo = read('js/kumon/kumon-roadmap.js') + '\n' + read('js/kumon/kumon-promotion.js');
+const roadmap = read('js/kumon/app-story-roadmap.js');
+const study = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
+const growth = read('js/fluency/app-fluency-growth.js');
+const unify = read('js/home/numeric-display-unify.js');
 
 // 1. Reverse-calc mode hides the 5-print baseline on home
 assert.ok(focus.includes('computePerfectMasteryPrintPlan'), 'home must read reverse plan');

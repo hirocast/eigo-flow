@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const focusSrc = fs.readFileSync('js/app-focus-home.js', 'utf8') + '\n' + fs.readFileSync('js/app-focus-home-cards.js', 'utf8');
-const examUiSrc = fs.readFileSync('js/exam-date-ui.js', 'utf8');
-const dialogsSrc = fs.readFileSync('js/app-dialogs.js', 'utf8');
+const focusSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8') + '\n' + fs.readFileSync('js/home/app-focus-home-cards.js', 'utf8');
+const examUiSrc = fs.readFileSync('js/eiken/exam-date-ui.js', 'utf8');
+const dialogsSrc = fs.readFileSync('js/home/app-dialogs.js', 'utf8');
 const htmlSrc = fs.readFileSync('index.html', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
@@ -62,7 +62,7 @@ assert.equal(sum3.activeGrade, '3');
 assert.equal(sum3.gradePctLine, '5級 30% / 4級 15% / ▶3級 5%');
 
 // 4. Size cap & version parity (>= v226)
-assert.ok(fs.statSync('js/app-focus-home.js').size < 81920, 'js/app-focus-home.js must stay below 80KB');
+assert.ok(fs.statSync('js/home/app-focus-home.js').size < 81920, 'js/home/app-focus-home.js must stay below 80KB');
 const swM = swSrc.match(/eigo-flow-v(\d+)/);
 const appM = appSrc.match(/EIGO_FLOW_VERSION\s*=\s*'v(\d+)'/);
 assert.ok(swM && appM && Number(swM[1]) >= 226 && swM[1] === appM[1], 'sw.js and js/app.js must match and be >= v226');

@@ -11,7 +11,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/answer-feedback.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/core/answer-feedback.js'), 'utf8');
 const guardSrc = fs.readFileSync(path.join(repoRoot, 'scripts/audit-guard.mjs'), 'utf8');
 const checkSrc = fs.readFileSync(path.join(repoRoot, 'scripts/check.mjs'), 'utf8');
 const indexSrc = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
@@ -23,8 +23,8 @@ for (const sym of ['isFsrsBadgeText', 'buildAnswerFeedbackText', 'refineAnswerFe
 assert.ok(guardSrc.includes('[FSRS-DISPLAY]'), 'audit-guard has fsrs-display guard');
 assert.ok(checkSrc.includes('fsrs-display-guard'), 'check.mjs runner executes this guard test');
 assert.ok(guardSrc.includes('fsrs-display-guard'), 'audit-guard runner rule in sync with check.mjs');
-assert.ok(indexSrc.includes('./js/answer-feedback.js'), 'index.html loads answer-feedback.js');
-assert.ok(swSrc.includes('./js/answer-feedback.js'), 'sw.js precaches answer-feedback.js');
+assert.ok(indexSrc.includes('./js/core/answer-feedback.js'), 'index.html loads answer-feedback.js');
+assert.ok(swSrc.includes('./js/core/answer-feedback.js'), 'sw.js precaches answer-feedback.js');
 assert.ok(!/\bconfirm\s*\(|\balert\s*\(/.test(src), 'no confirm()/alert()');
 assert.ok(Buffer.byteLength(src, 'utf8') < 100 * 1024, 'answer-feedback.js under 100KB');
 

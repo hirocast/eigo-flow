@@ -17,7 +17,7 @@ for (const file of [
   'js/data/g54-foundation-pack.js',
   'js/data/g3-master-pack.js',
   'js/data/g3-ultimate-pack.js',
-  'js/answer-translation.js'
+  'js/core/answer-translation.js'
 ]) {
   vm.runInNewContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
 }
@@ -101,10 +101,10 @@ for (const it of allMc) {
 }
 
 // 4. Static guards in app-eiken-study.js and app-diag-clinic.js
-const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
+const studySrc = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
 assert.ok(studySrc.includes('p465-listening-full-ja'), 'p465-listening-full-ja full translation box must exist');
 
-const clinicSrc = fs.readFileSync('js/app-diag-clinic.js', 'utf8');
+const clinicSrc = fs.readFileSync('js/kumon/app-diag-clinic.js', 'utf8');
 assert.ok(clinicSrc.includes('isCompSupPair') && clinicSrc.includes('/\\bthan\\b/i.test(qText)'), 'app-diag-clinic.js must verify stem pair and than presence');
 
 console.log(`PASS phase-333-listening-ja-and-explain-validation-issue481 (${allListening.length} listening items, ${allMc.length} MC items audited)`);

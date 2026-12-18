@@ -10,7 +10,7 @@ const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 203, `Version parity >= v203 failed: sw=${swVer} app=${appVer}`);
 
 // Live VM test of EigoFlowPlacement.evaluateResult on exact #267 scenario
-const pdSrc = fs.readFileSync('js/placement-diag.js', 'utf8');
+const pdSrc = fs.readFileSync('js/kumon/placement-diag.js', 'utf8');
 const ctx = { window: {}, globalThis: {} };
 vm.runInNewContext(pdSrc, ctx);
 const P = ctx.window.EigoFlowPlacement;
@@ -44,9 +44,9 @@ const conjIdx = P.KUMON_START_UNIT_MAP.g4_conj;
 assert.notEqual(res267.easyStart.startUnitIndex, conjIdx, '#267: must not recommend 100%-correct conjunction unit');
 
 // Static checks for #267 & #268 UI wiring
-const dcJs = fs.readFileSync('js/diag-runner.js', 'utf8') + '\n' + fs.readFileSync('js/app-diag-clinic.js', 'utf8');
-const coreJs = fs.readFileSync('js/app-kumon-core.js', 'utf8');
-const homeJs = fs.readFileSync('js/app-focus-home.js', 'utf8') + '\n' + fs.readFileSync('js/app-focus-home-cards.js', 'utf8');
+const dcJs = fs.readFileSync('js/kumon/diag-runner.js', 'utf8') + '\n' + fs.readFileSync('js/kumon/app-diag-clinic.js', 'utf8');
+const coreJs = fs.readFileSync('js/kumon/app-kumon-core.js', 'utf8');
+const homeJs = fs.readFileSync('js/home/app-focus-home.js', 'utf8') + '\n' + fs.readFileSync('js/home/app-focus-home-cards.js', 'utf8');
 
 assert.ok(dcJs.includes("qNum >= totalQ ? '最後の問題' : `あと${totalQ - qNum}問`"), '#268: accurate remaining count (totalQ - qNum) missing');
 assert.ok(dcJs.includes("remEl.textContent = qNum >= totalQ ? 'あと0問（完了）'"), '#268: post-answer remaining count update missing');

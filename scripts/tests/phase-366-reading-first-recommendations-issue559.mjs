@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const cycleSrc = fs.readFileSync('js/reading-grammar-cycle.js', 'utf8');
-const homeSrc = fs.readFileSync('js/focus-home-plan.js', 'utf8') + '\n' + fs.readFileSync('js/app-focus-home.js', 'utf8');
-const storySrc = fs.readFileSync('js/app-story-roadmap.js', 'utf8');
+const cycleSrc = fs.readFileSync('js/vocab/reading-grammar-cycle.js', 'utf8');
+const homeSrc = fs.readFileSync('js/home/focus-home-plan.js', 'utf8') + '\n' + fs.readFileSync('js/home/app-focus-home.js', 'utf8');
+const storySrc = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 
@@ -15,19 +15,19 @@ const swVer = Number((swSrc.match(/eigo-flow-v(\d+)/) || [])[1] || 0);
 const appVer = Number((appSrc.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1] || 0);
 assert.ok(swVer >= 313 && swVer === appVer, `Version parity >= v313 required: sw=${swVer} app=${appVer}`);
 const homeBytes = Buffer.byteLength(homeSrc, 'utf8');
-assert.ok(homeBytes < 81920, `js/app-focus-home.js must stay < 80 KiB (got ${homeBytes}B)`);
+assert.ok(homeBytes < 81920, `js/home/app-focus-home.js must stay < 80 KiB (got ${homeBytes}B)`);
 
 // 2. Wiring in Home & Story Roadmap
 assert.ok(
   homeSrc.includes('rankReadingFirstDomains') &&
   homeSrc.includes('pickReadingFirstStoryCard') &&
   homeSrc.includes('getStoryEncounterSummary'),
-  '#559: js/app-focus-home.js must wire reading-first domain ranking, story card & encounter summary'
+  '#559: js/home/app-focus-home.js must wire reading-first domain ranking, story card & encounter summary'
 );
 assert.ok(
   storySrc.includes('recordStoryEncounters') &&
   storySrc.includes('p559-story-encounter-note'),
-  '#559: js/app-story-roadmap.js must record story encounters and show encounter note on completion'
+  '#559: js/kumon/app-story-roadmap.js must record story encounters and show encounter note on completion'
 );
 
 // 3. Runtime VM verification of reading-first ranking, encounter tracking, and story recommendation

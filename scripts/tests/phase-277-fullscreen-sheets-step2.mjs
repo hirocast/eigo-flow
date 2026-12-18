@@ -9,14 +9,14 @@ assert.ok(swMatch && appMatch && swMatch[1] === appMatch[1] && Number(swMatch[1]
 
 // Verify all 8 Step-2 mainline learning screens migrated to common full-screen sheet classes (#150/#151 complete: 15/15)
 const checks = [
-  ['js/instant-speaking.js', "dlg.className = 'dlg ef-fullscreen-sheet';", 'p148InstantSpeakDlg'],
-  ['js/g3-speaking-finish.js', "overlay.className = 'ef-fullscreen-overlay';", 'p172SpeakingFinishModal'],
-  ['js/study-bridge.js', "id: 'p133WritingBridgeDlg', class: 'dlg ef-fullscreen-sheet'", 'p133WritingBridgeDlg'],
-  ['js/study-bridge.js', "id: 'p135InterviewBridgeDlg', class: 'dlg ef-fullscreen-sheet'", 'p135InterviewBridgeDlg'],
-  ['js/app-eiken-aux.js', "id: 'p102PronModal', class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p102PronModal'],
-  ['js/app-eiken-aux.js', "id: 'p94GrammarModal', class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p94GrammarModal'],
-  ['js/writing-spell-dojo.js', "class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p66SpellModal'],
-  ['js/app-exam-rehearsal.js', "id: 'p38IvModal', class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p38IvModal']
+  ['js/fluency/instant-speaking.js', "dlg.className = 'dlg ef-fullscreen-sheet';", 'p148InstantSpeakDlg'],
+  ['js/eiken/g3-speaking-finish.js', "overlay.className = 'ef-fullscreen-overlay';", 'p172SpeakingFinishModal'],
+  ['js/core/study-bridge.js', "id: 'p133WritingBridgeDlg', class: 'dlg ef-fullscreen-sheet'", 'p133WritingBridgeDlg'],
+  ['js/core/study-bridge.js', "id: 'p135InterviewBridgeDlg', class: 'dlg ef-fullscreen-sheet'", 'p135InterviewBridgeDlg'],
+  ['js/eiken/app-eiken-aux.js', "id: 'p102PronModal', class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p102PronModal'],
+  ['js/eiken/app-eiken-aux.js', "id: 'p94GrammarModal', class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p94GrammarModal'],
+  ['js/eiken/writing-spell-dojo.js', "class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p66SpellModal'],
+  ['js/eiken/app-exam-rehearsal.js', "id: 'p38IvModal', class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p38IvModal']
 ];
 for (const [file, needle, name] of checks) {
   const src = fs.readFileSync(file, 'utf8');

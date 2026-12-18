@@ -4,16 +4,16 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 
-const drillSuiteSrc = fs.readFileSync("js/kumon-drill-suite.js", "utf8");
-const kumonCoreSrc = fs.readFileSync("js/app-kumon-core.js", "utf8");
-const eikenCoreSrc = (fs.readFileSync("js/app-eiken-core.js", "utf8") + '\n' + fs.readFileSync("js/eiken-svg-scenes.js", "utf8"));
-const focusHomeSrc = fs.readFileSync("js/app-focus-home.js", "utf8");
-const eikenStudySrc = (fs.readFileSync("js/app-eiken-study.js", "utf8") + '\n' + fs.readFileSync("js/eiken-answer-recorder.js", "utf8"));
+const drillSuiteSrc = fs.readFileSync("js/kumon/kumon-drill-suite.js", "utf8");
+const kumonCoreSrc = fs.readFileSync("js/kumon/app-kumon-core.js", "utf8");
+const eikenCoreSrc = (fs.readFileSync("js/eiken/app-eiken-core.js", "utf8") + '\n' + fs.readFileSync("js/eiken/eiken-svg-scenes.js", "utf8"));
+const focusHomeSrc = fs.readFileSync("js/home/app-focus-home.js", "utf8");
+const eikenStudySrc = (fs.readFileSync("js/eiken/app-eiken-study.js", "utf8") + '\n' + fs.readFileSync("js/eiken/eiken-answer-recorder.js", "utf8"));
 
 // 1. #414: No internal jargon in pacing badges
-assert.ok(!drillSuiteSrc.includes("先生ペーシング"), "Internal jargon 先生ペーシング must not appear in js/kumon-drill-suite.js");
-assert.ok(!drillSuiteSrc.includes("かるめ回復モード"), "Internal jargon かるめ回復モード must not appear in js/kumon-drill-suite.js");
-assert.ok(!kumonCoreSrc.includes("先生ペーシング"), "Internal jargon 先生ペーシング must not appear in js/app-kumon-core.js");
+assert.ok(!drillSuiteSrc.includes("先生ペーシング"), "Internal jargon 先生ペーシング must not appear in js/kumon/kumon-drill-suite.js");
+assert.ok(!drillSuiteSrc.includes("かるめ回復モード"), "Internal jargon かるめ回復モード must not appear in js/kumon/kumon-drill-suite.js");
+assert.ok(!kumonCoreSrc.includes("先生ペーシング"), "Internal jargon 先生ペーシング must not appear in js/kumon/app-kumon-core.js");
 
 // Execute kumon-drill-suite computeDynamicPacing in VM
 const suiteCtx = { window: {}, globalThis: {} };

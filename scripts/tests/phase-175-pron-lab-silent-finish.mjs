@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/pron-lab-finish.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/fluency/pron-lab-finish.js'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
 const swJs = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
 
@@ -20,8 +20,8 @@ for (const sym of ['p102PronModal', '声なしで完了', '次のプリントへ
 assert.ok(!/\bconfirm\s*\(|\balert\s*\(/.test(src), 'no confirm()/alert()');
 assert.ok(!/toISOString\(\)\.slice\(\s*0\s*,\s*10\s*\)/.test(src), 'no UTC date slice');
 assert.ok(Buffer.byteLength(src, 'utf8') < 100 * 1024, 'split JS under 100KB');
-assert.ok(indexHtml.includes('./js/pron-lab-finish.js'), 'index.html loads pron-lab-finish.js');
-assert.ok(swJs.includes("'./js/pron-lab-finish.js'"), 'sw.js precaches pron-lab-finish.js');
+assert.ok(indexHtml.includes('./js/fluency/pron-lab-finish.js'), 'index.html loads pron-lab-finish.js');
+assert.ok(swJs.includes("'./js/fluency/pron-lab-finish.js'"), 'sw.js precaches pron-lab-finish.js');
 assert.ok(
   indexHtml.indexOf('pron-lab-finish.js') < indexHtml.indexOf('./js/app.js'),
   'plugin loads before app.js so the modal observer is armed first'

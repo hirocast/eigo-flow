@@ -4,9 +4,9 @@ import vm from 'node:vm';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const eikenRunJs = fs.readFileSync('js/app-eiken-run.js', 'utf8') + '\n' + fs.readFileSync('js/app-eiken-finish.js', 'utf8');
-const focusHomeJs = fs.readFileSync('js/app-focus-home.js', 'utf8') + '\n' + fs.readFileSync('js/app-focus-home-cards.js', 'utf8');
-const feedbackJs = fs.readFileSync('js/answer-feedback.js', 'utf8');
+const eikenRunJs = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/app-eiken-finish.js', 'utf8');
+const focusHomeJs = fs.readFileSync('js/home/app-focus-home.js', 'utf8') + '\n' + fs.readFileSync('js/home/app-focus-home-cards.js', 'utf8');
+const feedbackJs = fs.readFileSync('js/core/answer-feedback.js', 'utf8');
 const stylesCss = fs.readFileSync('css/styles.css', 'utf8');
 
 // 1. Dynamic version parity (>= v199)

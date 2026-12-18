@@ -10,7 +10,7 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 
 // 1. Verify tts-head-guard.js supports beforeSpeak hook and exposes __eigoFlowTtsHasPending
 {
-  const src = fs.readFileSync(path.join(repoRoot, 'js/tts-head-guard.js'), 'utf8');
+  const src = fs.readFileSync(path.join(repoRoot, 'js/core/tts-head-guard.js'), 'utf8');
   assert.ok(src.includes('__eigoFlowBeforeTtsSpeak'), 'tts-head-guard must wire __eigoFlowBeforeTtsSpeak');
   assert.ok(src.includes('__eigoFlowTtsHasPending'), 'tts-head-guard must expose __eigoFlowTtsHasPending');
 
@@ -39,7 +39,7 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 
 // 2. Verify app-audio-speech.js skips idle speechSynthesis.cancel() and suspends running AudioContext before TTS
 {
-  const src = fs.readFileSync(path.join(repoRoot, 'js/app-audio-speech.js'), 'utf8');
+  const src = fs.readFileSync(path.join(repoRoot, 'js/core/app-audio-speech.js'), 'utf8');
   assert.ok(src.includes('ACTX_SUSPEND_SETTLE_MS'), 'must define ACTX_SUSPEND_SETTLE_MS');
   assert.ok(src.includes('function suspendActxForTts()'), 'must define suspendActxForTts');
   assert.ok(src.includes('speechSynthesis.speaking || speechSynthesis.pending || guardPending'), 'stopSpeech must guard cancel on idle synth');

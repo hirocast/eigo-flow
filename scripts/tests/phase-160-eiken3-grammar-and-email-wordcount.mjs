@@ -21,13 +21,13 @@ const repoRoot = path.resolve(path.dirname(__filename), '..', '..');
 const jsDir = path.join(repoRoot, 'js');
 
 const modules = [
-  'kumon-promotion.js',
-  'study-order.js',
-  'study-coach.js',
-  'instant-speaking.js',
-  'auto-nav-plugins.js',
+  'kumon/kumon-promotion.js',
+  'vocab/study-order.js',
+  'core/study-coach.js',
+  'fluency/instant-speaking.js',
+  'home/auto-nav-plugins.js',
   'data/writing-coach-data.js',
-  'writing-coach.js',
+  'eiken/writing-coach.js',
 ];
 
 function loadWritingPipeline() {
@@ -113,8 +113,8 @@ assert.ok(coach, 'EigoFlowWritingCoach must be exported');
 
 // 5. CI/PDCA Guard: <80KB, safety, runAuditGuard, >=35 tests
 {
-  const wcBytes = fs.statSync(path.join(jsDir, 'writing-coach.js')).size;
-  assert.ok(wcBytes < 80 * 1024, `js/writing-coach.js (${(wcBytes / 1024).toFixed(1)} KB) must stay below 80KB`);
+  const wcBytes = fs.statSync(path.join(jsDir, 'eiken/writing-coach.js')).size;
+  assert.ok(wcBytes < 80 * 1024, `js/eiken/writing-coach.js (${(wcBytes / 1024).toFixed(1)} KB) must stay below 80KB`);
 
   const report = runAuditGuard(repoRoot);
   assert.equal(report.ok, true, `Audit Guard failed: ${report.errors.join('; ')}`);

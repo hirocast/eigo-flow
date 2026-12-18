@@ -6,26 +6,26 @@ import assert from 'node:assert/strict';
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-// 1. Internal jargon replaced with learner-friendly wording in index.html & js/app-dialogs.js
+// 1. Internal jargon replaced with learner-friendly wording in index.html & js/home/app-dialogs.js
 const htmlSrc = read('index.html');
-const dialogsSrc = read('js/app-dialogs.js');
+const dialogsSrc = read('js/home/app-dialogs.js');
 
 for (const oldTerm of ['定着ステータス', '忘却復習待ち', '間違い方ログ']) {
   assert.ok(!htmlSrc.includes(oldTerm), `index.html must not expose internal term "${oldTerm}"`);
-  assert.ok(!dialogsSrc.includes(oldTerm), `js/app-dialogs.js must not expose internal term "${oldTerm}"`);
+  assert.ok(!dialogsSrc.includes(oldTerm), `js/home/app-dialogs.js must not expose internal term "${oldTerm}"`);
 }
 for (const newTerm of ['覚えた度合い', '復習の時期が来たもの', '間違いの記録']) {
   assert.ok(htmlSrc.includes(newTerm), `index.html must include learner term "${newTerm}"`);
 }
-assert.ok(dialogsSrc.includes('覚えた度合い'), 'js/app-dialogs.js must use 覚えた度合い');
-assert.ok(dialogsSrc.includes('間違いの記録'), 'js/app-dialogs.js must use 間違いの記録');
-assert.ok(dialogsSrc.includes('基礎カード習得'), 'js/app-dialogs.js must distinguish 基礎カード習得');
+assert.ok(dialogsSrc.includes('覚えた度合い'), 'js/home/app-dialogs.js must use 覚えた度合い');
+assert.ok(dialogsSrc.includes('間違いの記録'), 'js/home/app-dialogs.js must use 間違いの記録');
+assert.ok(dialogsSrc.includes('基礎カード習得'), 'js/home/app-dialogs.js must distinguish 基礎カード習得');
 
-// 2. Load js/app-dialogs.js and verify buildHistoryEmptyMessage prevents contradiction when progress exists
+// 2. Load js/home/app-dialogs.js and verify buildHistoryEmptyMessage prevents contradiction when progress exists
 const sandbox = { window: {}, globalThis: {} };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
-vm.runInNewContext(dialogsSrc, sandbox, { filename: 'js/app-dialogs.js' });
+vm.runInNewContext(dialogsSrc, sandbox, { filename: 'js/home/app-dialogs.js' });
 
 const api = sandbox.EigoFlowDialogs;
 assert.ok(api && typeof api.buildHistoryEmptyMessage === 'function', 'EigoFlowDialogs.buildHistoryEmptyMessage must be exported');
@@ -59,9 +59,9 @@ const msgZero = api.buildHistoryEmptyMessage({ histFilter: 'learned', learnedCnt
 assert.ok(msgZero.includes('1セット解く'), 'True zero progress should show gentle onboarding prompt');
 
 // 3. Home mastery bar keeps p167 DOM parser compatibility and clarifies unit/denominator
-const homeSrc = read('js/app-focus-home.js');
-assert.ok(homeSrc.includes('(${gs.solved}/${gs.total})'), 'js/app-focus-home.js must keep (solved/total) format for p167 parser');
-assert.ok(homeSrc.includes('p159-unit-note'), 'js/app-focus-home.js must include brief unit/denominator note');
+const homeSrc = read('js/home/app-focus-home.js');
+assert.ok(homeSrc.includes('(${gs.solved}/${gs.total})'), 'js/home/app-focus-home.js must keep (solved/total) format for p167 parser');
+assert.ok(homeSrc.includes('p159-unit-note'), 'js/home/app-focus-home.js must include brief unit/denominator note');
 
 // 4. Version sync (>= v171) & split JS < 100 KiB
 const swSrc = read('sw.js');

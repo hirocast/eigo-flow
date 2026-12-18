@@ -5,8 +5,8 @@ import path from 'node:path';
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-const roadmapSrc = read('js/app-story-roadmap.js');
-const autoNavSrc = read('js/auto-nav-plugins.js');
+const roadmapSrc = read('js/kumon/app-story-roadmap.js');
+const autoNavSrc = read('js/home/auto-nav-plugins.js');
 const swSrc = read('sw.js');
 const appSrc = read('js/app.js');
 

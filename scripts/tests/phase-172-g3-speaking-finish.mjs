@@ -6,17 +6,17 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/g3-speaking-finish.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/eiken/g3-speaking-finish.js'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
 const swJs = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
 
 // --- wiring: loaded in index.html after auto-nav registry, cached in sw.js ---
-assert.ok(indexHtml.includes('src="./js/g3-speaking-finish.js"'), 'index.html loads g3-speaking-finish.js');
+assert.ok(indexHtml.includes('src="./js/eiken/g3-speaking-finish.js"'), 'index.html loads g3-speaking-finish.js');
 assert.ok(
   indexHtml.indexOf('auto-nav-plugins.js') < indexHtml.indexOf('g3-speaking-finish.js'),
   'g3-speaking-finish.js loads after auto-nav-plugins.js (registry exists)'
 );
-assert.ok(swJs.includes("'./js/g3-speaking-finish.js'"), 'sw.js ASSETS includes g3-speaking-finish.js');
+assert.ok(swJs.includes("'./js/eiken/g3-speaking-finish.js'"), 'sw.js ASSETS includes g3-speaking-finish.js');
 assert.ok(!/\bconfirm\s*\(|\balert\s*\(/.test(src), 'no confirm()/alert()');
 assert.ok(!/toISOString\(\)\.slice\(\s*0\s*,\s*10\s*\)/.test(src), 'no UTC date slice');
 

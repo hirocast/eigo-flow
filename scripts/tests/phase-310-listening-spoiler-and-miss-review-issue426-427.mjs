@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
-const coreSrc = (fs.readFileSync('js/app-eiken-core.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-svg-scenes.js', 'utf8'));
-const runSrc = fs.readFileSync('js/app-eiken-run.js', 'utf8');
+const studySrc = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
+const coreSrc = (fs.readFileSync('js/eiken/app-eiken-core.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-svg-scenes.js', 'utf8'));
+const runSrc = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 
@@ -78,7 +78,7 @@ assert.equal(spoken, 'A: What time? B: At seven.', 'replay button must speak scr
 const swVer310 = Number((swSrc.match(/eigo-flow-v(\d+)/) || [])[1] || 0);
 const appVer310 = Number((appSrc.match(/EIGO_FLOW_VERSION\s*=\s*'v(\d+)'/) || [])[1] || 0);
 assert.ok(swVer310 >= 256 && swVer310 === appVer310, `sw/app version must be >= v256 and synced: sw=${swVer310} app=${appVer310}`);
-for (const f of ['js/app-eiken-study.js', 'js/app-eiken-core.js', 'js/app-eiken-run.js']) {
+for (const f of ['js/eiken/app-eiken-study.js', 'js/eiken/app-eiken-core.js', 'js/eiken/app-eiken-run.js']) {
   assert.ok(fs.statSync(f).size < 81920, `${f} must stay under 80KB (81920B)`);
 }
 

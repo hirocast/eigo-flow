@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const rehSrc = fs.readFileSync(new URL('../../js/app-exam-rehearsal.js', import.meta.url), 'utf8');
-const studySrc = (fs.readFileSync(new URL('../../js/app-eiken-study.js', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../../js/eiken-answer-recorder.js', import.meta.url), 'utf8'));
+const rehSrc = fs.readFileSync(new URL('../../js/eiken/app-exam-rehearsal.js', import.meta.url), 'utf8');
+const studySrc = (fs.readFileSync(new URL('../../js/eiken/app-eiken-study.js', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../../js/eiken/eiken-answer-recorder.js', import.meta.url), 'utf8'));
 const sw = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8');
 
