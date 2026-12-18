@@ -15,7 +15,7 @@ const checks = [
   ['js/study-bridge.js', "id: 'p135InterviewBridgeDlg', class: 'dlg ef-fullscreen-sheet'", 'p135InterviewBridgeDlg'],
   ['js/app-eiken-aux.js', "id: 'p102PronModal', class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p102PronModal'],
   ['js/app-eiken-aux.js', "id: 'p94GrammarModal', class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p94GrammarModal'],
-  ['js/app-writing-accent.js', "class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p66SpellModal'],
+  ['js/writing-spell-dojo.js', "class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p66SpellModal'],
   ['js/app-exam-rehearsal.js', "id: 'p38IvModal', class: 'p35-modal-backdrop ef-fullscreen-overlay'", 'p38IvModal']
 ];
 for (const [file, needle, name] of checks) {

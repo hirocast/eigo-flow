@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const writingSrc = fs.readFileSync('js/app-writing-accent.js', 'utf8');
+const writingSrc = fs.readFileSync('js/writing-spell-dojo.js', 'utf8') + '\n' + fs.readFileSync('js/app-writing-accent.js', 'utf8');
 const storySrc = fs.readFileSync('js/app-story-roadmap.js', 'utf8');
 const cardsSrc = fs.readFileSync('js/app-focus-home-cards.js', 'utf8');
 const homeSrc = fs.readFileSync('js/app-focus-home.js', 'utf8');

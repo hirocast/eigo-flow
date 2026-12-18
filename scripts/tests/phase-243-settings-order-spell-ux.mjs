@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const html = fs.readFileSync('index.html', 'utf8');
 const bindJs = fs.readFileSync('js/app-home-bind.js', 'utf8');
 const runJs = fs.readFileSync('js/app-eiken-run.js', 'utf8');
-const spellJs = fs.readFileSync('js/app-writing-accent.js', 'utf8');
+const spellJs = fs.readFileSync('js/writing-spell-dojo.js', 'utf8') + '\n' + fs.readFileSync('js/app-writing-accent.js', 'utf8');
 const css = fs.readFileSync('css/styles.css', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');

@@ -81,6 +81,7 @@ const sbSpell = {
 sbSpell.window = sbSpell;
 sbSpell.globalThis = sbSpell;
 vm.runInNewContext(vocabBanksSrc, sbSpell, { filename: 'js/data/vocab-banks.js' });
+vm.runInNewContext(fs.readFileSync('js/writing-spell-dojo.js', 'utf8'), sbSpell, { filename: 'js/writing-spell-dojo.js' });
 vm.runInNewContext(writingSrc, sbSpell, { filename: 'js/app-writing-accent.js' });
 sbSpell.EigoFlowWritingAccent.create({
   $: () => null, el: () => ({}), kmState: () => ({}), saveData: () => {},

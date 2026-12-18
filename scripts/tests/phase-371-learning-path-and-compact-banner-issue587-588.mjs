@@ -9,7 +9,7 @@ const appSrc = read('js/app.js');
 const homeSrc = read('js/app-focus-home.js');
 const roadmapSrc = read('js/app-story-roadmap.js');
 const studySrc = read('js/app-eiken-study.js');
-const writingSrc = read('js/app-writing-accent.js');
+const writingSrc = read('js/writing-spell-dojo.js') + '\n' + read('js/app-writing-accent.js');
 const swSrc = read('sw.js');
 
 // Size guards

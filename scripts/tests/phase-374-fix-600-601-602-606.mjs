@@ -114,7 +114,7 @@ const root = path.resolve(import.meta.dirname, '..', '..');
 
 // --- #602: Spell dojo has single check button, disabled/hidden after solved, next CTA shown ---
 {
-  const src = fs.readFileSync(path.join(root, 'js/app-writing-accent.js'), 'utf8');
+  const src = fs.readFileSync(path.join(root, 'js/writing-spell-dojo.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/app-writing-accent.js'), 'utf8');
   assert.ok(!src.includes('p582-key-enter'), '#602 duplicate keyboard check button must be removed');
   assert.ok(src.includes('p602-spell-check-btn'), '#602 single spell check button must exist');
   assert.ok(src.includes('p602-spell-next-btn'), '#602 dedicated next-word button must exist');

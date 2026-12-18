@@ -25,7 +25,7 @@ assert.ok(eikenRun.includes('ek-kbd-hint'), 'Keyboard hint line must be rendered
 const eikenStudy = read('js/app-eiken-study.js');
 assert.ok(eikenStudy.includes("nb.focus({ preventScroll: true })"), 'btnEkNext must receive focus after grading');
 
-const accent = read('js/app-writing-accent.js');
+const accent = read('js/writing-spell-dojo.js') + '\n' + read('js/app-writing-accent.js');
 assert.ok(accent.includes('onSpellModalKey'), 'Spell dojo modal must bind Escape & Tab focus trap');
 assert.ok(accent.includes("aria-modal': 'true'"), 'Spell dojo modal must set aria-modal=true');
 
