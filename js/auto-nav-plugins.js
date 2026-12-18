@@ -823,14 +823,19 @@
   const zkaiPrevEvalMap = loadZkaiPrevMap();
 
   function evaluateAndCompareWriting(promptKey, text, score, isEmail, item) {
-    const key = String(promptKey || (isEmail ? 'email_generic' : 'opinion_generic'));
+    const promptSig = String((item && (item.id || item.q || item.prompt)) || '').trim().slice(0, 80);
+    const key = String(promptKey || promptSig || (isEmail ? 'email_generic' : 'opinion_generic'));
+    const isGenericKey = key === 'opinion_generic' || key === 'email_generic';
+    const isUnscored = (score === null || score === undefined || !Number.isFinite(Number(score)));
     const grading = global.EigoFlowGrading;
     const zkai = (grading && typeof grading.evaluateWritingZkaiChecklist === 'function')
       ? grading.evaluateWritingZkaiChecklist(text, !!isEmail, item || null)
       : null;
     const currEval = {
-      score: Number(score) || 0,
+      score: isUnscored ? null : Number(score),
       maxScore: 16,
+      isUnscored,
+      promptSig,
       checklist: zkai ? {
         passedCount: zkai.passedCount,
         totalChecks: zkai.totalChecks,
@@ -840,7 +845,8 @@
       text: String(text || '')
     };
     const rawPrev = zkaiPrevEvalMap[key] || null;
-    let prevEval = (rawPrev && typeof rawPrev.text === 'string' && rawPrev.text.trim().length > 0) ? rawPrev : null;
+    const samePrompt = !!(rawPrev && (!isGenericKey || (promptSig && rawPrev.promptSig === promptSig)) && (!promptSig || !rawPrev.promptSig || rawPrev.promptSig === promptSig));
+    let prevEval = (rawPrev && samePrompt && !rawPrev.isUnscored && typeof rawPrev.text === 'string' && rawPrev.text.trim().length > 0) ? rawPrev : null;
     if (prevEval && grading && typeof grading.evaluateWritingZkaiChecklist === 'function') {
       const rePrevZkai = grading.evaluateWritingZkaiChecklist(prevEval.text, !!isEmail, item || null);
       if (rePrevZkai) {
@@ -855,11 +861,13 @@
         };
       }
     }
-    const comparison = (prevEval && grading && typeof grading.compareWritingRevision === 'function')
+    const comparison = (!isUnscored && prevEval && grading && typeof grading.compareWritingRevision === 'function')
       ? grading.compareWritingRevision(prevEval, currEval)
       : null;
-    zkaiPrevEvalMap[key] = currEval;
-    saveZkaiPrevMap(zkaiPrevEvalMap);
+    if (!isUnscored && !isGenericKey) {
+      zkaiPrevEvalMap[key] = currEval;
+      saveZkaiPrevMap(zkaiPrevEvalMap);
+    }
     return { current: currEval, comparison };
   }
 
@@ -934,7 +942,17 @@
       }
       if (!cmp.reachedFullScore) addFocusBtn('✏️ 任意：さらに磨いて再提出する');
       outEl.appendChild(box);
-    } else if (curr && curr.score < 16) {
+    } else if (curr && curr.isUnscored) {
+      box.style.border = '1px dashed #93c5fd';
+      box.style.background = '#eff6ff';
+      box.style.fontSize = '0.75rem';
+      box.style.color = '#1e3a8a';
+      const msg = document.createElement('div');
+      msg.textContent = '📝 語数不足のため参考表示です。語数を満たして採点すると、同じお題の Before → After を比較できます。';
+      box.appendChild(msg);
+      addFocusBtn('✏️ 語数を足して書き直す');
+      outEl.appendChild(box);
+    } else if (curr && curr.score !== null && curr.score < 16) {
       box.style.border = '1px dashed #93c5fd';
       box.style.background = '#eff6ff';
       box.style.fontSize = '0.75rem';
@@ -979,10 +997,10 @@
             const txt = String(ta.value || '').trim();
             if (!txt) return;
             const scoreMatch = String(out.textContent || '').match(/(\d+)\s*\/\s*16点/);
-            const score = scoreMatch ? Number(scoreMatch[1]) : 0;
+            const score = scoreMatch ? Number(scoreMatch[1]) : null;
             const item = global._p60CurrentWritingItem || null;
             const isEmail = item ? item.type === 'email' : (body.textContent.includes('E-MAIL') || body.textContent.includes('メール'));
-            const promptKey = (item && item.id) ? item.id : (isEmail ? 'email_generic' : 'opinion_generic');
+            const promptKey = (item && (item.id || item.q || item.prompt)) ? String(item.id || item.q || item.prompt).trim().slice(0, 80) : (isEmail ? 'email_generic' : 'opinion_generic');
             const res = evaluateAndCompareWriting(promptKey, txt, score, isEmail, item);
             renderZkaiRewriteBoxInto(out, ta, res);
           } catch (_) {}
