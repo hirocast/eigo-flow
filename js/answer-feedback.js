@@ -116,7 +116,11 @@
           || (/1\.\s*/.test(bodyOnly) && /(?:2\.|3\.)\s*/.test(bodyOnly));
         if (looksDupExp) {
           if (chosenText) {
-            kids[i].textContent = '❌ 選んだ「' + chosenText + '」は音声の根拠と合いません。上の聞き取りポイントを確認しよう。';
+            var evRaw465 = lpCore.replace(/\s*\d+\.\s*[\s\S]*$/, '').split(/[。！？]/)[0].trim();
+            var evClip465 = evRaw465.length > 64 ? (evRaw465.slice(0, 63) + '…') : evRaw465;
+            kids[i].textContent = evClip465
+              ? ('❌ 選んだ「' + chosenText + '」は音声の内容（' + evClip465 + '）と合いません。')
+              : ('❌ 選んだ「' + chosenText + '」は音声の根拠と合いません。上の聞き取りポイントを確認しよう。');
           } else {
             kids[i].hidden = true;
           }
@@ -161,6 +165,15 @@
       if (/解答時間|秒でスラスラ正解|秒・スラスラ正解|秒・初見クリア|秒（目標|^[⏱⚡]\s*\d/.test(text.trim())) hasSpeedLine = true;
       if (isFsrsBadgeText(text) && !(kids[i].dataset && kids[i].dataset.answerFeedbackDone)) {
         badge = kids[i];
+      }
+    }
+    if (box.querySelector && typeof box.insertBefore === 'function') {
+      var cmp465 = box.querySelector('.ek-compare-card');
+      var anchor465 = box.querySelector('.distractor-why-line') || box.querySelector('.ek-lockin-box');
+      if (cmp465 && anchor465 && cmp465.parentNode === box && anchor465.parentNode === box && cmp465 !== anchor465) {
+        var cIdx = Array.prototype.indexOf.call(box.children || [], cmp465);
+        var aIdx = Array.prototype.indexOf.call(box.children || [], anchor465);
+        if (cIdx > aIdx) box.insertBefore(cmp465, anchor465);
       }
     }
     if (!badge) return false;
