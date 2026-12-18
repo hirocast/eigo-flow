@@ -100,9 +100,9 @@
       const ekWrapEl = $('ekResultWrap');
       if (isPerfect) {
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'perfect');
-        sfx.ok();
+        if (typeof sfx.fanfare === 'function') sfx.fanfare(); else sfx.ok();
+        if (typeof p67LaunchConfetti === 'function') p67LaunchConfetti();
         if (p97AllFixed) {
-          p67LaunchConfetti();
           $('ekResBadge').textContent = '💯 リベンジ成功で100点！（全ミス克服）';
           $('ekResMsg').textContent = `初回 ${app.EK.ok}/${total}問（${score}点）→ ミスした${p97FixedCnt}問をその場で訂正して100点達成！`;
         } else {
@@ -111,7 +111,7 @@
         }
       } else if (score >= 60) {
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'pass');
-        sfx.ok();
+        if (typeof sfx.fanfare === 'function') sfx.fanfare(); else sfx.ok();
         $('ekResBadge').textContent = '🎉 英検合格ライン（60%以上）達成！';
         $('ekResMsg').textContent = `${app.EK.ok} / ${total} 問正解。ミスした ${app.EK.missed.length} 問をやり直して100点を目指そう！`;
       } else if (score >= 40 && score > 50 && ((Number(app.EK.idkCount) || 0) * 2 < total)) {

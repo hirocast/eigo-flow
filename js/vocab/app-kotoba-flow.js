@@ -818,7 +818,7 @@
       ks.kfArts[KF.art.id] = true;
       saveData();
       updateKfHomeBadge();
-      sfx.ok();
+      if (typeof sfx.fanfare === 'function') sfx.fanfare(); else sfx.ok();
 
       $('kfPlay').hidden = true;
       $('kfClear').hidden = false;
