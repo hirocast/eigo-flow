@@ -744,13 +744,13 @@
           btnReplay.disabled = false;
           btnSlow.disabled = false;
           btnFast125.disabled = false;
-          modeBadge.textContent = '練習モード';
+          modeBadge.textContent = '練習モード（回数制限なし）';
           modeBadge.hidden = false;
           btnReplay.textContent = isPlayingAudio ? '🔊 再生中… ■ 止める' : (playCount === 0 ? '🔊 音声を聞く' : '🔊 もう一度聞く');
           }
         };
 
-        const playOfficialAudio = (rateOverride) => {
+        const playOfficialAudio = (rateOverride, isAutoPlay) => {
           if (!soundAllowed()) {
           toast('🔇 音OFFモード中です（画面上部の音量ボタンでONにできます）');
           return;
@@ -759,8 +759,9 @@
           toast('本番制限中：この問題の再生回数は終了しました');
           return;
           }
-          playCount++;
-          isPlayingAudio = true;
+          let countedThisCall = false;
+          if (!isAutoPlay) { playCount++; countedThisCall = true; }
+          isPlayingAudio = !isAutoPlay;
           syncLimitUi();
           const isLisDlg = /\bB\s*:/i.test(String(it.script || '')) || (!it.script && Array.isArray(it.audio) && it.audio.filter(x => !/^question:/i.test(String((x && (x.text || x.t)) || x || ''))).length >= 2);
           const defSpkLbl = isLisDlg ? '👩👨 男女2役対話' : '📢 パッセージ（1人の話）';
@@ -769,6 +770,7 @@
           if (!app.EK || app.EK.queue?.[app.EK.idx] !== it) return;
           const elB = $('ekSpkLive');
           if (elB) elB.textContent = s || defSpkLbl;
+          if (s && !countedThisCall) { playCount++; countedThisCall = true; }
           isPlayingAudio = !!s;
           syncLimitUi();
           }, rateOverride);
@@ -953,7 +955,7 @@
         syncLimitUi();
         if (soundAllowed()) {
           if (officialLimit) startPreview10();
-          else playOfficialAudio();
+          else playOfficialAudio(undefined, true);
         }
       }
       const firstChoice = typeof body.querySelector === 'function' ? body.querySelector('.ek-choice') : null;
