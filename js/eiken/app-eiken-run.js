@@ -791,8 +791,9 @@
           speakDialogue(playSrc, s => {
           if (!app.EK || app.EK.queue?.[app.EK.idx] !== it) return;
           const elB = $('ekSpkLive');
-          const isDoneMsg460 = !s || /再生完了|再生できませんでした/.test(String(s));
-          if (elB) elB.textContent = s || defSpkLbl;
+          const isErrMsg118 = /再生できませんでした/.test(String(s || ''));
+          const isDoneMsg460 = !s || /再生完了/.test(String(s)) || isErrMsg118;
+          if (elB) elB.textContent = (isErrMsg118 && isAutoPlay && playCount === 0) ? '🎧 下の「🔊 音声を聞く」を押して再生しよう' : (s || defSpkLbl);
           if (!isDoneMsg460 && !countedThisCall) { playCount++; countedThisCall = true; if (typeof window !== 'undefined' && typeof window.p458StartListeningGauge === 'function') window.p458StartListeningGauge(); }
           if (isDoneMsg460 && p460PlayResetTimer) { clearTimeout(p460PlayResetTimer); p460PlayResetTimer = null; }
           isPlayingAudio = !isDoneMsg460;
