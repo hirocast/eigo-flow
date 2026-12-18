@@ -10,7 +10,6 @@
     } = app;
 
     // PHASE 39: GROWTH HUB "EIKEN 5 -> 4 -> 3 COMPLETE MASTERY BOARD"
-    // =========================================================================
     app.wrapFn('renderGrowthHub', (_origRenderGrowthP39) => function() {
         _origRenderGrowthP39.apply(this, arguments);
         const view = $('viewGrowthHub');
@@ -60,11 +59,7 @@
         if (bottomBar && bottomBar.parentNode === container) container.insertBefore(board, bottomBar);
         else container.appendChild(board);
       });
-
-
-    // =========================================================================
     // PHASE 40: MULTI-ACCENT ENGLISH VOICE ENGINE (US / UK / AU / RANDOM)
-    // =========================================================================
     const P40_ACCENTS = [
       { id: 'US', lang: 'en-US', label: '🇺🇸 US' },
       { id: 'UK', lang: 'en-GB', label: '🇬🇧 UK' },
@@ -165,10 +160,7 @@
           badge.parentNode.appendChild(wrap);
         }
       });
-
-    // =========================================================================
     // PHASE 41: GRADE 3 WRITING 16 PROMPTS + OFFICIAL 16-PT 4-CRITERIA RUBRIC
-    // =========================================================================
     const P41_EXTRA_WRITING = (window.EIGO_FLOW_EIKEN_EXTRA && window.EIGO_FLOW_EIKEN_EXTRA.P41_EXTRA_WRITING) || [];
     const P60_EXTRA_WRITING = (window.EIGO_FLOW_EIKEN_EXTRA && window.EIGO_FLOW_EIKEN_EXTRA.P60_EXTRA_WRITING) || [];
 
@@ -365,7 +357,11 @@
       if (hasDupSent) advice.push('⚠️ 同じ文の繰り返しがあります。別の理由や表現に言い換えよう！');
       if (wcMeta.status === 'over') advice.push(`⚠️ 語数オーバー（${isEmail ? '本文' : ''}${effWc}語）：本番目安の${wcMeta.min}〜${wcMeta.max}語以内に簡潔にまとめよう！`);
       if (isEmail && (wcMeta.hasPrintedGreeting || wcMeta.hasPrintedSignoff)) advice.push('💡 Hi/Best wishesは本番解答用紙に印刷済のため、本文だけで15〜25語数える習慣をつけよう！');
-      if (content < 4 && !offTopic && wcMeta.status !== 'over') advice.push(isEmail ? '2つの質問すべてに1文ずつ答えて本文15〜25語にしよう！' : '意見＋理由2つで25〜35語を目指そう！');
+      if (content < 4 && !offTopic && wcMeta.status !== 'over') {
+        advice.push(effWc < wcMeta.min
+          ? (isEmail ? '2つの質問すべてに1文ずつ答えて内容を充実させよう！' : '意見＋理由2つ（First / Second）を足して内容を充実させよう！')
+          : (isEmail ? '2つの質問すべてに1文ずつ答えて本文15〜25語にしよう！' : '意見＋理由2つで25〜35語を目指そう！'));
+      }
       if (structure < 4) {
         if (isEmail) {
           advice.push('Thank you for your e-mail. や Also, / See you soon! を入れて自然な返信構成にしよう！');
@@ -445,7 +441,7 @@
               const headNode309 = isTooShort309
                 ? el('div', { class: 'p309-writing-warn-head' },
                     el('strong', { style: 'color:#b45309;font-size:0.94rem;display:block;' }, `⚠️ まず${minW309}語まで書こう（いま${effW309}語）`),
-                    el('div', { style: 'font-size:0.78rem;color:#64748b;margin-top:2px;' }, `参考スコア：${sc.total} / 16点（語数不足・目安${minW309}語未満のため参考表示）`)
+                    el('div', { style: 'font-size:0.78rem;color:#64748b;margin-top:2px;' }, `参考スコア：${sc.total} / 16点（目安未達のため参考表示）`)
                   )
                 : (isOffTopic309
                     ? el('div', { class: 'p309-writing-warn-head' },
@@ -469,7 +465,7 @@
                   el('div', { class: 'p41-rubric-cell' }, el('span', null, '語彙'), el('strong', null, `${sc.vocab}/4`)),
                   el('div', { class: 'p41-rubric-cell' }, el('span', null, '文法'), el('strong', null, `${sc.grammar}/4`))
                 ),
-                el('div', { style: 'font-size:0.78rem;color:#334155;word-break:break-word;' }, '💡 満点アドバイス：' + sc.advice.join(' ／ ')),
+                el('div', { style: 'font-size:0.78rem;color:#334155;word-break:break-word;' }, '💡 満点アドバイス：' + (isTooShort309 ? sc.advice.filter(a => !/語数|語以上|語まで|語未満|あと\d+語/.test(String(a || ''))) : sc.advice).join(' ／ ')),
                 zkai ? el('div', { style: 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;word-break:break-word;' },
                   el('div', { style: 'font-size:0.76rem;font-weight:900;color:#1e293b;margin-bottom:4px;' },
                     `📋 減点ゼロ5項目チェック（${zkai.passedCount}/${zkai.totalChecks}）`
@@ -535,10 +531,7 @@
           body._p41Obs.observe(body, { childList: true });
         }
       });
-
-    // =========================================================================
     // PHASE 42: 10-Q 0.5s TIME ATTACK + INTERVIEW PARDON/SILENCE + HOME POLISH
-    // =========================================================================
     function p42StartFlashTimeAttack() {
       const existing = $('p42TaModal');
       if (existing) existing.remove();
@@ -696,11 +689,7 @@
         obs.observe(modal, { childList: true, subtree: true });
         enhanceStep();
       });
-
-
-    // =========================================================================
     // PHASE 47: 0.5s EN->EN DIALOGUE REFLEX (100 TOTAL)
-    // =========================================================================
     const P47_REFLEX_ITEMS = (window.EIGO_FLOW_FLUENCY_DATA && window.EIGO_FLOW_FLUENCY_DATA.P47_REFLEX_ITEMS) || [];
     try {
       const seenFl47 = new Set(app.FL_FLASH_ITEMS.map(x => String(x.en || '').toLowerCase().trim()));
@@ -709,10 +698,7 @@
         if (!seenFl47.has(k)) { seenFl47.add(k); app.FL_FLASH_ITEMS.push(it); }
       });
     } catch (_) {}
-
-    // =========================================================================
     // PHASE 48: ARCHITECTURE UPGRADE (Phys-KB Auto-Collapse + Opt-in AI Bridge + C1 Expansion API)
-    // =========================================================================
     // 48-A: iPad Physical Keyboard Auto-Collapse (delegated to js/keyboard.js)
     if (window.EigoFlowKeyboard && typeof window.EigoFlowKeyboard.setupPhysKbAutoCollapse === 'function') {
       window.EigoFlowKeyboard.setupPhysKbAutoCollapse();
