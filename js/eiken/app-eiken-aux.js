@@ -426,7 +426,7 @@
           el('div', { style: 'font-size:0.82rem;color:#334155;margin-top:3px;' }, g.tip),
           el('div', { style: 'margin-top:6px;padding:6px 9px;border-radius:8px;background:#fff;border:1px solid #ddd6fe;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;' },
             el('div', null,
-              el('span', { style: 'font-size:0.73rem;font-weight:800;color:#6d28d9;margin-right:6px;' }, '📖 長文の実例：'),
+              el('span', { style: 'font-size:0.73rem;font-weight:800;color:#6d28d9;margin-right:6px;' }, '📖 実例：'),
               el('strong', { style: 'color:#0f172a;' }, g.example)
             ),
             soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: () => speakNow(g.example) }, '🔊 実例を聞く') : null
