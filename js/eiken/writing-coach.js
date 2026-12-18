@@ -1223,7 +1223,9 @@
             applyBtn.className = 'btn xs primary';
             applyBtn.style.cssText = 'margin-top:8px;width:100%;font-weight:900;';
             applyBtn.disabled = !!isPendingOnline;
-            applyBtn.textContent = isPendingOnline ? '⏳ 確認完了後に反映できます…' : '✨ この添削を本文へ反映して再採点';
+            applyBtn.textContent = isPendingOnline
+              ? '⏳ 確認完了後に反映できます…'
+              : (hasUnresolvedDraftGaps ? '✨ 仮修正を反映（語数などの残課題あり）' : '✨ この添削を本文へ反映して再採点');
             applyBtn.addEventListener('click', () => {
               ta.value = result.correctedText;
               ta.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1233,7 +1235,9 @@
             coachBox.appendChild(diffCard);
           }
 
+          const hasRubricWcWarn111 = !!(typeof document !== 'undefined' && document.querySelector && document.querySelector('#p41RubricOut .p309-writing-warn-head'));
           result.issues.forEach((iss) => {
+            if (hasRubricWcWarn111 && String(iss.category || '').includes('語数')) return;
             const card = document.createElement('div');
             card.style.cssText = 'padding:8px 10px;border-radius:9px;background:#fff;border:1px solid #fecaca;margin-bottom:6px;font-size:0.78rem;line-height:1.5;';
             const head = document.createElement('div');

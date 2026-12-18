@@ -938,10 +938,25 @@
         resDiv.textContent = '✅ 解消した減点ポイント：' + cmp.resolvedTraps.slice(0, 3).join(' ／ ');
         box.appendChild(resDiv);
       }
-      if (Array.isArray(cmp.remainingTraps) && cmp.remainingTraps.length > 0) {
+      const coachBox111 = (typeof document !== 'undefined' && typeof document.getElementById === 'function')
+        ? (document.getElementById('p136CoachResultBox') || document.getElementById('p136CoachBox'))
+        : null;
+      const coachTxt111 = coachBox111 ? String(coachBox111.textContent || '') : '';
+      const uniqueRem111 = Array.isArray(cmp.remainingTraps)
+        ? cmp.remainingTraps.filter(t => {
+            const s = String(t || '').trim();
+            if (!s) return false;
+            if (!coachTxt111) return true;
+            if (coachTxt111.includes(s)) return false;
+            const mWord = s.match(/「([A-Za-z][A-Za-z'-]{1,})」/);
+            if (mWord && coachTxt111.includes('「' + mWord[1] + '」')) return false;
+            return true;
+          })
+        : [];
+      if (uniqueRem111.length > 0) {
         const remDiv = document.createElement('div');
         remDiv.style.cssText = 'margin-top:4px;font-size:0.74rem;color:#b45309;';
-        remDiv.textContent = '🔧 残り修正ポイント（' + cmp.remainingTraps.length + '件）：' + cmp.remainingTraps.join(' ／ ');
+        remDiv.textContent = '🔧 残り修正ポイント（' + uniqueRem111.length + '件）：' + uniqueRem111.join(' ／ ');
         box.appendChild(remDiv);
       }
       if (!cmp.reachedFullScore) addFocusBtn('✏️ 任意：さらに磨いて再提出する');
@@ -952,7 +967,7 @@
       box.style.fontSize = '0.75rem';
       box.style.color = '#1e3a8a';
       const msg = document.createElement('div');
-      msg.textContent = '📝 語数不足のため参考表示です。語数を満たして採点すると、同じお題の Before → After を比較できます。';
+      msg.textContent = '🔄 目安語数に達してから再採点すると、同じお題の Before → After を比較できます。';
       box.appendChild(msg);
       addFocusBtn('✏️ 語数を足して書き直す');
       outEl.appendChild(box);
@@ -1190,7 +1205,8 @@
         out.push(iss);
       }
       return out;
-    }
+    },
+    renderZkaiRewriteBoxInto
   };
 
 })(typeof window !== 'undefined' ? window : globalThis);
