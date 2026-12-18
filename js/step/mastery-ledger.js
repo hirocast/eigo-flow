@@ -359,6 +359,58 @@
       list.appendChild(line);
     }
     details.appendChild(list);
+
+    var allUnits126 = Array.isArray(global.EIGO_FLOW_STUDY_UNITS) ? global.EIGO_FLOW_STUDY_UNITS : (Array.isArray(global.KUMON_UNITS) ? global.KUMON_UNITS : []);
+    var gradeUnits126 = allUnits126.filter(function (u) {
+      return u && String(u.grade) === g;
+    });
+    if (gradeUnits126.length > 0) {
+      var uDet = document.createElement('details');
+      uDet.className = 'p126-grammar-unit-list';
+      uDet.style.cssText = 'margin-top:8px;padding:6px 8px;border-radius:9px;background:#ffffff;border:1px solid #cbd5e1;';
+      var uSum = document.createElement('summary');
+      uSum.style.cssText = 'cursor:pointer;font-weight:800;color:#1e293b;list-style:none;';
+      uSum.textContent = '📖 ' + g + '級の文法単元一覧（' + gradeUnits126.length + '単元）を開いて選ぶ';
+      uDet.appendChild(uSum);
+
+      var passedMap126 = (ks && ks.passed && typeof ks.passed === 'object') ? ks.passed : {};
+      var uWrap = document.createElement('div');
+      uWrap.style.cssText = 'margin-top:6px;display:flex;flex-direction:column;gap:5px;';
+      for (var ui = 0; ui < gradeUnits126.length; ui++) {
+        (function (u) {
+          var stDone = 0;
+          for (var st = 1; st <= 4; st++) {
+            if (passedMap126[u.id + '_' + st]) stDone++;
+          }
+          var badgeTxt = stDone >= 4 ? '✅ 定着' : (stDone > 0 ? ('📝 出題済 ' + stDone + '/4') : '未挑戦');
+          var row = document.createElement('div');
+          row.className = 'p126-grammar-unit-row';
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 6px;border-top:1px solid #e2e8f0;';
+          var lbl = document.createElement('div');
+          lbl.style.cssText = 'min-width:0;flex:1;line-height:1.35;';
+          lbl.textContent = u.title + '（' + badgeTxt + '）';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn xs soft p126-open-unit-btn';
+          if (btn.dataset) btn.dataset.unitId = u.id;
+          btn.style.cssText = 'min-height:36px;padding:4px 10px;font-size:0.72rem;font-weight:800;flex-shrink:0;';
+          btn.textContent = '▶ 開く';
+          btn.onclick = function () {
+            if (typeof global.openGrammarUnit === 'function') {
+              global.openGrammarUnit(u.id, 1);
+            } else if (global.EigoFlowApp && typeof global.EigoFlowApp.startKumonStage === 'function') {
+              global.EigoFlowApp.startKumonStage(u, 1);
+            }
+          };
+          row.appendChild(lbl);
+          row.appendChild(btn);
+          uWrap.appendChild(row);
+        })(gradeUnits126[ui]);
+      }
+      uDet.appendChild(uWrap);
+      details.appendChild(uDet);
+    }
+
     return details;
   }
 
