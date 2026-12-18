@@ -287,8 +287,11 @@
       const correctNum = (typeof item.ans === 'number') ? (item.ans + 1) : '';
       const correctOpt = (Array.isArray(item.opts) && typeof item.ans === 'number' && item.opts[item.ans]) ? String(item.opts[item.ans]) : '';
       const headingColor = isOk ? 'var(--ok)' : (isIdk ? '#0369a1' : 'var(--danger)');
+      const mergeFastCorrect49 = !!(isOk && p98SpeedFast && p98SpeedMsg);
       const headingText = isOk
-        ? (app.EK._p97InRevenge ? '⭕ リベンジ正解！その場で克服！' : '⭕ 正解！')
+        ? (app.EK._p97InRevenge
+            ? (mergeFastCorrect49 ? `⭕ リベンジ正解！ ${p98SpeedMsg}` : '⭕ リベンジ正解！その場で克服！')
+            : (mergeFastCorrect49 ? `⭕ ${p98SpeedMsg}` : '⭕ 正解！'))
         : (isIdk
             ? (correctOpt ? `📖 大丈夫、ここで覚えよう。正解は ${correctNum}番「${correctOpt}」だよ。` : '📖 大丈夫、ここで覚えよう。正解と解説を確認しよう。')
             : (isRo743Post
@@ -361,7 +364,7 @@
         })()}」は、次のおすすめ復習に追加しました`) : null,
         (typeof p108BuildHiddenCoreBox === 'function' ? p108BuildHiddenCoreBox(item, isOk, chosenText) : null),
         p106LeechEl,
-        p98SpeedMsg ? el('div', { style: 'font-size:0.75rem;font-weight:700;margin-top:6px;padding:3px 8px;border-radius:8px;background:' + (p98SpeedFast ? '#ecfdf5;color:#047857;border:1px solid #6ee7b7;' : '#fffbeb;color:#b45309;border:1px solid #fcd34d;') }, p98SpeedMsg) : null,
+        (p98SpeedMsg && !mergeFastCorrect49) ? el('div', { style: 'font-size:0.75rem;font-weight:700;margin-top:6px;padding:3px 8px;border-radius:8px;background:' + (p98SpeedFast ? '#ecfdf5;color:#047857;border:1px solid #6ee7b7;' : '#fffbeb;color:#b45309;border:1px solid #fcd34d;') }, p98SpeedMsg) : null,
         p217SavedNotice ? el('div', { class: 'p217-saved-notice', style: 'font-size:0.74rem;font-weight:700;margin-top:5px;padding:4px 8px;border-radius:8px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;' }, p217SavedNotice) : null,
         p104FsrsBadge ? el('div', { style: 'font-size:0.72rem;font-weight:700;margin-top:4px;padding:3px 8px;border-radius:8px;background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;' }, p104FsrsBadge) : null
       );
