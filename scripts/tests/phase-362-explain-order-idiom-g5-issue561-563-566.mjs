@@ -47,6 +47,7 @@ assert.ok(
 // 4. #566 & #563: Fixed idioms & set constructions use lookupIdiomChunkCard (形ごと覚える + 成り立ち + 複数例文) and skip forced reasoning
 const atCtx = {};
 vm.createContext(atCtx);
+vm.runInContext(loadSrc('js/data/answer-translation-data.js'), atCtx);
 vm.runInContext(loadSrc('js/answer-translation.js'), atCtx);
 const AT = atCtx.EigoFlowAnswerTranslation;
 assert.equal(typeof AT.lookupIdiomChunkCard, 'function', '#566: lookupIdiomChunkCard must be exported');

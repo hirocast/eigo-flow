@@ -11,7 +11,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/answer-translation.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/data/answer-translation-data.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/answer-translation.js'), 'utf8');
 const guardSrc = fs.readFileSync(path.join(repoRoot, 'scripts/audit-guard.mjs'), 'utf8');
 const checkSrc = fs.readFileSync(path.join(repoRoot, 'scripts/check.mjs'), 'utf8');
 const indexSrc = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');

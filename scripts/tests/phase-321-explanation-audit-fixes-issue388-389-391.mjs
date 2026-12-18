@@ -104,7 +104,7 @@ const getItem = (id) => {
 
   const ev4_6 = getItem('ev4_6');
   assert.ok(ev4_6.q.includes('last year') && ev4_6.full.includes('last year'), 'ev4_6 pins past tense with last year');
-  assert.ok(read('js/answer-translation.js').includes('My father () me a new watch for my birthday last year.'), 'answer-translation synced for ev4_6');
+  assert.ok((read('js/data/answer-translation-data.js') + '\n' + read('js/answer-translation.js')).includes('My father () me a new watch for my birthday last year.'), 'answer-translation synced for ev4_6');
 
   const el3_45 = getItem('el3_45');
   assert.ok(el3_45.exp.includes('ふさがっていない'), 'el3_45 explains No = not taken');
