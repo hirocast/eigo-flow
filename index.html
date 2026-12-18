@@ -109,6 +109,17 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
         <button type="button" class="btn sm" id="navSettings" aria-label="設定">⚙️</button>
       </nav>
     </div>
+    <div id="globalPosBar" class="global-pos-bar" role="status" aria-live="polite" aria-label="全体の現在地">
+      <div class="wrap global-pos-inner">
+        <span class="gpos-chip gpos-stage" id="gposStage">🏠 ホーム</span>
+        <span class="gpos-item">
+          <span id="gposOverall">🎯 全体 約0%</span>
+          <span class="gpos-track" aria-hidden="true"><span class="gpos-fill" id="gposBarFill" style="width:0%;"></span></span>
+        </span>
+        <span class="gpos-chip" id="gposToday">📚 今日 0/5枚</span>
+        <span class="gpos-chip" id="gposDays">📅 試験まで --日</span>
+      </div>
+    </div>
   </header>
 
   <main class="wrap">

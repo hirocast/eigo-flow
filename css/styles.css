@@ -4797,3 +4797,113 @@ dialog .btn {
 #dlgHistory .tbl-wrap table {
   width: 100%;
 }
+
+
+/* Phase 438 (#18 / #19): Global marathon position bar & compact home details */
+.global-pos-bar {
+  background: linear-gradient(90deg, #0f766e 0%, #0d9488 100%);
+  color: #f8fafc;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.25;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.global-pos-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.gpos-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.gpos-stage {
+  background: rgba(255, 255, 255, 0.18);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.gpos-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.gpos-track {
+  display: inline-block;
+  width: 58px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+.gpos-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #fde047;
+  transition: width 0.3s ease;
+}
+.global-pos-bar.is-home {
+  font-size: 0.72rem;
+}
+@media (max-width: 520px) {
+  .global-pos-bar { font-size: 0.69rem; }
+  .global-pos-inner { gap: 4px 8px; padding-top: 3px; padding-bottom: 3px; }
+  .gpos-track { width: 42px; height: 5px; }
+}
+.p438-home-details {
+  margin-top: 6px;
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 6px 10px;
+}
+.p438-home-details > summary {
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #065f46;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.p438-home-details > summary::-webkit-details-marker { display: none; }
+.p438-home-details > summary::after {
+  content: '開く ▼';
+  font-size: 0.7rem;
+  color: #0f766e;
+  white-space: nowrap;
+}
+.p438-home-details[open] > summary::after {
+  content: '閉じる ▲';
+}
+.p438-home-details-body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.p438-metric-legend {
+  font-size: 0.68rem;
+  color: #475569;
+  line-height: 1.4;
+  margin: 0;
+}
+body.simple-ui-mode #viewHome .p67-growth-card {
+  padding: 8px 10px;
+}
+body.simple-ui-mode #viewHome .p67-growth-pills {
+  margin-bottom: 2px;
+}
+body.simple-ui-mode #viewHome .p438-home-details #p360VocabTouchPill {
+  align-self: flex-start;
+}
