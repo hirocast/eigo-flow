@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const cycleSrc = fs.readFileSync('js/reading-grammar-cycle.js', 'utf8');
-const homeSrc = fs.readFileSync('js/app-focus-home.js', 'utf8');
+const homeSrc = fs.readFileSync('js/focus-home-plan.js', 'utf8') + '\n' + fs.readFileSync('js/app-focus-home.js', 'utf8');
 const storySrc = fs.readFileSync('js/app-story-roadmap.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');

@@ -8,7 +8,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const kumonCoreSrc = read('js/app-kumon-core.js');
 const numericUnifySrc = read('js/numeric-display-unify.js');
-const focusHomeSrc = read('js/app-focus-home.js');
+const focusHomeSrc = read('js/focus-home-plan.js') + '\n' + read('js/app-focus-home.js');
 const eikenCoreSrc = read('js/app-eiken-core.js');
 const eikenStudySrc = read('js/app-eiken-study.js');
 

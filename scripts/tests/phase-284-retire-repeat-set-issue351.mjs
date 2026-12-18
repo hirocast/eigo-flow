@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const root = process.cwd();
 const kumonCoreSrc = fs.readFileSync(path.join(root, 'js/app-kumon-core.js'), 'utf8');
-const focusHomeSrc = fs.readFileSync(path.join(root, 'js/app-focus-home.js'), 'utf8');
+const focusHomeSrc = fs.readFileSync(path.join(root, 'js/focus-home-plan.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/app-focus-home.js'), 'utf8');
 const eikenRunSrc = fs.readFileSync(path.join(root, 'js/app-eiken-run.js'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const swJs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eigo-flow-v421';
+const CACHE_NAME = 'eigo-flow-v422';
 const ASSETS = [
   './',
   './index.html',
@@ -38,6 +38,7 @@ const ASSETS = [
   './js/study-vocab.js',
   './js/data/kumon-drill-data.js',
   './js/kumon-drill-suite.js',
+  './js/kumon-roadmap.js',
   './js/kumon-promotion.js',
   './js/study-order.js',
   './js/study-coach.js',
@@ -89,6 +90,7 @@ const ASSETS = [
   './js/app-story-roadmap.js',
   './js/exam-date-ui.js',
   './js/app-focus-home-cards.js',
+  './js/focus-home-plan.js',
   './js/app-focus-home.js',
   './js/app-home-bind.js',
   './js/app-fluency-growth.js',

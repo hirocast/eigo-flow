@@ -13,7 +13,7 @@ const coreSrc = read('js/app-eiken-core.js');
 assert.ok(coreSrc.includes('const p468Spread = (arr) =>'), '#468: p308BuildWeakRevengeQueue must spread equal-weight items by _part');
 
 // 3. app-focus-home.js caps weak revenge to max 2 per 5-sheet cycle & prioritizes FSRS due on slot 0
-const homeSrc = read('js/app-focus-home.js');
+const homeSrc = read('js/focus-home-plan.js') + '\n' + read('js/app-focus-home.js');
 assert.ok(homeSrc.includes('p468Slot') && homeSrc.includes('p468AllowWeak') && homeSrc.includes('p468FsrsFirst'),
   '#468: p85ComputeFocusPlan must apply 5-sheet cycle balance');
 

@@ -104,7 +104,7 @@ const appVerMatch = appSrc.match(/window\.EIGO_FLOW_VERSION\s*=\s*['"](v\d+)['"]
 if (!swVerMatch || !appVerMatch || swVerMatch[1] !== appVerMatch[1]) {
   fail(`Version mismatch: sw.js=${swVerMatch ? swVerMatch[1] : 'missing'} vs js/app.js=${appVerMatch ? appVerMatch[1] : 'missing'}`);
 }
-const appModuleFiles = readdirSync('js').filter(n => n === 'app.js' || /^app-.*\.js$/.test(n) || n === 'writing-spell-dojo.js' || n === 'diag-runner.js').sort();
+const appModuleFiles = readdirSync('js').filter(n => n === 'app.js' || /^app-.*\.js$/.test(n) || n === 'writing-spell-dojo.js' || n === 'diag-runner.js' || n === 'focus-home-plan.js').sort();
 const appBundleSrc = appModuleFiles.map(n => readFileSync(join('js', n), 'utf8')).join('\n');
 
 // 5. Automated Unit Tests: js/grading.js (strict uppercase & contractions)

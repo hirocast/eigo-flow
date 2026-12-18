@@ -10,7 +10,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const sw = read('sw.js');
 const app = read('js/app.js');
 const eikenCore = read('js/app-eiken-core.js');
-const focusHome = read('js/app-focus-home.js');
+const focusHome = read('js/focus-home-plan.js') + '\n' + read('js/app-focus-home.js');
 const dialogs = read('js/app-dialogs.js');
 const distractorWhy = read('js/distractor-why.js');
 const ansTr = read('js/answer-translation.js');

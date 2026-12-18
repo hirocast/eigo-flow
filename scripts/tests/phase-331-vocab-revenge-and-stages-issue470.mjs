@@ -9,7 +9,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const vrSrc = read('js/vocab-revenge-stages.js');
 const kfSrc = read('js/app-kotoba-flow.js');
 const svSrc = read('js/study-vocab.js');
-const fhSrc = read('js/app-focus-home.js');
+const fhSrc = read('js/focus-home-plan.js') + '\n' + read('js/app-focus-home.js');
 const mlSrc = read('js/mastery-ledger.js');
 const srSrc = read('js/app-story-roadmap.js');
 const idxHtml = read('index.html');
