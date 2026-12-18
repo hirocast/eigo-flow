@@ -241,7 +241,31 @@ async function run() {
     await page.waitForTimeout(100);
     const silentAfterOff = (await silentBtn.innerText()).trim();
     assert(silentAfterOff.includes('いま：声あり'), `Silent mode did not toggle back to voice ON: "${silentAfterOff}"`);
-    console.log('PASS [2/12]: Focus Home & Voice/Silent (🔊 いま：声あり ⇄ 🤫 いま：声なし) toggle verified');
+    const p446HomeCheck = await page.evaluate(() => {
+      const cta = document.querySelector('#p50SprintCard .p85-main-cta');
+      const r = cta ? cta.getBoundingClientRect() : null;
+      const viewHome = document.getElementById('viewHome');
+      const visText = viewHome ? String(viewHome.innerText || '') : '';
+      const clearHits = ['今日の目標クリア', '今日の目安クリア', '今日の分クリア'].filter((k) => visText.includes(k));
+      return {
+        hasCta: !!cta,
+        left: r ? r.left : -1,
+        right: r ? r.right : 9999,
+        height: r ? r.height : 0,
+        innerWidth: window.innerWidth,
+        clearHits
+      };
+    });
+    assert(p446HomeCheck.hasCta, 'Missing primary CTA (.p85-main-cta) on Home');
+    assert(
+      p446HomeCheck.left >= -1 && p446HomeCheck.right <= p446HomeCheck.innerWidth + 1 && p446HomeCheck.height >= 44,
+      `Primary CTA bounds failed on mobile: ${JSON.stringify(p446HomeCheck)}`
+    );
+    assert(
+      p446HomeCheck.clearHits.length <= 1,
+      `Duplicate clear wording visible on Home: ${JSON.stringify(p446HomeCheck.clearHits)}`
+    );
+    console.log('PASS [2/12]: Focus Home & Voice/Silent (🔊 いま：声あり ⇄ 🤫 いま：声なし) toggle + CTA bounds/dedupe verified');
     if (SMOKE_MODE) return { consoleErrors, pageErrors };
 
     // 3. Open Drawer, verify ?dev=1 gating & zero learner jargon on Home, then launch Grade 4 Fast Scan
@@ -674,6 +698,8 @@ async function run() {
     }
     await page.locator('#p50SprintCard button', { hasText: 'ストーリー多読' }).click();
     await page.waitForSelector('#p100StoryModal');
+    const modalPosBarText = await page.locator('#p100StoryModal .p445-modal-posbar').innerText();
+    assert(modalPosBarText.includes('多読ストーリー'), `Expected modal position bar in #p100StoryModal, got "${modalPosBarText}"`);
     const deskStoryOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     assert(!deskStoryOverflow, 'Desktop 1280x800 K10 modal overflow');
     await page.locator('#p100StoryModal button', { hasText: /[✕×]/ }).first().click();
