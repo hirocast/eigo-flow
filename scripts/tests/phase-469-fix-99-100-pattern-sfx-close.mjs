@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const drillSrc = fs.readFileSync(new URL('../../js/kumon/kumon-drill-suite.js', import.meta.url), 'utf8');
+const drillSrc = fs.readFileSync(new URL('../../js/step/step-drill-suite.js', import.meta.url), 'utf8');
 const sw = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8');
 
 const swVer = Number((sw.match(/eigo-flow-v(\d+)/) || [])[1]);
 const appVer = Number((app.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1]);
 assert.ok(swVer === appVer && swVer >= 413, `version mismatch: sw=${swVer} app=${appVer}`);
-assert.ok(Buffer.byteLength(drillSrc, 'utf8') < 80 * 1024, `kumon-drill-suite.js must stay < 80KiB (${Buffer.byteLength(drillSrc, 'utf8')}B)`);
+assert.ok(Buffer.byteLength(drillSrc, 'utf8') < 80 * 1024, `step-drill-suite.js must stay < 80KiB (${Buffer.byteLength(drillSrc, 'utf8')}B)`);
 
 // #99: play correct sfx (ping-pong) before speaking English sentence in pattern drill
 assert.ok(

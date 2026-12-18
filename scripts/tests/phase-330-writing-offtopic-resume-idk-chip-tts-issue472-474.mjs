@@ -32,7 +32,7 @@ assert.ok(idkMatches.length >= 3, `#473: expected >= 3 idkCount increments (voca
 
 // 4. #474: Order chip visual speaking indicator + return TTS parity
 assert.ok(runJs.includes('speakingIdx474') && runJs.includes("'data-speaking'"), '#474: app-eiken-run must display visual speaking state on placed chip');
-const drillJs = read('js/kumon/kumon-drill-suite.js');
+const drillJs = read('js/step/step-drill-suite.js');
 assert.ok(drillJs.includes("chipEl.dataset.speaking = '1'"), '#474: kumon-drill-suite must support visual speaking state on chip');
 
 console.log('PASS phase-330-writing-offtopic-resume-idk-chip-tts-issue472-474 (v276+, #472/#473/#474 verified)');

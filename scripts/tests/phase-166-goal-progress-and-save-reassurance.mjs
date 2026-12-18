@@ -4,12 +4,12 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const promoPath = path.join(root, 'js', 'kumon/kumon-promotion.js');
+const promoPath = path.join(root, 'js', 'step/step-promotion.js');
 const promoSrc = fs.readFileSync(promoPath, 'utf8');
 
 // 1. Size & source invariants
 const sizeKB = Buffer.byteLength(promoSrc, 'utf8') / 1024;
-assert.ok(sizeKB < 80, `js/kumon/kumon-promotion.js must stay under 80 KB (got ${sizeKB.toFixed(1)} KB)`);
+assert.ok(sizeKB < 80, `js/step/step-promotion.js must stay under 80 KB (got ${sizeKB.toFixed(1)} KB)`);
 assert.ok(promoSrc.includes('computeGoalProgressSnapshot'), 'Must define computeGoalProgressSnapshot');
 assert.ok(promoSrc.includes('renderGoalProgressAndSaveCard'), 'Must define renderGoalProgressAndSaveCard');
 assert.ok(promoSrc.includes('installSaveReassuranceHook'), 'Must define installSaveReassuranceHook');
@@ -152,8 +152,8 @@ sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 
 vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'data', 'core-ui-data.js'), 'utf8'), sandbox, { filename: 'js/data/core-ui-data.js' });
-vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'kumon/kumon-roadmap.js'), 'utf8'), sandbox, { filename: 'js/kumon/kumon-roadmap.js' });
-vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon/kumon-promotion.js' });
+vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'step/step-roadmap.js'), 'utf8'), sandbox, { filename: 'js/step/step-roadmap.js' });
+vm.runInNewContext(promoSrc, sandbox, { filename: 'js/step/step-promotion.js' });
 
 const ux = sandbox.EigoFlowHomeUx;
 assert.ok(ux && typeof ux.computeGoalProgressSnapshot === 'function', 'EigoFlowHomeUx.computeGoalProgressSnapshot must be exported');

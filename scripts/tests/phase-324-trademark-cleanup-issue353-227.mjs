@@ -14,7 +14,7 @@ const uiBrandRe = new RegExp(
 const targets = ["index.html"];
 for (const dir of ["js", "js/data"]) {
   for (const f of fs.readdirSync(dir)) {
-    if (f.endsWith(".js") && f !== "kumon-promotion.js") {
+    if (f.endsWith(".js") && f !== "step-promotion.js") {
       targets.push(path.join(dir, f));
     }
   }
@@ -38,7 +38,7 @@ assert.equal(leaks.length, 0, `Unexpected third-party brand strings in UI/code: 
 assert.ok(fs.readFileSync("index.html", "utf8").includes("ステップ合格ロード"), "index.html privacy row updated");
 assert.ok((fs.readFileSync("js/eiken/app-eiken-study.js", "utf8") + fs.readFileSync("js/eiken/app-eiken-aux.js", "utf8")).includes("1文タップ音読＆確認テスト"), "app-eiken-study/aux read-aloud label updated");
 assert.ok(fs.readFileSync("js/home/app-focus-home.js", "utf8").includes("進級テスト（"), "app-focus-home.js promotion test label updated");
-assert.ok(fs.readFileSync("js/kumon/app-kumon-core.js", "utf8").includes("💮 A評価（100点・標準時間内クリア！）"), "app-kumon-core.js grade A badge updated");
+assert.ok(fs.readFileSync("js/step/app-step-core.js", "utf8").includes("💮 A評価（100点・標準時間内クリア！）"), "app-step-core.js grade A badge updated");
 
 // Verify version parity >= v270
 const swVer = Number((fs.readFileSync("sw.js", "utf8").match(/eigo-flow-v(\d+)/) || [])[1]);

@@ -135,7 +135,7 @@ assert.ok(explainAfterMiss.includes('p217-saved-notice'), 'Explain box must incl
 assert.ok(explainAfterMiss.includes('あと4問') && explainAfterMiss.includes('間違いの記録'), 'Saved notice must show updated grade weak count (あと4問) and 間違いの記録');
 
 // 4. Verify app-diag-clinic.js avoids double-counting dailyHistory, app-fluency-growth.js reads newest-first + shows ekWeakCnt, app-dialogs.js maps mode labels, index.html adds unit
-const diagSrc = read('js/kumon/app-diag-clinic.js');
+const diagSrc = read('js/step/app-diag-clinic.js');
 assert.ok(diagSrc.includes('const skippedActivity = !!(app.EK && (app.EK.reviewMode || app.EK._p97InRevenge))'), 'app-diag-clinic.js must skip duplicate dailyHistory bump when recordStudyActivity ran');
 
 const growthSrc = (read('js/fluency/app-fluency-growth.js') + '\n' + read('js/fluency/fluency-weak-box.js'));

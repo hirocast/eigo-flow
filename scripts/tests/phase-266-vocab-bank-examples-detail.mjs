@@ -5,14 +5,14 @@ import vm from 'node:vm';
 
 const vbJs = fs.readFileSync('js/data/vocab-banks.js', 'utf8');
 const pdJs = fs.readFileSync('js/fluency/app-pinnacle-drill.js', 'utf8');
-const dcJs = fs.readFileSync('js/kumon/app-diag-clinic.js', 'utf8');
+const dcJs = fs.readFileSync('js/step/app-diag-clinic.js', 'utf8');
 const uxCss = fs.readFileSync('css/ux-polish.css', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
 
 // 1. Static checks
 assert.ok(uxCss.includes('#p266VocabDetailModal') && uxCss.includes('100vw') && uxCss.includes('100dvh'), 'Vocab detail modal must be full-screen in css/ux-polish.css');
-assert.ok(dcJs.includes('p266VocabDetailModal') && dcJs.includes('p266DetailMasteryBtn'), 'Full-screen detail modal must be wired in js/kumon/app-diag-clinic.js');
+assert.ok(dcJs.includes('p266VocabDetailModal') && dcJs.includes('p266DetailMasteryBtn'), 'Full-screen detail modal must be wired in js/step/app-diag-clinic.js');
 const swVer = (sw.match(/eigo-flow-v(\d+)/) || [])[1];
 const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 213, `Version mismatch or < v213: sw=${swVer} app=${appVer}`);

@@ -3,10 +3,10 @@ import fs from 'node:fs';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const kumonCoreJs = fs.readFileSync('js/kumon/app-kumon-core.js', 'utf8');
+const kumonCoreJs = fs.readFileSync('js/step/app-step-core.js', 'utf8');
 const focusHomeJs = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
 const eikenRunJs = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
-const kumonRunJs = fs.readFileSync('js/kumon/app-kumon-run.js', 'utf8');
+const kumonRunJs = fs.readFileSync('js/step/app-step-run.js', 'utf8');
 const indexHtml = fs.readFileSync('index.html', 'utf8');
 
 // 1. Dynamic version parity (>= v198)

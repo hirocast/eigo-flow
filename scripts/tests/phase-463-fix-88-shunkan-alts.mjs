@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const shunkanSrc = fs.readFileSync(new URL('../../js/fluency/app-shunkan.js', import.meta.url), 'utf8');
-const drillSrc = fs.readFileSync(new URL('../../js/data/kumon-drill-data.js', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../../js/kumon/kumon-drill-suite.js', import.meta.url), 'utf8');
+const drillSrc = fs.readFileSync(new URL('../../js/data/step-drill-data.js', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../../js/step/step-drill-suite.js', import.meta.url), 'utf8');
 const sw = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8');
 

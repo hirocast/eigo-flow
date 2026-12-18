@@ -8,17 +8,17 @@ import vm from 'node:vm';
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-const ledgerSrc = read('js/kumon/mastery-ledger.js');
+const ledgerSrc = read('js/step/mastery-ledger.js');
 const testoutSrc = read('js/eiken/grade54-testout.js');
 const homeSrc = read('js/home/app-focus-home.js');
 const indexHtml = read('index.html');
 const swSrc = read('sw.js');
 
 // 1. Registration, load order, safety invariants
-const idxLedger = indexHtml.indexOf('js/kumon/mastery-ledger.js');
+const idxLedger = indexHtml.indexOf('js/step/mastery-ledger.js');
 const idxTestout = indexHtml.indexOf('js/eiken/grade54-testout.js');
 assert.ok(idxLedger > 0 && idxTestout > idxLedger, 'index.html loads mastery-ledger.js before grade54-testout.js');
-assert.ok(swSrc.includes('./js/kumon/mastery-ledger.js'), 'sw.js precaches ./js/kumon/mastery-ledger.js');
+assert.ok(swSrc.includes('./js/step/mastery-ledger.js'), 'sw.js precaches ./js/step/mastery-ledger.js');
 assert.ok(!ledgerSrc.includes('confirm(') && !ledgerSrc.includes('alert('), 'no confirm/alert in mastery-ledger.js');
 assert.ok(!ledgerSrc.includes('toISOString().slice(0, 10)'), 'no UTC date slice in mastery-ledger.js');
 assert.ok(Buffer.byteLength(ledgerSrc, 'utf8') < 100 * 1024, 'mastery-ledger.js < 100 KiB');
@@ -41,7 +41,7 @@ const sandbox = {
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
-vm.runInContext(ledgerSrc, sandbox, { filename: 'js/kumon/mastery-ledger.js' });
+vm.runInContext(ledgerSrc, sandbox, { filename: 'js/step/mastery-ledger.js' });
 vm.runInContext(testoutSrc, sandbox, { filename: 'js/eiken/grade54-testout.js' });
 
 const ledger = sandbox.EigoFlowMasteryLedger;

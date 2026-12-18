@@ -7,7 +7,7 @@ const appJs = fs.readFileSync("js/app.js", "utf8");
 const focusHomeJs = fs.readFileSync("js/home/focus-home-plan.js", "utf8") + "\n" + fs.readFileSync("js/home/app-focus-home.js", "utf8");
 const eikenCoreJs = fs.readFileSync("js/eiken/app-eiken-core.js", "utf8");
 const growthJs = (fs.readFileSync("js/fluency/app-fluency-growth.js", "utf8") + '\n' + fs.readFileSync("js/fluency/fluency-weak-box.js", "utf8"));
-const promoJs = fs.readFileSync("js/kumon/kumon-promotion.js", "utf8");
+const promoJs = fs.readFileSync("js/step/step-promotion.js", "utf8");
 const unifyJs = fs.readFileSync("js/home/numeric-display-unify.js", "utf8");
 
 // 1. Version parity >= v260
@@ -73,7 +73,7 @@ assert.ok(
 );
 assert.ok(
   promoJs.includes("heroCta.dataset && heroCta.dataset.recBadge") && promoJs.includes("rb && rb.dataset && rb.dataset.recBadge"),
-  "#439: kumon-promotion.js must respect data-rec-badge on hero and result CTAs"
+  "#439: step-promotion.js must respect data-rec-badge on hero and result CTAs"
 );
 
 // 5. #439: Result screen next CTA states next content (苦手リベンジ vs 新規) and sets data-rec-badge

@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const focusSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
-const kumonCoreSrc = fs.readFileSync('js/kumon/app-kumon-core.js', 'utf8');
-const roadmapSrc = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
+const kumonCoreSrc = fs.readFileSync('js/step/app-step-core.js', 'utf8');
+const roadmapSrc = fs.readFileSync('js/step/app-story-roadmap.js', 'utf8');
 const coreModalsSrc = fs.readFileSync('js/home/app-core-modals.js', 'utf8');
 const eikenRunSrc = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
@@ -59,7 +59,7 @@ assert.ok(focusSrc.includes('btnP228ResetExamDate'), 'reset-to-default exam date
 assert.ok(focusSrc.includes('p228ExamDateInput'), 'exam date input must have id for badge jump');
 
 // 7. Other callers normalize g3ExamDate via EigoFlowExamDate
-assert.ok(kumonCoreSrc.includes('EigoFlowExamDate.normalizeExamDateStr'), 'app-kumon-core.js must normalize g3ExamDate');
+assert.ok(kumonCoreSrc.includes('EigoFlowExamDate.normalizeExamDateStr'), 'app-step-core.js must normalize g3ExamDate');
 assert.ok(roadmapSrc.includes('EigoFlowExamDate.normalizeExamDateStr'), 'app-story-roadmap.js must normalize g3ExamDate');
 assert.ok(coreModalsSrc.includes('EigoFlowExamDate.normalizeExamDateStr'), 'app-core-modals.js must normalize g3ExamDate');
 

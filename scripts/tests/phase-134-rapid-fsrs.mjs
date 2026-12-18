@@ -132,4 +132,4 @@ assert.equal(realPick.items[1].en, pool[1].en);
 assert.equal(realPick.stats.weakCount, 2);
 assert.equal(realPick.stats.unseenCount, 8);
 
-console.log(`PASS phase-134-mikan-fsrs.mjs (VERSION=${suite.VERSION}, g3Pool=${pool.length})`);
+console.log(`PASS phase-134-rapid-fsrs.mjs (VERSION=${suite.VERSION}, g3Pool=${pool.length})`);

@@ -4,8 +4,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const drillSrc = fs.readFileSync(path.join(repoRoot, 'js', 'kumon/kumon-drill-suite.js'), 'utf8');
-const kumonSrc = fs.readFileSync(path.join(repoRoot, 'js', 'kumon/kumon-promotion.js'), 'utf8');
+const drillSrc = fs.readFileSync(path.join(repoRoot, 'js', 'step/step-drill-suite.js'), 'utf8');
+const kumonSrc = fs.readFileSync(path.join(repoRoot, 'js', 'step/step-promotion.js'), 'utf8');
 
 class MiniElement {
   constructor(tagName, id = '', className = '', text = '') {
@@ -100,7 +100,7 @@ class MiniElement {
   }
 }
 
-// 1. Test Pattern Drill Wizard Redesign (js/kumon/kumon-drill-suite.js)
+// 1. Test Pattern Drill Wizard Redesign (js/step/step-drill-suite.js)
 {
   const root = new MiniElement('body');
   const document = {
@@ -112,7 +112,7 @@ class MiniElement {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
 
-  vm.runInNewContext(drillSrc, sandbox, { filename: 'kumon-drill-suite.js' });
+  vm.runInNewContext(drillSrc, sandbox, { filename: 'step-drill-suite.js' });
   const KS = sandbox.EigoFlowKumonSuite;
   assert.ok(KS && typeof KS.openPatternDrillModal === 'function', 'openPatternDrillModal must exist');
 
@@ -134,7 +134,7 @@ class MiniElement {
   assert.ok(root.querySelector('.k15-hint-panel'), 'Hint panel must appear after tapping hint toggle');
 }
 
-// 2. Test Universal Wizard Refiner on Result & Explanation & Problem Screens (js/kumon/kumon-promotion.js)
+// 2. Test Universal Wizard Refiner on Result & Explanation & Problem Screens (js/step/step-promotion.js)
 {
   const root = new MiniElement('body');
 
@@ -183,7 +183,7 @@ class MiniElement {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
 
-  vm.runInNewContext(kumonSrc, sandbox, { filename: 'kumon-promotion.js' });
+  vm.runInNewContext(kumonSrc, sandbox, { filename: 'step-promotion.js' });
   sandbox.EigoFlowHomeUx.refineAllWizardScreens();
 
   assert.equal(kmModeBadge.hidden, true, '#kmModeBadge must be hidden');

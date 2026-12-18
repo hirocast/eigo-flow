@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const kumonModules = ['kumon-promotion.js', 'study-order.js', 'study-coach.js', 'instant-speaking.js'].map((f) => ({
+const kumonModules = ['step-promotion.js', 'study-order.js', 'study-coach.js', 'instant-speaking.js'].map((f) => ({
   name: f,
   src: fs.readFileSync(path.join(repoRoot, 'js', f), 'utf8')
 }));
@@ -71,8 +71,8 @@ function createHarness() {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
 
-  // Execute in exact index.html script load order: kumon-promotion.js -> auto-nav-plugins.js
-  vm.runInNewContext(kumonSrc, sandbox, { filename: 'kumon-promotion.js' });
+  // Execute in exact index.html script load order: step-promotion.js -> auto-nav-plugins.js
+  vm.runInNewContext(kumonSrc, sandbox, { filename: 'step-promotion.js' });
   vm.runInNewContext(pluginsSrc, sandbox, { filename: 'auto-nav-plugins.js' });
 
   return {
@@ -100,8 +100,8 @@ function createHarness() {
 }
 
 // 1. Safety checks
-assert.ok(!/\b(alert|confirm)\s*\(/.test(kumonSrc), 'kumon-promotion.js must not call alert() or confirm()');
-assert.ok(!/toISOString\(\)\.slice\(0,\s*10\)/.test(kumonSrc), 'kumon-promotion.js must not use UTC date slicing');
+assert.ok(!/\b(alert|confirm)\s*\(/.test(kumonSrc), 'step-promotion.js must not call alert() or confirm()');
+assert.ok(!/toISOString\(\)\.slice\(0,\s*10\)/.test(kumonSrc), 'step-promotion.js must not use UTC date slicing');
 
 // 2. Regular daily rotation (core_logic_auto) works even with empty weakness log,
 //    and preserves existing Grade 3 Slot 1 indices (dayIndex 2 = writing_bridge_g3, dayIndex 3 = interview_bridge_g3)

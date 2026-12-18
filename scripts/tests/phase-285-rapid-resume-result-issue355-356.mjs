@@ -129,4 +129,4 @@ assert.ok(suiteSrc.includes('次のおすすめへ進む'), 'Primary result CTA 
 assert.ok(suiteSrc.includes('もう10語やる'), 'Secondary result button says もう10語やる');
 assert.ok(suiteSrc.includes('ホームへ戻る'), 'Tertiary result button says ホームへ戻る');
 
-console.log('PASS: phase-285-mikan-resume-result-issue355-356');
+console.log('PASS: phase-285-rapid-resume-result-issue355-356');

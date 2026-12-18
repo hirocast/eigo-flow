@@ -15,9 +15,9 @@ const win = {};
 new Function('window', 'globalThis', banksSrc)(win, win);
 const WORD_SYLLABLES = (win.EIGO_FLOW_VOCAB_BANKS && win.EIGO_FLOW_VOCAB_BANKS.WORD_SYLLABLES) || {};
 
-const kumonCoreSrc = readFileSync('js/kumon/app-kumon-core.js', 'utf8');
+const kumonCoreSrc = readFileSync('js/step/app-step-core.js', 'utf8');
 const fnMatch = kumonCoreSrc.match(/function kmSyllabifyWord\(word\)\s*\{[\s\S]*?\n    \}/);
-assert.ok(fnMatch, 'kmSyllabifyWord must exist in js/kumon/app-kumon-core.js');
+assert.ok(fnMatch, 'kmSyllabifyWord must exist in js/step/app-step-core.js');
 const kmSyllabifyWord = new Function('WORD_SYLLABLES', `${fnMatch[0]}; return kmSyllabifyWord;`)(WORD_SYLLABLES);
 
 assert.equal(kmSyllabifyWord('father'), 'fat・her');
@@ -48,7 +48,7 @@ const html = readFileSync('index.html', 'utf8');
 assert.ok(html.includes('id="btnG5VocabSearchClear"'), 'index.html must include search clear button');
 assert.ok(html.includes('id="g5VocabCountBar"'), 'index.html must include result count bar');
 
-const diagSrc = readFileSync('js/kumon/app-diag-clinic.js', 'utf8');
+const diagSrc = readFileSync('js/step/app-diag-clinic.js', 'utf8');
 assert.ok(diagSrc.includes('g5VocabEmptyState'), 'Must render empty state when 0 results');
 assert.ok(diagSrc.includes('件表示中'), 'Must display current result count');
 assert.ok(diagSrc.includes('otherGradeHits') && diagSrc.includes('切り替える'), 'Must suggest matching other grades on 0 results');

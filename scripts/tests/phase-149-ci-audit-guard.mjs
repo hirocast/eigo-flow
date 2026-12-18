@@ -62,10 +62,10 @@ assert.ok(badSize.errors[0].includes('new-feature.js'));
 
 // 4. Synthetic violation: formerly grandfathered modules must now enforce strict 100 KB limit
 const badTightened = checkSplitJsSizes([
-  { name: 'kumon-promotion.js', size: SPLIT_JS_LIMIT_BYTES + 1024 },
+  { name: 'step-promotion.js', size: SPLIT_JS_LIMIT_BYTES + 1024 },
   { name: 'study-suite.js', size: SPLIT_JS_LIMIT_BYTES + 1024 },
 ]);
-assert.equal(badTightened.errors.length, 2, 'kumon-promotion.js and study-suite.js over 100KB should fail');
+assert.equal(badTightened.errors.length, 2, 'step-promotion.js and study-suite.js over 100KB should fail');
 
 // 5. Synthetic violation: HTML script missing from sw.js must fail
 const badParity = checkHtmlSwParity(

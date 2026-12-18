@@ -6,7 +6,7 @@
 //    #ekResultWrap & #kmResultBox with ZERO extra buttons and aligned full-curriculum %
 // 2. sanitizeVisibleJargon() cleans FSRS & internal engineering jargon across
 //    result screens, explain box, and open modals with 0 mutations on 2nd pass
-// 3. js/kumon/kumon-promotion.js stays < 80 KB & audit-guard passes with 0 errors/warnings
+// 3. js/step/step-promotion.js stays < 80 KB & audit-guard passes with 0 errors/warnings
 // ============================================================================
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,11 +15,11 @@ import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 
 const root = process.cwd();
-const promoPath = path.join(root, 'js', 'kumon/kumon-promotion.js');
+const promoPath = path.join(root, 'js', 'step/step-promotion.js');
 const promoSrc = fs.readFileSync(promoPath, 'utf8');
 
 const promoKB = Buffer.byteLength(promoSrc, 'utf8') / 1024;
-assert.ok(promoKB < 80, `js/kumon/kumon-promotion.js must stay < 80 KB (got ${promoKB.toFixed(1)} KB)`);
+assert.ok(promoKB < 80, `js/step/step-promotion.js must stay < 80 KB (got ${promoKB.toFixed(1)} KB)`);
 
 function makeEl(tag, text) {
   const children = [];
@@ -172,8 +172,8 @@ const sandbox = {
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'data', 'core-ui-data.js'), 'utf8'), sandbox, { filename: 'js/data/core-ui-data.js' });
-vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'kumon/kumon-roadmap.js'), 'utf8'), sandbox, { filename: 'js/kumon/kumon-roadmap.js' });
-vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon/kumon-promotion.js' });
+vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'step/step-roadmap.js'), 'utf8'), sandbox, { filename: 'js/step/step-roadmap.js' });
+vm.runInNewContext(promoSrc, sandbox, { filename: 'js/step/step-promotion.js' });
 
 const ux = sandbox.EigoFlowHomeUx;
 assert.equal(typeof ux.renderResultRoadmapDelta, 'function', 'renderResultRoadmapDelta must be exported');

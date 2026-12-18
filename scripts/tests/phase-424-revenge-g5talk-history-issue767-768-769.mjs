@@ -13,7 +13,7 @@ const eikenCoreJs = fs.readFileSync(path.join(root, 'js/eiken/app-eiken-core.js'
 const g5TalkJs = fs.readFileSync(path.join(root, 'js/fluency/app-g5-talk.js'), 'utf8');
 const entryHubsJs = fs.readFileSync(path.join(root, 'js/home/entry-hubs.js'), 'utf8');
 const debugToolsJs = fs.readFileSync(path.join(root, 'js/core/debug-tools.js'), 'utf8');
-const kumonCoreJs = fs.readFileSync(path.join(root, 'js/kumon/app-kumon-core.js'), 'utf8');
+const kumonCoreJs = fs.readFileSync(path.join(root, 'js/step/app-step-core.js'), 'utf8');
 const dialogsJs = fs.readFileSync(path.join(root, 'js/home/app-dialogs.js'), 'utf8');
 
 // =========================================================================

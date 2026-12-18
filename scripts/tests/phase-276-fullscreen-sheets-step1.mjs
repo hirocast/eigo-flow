@@ -6,7 +6,7 @@ const appJs = fs.readFileSync('js/app.js', 'utf8');
 const uxCss = fs.readFileSync('css/ux-polish.css', 'utf8');
 const suiteJs = fs.readFileSync('js/fluency/study-suite-rlu-dictation.js', 'utf8') + '\n' + fs.readFileSync('js/fluency/study-suite.js', 'utf8');
 const vocabJs = fs.readFileSync('js/vocab/study-vocab.js', 'utf8');
-const drillJs = fs.readFileSync('js/kumon/kumon-drill-suite.js', 'utf8');
+const drillJs = fs.readFileSync('js/step/step-drill-suite.js', 'utf8');
 const modalsJs = (fs.readFileSync('js/home/app-core-modals.js', 'utf8') + '\n' + fs.readFileSync('js/home/core-logic-modal.js', 'utf8'));
 
 // 1. Dynamic version parity (>= v222)

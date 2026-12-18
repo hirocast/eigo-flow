@@ -1,4 +1,4 @@
-/* Eigo Flow: Pure declarative UI/meta data split from kumon-promotion.js, study-suite.js, app-focus-home.js */
+/* Eigo Flow: Pure declarative UI/meta data split from step-promotion.js, study-suite.js, app-focus-home.js */
 (function (global) {
   'use strict';
 

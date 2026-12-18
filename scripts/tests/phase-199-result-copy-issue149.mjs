@@ -54,7 +54,7 @@ assert.match(eikenRun, /data-p149-band.*review_first/);
 assert.match(eikenRun, /score >= 40/);
 assert.match(eikenRun, /まずはミスした\$\{app\.EK\.missed\.length\}問を見直そう/);
 
-const kumonRun = readText('js/kumon/app-kumon-run.js');
+const kumonRun = readText('js/step/app-step-run.js');
 assert.match(kumonRun, /data-p149-band.*review_first/);
 assert.match(kumonRun, /score >= 80/);
 assert.match(kumonRun, /まずはミスした\$\{app\.KM\.missedItems\.length\}問を見直そう/);

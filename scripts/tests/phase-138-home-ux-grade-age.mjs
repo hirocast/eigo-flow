@@ -4,11 +4,11 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const promoPath = path.join(root, 'js', 'kumon/kumon-promotion.js');
+const promoPath = path.join(root, 'js', 'step/step-promotion.js');
 
 const promoSrc = fs.readFileSync(promoPath, 'utf8');
 
-assert.ok(!/\b(confirm|alert)\s*\(/.test(promoSrc), 'kumon-promotion.js must not call confirm/alert');
+assert.ok(!/\b(confirm|alert)\s*\(/.test(promoSrc), 'step-promotion.js must not call confirm/alert');
 
 // Minimal mock DOM for testing refineHomeScreen()
 class MockEl {
@@ -150,7 +150,7 @@ const sandbox = {
   Date, Math, JSON, Object, Array, String, Number, Boolean, RegExp, Error, console, setTimeout, clearTimeout
 };
 
-vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon/kumon-promotion.js' });
+vm.runInNewContext(promoSrc, sandbox, { filename: 'js/step/step-promotion.js' });
 
 const KP = mockWindow.EigoFlowKumonPromotion;
 assert.ok(KP, 'EigoFlowKumonPromotion must be loaded');

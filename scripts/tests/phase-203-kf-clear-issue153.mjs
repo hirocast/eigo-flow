@@ -53,6 +53,6 @@ for (const f of (function walkJsNonData(d, p = '') { const r = []; for (const e 
   const sz = fs.statSync(path.join(jsDir, f)).size;
   assert.ok(sz < 100 * 1024, `js/${f} exceeds 100 KiB (${sz} bytes)`);
 }
-assert.ok(fs.statSync(path.join(jsDir, 'kumon/kumon-promotion.js')).size <= 82 * 1024, 'js/kumon/kumon-promotion.js exceeds 82 KiB');
+assert.ok(fs.statSync(path.join(jsDir, 'step/step-promotion.js')).size <= 82 * 1024, 'js/step/step-promotion.js exceeds 82 KiB');
 
 console.log(`phase-203-kf-clear-issue153: PASS (v${swMatch[1]}, idempotent continue label + first-try accuracy verified)`);

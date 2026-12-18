@@ -17,7 +17,7 @@
     const STORE_KEY = 'relay-town-ultimate-v2-multi';
     const LEGACY_STORE_KEY = 'relay-town-ultimate-v2';
     const CONTENT_VER = '2';
-    window.EIGO_FLOW_VERSION = 'v427';
+    window.EIGO_FLOW_VERSION = 'v428';
     const SRS_DAYS = [1, 3, 7, 14, 30];
     const SPEEDS = [0.7, 0.85, 1.0, 1.15];
     const SVGNS = 'http://www.w3.org/2000/svg';
@@ -587,7 +587,7 @@
      * 9B. SCORE CHALLENGE ENGINE (Sushida-Style Rapid Delivery Arcade)
      * ========================================================================= */
     // Score Challenge Arcade delegated to js/app-score-typing.js
-    // Kumon Core, Core Modals & Kumon Run delegated to js/app-kumon-core.js, js/app-core-modals.js & js/app-kumon-run.js
+    // Kumon Core, Core Modals & Kumon Run delegated to js/app-step-core.js, js/app-core-modals.js & js/app-step-run.js
     const KM_MISTAKE_META = (window.EigoFlowKumonCore && window.EigoFlowKumonCore.KM_MISTAKE_META) || {};
     const KM_CONTENT_STAGES = (window.EigoFlowKumonCore && window.EigoFlowKumonCore.KM_CONTENT_STAGES) || ['words', 'idioms', 'grammar'];
     const KM_STAGE_ORDER = (window.EigoFlowKumonCore && window.EigoFlowKumonCore.KM_STAGE_ORDER) || ['words', 'idioms', 'grammar', 'unit_test'];

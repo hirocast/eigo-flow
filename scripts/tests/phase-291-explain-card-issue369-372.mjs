@@ -108,7 +108,7 @@ for (const [label, isOk, chosen] of [
   assert.ok(!txt.includes('内容と合わないよ'), `#369 (${label}): template must not appear`);
   assert.ok(!txt.includes('根拠を確認しよう'), `#369 (${label}): template must not appear`);
 
-  // #372: Direct child must be DIV.ek-explain-audio-row (NOT direct BUTTON) so kumon-promotion.js does NOT fold it into <details>
+  // #372: Direct child must be DIV.ek-explain-audio-row (NOT direct BUTTON) so step-promotion.js does NOT fold it into <details>
   const audioRow = dom.ekExplainBox.children.find(c => c && c.tagName === 'DIV' && String(c.className).includes('ek-explain-audio-row'));
   assert.ok(audioRow, `#372 (${label}): dialogue replay button must be wrapped in DIV.ek-explain-audio-row so it stays up front`);
   const replayBtn = audioRow.children.find(c => c && c.tagName === 'BUTTON');

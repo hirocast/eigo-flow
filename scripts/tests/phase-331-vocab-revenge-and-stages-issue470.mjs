@@ -10,8 +10,8 @@ const vrSrc = read('js/vocab/vocab-revenge-stages.js');
 const kfSrc = read('js/vocab/app-kotoba-flow.js');
 const svSrc = read('js/vocab/study-vocab.js');
 const fhSrc = read('js/home/focus-home-plan.js') + '\n' + read('js/home/app-focus-home.js');
-const mlSrc = read('js/kumon/mastery-ledger.js');
-const srSrc = read('js/kumon/app-story-roadmap.js');
+const mlSrc = read('js/step/mastery-ledger.js');
+const srSrc = read('js/step/app-story-roadmap.js');
 const idxHtml = read('index.html');
 const swSrc = read('sw.js');
 
@@ -28,7 +28,7 @@ const sb = { window: {}, Date };
 sb.globalThis = sb.window;
 vm.createContext(sb);
 vm.runInContext(vrSrc, sb, { filename: 'js/vocab/vocab-revenge-stages.js' });
-vm.runInContext(mlSrc, sb, { filename: 'js/kumon/mastery-ledger.js' });
+vm.runInContext(mlSrc, sb, { filename: 'js/step/mastery-ledger.js' });
 
 const VR = sb.window.EigoFlowVocabRevenge;
 const ML = sb.window.EigoFlowMasteryLedger;

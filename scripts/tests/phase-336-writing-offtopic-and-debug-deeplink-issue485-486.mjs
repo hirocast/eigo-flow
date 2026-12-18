@@ -12,7 +12,7 @@ const accentSrc = read('js/eiken/app-writing-accent.js');
 const pluginsSrc = read('js/home/auto-nav-plugins.js');
 const debugSrc = read('js/core/debug-tools.js');
 const eikenCoreSrc = read('js/eiken/app-eiken-core.js');
-const kumonCoreSrc = read('js/kumon/app-kumon-core.js');
+const kumonCoreSrc = read('js/step/app-step-core.js');
 
 // === #485: Off-topic 1-sentence + 1-button consolidation, single word-count guideline, no brand names in AI fold ===
 assert.ok(

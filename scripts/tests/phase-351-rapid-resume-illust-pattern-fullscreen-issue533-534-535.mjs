@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const homeSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
 const suiteSrc = fs.readFileSync('js/fluency/study-suite.js', 'utf8');
 const drillSrc = fs.readFileSync('js/fluency/app-pinnacle-drill.js', 'utf8');
-const kDrillSrc = fs.readFileSync('js/kumon/kumon-drill-suite.js', 'utf8');
+const kDrillSrc = fs.readFileSync('js/step/step-drill-suite.js', 'utf8');
 const cssSrc = fs.readFileSync('css/ux-polish.css', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
@@ -48,4 +48,4 @@ assert.ok(
   '#535/#540: #p117PatternModal must display ✕ とじる while keeping aria-label="閉じる"'
 );
 
-console.log('PASS: phase-351-mikan-resume-illust-pattern-fullscreen-issue533-534-535');
+console.log('PASS: phase-351-rapid-resume-illust-pattern-fullscreen-issue533-534-535');

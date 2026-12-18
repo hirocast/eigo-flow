@@ -15,7 +15,7 @@ const cmpOkIdx = fluencySrc.indexOf('⭕ 正解：');
 const cmpNgIdx = fluencySrc.indexOf('❌ 選んだ答え：');
 assert.ok(cmpOkIdx > 0 && cmpNgIdx > 0 && cmpOkIdx < cmpNgIdx, '#561: .ek-compare-card must render ⭕ 正解 before ❌ 選んだ答え');
 
-const diagSrc = loadSrc('js/kumon/app-diag-clinic.js');
+const diagSrc = loadSrc('js/step/app-diag-clinic.js');
 const diagBlockStart = diagSrc.indexOf('cmp.replaceChildren(');
 const diagSlice = diagSrc.slice(diagBlockStart, diagBlockStart + 400);
 assert.ok(diagBlockStart > 0 && diagSlice.indexOf('⭕ 正解：') >= 0 && diagSlice.indexOf('⭕ 正解：') < diagSlice.indexOf('が間違いの理由'), '#561: app-diag-clinic.js must show ⭕ 正解 before ❌ wrong reason');

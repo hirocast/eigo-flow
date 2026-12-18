@@ -21,7 +21,7 @@ const repoRoot = path.resolve(path.dirname(__filename), '..', '..');
 const jsDir = path.join(repoRoot, 'js');
 
 const kumonModules = [
-  'kumon-promotion.js',
+  'step-promotion.js',
   'study-order.js',
   'study-coach.js',
   'instant-speaking.js',

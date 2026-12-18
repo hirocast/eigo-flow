@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const src = fs.readFileSync(new URL('../../js/data/kumon-drill-data.js', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../../js/kumon/kumon-drill-suite.js', import.meta.url), 'utf8');
+const src = fs.readFileSync(new URL('../../js/data/step-drill-data.js', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../../js/step/step-drill-suite.js', import.meta.url), 'utf8');
 const sw = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8');
 
@@ -13,7 +13,7 @@ assert.ok(swVer === appVer && swVer >= 395, `version mismatch: sw=${swVer} app=$
 const sandbox = { window: {}, console, setTimeout: () => 0, clearTimeout: () => {} };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
-vm.runInNewContext(src, sandbox, { filename: 'kumon-drill-suite.js' });
+vm.runInNewContext(src, sandbox, { filename: 'step-drill-suite.js' });
 
 const fn = sandbox.p451IsAcceptedStepAnswer;
 assert.equal(typeof fn, 'function', 'p451IsAcceptedStepAnswer must be exposed');

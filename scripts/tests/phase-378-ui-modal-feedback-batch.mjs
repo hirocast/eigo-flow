@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const coreModalsSrc = (readFileSync('js/home/app-core-modals.js', 'utf8') + '\n' + readFileSync('js/home/core-logic-modal.js', 'utf8'));
-const storyRoadSrc = readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
+const storyRoadSrc = readFileSync('js/step/app-story-roadmap.js', 'utf8');
 const focusHomeSrc = readFileSync('js/home/app-focus-home.js', 'utf8');
 const eikenAuxSrc = readFileSync('js/eiken/app-eiken-aux.js', 'utf8');
 const eikenCoreSrc = (readFileSync('js/eiken/app-eiken-core.js', 'utf8') + '\n' + readFileSync('js/eiken/eiken-svg-scenes.js', 'utf8'));

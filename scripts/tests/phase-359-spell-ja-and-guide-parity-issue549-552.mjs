@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const writingSrc = fs.readFileSync('js/eiken/writing-spell-dojo.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/app-writing-accent.js', 'utf8');
-const storySrc = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
+const storySrc = fs.readFileSync('js/step/app-story-roadmap.js', 'utf8');
 const cardsSrc = fs.readFileSync('js/home/app-focus-home-cards.js', 'utf8');
 const homeSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
 const hubsSrc = fs.readFileSync('js/home/entry-hubs.js', 'utf8');

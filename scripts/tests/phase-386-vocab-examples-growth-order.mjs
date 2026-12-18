@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const pinnacleSrc = fs.readFileSync('js/fluency/app-pinnacle-drill.js', 'utf8');
-const diagSrc = fs.readFileSync('js/kumon/app-diag-clinic.js', 'utf8');
+const diagSrc = fs.readFileSync('js/step/app-diag-clinic.js', 'utf8');
 const vocabBanksSrc = fs.readFileSync('js/data/vocab-banks.js', 'utf8');
 const fluencySrc = fs.readFileSync('js/fluency/app-fluency-rally.js', 'utf8');
 const eikenRunSrc = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const storySrc = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
+const storySrc = fs.readFileSync('js/step/app-story-roadmap.js', 'utf8');
 const coreModalsSrc = (fs.readFileSync('js/home/app-core-modals.js', 'utf8') + '\n' + fs.readFileSync('js/home/core-logic-modal.js', 'utf8'));
 const suiteSrc = fs.readFileSync('js/fluency/study-suite-rlu-dictation.js', 'utf8') + '\n' + fs.readFileSync('js/fluency/study-suite.js', 'utf8');
 const htmlSrc = fs.readFileSync('index.html', 'utf8');

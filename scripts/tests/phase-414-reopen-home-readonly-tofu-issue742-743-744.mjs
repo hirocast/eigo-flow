@@ -70,7 +70,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 {
   const vocabBanksSrc = read('js/data/vocab-banks.js');
   assert.ok(!vocabBanksSrc.includes('👨‍👩‍👧‍👦'), '#744: vocab-banks.js must not contain ZWJ family emoji 👨‍👩‍👧‍👦');
-  for (const rel of ['js/vocab/study-vocab.js', 'js/eiken/app-eiken-run.js', 'js/eiken/writing-coach.js', 'js/fluency/instant-speaking.js', 'js/kumon/app-kumon-run.js', 'js/kumon/kumon-drill-suite.js']) {
+  for (const rel of ['js/vocab/study-vocab.js', 'js/eiken/app-eiken-run.js', 'js/eiken/writing-coach.js', 'js/fluency/instant-speaking.js', 'js/step/app-step-run.js', 'js/step/step-drill-suite.js']) {
     assert.ok(!read(rel).includes('↺'), `#744: ${rel} must not contain tofu-prone ↺ glyph`);
   }
 

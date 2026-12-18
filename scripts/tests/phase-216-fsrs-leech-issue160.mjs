@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-const fsrsSrc = read('js/kumon/fsrs.js');
+const fsrsSrc = read('js/step/fsrs.js');
 const autoNavSrc = read('js/home/auto-nav-plugins.js');
 const studySuiteSrc = read('js/fluency/study-suite.js');
 const studyVocabSrc = read('js/vocab/study-vocab.js');

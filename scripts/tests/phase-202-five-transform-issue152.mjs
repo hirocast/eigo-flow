@@ -6,12 +6,12 @@ import vm from 'node:vm';
 const root = process.cwd();
 const readText = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-// 1. Load js/kumon/kumon-drill-suite.js in an isolated VM and test buildFiveTransformWrongHint
-const suiteSrc = readText('js/kumon/kumon-drill-suite.js');
+// 1. Load js/step/step-drill-suite.js in an isolated VM and test buildFiveTransformWrongHint
+const suiteSrc = readText('js/step/step-drill-suite.js');
 const sandbox = { window: {}, globalThis: {}, console, setTimeout, clearTimeout };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
-vm.runInNewContext(suiteSrc, sandbox, { filename: 'js/kumon/kumon-drill-suite.js' });
+vm.runInNewContext(suiteSrc, sandbox, { filename: 'js/step/step-drill-suite.js' });
 
 const buildHint = sandbox.EigoFlowKumonSuite && sandbox.EigoFlowKumonSuite.buildFiveTransformWrongHint;
 assert.equal(typeof buildHint, 'function', 'EigoFlowKumonSuite.buildFiveTransformWrongHint must be exported');
@@ -57,6 +57,6 @@ for (const f of (function walkJsNonData(d, p = '') { const r = []; for (const e 
   const sz = fs.statSync(path.join(jsDir, f)).size;
   assert.ok(sz < 100 * 1024, `js/${f} exceeds 100 KiB (${sz} bytes)`);
 }
-assert.ok(fs.statSync(path.join(jsDir, 'kumon/kumon-promotion.js')).size <= 82 * 1024, 'js/kumon/kumon-promotion.js exceeds 82 KiB');
+assert.ok(fs.statSync(path.join(jsDir, 'step/step-promotion.js')).size <= 82 * 1024, 'js/step/step-promotion.js exceeds 82 KiB');
 
 console.log(`phase-202-five-transform-issue152: PASS (v${swMatch[1]}, 5 wrong-hint patterns + 950ms hold verified)`);

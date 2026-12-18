@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const storyJs = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
+const storyJs = fs.readFileSync('js/step/app-story-roadmap.js', 'utf8');
 const uxCss = fs.readFileSync('css/ux-polish.css', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
 
 // 1. Static guards: full-screen CSS, no E-Pencil jargon, version parity v211+
 assert.ok(uxCss.includes('#p100StoryModal') && uxCss.includes('100vw') && uxCss.includes('100dvh'), 'Story modal must be full-screen in css/ux-polish.css');
-assert.ok(!storyJs.includes('E-Pencil'), 'E-Pencil internal jargon must be removed from js/kumon/app-story-roadmap.js');
+assert.ok(!storyJs.includes('E-Pencil'), 'E-Pencil internal jargon must be removed from js/step/app-story-roadmap.js');
 const swVer = (sw.match(/eigo-flow-v(\d+)/) || [])[1];
 const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 211, `Version mismatch or < v211: sw=${swVer} app=${appVer}`);

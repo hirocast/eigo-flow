@@ -31,4 +31,4 @@ const swVer = (sw.match(/eigo-flow-v(\d+)/) || [])[1];
 const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 195, 'SW and app.js version must match and be >= v195');
 
-console.log('PASS: phase-244-mikan-fall-reading-ux.mjs');
+console.log('PASS: phase-244-rapid-fall-reading-ux.mjs');

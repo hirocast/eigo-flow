@@ -48,7 +48,7 @@ function loadSrc(rel) {
 
   // Verify readonly guards & UI messaging in callers
   assert.ok(loadSrc('js/app.js').includes('isSchoolModeActive() || window.__EIGO_FLOW_READONLY__'), '#720: app.js recordStudyActivity guarded');
-  assert.ok(loadSrc('js/kumon/app-kumon-core.js').includes('if (window.__EIGO_FLOW_READONLY__) return p116GetDailyPrintStats(t);'), '#720: p116RecordDailyPrintDone guarded');
+  assert.ok(loadSrc('js/step/app-step-core.js').includes('if (window.__EIGO_FLOW_READONLY__) return p116GetDailyPrintStats(t);'), '#720: p116RecordDailyPrintDone guarded');
   assert.ok(loadSrc('js/eiken/app-eiken-core.js').includes('確認モードのため今日の枚数は記録されません'), '#720: sheet print summary shows readonly notice');
   assert.ok(loadSrc('js/vocab/study-vocab.js').includes('確認モードのため今日の枚数・記憶は記録されません'), '#720: vocab result sync note shows readonly notice');
   assert.ok(loadSrc('js/vocab/app-kotoba-flow.js').includes('確認モード ${KF.solvedCnt} / ${KF.totalOrig} 語（記録は保存されません）'), '#720: kotoba flow shows readonly label instead of 習得');

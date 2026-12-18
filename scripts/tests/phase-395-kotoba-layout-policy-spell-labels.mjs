@@ -7,7 +7,7 @@ import fs from 'node:fs';
 
 const kfSrc = fs.readFileSync('js/vocab/app-kotoba-flow.js', 'utf8');
 const cssSrc = fs.readFileSync('css/styles.css', 'utf8');
-const kmSrc = fs.readFileSync('js/kumon/app-kumon-run.js', 'utf8');
+const kmSrc = fs.readFileSync('js/step/app-step-run.js', 'utf8');
 const waSrc = fs.readFileSync('js/eiken/writing-spell-dojo.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/app-writing-accent.js', 'utf8');
 
 // #691: KotobaFlow answered class toggling + compact CSS rules (desktop + mobile)

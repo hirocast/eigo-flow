@@ -8,9 +8,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..', '..');
 
-const suitePath = path.join(repoRoot, 'js/kumon/kumon-drill-suite.js');
+const suitePath = path.join(repoRoot, 'js/step/step-drill-suite.js');
 const suiteSrc = fs.readFileSync(suitePath, 'utf8');
-assert.ok(fs.statSync(suitePath).size < 81920, 'kumon-drill-suite.js must stay < 80KB');
+assert.ok(fs.statSync(suitePath).size < 81920, 'step-drill-suite.js must stay < 80KB');
 
 // 1. Unit-test #416 chip normalization & assembly helpers
 {

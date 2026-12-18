@@ -15,7 +15,7 @@ const appBundleSrc = [
   ...(function walkJsNonData(d, p = '') { const r = []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) { if (!p && e.name === 'data') continue; r.push(...walkJsNonData(path.join(d, e.name), p ? p + '/' + e.name : e.name)); } else if (e.name.endsWith('.js')) r.push(p ? p + '/' + e.name : e.name); } return r; })(path.join(repoRoot, 'js')).filter((n) => /^app-.*\.js$/.test(path.basename(n))).sort().map((n) => read(`js/${n}`))
 ].join('\n');
 const cloudSyncSrc = read('js/core/cloud-sync.js');
-const promoSrc = read('js/kumon/kumon-promotion.js');
+const promoSrc = read('js/step/step-promotion.js');
 const swJs = read('sw.js');
 
 // 1. ?dev=1 gating checks (#btnSwitchToClassic removed with #simpleMoreDrawer in Stage 2)
@@ -52,7 +52,7 @@ for (const name of jsFiles) {
     if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) continue;
     // Allow internal sanitizer regexes / detection rules and private GitHub telemetry payload in cloud-sync.js
     if (name === 'answer-feedback.js' && trimmed.includes('isFsrsBadgeText') === false && /FSRS記憶定着\|忘却曲線で定着/.test(line)) continue;
-    if (name === 'kumon-promotion.js' && (
+    if (name === 'step-promotion.js' && (
       /P183_JARGON_RE|\.replace\(|本番まであと/.test(line)
     )) continue;
     if (name === 'cloud-sync.js' && i + 1 <= 460) continue; // private GitHub log payload (not learner DOM)
@@ -72,7 +72,7 @@ const swVer = (swJs.match(/eigo-flow-(v\d+)/) || [])[1];
 assert.ok(swVer, 'sw.js cache version present');
 assert.ok(appSrc.includes(`EIGO_FLOW_VERSION = '${swVer}'`), `js/app.js EIGO_FLOW_VERSION must match sw.js (${swVer})`);
 const promoBytes = Buffer.byteLength(promoSrc, 'utf8');
-assert.ok(promoBytes < 80 * 1024, `js/kumon/kumon-promotion.js must stay < 80 KiB (got ${promoBytes} bytes)`);
+assert.ok(promoBytes < 80 * 1024, `js/step/step-promotion.js must stay < 80 KiB (got ${promoBytes} bytes)`);
 
 // 5. Runtime test: sanitizeVisibleJargon normalizes all legacy terms and is idempotent
 function makeEl(tag, text) {

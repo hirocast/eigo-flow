@@ -71,7 +71,7 @@ const sandbox = {
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
-vm.runInContext(read('js/kumon/app-kumon-core.js'), sandbox);
+vm.runInContext(read('js/step/app-step-core.js'), sandbox);
 vm.runInContext(read('js/fluency/app-fluency-growth.js'), sandbox);
 
 const kmStore = {
