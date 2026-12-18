@@ -303,6 +303,10 @@
     } else {
       box.appendChild(node);
     }
+    var cmpCard465 = typeof box.querySelector === 'function' ? box.querySelector('.ek-compare-card') : null;
+    if (cmpCard465 && cmpCard465.parentNode === box && typeof box.insertBefore === 'function') {
+      box.insertBefore(cmpCard465, node);
+    }
     return true;
   }
 
