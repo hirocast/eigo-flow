@@ -5061,3 +5061,25 @@ body.simple-ui-mode #viewHome .p438-home-details #p360VocabTouchPill {
   color: #64748b;
 }
 [data-theme="dark"] .p442-key-hint { color: #94a3b8; }
+
+/* Phase 445 (#31): Compact 1-line position bar inside story modal */
+.p445-modal-posbar {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #334155;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 5px 10px;
+  margin-bottom: 8px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme="dark"] .p445-modal-posbar,
+body.theme-dark .p445-modal-posbar {
+  color: #e2e8f0;
+  background: #1e293b;
+  border-color: #334155;
+}

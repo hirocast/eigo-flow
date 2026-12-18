@@ -252,8 +252,30 @@
 
       const calcEstMin = (wc) => Math.max(1, Math.round((Number(wc) || 80) / 100));
 
+      const p445IsReadonly = () => {
+        try {
+          return /[?&]readonly=1\b/.test(String((typeof location !== 'undefined' && location.search) || ''));
+        } catch (_) { return false; }
+      };
+      const p445BuildModalPosBar = (g) => {
+        const readTxt = (id) => {
+          try {
+            const node = (typeof document !== 'undefined' && typeof document.getElementById === 'function')
+              ? document.getElementById(id)
+              : null;
+            return node ? String(node.textContent || '').trim() : '';
+          } catch (_) { return ''; }
+        };
+        const ov = readTxt('gposOverall') || '🎯 全体 確認中…';
+        const td = readTxt('gposToday');
+        const dy = readTxt('gposDays');
+        const parts = [`📖 多読ストーリー（${g}級）`, ov, td, dy].filter(Boolean);
+        return el('div', { class: 'p445-modal-posbar', 'data-p445-posbar': '1' }, parts.join(' ｜ '));
+      };
+
       const render = () => {
         card.innerHTML = '';
+        card.append(p445BuildModalPosBar(curGrade));
         const ksS = kmState();
         if (!ksS.storyReadDone) ksS.storyReadDone = {};
         const doneMap = ksS.storyReadDone;
@@ -417,7 +439,7 @@
           doneBox.append(
             el('div', { style: 'font-size:0.9rem;font-weight:900;color:#065f46;' }, `✅ 読了！全${st.sentences.length}文・${wc}語を読みました`),
             (encInfo559 && encInfo559.words && encInfo559.words.length)
-              ? el('div', { class: 'p559-story-encounter-note', style: 'font-size:0.75rem;font-weight:800;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:5px 8px;' }, `📝 出会った語彙 ${encInfo559.words.length}語・構文「${st.theme}」を復習リストへ記録`)
+              ? el('div', { class: 'p559-story-encounter-note', style: 'font-size:0.75rem;font-weight:800;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:5px 8px;' }, (p445IsReadonly() ? `👀 出会った語彙 ${encInfo559.words.length}語・構文「${st.theme}」（閲覧モードのため記録されません）` : `📝 出会った語彙 ${encInfo559.words.length}語・構文「${st.theme}」を復習リストへ記録`))
               : null,
             nextSt
               ? el('button', {

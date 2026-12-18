@@ -142,11 +142,25 @@
       }
     }
     var heroTitle = doc.querySelector('.p85-hero-title');
-    if (pills && heroTitle && String(heroTitle.textContent || '').indexOf('今日の目標クリア') !== -1) {
+    var heroHasClear = !!(heroTitle && String(heroTitle.textContent || '').indexOf('今日の目標クリア') !== -1);
+    if (pills && heroHasClear) {
       var pItems = pills.querySelectorAll ? pills.querySelectorAll('.p67-g-pill') : [];
       for (var p = 0; p < pItems.length; p++) {
-        if (String(pItems[p].textContent || '').indexOf('今日の目安クリア済み') !== -1 && pItems[p].style && pItems[p].style.display !== 'none') {
+        var pt = String(pItems[p].textContent || '');
+        if ((pt.indexOf('今日の目安クリア') !== -1 || pt.indexOf('今日の分クリア') !== -1) && pItems[p].style && pItems[p].style.display !== 'none') {
           pItems[p].style.display = 'none';
+        }
+      }
+    }
+    if (heroHasClear && homeRoot && homeRoot.querySelectorAll) {
+      var gClearNodes = homeRoot.querySelectorAll('span, div, p');
+      for (var gc = 0; gc < gClearNodes.length; gc++) {
+        var gcn = gClearNodes[gc];
+        if (!gcn || gcn === heroTitle || (gcn.children && gcn.children.length > 0)) continue;
+        var gct = String(gcn.textContent || '');
+        if (gct.indexOf('今日の分クリア') !== -1 && gct.indexOf('｜') !== -1) {
+          var trimmedGc = gct.replace(/｜✅\s*今日の分クリア[^｜]*/g, '').trim();
+          if (trimmedGc !== gct) gcn.textContent = trimmedGc;
         }
       }
     }
@@ -536,7 +550,7 @@
     viewKumon: '🎓 ステップ合格',
     viewShunkan: '⚡ 瞬間英作文',
     viewG5Talk: '💬 5級トーク',
-    viewKotobaFlow: '🌱 スモールステップ単語',
+    viewKotobaFlow: '📚 単語トレーニング',
     viewAiCoach: '🤖 AIコーチ',
     viewEiken: '📘 英検学習',
     viewPlay: '🎯 チャレンジ',
