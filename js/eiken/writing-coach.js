@@ -1171,7 +1171,15 @@
         unifiedBtn.type = 'button';
         unifiedBtn.className = 'btn primary';
         unifiedBtn.style.cssText = 'width:100%;padding:12px 14px;font-size:0.95rem;font-weight:900;';
-        unifiedBtn.textContent = '📝 採点＆精密添削する（無料・自動）';
+        unifiedBtn.textContent = '🌐 採点＆オンライン精密確認する（入力文を送信・無料）';
+
+        const sendNote = document.createElement('div');
+        sendNote.id = 'p130OnlineSendNote';
+        sendNote.style.cssText = 'margin:5px 2px 0;font-size:0.74rem;color:#475569;line-height:1.45;';
+        const isRo130 = typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__;
+        sendNote.textContent = isRo130
+          ? '※ 確認モード（記録は保存されません）でも、ボタンを押すと入力文がオンライン精密確認へ送信されます。'
+          : '※ ボタンを押すと入力した英文がオンライン精密確認へ送信されます（入力中の自動送信はありません）。';
 
         const coachBox = document.createElement('div');
         coachBox.id = 'p136CoachBox';
@@ -1455,7 +1463,7 @@
           }
         });
 
-        wrap.append(unifiedBtn, coachBox, aiDetails);
+        wrap.append(unifiedBtn, sendNote, coachBox, aiDetails);
         legacyRow.parentNode.insertBefore(wrap, legacyRow);
       }
     }
