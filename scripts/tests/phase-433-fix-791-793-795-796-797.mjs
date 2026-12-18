@@ -6,7 +6,7 @@ const read = (p) => fs.readFileSync(p, 'utf8');
 
 // #4 (旧#791): Settings save table shows pixel-art figure count matching Home + readonly disables #setPersist
 const dialogsSrc = read('js/app-dialogs.js');
-assert.ok(dialogsSrc.includes('p.kotobaFlow.completed') && dialogsSrc.includes('`${kfArtDone}枚`'), 'Settings save table must show kotobaFlow figure count matching Home');
+assert.ok(dialogsSrc.includes('p.kumon.kfArts') && dialogsSrc.includes('p.kotobaFlow.completed') && dialogsSrc.includes('`${kfArtDone} / 144種`'), 'Settings save table must show unified kfArts figure count matching Home & Gallery');
 
 const dbgSrc = read('js/debug-tools.js');
 const persistChk = { checked: true, disabled: false, parentElement: { _children: [], querySelector: () => null, appendChild(n) { this._children.push(n); } } };
