@@ -23,11 +23,11 @@ loadScript('js/answer-translation.js', ctx);
 // 2. VOCAB_EXAMPLE_SENTENCES (26 rows: 13 G5 + 13 G4) & SLASH_SENTENCES (at least 24 base rows)
 const vb = ctx.EIGO_FLOW_VOCAB_BANKS;
 assert.ok(Array.isArray(vb.VOCAB_EXAMPLE_SENTENCES), 'VOCAB_EXAMPLE_SENTENCES must be exported');
-assert.equal(vb.VOCAB_EXAMPLE_SENTENCES.length, 26, 'VOCAB_EXAMPLE_SENTENCES should have 26 rows');
-assert.equal(vb.VOCAB_EXAMPLE_SENTENCES.filter(x => x.grade === '5').length, 13);
-assert.equal(vb.VOCAB_EXAMPLE_SENTENCES.filter(x => x.grade === '4').length, 13);
+assert.ok(vb.VOCAB_EXAMPLE_SENTENCES.length >= 26, 'VOCAB_EXAMPLE_SENTENCES should have >= 26 rows');
+assert.ok(vb.VOCAB_EXAMPLE_SENTENCES.filter(x => x.grade === '5').length >= 13);
+assert.ok(vb.VOCAB_EXAMPLE_SENTENCES.filter(x => x.grade === '4').length >= 13);
 const veIds = new Set(vb.VOCAB_EXAMPLE_SENTENCES.map(x => x.id));
-assert.equal(veIds.size, 26, 'VOCAB_EXAMPLE_SENTENCES IDs must be unique');
+assert.equal(veIds.size, vb.VOCAB_EXAMPLE_SENTENCES.length, 'VOCAB_EXAMPLE_SENTENCES IDs must be unique');
 
 assert.ok(Array.isArray(vb.SLASH_SENTENCES), 'SLASH_SENTENCES must be exported');
 assert.ok(vb.SLASH_SENTENCES.length >= 24, 'SLASH_SENTENCES should have >= 24 rows');

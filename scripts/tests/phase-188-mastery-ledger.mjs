@@ -52,9 +52,9 @@ assert.ok(ledger && testout, 'ledger and testout APIs exported');
 assert.equal(ledger.LEDGER['5'].vocabTarget, 570);
 assert.equal(ledger.LEDGER['4'].vocabTarget, 650);
 assert.equal(ledger.LEDGER['3'].vocabTarget, 778);
-assert.equal(ledger.LEDGER['5'].eikenTotal, 189);
-assert.equal(ledger.LEDGER['4'].eikenTotal, 226);
-assert.equal(ledger.LEDGER['3'].eikenTotal, 273);
+assert.equal(ledger.LEDGER['5'].eikenTotal, 193);
+assert.equal(ledger.LEDGER['4'].eikenTotal, 232);
+assert.equal(ledger.LEDGER['3'].eikenTotal, 279);
 
 const dataSb = { console };
 dataSb.window = dataSb;
@@ -149,15 +149,15 @@ assert.equal(
 
 // 6. Testout precision with ledger loaded
 const onceSolved = { eikenSolved: {} };
-for (let i = 0; i < 189; i++) onceSolved.eikenSolved['ev5_' + i] = 1;
+for (let i = 0; i < 193; i++) onceSolved.eikenSolved['ev5_' + i] = 1;
 const snapOnce = ledger.computeGradeLedger(onceSolved, '5');
-assert.equal(snapOnce.eikenCovered, 189, 'all 189 covered');
+assert.equal(snapOnce.eikenCovered, 193, 'all 193 covered');
 assert.equal(snapOnce.eikenConfirmed, 0, '0 confirmed on 1-time solve');
 assert.equal(testout.needsCheck(onceSolved, '5'), true, '1-time solve does not close testout reservation');
-assert.equal(testout.remaining(onceSolved, '5'), 189, 'testout remaining reflects unconfirmed count');
+assert.equal(testout.remaining(onceSolved, '5'), 193, 'testout remaining reflects unconfirmed count');
 
 const confirmedAll = { eikenSolved: {} };
-for (let i = 0; i < 189; i++) confirmedAll.eikenSolved['ev5_' + i] = 2;
+for (let i = 0; i < 193; i++) confirmedAll.eikenSolved['ev5_' + i] = 2;
 assert.equal(testout.needsCheck(confirmedAll, '5'), false, 'confirmed items close testout reservation');
 assert.equal(testout.remaining(confirmedAll, '5'), 0, '0 remaining once confirmed');
 

@@ -16,13 +16,13 @@
       grade: '5',
       vocabTarget: 570,
       grammarUnits: ['k5_1', 'k5_2', 'k5_3', 'k5_4', 'k5_5', 'k5_6', 'k5_7', 'k5_8'],
-      eikenParts: { vocab: 65, order: 30, reading: 34, listening: 60 },
-      eikenTotal: 189,
+      eikenParts: { vocab: 65, order: 30, reading: 38, listening: 60 },
+      eikenTotal: 193,
       writingTotal: 0,
       formats: [
         { key: 'vocab', label: '短文・会話の空所', count: 65, required: true, prefix: 'ev5_' },
         { key: 'order', label: '語句整序', count: 30, required: true, prefix: 'eo5_' },
-        { key: 'reading', label: '長文読解', count: 34, required: true, prefix: 'er5_' },
+        { key: 'reading', label: '長文読解', count: 38, required: true, prefix: 'er5_' },
         { key: 'listening', label: 'リスニング（第1〜3部）', count: 60, required: true, prefix: 'el5_' }
       ]
     },
@@ -30,13 +30,13 @@
       grade: '4',
       vocabTarget: 650,
       grammarUnits: ['k4_1', 'k4_2', 'k4_3', 'k4_4', 'k4_5', 'k4_6', 'k4_7', 'k4_8'],
-      eikenParts: { vocab: 70, order: 30, reading: 46, listening: 80 },
-      eikenTotal: 226,
+      eikenParts: { vocab: 70, order: 30, reading: 52, listening: 80 },
+      eikenTotal: 232,
       writingTotal: 0,
       formats: [
         { key: 'vocab', label: '短文・会話の空所', count: 70, required: true, prefix: 'ev4_' },
         { key: 'order', label: '語句整序', count: 30, required: true, prefix: 'eo4_' },
-        { key: 'reading', label: '長文読解', count: 46, required: true, prefix: 'er4_' },
+        { key: 'reading', label: '長文読解', count: 52, required: true, prefix: 'er4_' },
         { key: 'listening', label: 'リスニング（第1〜3部）', count: 80, required: true, prefix: 'el4_' }
       ]
     },
@@ -44,13 +44,13 @@
       grade: '3',
       vocabTarget: 778,
       grammarUnits: ['k3_1', 'k3_2', 'k3_3', 'k3_4', 'k3_5', 'k3_6', 'k3_7', 'k3_8'],
-      eikenParts: { vocab: 90, order: 40, reading: 53, listening: 90 },
-      eikenTotal: 273,
+      eikenParts: { vocab: 90, order: 40, reading: 59, listening: 90 },
+      eikenTotal: 279,
       writingTotal: 16,
       formats: [
         { key: 'vocab', label: '短文・会話の空所', count: 90, required: true, prefix: 'ev3_' },
         { key: 'order', label: '語句整序', count: 40, required: true, prefix: 'eo3_' },
-        { key: 'reading', label: '長文読解', count: 53, required: true, prefix: 'er3_' },
+        { key: 'reading', label: '長文読解', count: 59, required: true, prefix: 'er3_' },
         { key: 'listening', label: 'リスニング（第1〜3部）', count: 90, required: true, prefix: 'el3_' },
         { key: 'writing_email', label: 'ライティング（Eメール）', count: 8, required: true, prefix: 'ew3_email_' },
         { key: 'writing_opinion', label: 'ライティング（意見論述）', count: 8, required: true, prefix: 'ew3_opinion_' }
