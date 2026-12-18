@@ -645,6 +645,28 @@
 
     function p310BuildResultMissReviewSection(ekObj) {
       if (!ekObj) return null;
+      const clipClean107 = (raw, maxLen) => {
+        const txt = String(raw || '').replace(/\s+/g, ' ').trim();
+        if (txt.length <= maxLen) return txt;
+        let cut = txt.slice(0, maxLen);
+        const openIdx = cut.lastIndexOf('（');
+        if (openIdx > 0 && cut.lastIndexOf('）') < openIdx) {
+          cut = cut.slice(0, openIdx).trim();
+        } else {
+          const mBound = Math.max(cut.lastIndexOf('。'), cut.lastIndexOf('、'), cut.lastIndexOf(' '), cut.lastIndexOf('）'), cut.lastIndexOf(')'));
+          if (mBound >= Math.floor(maxLen * 0.55)) cut = cut.slice(0, mBound + (cut[mBound] === ' ' ? 0 : 1)).trim();
+        }
+        return cut.replace(/[（(\s]+$/, '') + '…';
+      };
+      const queue107 = Array.isArray(ekObj.queue) ? ekObj.queue : [];
+      const resolveOrigNum107 = (entry, fallbackIdx) => {
+        if (entry && typeof entry.qNum === 'number' && entry.qNum > 0) return entry.qNum;
+        if (entry && entry.id && queue107.length > 0) {
+          const qi = queue107.findIndex(q => q && q.id === entry.id);
+          if (qi >= 0) return qi + 1;
+        }
+        return fallbackIdx + 1;
+      };
       const list = Array.isArray(ekObj._p310MissDetails) ? ekObj._p310MissDetails.slice() : [];
       if (Array.isArray(ekObj.missed) && ekObj.missed.length > list.length) {
         const seen = new Set(list.map(x => x && x.id).filter(Boolean));
@@ -655,7 +677,10 @@
           const corr = (Array.isArray(m.opts) && typeof m.ans === 'number') ? String(m.opts[m.ans] || '') : String(m.ans || '');
           const inferredIdk = remainingIdk > 0;
           if (inferredIdk) remainingIdk--;
-          list.push({ id: m.id || '', part: m._part || '', prompt: String(m.q || m.ja || m.script || '').slice(0, 120), chosen: inferredIdk ? '（分からない）' : '（再開前のミス）', correct: corr, exp: String(m.exp || ''), isIdk: inferredIdk, script: m.script || '', audio: m.audio || null });
+          const qIdx107 = queue107.indexOf(m);
+          const qNum107 = qIdx107 >= 0 ? (qIdx107 + 1) : ((m.id && queue107.length) ? (queue107.findIndex(q => q && q.id === m.id) + 1) : 0);
+          const expRaw107 = String(m.exp || '').trim();
+          list.push({ id: m.id || '', qNum: qNum107, part: m._part || '', prompt: clipClean107(String(m.q || m.ja || m.script || ''), 120), chosen: inferredIdk ? '（分からない）' : '（再開前のミス）', correct: corr, exp: clipClean107(expRaw107, 140), expFull: expRaw107, isIdk: inferredIdk, script: m.script || '', audio: m.audio || null });
         });
       }
       const baseTotal = Math.max(0, Number(ekObj._p97BaseTotal) || (Array.isArray(ekObj.queue) ? ekObj.queue.length : 0));
@@ -688,18 +713,30 @@
         class: 'p310-miss-review-box',
         style: 'margin-top:8px;padding:10px 12px;border-radius:12px;background:#fff7ed;border:1.5px solid #fdba74;'
       },
-        el('div', { class: 'p310-miss-summary', style: 'font-size:0.84rem;font-weight:900;color:#9a3412;margin-bottom:6px;' }, summaryText),
+        el('div', { class: 'p310-miss-summary', style: 'font-size:0.84rem;font-weight:900;color:#9a3412;margin-bottom:6px;' },
+          summaryText,
+          list.length > 0 ? el('div', { class: 'p107-miss-only-label', style: 'font-size:0.74rem;font-weight:800;color:#9a3412;margin-top:2px;' }, 'ミスだけ表示（元の問題番号）') : null
+        ),
         ...list.map((m, idx) => {
+          const origNum = resolveOrigNum107(m, idx);
           const isIdkDisp = !!(m && (m.isIdk || /分からない|わからない/.test(String(m.chosen || ''))));
           const chosenDisp = isIdkDisp ? '（分からない）' : (String((m && m.chosen) || '').trim() || '（未選択）');
-          const promptDisp = String((m && m.prompt) || '').trim() || P217_PART_LABELS[m && m.part] || '英検問題';
+          const promptDisp = clipClean107(String((m && m.prompt) || '').trim() || P217_PART_LABELS[m && m.part] || '英検問題', 120);
+          const expFullStr = String((m && (m.expFull || m.exp)) || '').trim();
+          const expShortStr = expFullStr ? clipClean107(expFullStr, 90) : '';
+          const expEl = !expFullStr ? null : (expShortStr !== expFullStr
+            ? el('details', { class: 'p107-exp-details', style: 'margin-top:2px;color:#334155;' },
+                el('summary', { style: 'cursor:pointer;list-style:none;' }, `💡 ${expShortStr}（全文を見る）`),
+                el('div', { style: 'margin-top:3px;padding-left:14px;' }, expFullStr)
+              )
+            : el('div', { style: 'margin-top:2px;color:#334155;' }, `💡 ${expShortStr}`));
           return el('div', {
             class: 'p310-miss-item',
             style: 'padding:7px 9px;border-radius:9px;background:#ffffff;border:1px solid #fed7aa;margin-top:6px;font-size:0.78rem;line-height:1.45;'
           },
-            el('div', { style: 'font-weight:800;color:#1e293b;' }, `${idx + 1}. ${isIdkDisp ? '🤔 分からない' : '❌ 誤答'}：${promptDisp}`),
+            el('div', { style: 'font-weight:800;color:#1e293b;' }, `${origNum}. ${isIdkDisp ? '🤔 分からない' : '❌ 誤答'}：${promptDisp}`),
             el('div', { style: 'margin-top:2px;color:#475569;' }, `自分の答え：${chosenDisp} ／ `, el('strong', { style: 'color:#15803d;' }, `正解：${m.correct}`)),
-            m.exp ? el('div', { style: 'margin-top:2px;color:#334155;' }, `💡 ${m.exp}`) : null,
+            expEl,
             (m.part === 'listening' && (m.script || (m.audio && m.audio.length)))
               ? el('button', {
                   type: 'button', class: 'btn xs soft', style: 'margin-top:5px;min-height:44px;',
