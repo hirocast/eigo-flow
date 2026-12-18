@@ -1089,19 +1089,80 @@
       }
       return raw;
     },
+    classifyLtCategory(msg) {
+      const m = String(msg || '').toLowerCase();
+      if (/spell|typo|did you mean/.test(m)) return 'スペル';
+      if (/subject|agreement|third-person|singular|plural|verb form|doesn't agree/.test(m)) return '主語と動詞の一致';
+      if (/space|comma|punctuation|whitespace/.test(m)) return '句読点・スペース';
+      if (/capital|uppercase/.test(m)) return '大文字・小文字';
+      if (/article|determiner|use ['"]an?['"]|instead of ['"]an?['"]/.test(m)) return '冠詞・文法';
+      return '文法・表現';
+    },
     extraRules(src) {
       const out = [];
       const add = (re, fn) => { re.lastIndex = 0; let m; while ((m = re.exec(src)) !== null) { out.push(fn(m)); if (m.index === re.lastIndex) re.lastIndex++; } };
+      add(/\bI\s+likes\s+(travel|play|study|read|eat|go|visit|see|watch)\b/gi, (m) => ({
+        id: 'rule_i_likes_v_' + m.index, category: '主語と動詞の一致', bad: m[0],
+        replacement: 'I like to ' + m[1].toLowerCase(), alternatives: ['I like to ' + m[1].toLowerCase(), 'I like ' + m[1].toLowerCase() + 'ing'],
+        reasonJa: '主語が I のときは likes ではなく like にし、後ろの動詞は to + 原形にします', offset: m.index, length: m[0].length, source: 'eiken3_rule'
+      }));
+      add(/\bI\s+(likes|loves|wants|hopes|goes|plays|eats)\b/gi, (m) => {
+        const base = m[1].toLowerCase() === 'goes' ? 'go' : m[1].toLowerCase().replace(/s$/, '');
+        return {
+          id: 'rule_i_3sg_' + m.index, category: '主語と動詞の一致', bad: m[0],
+          replacement: 'I ' + base, alternatives: ['I ' + base],
+          reasonJa: '主語が I のときは動詞に -s を付けません（I ' + base + '）', offset: m.index, length: m[0].length, source: 'eiken3_rule'
+        };
+      });
+      add(/\b(it|this|that)\s+(fun|good|great|nice|interesting|important|delicious|easy|hard|useful|exciting)\b/gi, (m) => ({
+        id: 'rule_be_missing_' + m.index, category: 'be動詞抜け', bad: m[0],
+        replacement: `${m[1]} is ${m[2]}`, alternatives: [`${m[1]} is ${m[2]}`],
+        reasonJa: `「${m[1]}」と形容詞「${m[2]}」の間に be動詞 is が必要です`, offset: m.index, length: m[0].length, source: 'eiken3_rule'
+      }));
+      add(/\bfoods\s+is\b/gi, (m) => ({
+        id: 'rule_foods_is_' + m.index, category: '主語と動詞の一致', bad: m[0],
+        replacement: 'food is', alternatives: ['food is', 'the food is', 'foods are'],
+        reasonJa: '食べ物全般は単数扱いの food is（複数なら foods are）にします', offset: m.index, length: m[0].length, source: 'eiken3_rule'
+      }));
       add(/\b(see|visit|find)\s+(new|nice|good|famous|beautiful|interesting)\s+place\b/gi, (m) => ({
         id: 'rule_place_plural_' + m.index, category: '冠詞・単数複数', bad: m[0],
         replacement: `${m[1]} ${m[2]} places`, alternatives: [`${m[1]} ${m[2]} places`, `${m[1]} a ${m[2]} place`],
         reasonJa: `placeは可算名詞のため places か a ${m[2]} place にします`, offset: m.index, length: m[0].length, source: 'eiken3_rule'
       }));
-      add(/\bfreind(ly|s)?\b/gi, (m) => ({
-        id: 'rule_spell_friend_' + m.index, category: 'スペル', bad: m[0],
-        replacement: 'friend' + (m[1] || ''), alternatives: ['friend' + (m[1] || '')],
-        reasonJa: 'スペルは friend' + (m[1] || '') + ' です', offset: m.index, length: m[0].length, source: 'eiken3_rule'
-      }));
+      const typos = [
+        [/\bfreind(ly|s)?\b/gi, (m) => 'friend' + (m[1] || '')],
+        [/\bforiegn\b/gi, () => 'foreign'],
+        [/\bcountrys\b/gi, () => 'countries'],
+        [/\bdelisious\b/gi, () => 'delicious'],
+        [/\bbeutiful\b/gi, () => 'beautiful'],
+        [/\bpeple\b/gi, () => 'people']
+      ];
+      for (const [re, fix] of typos) {
+        add(re, (m) => {
+          const rep = fix(m);
+          return {
+            id: 'rule_spell_' + rep + '_' + m.index, category: 'スペル', bad: m[0],
+            replacement: rep, alternatives: [rep],
+            reasonJa: `スペルは ${rep} です`, offset: m.index, length: m[0].length, source: 'eiken3_rule'
+          };
+        });
+      }
+      return out;
+    },
+    dedupeIssues(list) {
+      const seen = new Set();
+      const out = [];
+      for (const iss of (Array.isArray(list) ? list : [])) {
+        if (!iss) continue;
+        const cat = String(iss.category || '').trim();
+        const bad = String(iss.bad || '').trim().toLowerCase();
+        const isWc = cat.includes('語数');
+        const key = isWc ? 'wc' : (cat + '::' + bad + '::' + (iss.offset || 0));
+        if (seen.has(key)) continue;
+        if (!isWc && bad && out.some((x) => String(x.bad || '').trim().toLowerCase() === bad && String(x.category || '').trim() === cat && (!iss.length || x.offset === iss.offset))) continue;
+        seen.add(key);
+        out.push(iss);
+      }
       return out;
     }
   };

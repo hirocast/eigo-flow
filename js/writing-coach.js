@@ -926,11 +926,14 @@
   }
 
   function classifyLtCategory(msg) {
+    const ext = typeof window !== 'undefined' && window.EigoFlowWritingCoachExt;
+    if (ext && typeof ext.classifyLtCategory === 'function') return ext.classifyLtCategory(msg);
     const m = String(msg || '').toLowerCase();
     if (/spell|typo|did you mean/.test(m)) return 'スペル';
+    if (/subject|agreement|third-person|singular|plural|verb form/.test(m)) return '主語と動詞の一致';
     if (/space|comma|punctuation|whitespace/.test(m)) return '句読点・スペース';
     if (/capital|uppercase/.test(m)) return '大文字・小文字';
-    if (/article|determiner|\ba\b|\ban\b|\bthe\b/.test(m)) return '冠詞・文法';
+    if (/article|determiner/.test(m)) return '冠詞・文法';
     return '文法・表現';
   }
 
@@ -967,10 +970,13 @@
         combined.push(iss);
       }
     }
-    combined.sort((a, b) => a.offset - b.offset);
+    const deduped = (global.EigoFlowWritingCoachExt && typeof global.EigoFlowWritingCoachExt.dedupeIssues === 'function')
+      ? global.EigoFlowWritingCoachExt.dedupeIssues(combined)
+      : combined;
+    deduped.sort((a, b) => a.offset - b.offset);
 
     let corrected = src;
-    const applicable = combined.filter((iss) => iss.replacement && iss.replacement !== iss.bad);
+    const applicable = deduped.filter((iss) => iss.replacement && iss.replacement !== iss.bad);
     for (let i = applicable.length - 1; i >= 0; i--) {
       const iss = applicable[i];
       corrected = corrected.slice(0, iss.offset) + iss.replacement + corrected.slice(iss.offset + iss.length);
@@ -984,7 +990,7 @@
       originalText: src,
       correctedText: corrected,
       changed: corrected !== src.trim(),
-      issues: combined,
+      issues: deduped,
       ltCount: ltIssues.length,
       ruleCount: ruleIssues.length
     };
