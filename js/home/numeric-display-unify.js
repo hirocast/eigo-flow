@@ -601,7 +601,12 @@
       if (activeId === 'viewHome') bar.classList.add('is-home');
       else bar.classList.remove('is-home');
     }
-    setTextIfChanged(stageEl, VIEW_LABELS_438[activeId] || '🏠 ホーム');
+    var stageLbl127 = VIEW_LABELS_438[activeId] || '🏠 ホーム';
+    if (activeId === 'viewKotobaFlow') {
+      var kfV127 = doc.getElementById('viewKotobaFlow');
+      if (kfV127 && kfV127.dataset && kfV127.dataset.kfBridgeMode === '1') stageLbl127 = '📖 連動長文 ①単語';
+    }
+    setTextIfChanged(stageEl, stageLbl127);
 
     var stats = typeof getTodayStats === 'function' ? getTodayStats() : null;
     var done = stats ? Math.max(0, Number(stats.done) || 0) : 0;

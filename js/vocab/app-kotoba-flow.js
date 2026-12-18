@@ -342,7 +342,16 @@
       updateKfHomeBadge();
     }
 
+    function syncKfBridgeHeader127(isBridge) {
+      const viewEl = (typeof document !== 'undefined' && typeof document.getElementById === 'function') ? document.getElementById('viewKotobaFlow') : $('viewKotobaFlow');
+      if (!viewEl) return;
+      if (viewEl.dataset) viewEl.dataset.kfBridgeMode = isBridge ? '1' : '0';
+      const h2 = (typeof viewEl.querySelector === 'function') ? viewEl.querySelector('h2') : null;
+      if (h2) h2.textContent = isBridge ? '📖 連動長文 ①単語（次：②構文 → ③長文）' : '📚 単語トレーニング（5段階練習・全単語帳）';
+    }
+
     function openKotobaFlow(autoStartLv1) {
+      syncKfBridgeHeader127(false);
       showView('viewKotobaFlow');
       $('kfLobby').hidden = false;
       $('kfPlay').hidden = true;
@@ -457,7 +466,9 @@
       $('kfLobby').hidden = true;
       $('kfClear').hidden = true;
       $('kfPlay').hidden = false;
-      $('kfPlayLevelBadge').textContent = `🎨 絵あわせ単語｜${KF_LEVELS[level - 1].name}`;
+      const isBridge127 = !!(cat && String(cat.id || '').startsWith('bridge_'));
+      syncKfBridgeHeader127(isBridge127);
+      $('kfPlayLevelBadge').textContent = `${isBridge127 ? '📖 連動長文 ①単語｜' : '🎨 絵あわせ単語｜'}${KF_LEVELS[level - 1].name}`;
       if (typeof window !== 'undefined' && window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.renderForView === 'function') {
         const sub496 = (cat && String(cat.id || '').startsWith('bridge_')) ? 'kotoba_bridge' : (Number(level) === 1 ? 'kotoba_lv1' : 'kotoba_lv2');
         try { window.EigoFlowStageReadingGuide.renderForView('viewKotobaFlow', { subStage: sub496 }); } catch (_) {}
