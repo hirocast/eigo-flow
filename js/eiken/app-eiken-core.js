@@ -194,21 +194,21 @@
           const mv = (mwfMenu && typeof mwfMenu.filterOutMockReserved === 'function')
             ? mwfMenu.filterOutMockReserved(app.ekGrade, 'vocab', d.vocab || [], app.EIKEN_EXAM_DATA)
             : (d.vocab || []);
-          return { key: 'vocab', title: '① 短文・会話4択', desc: `1回10問（収録${(d.vocab || []).length}問・練習${mv.length}問）｜短文・会話`, fn: () => startEikenPart('vocab', null, { batchSize: 10 }) };
+          return { key: 'vocab', title: '短文・会話4択', desc: `1回10問（収録${(d.vocab || []).length}問・練習${mv.length}問）｜短文・会話`, fn: () => startEikenPart('vocab', null, { batchSize: 10 }) };
         })(),
         (() => {
           const mo = (mwfMenu && typeof mwfMenu.filterOutMockReserved === 'function')
             ? mwfMenu.filterOutMockReserved(app.ekGrade, 'order', d.order || [], app.EIKEN_EXAM_DATA)
             : (d.order || []);
-          return { key: 'order', title: '② 語順整序（並び替え）', desc: `1回10問（収録${(d.order || []).length}問・練習${mo.length}問）｜語句並替`, fn: () => startEikenPart('order', null, { batchSize: 10 }) };
+          return { key: 'order', title: '語順整序（並び替え）', desc: `1回10問（収録${(d.order || []).length}問・練習${mo.length}問）｜語句並替`, fn: () => startEikenPart('order', null, { batchSize: 10 }) };
         })(),
-        { key: 'reading', title: '③ 長文読解', desc: `掲示・メール・長文 練習${menuReading.length}題（${menuReadingQ}問）`, fn: () => startEikenPart('reading') },
+        { key: 'reading', title: '長文読解', desc: `掲示・メール・長文 練習${menuReading.length}題（${menuReadingQ}問）`, fn: () => startEikenPart('reading') },
         (() => {
           const menuLis = (mwfMenu && typeof mwfMenu.filterOutMockReserved === 'function')
             ? mwfMenu.filterOutMockReserved(app.ekGrade, 'listening', d.listening || [], app.EIKEN_EXAM_DATA)
             : (d.listening || []);
           const estMin = Math.max(5, Math.round(menuLis.length * 0.4));
-          return { key: 'listening', title: '④ リスニングQ&A', desc: `音声で質問に回答 練習${menuLis.length}問（約${estMin}分）`, fn: () => startEikenPart('listening') };
+          return { key: 'listening', title: '🎧 リスニングQ&A', desc: `音声で質問に回答 練習${menuLis.length}問（約${estMin}分）`, fn: () => startEikenPart('listening') };
         })(),
         hasWI
           ? { key: 'writing_interview', title: `⑤ ${gLbl} 英作文＆二次面接`, desc: `意見論述・Eメール自動採点(${d.writing.length}題)＋面接`, fn: () => app.startEikenWritingInterview(app.ekGrade) }
@@ -521,7 +521,7 @@
       }
       if (!queue.length) { toast('対象の問題がありません'); return; }
 
-      const names = { vocab: '① 短文・会話4択', order: '② 語順整序', reading: '③ 長文読解', listening: '④ リスニングQ&A' };
+      const names = { vocab: '短文・会話4択', order: '語順整序', reading: '長文読解', listening: 'リスニングQ&A' };
       const batchTag = batchSize > 0
         ? (partKey === 'reading'
             ? (queue.length < totalBeforeBatch ? `（今回${queue.length}問・長文セット全${totalBeforeBatch}問から抜粋）` : `（全${queue.length}問）`)
@@ -600,7 +600,7 @@
           app.ekGrade = grade;
           app.EK = {
             kind: 'part', grade, partKey: part,
-            title: `英検${grade}級 ① 短文・会話4択（${total}問セット）`,
+            title: `英検${grade}級 短文・会話4択（${total}問セット）`,
             queue, idx, ok: isOk ? 1 : 0, ng: isOk ? 0 : 1,
             missed: [], answered: false, _p90Shuffled: true
           };

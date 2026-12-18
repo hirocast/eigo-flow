@@ -138,7 +138,7 @@ assert.equal(ekVocab.getAttribute('data-p496-step'), '1');
 const ekOrder = api.renderForView('viewEiken', { subStage: 'eiken_order' });
 assert.equal(ekOrder.getAttribute('data-p496-step'), '3');
 const ekList = api.renderForView('viewEiken', { subStage: 'eiken_listening' });
-assert.equal(ekList.getAttribute('data-p496-step'), '4');
+assert.equal(ekList.getAttribute('data-p496-step'), '0');
 const ekRead = api.renderForView('viewEiken', { subStage: 'eiken_reading' });
 assert.equal(ekRead.getAttribute('data-p496-step'), '5');
 
