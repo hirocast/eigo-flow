@@ -1,0 +1,159 @@
+name: Eigo Flow CI Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Run scripts/check.mjs (syntax, SW, unit tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run full verification suite
+        run: node scripts/check.mjs
+
+  audit:
+    name: Audit Guard & PR Metrics Comment
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run audit-guard.mjs
+        id: audit
+        run: |
+          set +e
+          node scripts/audit-guard.mjs > audit-report.md
+          AUDIT_EXIT=$?
+          set -e
+          cat audit-report.md
+          cat audit-report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "exit_code=$AUDIT_EXIT" >> "$GITHUB_OUTPUT"
+          exit "$AUDIT_EXIT"
+
+      - name: Post or update PR Audit Comment
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const marker = '<!-- eigo-flow-audit-guard -->';
+            const report = fs.existsSync('audit-report.md')
+              ? fs.readFileSync('audit-report.md', 'utf8').trim()
+              : 'Audit report unavailable.';
+            const body = `${marker}\n${report}\n\n<sub>Updated by CI run #${context.runNumber} (${context.sha.slice(0, 7)})</sub>`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+              per_page: 100,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }
+
+  e2e:
+    name: Mobile & Desktop E2E (Playwright Chromium)
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect app/runtime changes
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run_e2e=true" >> "$GITHUB_OUTPUT"
+            echo "Non-PR event (${{ github.event_name }}): running E2E."
+            exit 0
+          fi
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          CHANGED="$(git diff --name-only "$BASE_SHA"...HEAD)"
+          echo "Changed files:"
+          echo "$CHANGED"
+          if echo "$CHANGED" | grep -qE '^(js/|css/|index\.html$|sw\.js$|manifest\.json$|scripts/e2e\.mjs$|\.github/workflows/check\.yml$)'; then
+            echo "run_e2e=true" >> "$GITHUB_OUTPUT"
+            echo "App/runtime or E2E change detected: running E2E."
+          else
+            echo "run_e2e=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping E2E (docs/audit/tests-only PR)."
+          fi
+
+      - name: Set up Node.js 22
+        if: steps.changes.outputs.run_e2e == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache playwright-core
+        if: steps.changes.outputs.run_e2e == 'true'
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/pw
+          key: ${{ runner.os }}-ubuntu24-pw-core-v1
+
+      - name: Install playwright-core (skip Chromium DL when system Chrome exists)
+        if: steps.changes.outputs.run_e2e == 'true'
+        run: |
+          if [ ! -d "/tmp/pw/node_modules/playwright-core" ]; then
+            mkdir -p /tmp/pw
+            npm --prefix /tmp/pw install --no-save playwright-core@latest
+          fi
+          if [ ! -x "/usr/bin/google-chrome" ]; then
+            /tmp/pw/node_modules/.bin/playwright install chromium
+            /tmp/pw/node_modules/.bin/playwright install-deps chromium
+          fi
+
+      - name: Run scripts/e2e.mjs
+        if: steps.changes.outputs.run_e2e == 'true'
+        env:
+          PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright-core/index.mjs
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node scripts/e2e.mjs
