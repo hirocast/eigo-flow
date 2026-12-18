@@ -439,7 +439,8 @@
           ),
           el('td', null,
             el('div', { style: 'font-weight:800;white-space:nowrap;' }, 'ごほうび図鑑 ' + `${kfArtDone}枚` + ' / 144種'),
-            el('div', { style: 'font-size:0.68rem;color:#64748b;white-space:nowrap;' }, `街の図鑑 ${alb}/${ALL_MISSIONS.length}`)
+            el('div', { style: 'font-size:0.68rem;color:#64748b;white-space:nowrap;' }, `街の図鑑 ${alb}/${ALL_MISSIONS.length}`),
+            el('button', { type: 'button', class: 'btn xs soft', style: 'margin-top:3px;font-size:0.68rem;white-space:nowrap;', onclick: () => { sfx.tap(); if (typeof closeDlg === 'function') closeDlg('dlgSettings'); if (app && typeof app.openKotobaFlow === 'function') app.openKotobaFlow(false); } }, '🎨 図鑑を開く')
           ),
           el('td', null, `${dm}文`),
           el('td', null, `🔥${p.stats.streakDays || 0}日 / ${p.stats.bestWpm || 0}`),

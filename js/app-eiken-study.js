@@ -595,13 +595,18 @@
       const p650BuildListeningPointLine = (it, ansOpt) => {
         let rawExp = String((it && it.exp) || '').trim();
         if (!rawExp || /選択肢を絞る練習を続けましょう|本番でも同じくらい聞き取れるよう/.test(rawExp)) return '';
+        if (typeof window !== 'undefined' && window.EigoFlowAnswerFeedback && typeof window.EigoFlowAnswerFeedback.stripGenericWrongTemplates === 'function') {
+          rawExp = window.EigoFlowAnswerFeedback.stripGenericWrongTemplates(rawExp);
+        }
         if (it && (it.scriptJa || it.ja) && /(?:^|\s)2\.\s*和訳：/.test(rawExp)) {
-          rawExp = rawExp
-            .replace(/\s*2\.\s*和訳：[^3\n]*(?=\s*3\.|$)/, '')
-            .replace(/(^|\s)3\./g, '$12.')
-            .replace(/(^|\s)4\./g, '$13.')
-            .replace(/(^|\s)5\./g, '$14.')
-            .replace(/\s{2,}/g, ' ').trim();
+          rawExp = rawExp.replace(/\s*2\.\s*和訳：[^\n]*?(?=\s*[3-9]\.|$)/, '').trim();
+        }
+        if (/(?:^|\s)[1-9]\.\s*/.test(rawExp)) {
+          let seq439 = 0;
+          rawExp = rawExp.replace(/(^|\s)[1-9]\.(\s*)/g, (_, sp, after) => {
+            seq439 += 1;
+            return sp + seq439 + '.' + after;
+          }).replace(/\s{2,}/g, ' ').trim();
         }
         const scr = String((it && it.script) || '').trim();
         const cueTags = [];
@@ -626,9 +631,12 @@
         explainTrim776 === rawExpTrim776 ||
         (!!p465LisFullJaBox && rawExpTrim776.length >= 6 && explainTrim776.includes(rawExpTrim776))
       );
-      const dedupExplainHtml776 = (!isDupListeningExp && item._part === 'listening' && !!p465LisFullJaBox && rawExpTrim776.length >= 6 && explainTrim776.startsWith(rawExpTrim776))
+      let dedupExplainHtml776 = (!isDupListeningExp && item._part === 'listening' && !!p465LisFullJaBox && rawExpTrim776.length >= 6 && explainTrim776.startsWith(rawExpTrim776))
         ? explainTrim776.slice(rawExpTrim776.length).replace(/^[\s\n／/]+/, '').trim()
         : explainHtml;
+      if (dedupExplainHtml776 && typeof window !== 'undefined' && window.EigoFlowAnswerFeedback && typeof window.EigoFlowAnswerFeedback.renumberWrongReasonsForDisplay === 'function') {
+        dedupExplainHtml776 = window.EigoFlowAnswerFeedback.renumberWrongReasonsForDisplay(dedupExplainHtml776, item && item.opts);
+      }
       const ex = $('ekExplainBox');
       ex.hidden = false;
       if (ex.style) ex.style.paddingBottom = '92px';

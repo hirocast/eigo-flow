@@ -170,7 +170,7 @@
             isSilentSession
               ? '📖 長文読了ステータス：サイレント読了（声なし・100%完了OK）'
               : (curEv.masterStamped
-                ? '🏅 長文音読：音読マスター印 獲得！'
+                ? (isRo743 ? '🏅 長文音読：音読マスター印（プレビュー・記録されません）' : '🏅 長文音読：音読マスター印 獲得！')
                 : '🎧 長文音読：あと1回音読で「🏅 音読マスター印」＆長文クリア確定！')
           ),
           k13BuildStepBadgeRow(masterRec, isSilentSession),
@@ -275,7 +275,7 @@
       const gInfo = app.EK._p67Growth || { prevScore: null, diff: null, isNewBest: false, conquered: 0 };
       const gHighlights = [];
       if (isPerfect) gHighlights.push('💯 100点満点！この範囲は完全に自分のものになりました！');
-      if (gInfo.isNewBest) gHighlights.push(`👑 自己ベスト更新！（${gInfo.prevScore}点 → ${score}点）`);
+      if (gInfo.isNewBest) gHighlights.push(`👑 自己ベスト更新！（${gInfo.prevScore}点 → ${score}点）${isRo743 ? '（プレビュー・記録されません）' : ''}`);
       else if (gInfo.diff !== null && gInfo.diff > 0) gHighlights.push(`📈 前回より +${gInfo.diff}点アップ！（${gInfo.prevScore}点 → ${score}点）`);
       if (gInfo.conquered > 0) gHighlights.push(`✨ 前できなかった ${gInfo.conquered}問 を完全克服！`);
       if (gHighlights.length > 0) {
