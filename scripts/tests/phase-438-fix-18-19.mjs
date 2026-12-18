@@ -151,7 +151,7 @@ assert.equal(byId.gposStage.textContent, '🏠 ホーム');
 assert.equal(byId.gposOverall.textContent, '🎯 全体 約43%');
 assert.equal(byId.gposBarFill.style.width, '43%');
 assert.equal(byId.gposToday.textContent, '📚 今日 2/5枚');
-assert.equal(byId.gposDays.textContent, '📅 試験まで 28日');
+assert.equal(byId.gposDays.textContent, '📅 3級試験まで 28日');
 assert.ok(byId.globalPosBar.classList.contains('is-home'));
 
 // Switch to viewEiken & goal met
@@ -165,8 +165,8 @@ api.updateGlobalPosBar(
 assert.equal(byId.gposStage.textContent, '📘 英検学習');
 assert.equal(byId.gposOverall.textContent, '🎯 全体 約100%');
 assert.equal(byId.gposBarFill.style.width, '100%');
-assert.equal(byId.gposToday.textContent, '✅ 今日の目安クリア');
-assert.equal(byId.gposDays.textContent, '📅 今日が試験日');
+assert.equal(byId.gposToday.textContent, '✅ 基本目安クリア（今日 5枚）');
+assert.equal(byId.gposDays.textContent, '📅 今日が3級試験日');
 assert.ok(!byId.globalPosBar.classList.contains('is-home'));
 
 console.log('phase-438-fix-18-19: PASS');

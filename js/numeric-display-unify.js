@@ -592,7 +592,18 @@
     var stats = typeof getTodayStats === 'function' ? getTodayStats() : null;
     var done = stats ? Math.max(0, Number(stats.done) || 0) : 0;
     var goal = stats ? Math.max(1, Number(stats.goal) || 5) : 5;
-    var todayTxt = done >= goal ? '✅ 今日の目安クリア' : '📚 今日 ' + done + '/' + goal + '枚';
+    var examGoalMatch = null;
+    if (doc.querySelector) {
+      var homeRoot = doc.getElementById('viewHome');
+      var homeTxt = homeRoot ? String(homeRoot.textContent || '') : '';
+      examGoalMatch = homeTxt.match(/逆算[^0-9]{0,12}(\d+)\s*\/\s*(\d+)\s*枚/) || homeTxt.match(/目標\s*(\d+)\s*\/\s*(\d+)\s*枚/);
+    }
+    var examGoal = examGoalMatch ? Number(examGoalMatch[2]) : 0;
+    var todayTxt = done >= goal
+      ? (examGoal > done
+          ? '📚 今日 ' + done + '/' + examGoal + '枚（基本目安クリア）'
+          : '✅ 基本目安クリア（今日 ' + done + '枚）')
+      : '📚 今日 ' + done + '/' + goal + '枚';
     setTextIfChanged(todayEl, todayTxt);
 
     var pacing = typeof getPacing === 'function' ? getPacing() : null;
@@ -605,7 +616,7 @@
       if (mPct) pct = Math.max(0, Math.min(100, Number(mPct[1])));
     }
     var pctNum = pct === null ? 0 : pct;
-    setTextIfChanged(overallEl, '🎯 全体 約' + pctNum + '%');
+    setTextIfChanged(overallEl, pct === null ? '🎯 全体 確認中…' : '🎯 全体 約' + pctNum + '%');
     if (fillEl && fillEl.style) {
       var w = pctNum + '%';
       if (fillEl.style.width !== w) fillEl.style.width = w;
@@ -619,9 +630,13 @@
     } else {
       days = computeFallbackDaysLeft('2027-01-15');
     }
+    var examGradeLabel = '3級';
+    if (global.DATA && global.DATA.settings && global.DATA.settings.examDate && !global.DATA.settings.g3ExamDate && global.DATA.settings.targetGrade) {
+      examGradeLabel = String(global.DATA.settings.targetGrade) + '級';
+    }
     var daysTxt = days === null
-      ? '📅 試験まで --日'
-      : (days < 0 ? '📅 試験日経過' : (days === 0 ? '📅 今日が試験日' : '📅 試験まで ' + days + '日'));
+      ? '📅 ' + examGradeLabel + '試験まで --日'
+      : (days < 0 ? '📅 ' + examGradeLabel + '試験日経過' : (days === 0 ? '📅 今日が' + examGradeLabel + '試験日' : '📅 ' + examGradeLabel + '試験まで ' + days + '日'));
     setTextIfChanged(daysEl, daysTxt);
     return true;
   }
