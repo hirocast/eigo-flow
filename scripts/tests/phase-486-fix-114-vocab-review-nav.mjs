@@ -9,15 +9,14 @@ const swSrc = fs.readFileSync('sw.js', 'utf8');
 // 1. js/app.js must expose window.openGrowthHubView
 assert.match(appSrc, /window\.openGrowthHubView\s*=\s*openGrowthHubView;/, 'js/app.js must expose window.openGrowthHubView');
 
-// 2. Behavioral test: clicking '📋 復習リストを見る' in p546BuildVocabReviewList invokes openGrowthHubView (not silently closing to home)
+// 2. Behavioral test: clicking '📋 復習リストを見る' opens dedicated vocab review panel (#p116VocabReviewPanel) with missed words
 const elMock = (tag, attrs, ...children) => ({
   tag,
   attrs: attrs || {},
   children: children.flat().filter(c => c !== null && c !== undefined)
 });
 let openedGrowth = 0;
-let closedDialogs = 0;
-let removedBackdrops = 0;
+let appended = [];
 const sandbox = {
   window: null,
   globalThis: null,
@@ -25,12 +24,9 @@ const sandbox = {
   openGrowthHubView: () => { openedGrowth++; },
   sfx: { tap: () => {} },
   document: {
-    querySelectorAll: (sel) => {
-      if (sel === 'dialog[open]') return [{ close: () => { closedDialogs++; } }];
-      if (sel === '.p35-modal-backdrop') return [{ remove: () => { removedBackdrops++; } }];
-      return [];
-    },
-    getElementById: () => null
+    querySelectorAll: () => [],
+    getElementById: () => null,
+    body: { appendChild: (n) => { appended.push(n); } }
   },
   setTimeout,
   clearTimeout
@@ -62,13 +58,12 @@ function findBtn(node) {
 const reviewBtn = findBtn(tree);
 assert.ok(reviewBtn && typeof reviewBtn.attrs.onclick === 'function', 'p591-open-review-btn must have onclick handler');
 reviewBtn.attrs.onclick();
-assert.equal(closedDialogs, 1, 'must close open modal dialog');
-assert.equal(removedBackdrops, 1, 'must remove modal backdrop');
-assert.equal(openedGrowth, 1, 'must navigate to review/growth hub via openGrowthHubView');
+assert.equal(openedGrowth, 0, '#116: must NOT jump to Growth Dashboard');
+assert.equal(appended.length, 1, 'must mount vocab review panel');
+assert.equal(appended[0].attrs.id, 'p116VocabReviewPanel', 'must mount #p116VocabReviewPanel');
 
-// 3. Version parity
 const swVer = Number((swSrc.match(/eigo-flow-v(\d+)/) || [])[1] || 0);
 const appVer = Number((appSrc.match(/EIGO_FLOW_VERSION\s*=\s*'v(\d+)'/) || [])[1] || 0);
-assert.ok(swVer >= 428 && swVer === appVer, `sw/app version parity failed: sw=${swVer} app=${appVer}`);
+assert.ok(swVer >= 448 && swVer === appVer, `sw/app version parity failed: sw=${swVer} app=${appVer}`);
 
 console.log(`PASS phase-486-fix-114-vocab-review-nav (v${swVer})`);
