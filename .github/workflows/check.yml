@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     branches:
       - main
   schedule:
@@ -120,10 +121,10 @@ jobs:
           echo "Changed files:"
           echo "$CHANGED"
           HAS_FULL_LABEL="${{ contains(github.event.pull_request.labels.*.name, 'full-e2e') }}"
-          if echo "$CHANGED" | grep -qE '^(index\.html$|scripts/e2e\.mjs$|\.github/workflows/check\.yml$)' || [ "$HAS_FULL_LABEL" = "true" ]; then
+          if echo "$CHANGED" | grep -qE '^(index\.html$|scripts/e2e\.mjs$|\.github/workflows/check\.yml$|css/|js/(picture-vocab-game|app-story-roadmap|story-reading-finish|app-eiken-study|answer-feedback|app-focus-home|app-home-bind|app-typing-ui|numeric-display-unify|app-writing-accent|writing-coach)\.js$)' || [ "$HAS_FULL_LABEL" = "true" ]; then
             echo "run_e2e=true" >> "$GITHUB_OUTPUT"
             echo "e2e_mode=full" >> "$GITHUB_OUTPUT"
-            echo "Core/E2E change or full-e2e label detected: running FULL E2E."
+            echo "UI/Core/E2E change or full-e2e label detected: running FULL E2E."
           elif echo "$CHANGED" | grep -qE '^(js/|css/|sw\.js$|manifest\.json$)'; then
             echo "run_e2e=true" >> "$GITHUB_OUTPUT"
             echo "e2e_mode=smoke" >> "$GITHUB_OUTPUT"
