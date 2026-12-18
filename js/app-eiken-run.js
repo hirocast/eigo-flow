@@ -750,6 +750,7 @@
           }
         };
 
+        let p460PlayResetTimer = null;
         const playOfficialAudio = (rateOverride, isAutoPlay) => {
           if (!soundAllowed()) {
           toast('🔇 音OFFモード中です（画面上部の音量ボタンでONにできます）');
@@ -759,6 +760,7 @@
           toast('本番制限中：この問題の再生回数は終了しました');
           return;
           }
+          if (p460PlayResetTimer) { clearTimeout(p460PlayResetTimer); p460PlayResetTimer = null; }
           let countedThisCall = false;
           if (!isAutoPlay) { playCount++; countedThisCall = true; if (typeof window !== 'undefined' && typeof window.p458StartListeningGauge === 'function') window.p458StartListeningGauge(); }
           isPlayingAudio = !isAutoPlay;
@@ -766,17 +768,26 @@
           const isLisDlg = /\bB\s*:/i.test(String(it.script || '')) || (!it.script && Array.isArray(it.audio) && it.audio.filter(x => !/^question:/i.test(String((x && (x.text || x.t)) || x || ''))).length >= 2);
           const defSpkLbl = isLisDlg ? '👩👨 男女2役対話' : '📢 パッセージ（1人の話）';
           const playSrc = (isPart1 && !app.EK.answered && Array.isArray(it.audio) && it.audio.length >= 2) ? [it.audio[0]] : it.audio;
+          const totalChars460 = Array.isArray(playSrc) ? playSrc.map(a => typeof a === 'string' ? a : String((a && (a.text || a.t)) || '')).join(' ').length : String(playSrc || '').length;
+          if (!isAutoPlay && typeof setTimeout === 'function') {
+            p460PlayResetTimer = setTimeout(() => {
+              p460PlayResetTimer = null;
+              if (isPlayingAudio) { isPlayingAudio = false; syncLimitUi(); }
+            }, Math.min(20000, Math.max(3000, totalChars460 * 95)));
+          }
           speakDialogue(playSrc, s => {
           if (!app.EK || app.EK.queue?.[app.EK.idx] !== it) return;
           const elB = $('ekSpkLive');
+          const isDoneMsg460 = !s || /再生完了/.test(String(s));
           if (elB) elB.textContent = s || defSpkLbl;
-          if (s && !countedThisCall) { playCount++; countedThisCall = true; if (typeof window !== 'undefined' && typeof window.p458StartListeningGauge === 'function') window.p458StartListeningGauge(); }
-          isPlayingAudio = !!s;
+          if (!isDoneMsg460 && !countedThisCall) { playCount++; countedThisCall = true; if (typeof window !== 'undefined' && typeof window.p458StartListeningGauge === 'function') window.p458StartListeningGauge(); }
+          if (isDoneMsg460 && p460PlayResetTimer) { clearTimeout(p460PlayResetTimer); p460PlayResetTimer = null; }
+          isPlayingAudio = !isDoneMsg460;
           syncLimitUi();
           }, rateOverride);
         };
 
-        btnReplay.onclick = () => { if (isPlayingAudio) { try { speechSynthesis.cancel(); } catch (_) {} isPlayingAudio = false; syncLimitUi(); return; } playOfficialAudio(); };
+        btnReplay.onclick = () => { if (isPlayingAudio) { try { speechSynthesis.cancel(); } catch (_) {} if (p460PlayResetTimer) { clearTimeout(p460PlayResetTimer); p460PlayResetTimer = null; } isPlayingAudio = false; syncLimitUi(); return; } playOfficialAudio(); };
         btnFast125.onclick = () => playOfficialAudio(1.25);
         btnSlow.onclick = () => {
           if (officialLimit && !isSilent && playCount >= maxPlays) {
