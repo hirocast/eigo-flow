@@ -254,7 +254,7 @@
             return b;
           };
 
-          const reviewPanel = el('details', { class: 'p87-review-box', open: focusList.length > 0 },
+          const reviewPanel = el('details', { class: 'p87-review-box', open: false },
             el('summary', { style: 'font-weight:900;font-size:0.82rem;color:#5b21b6;cursor:pointer;margin-bottom:8px;' },
               `📝 振り返り（まちがえた・わからなかった ${missedList.length}問〔誤答${wrongOnlyCount}・わからない${dkOnlyCount}〕＋チェック済 ${flaggedList.length}問 ／ 全${history.length}問）`
             ),
@@ -368,6 +368,7 @@
             type: 'button',
             class: 'p87-flag-btn',
             'aria-pressed': 'false',
+            hidden: true,
             onclick: () => {
               sfx.tap();
               currentFlagged = !currentFlagged;
@@ -418,6 +419,7 @@
             });
             dontKnowBtn.hidden = true;
             remEl.textContent = qNum >= totalQ ? 'あと0問（完了）' : `あと${totalQ - qNum}問`;
+            flagBtn.hidden = false;
             flagBtn.textContent = currentFlagged ? '🔖 見返しリストに追加済' : '🔖 この問題を後で見返す';
 
             const headTxt = ok
