@@ -675,13 +675,25 @@
           p8Hint = '👤 先読みのコツ：「だれ（Who）」がカギ！登場人物の名前や関係に注目して聞こう。';
           } else if (/\bwhere\b/.test(qLine)) {
           p8Hint = '📍 先読みのコツ：「どこ（Where）」がカギ！場所を表す単語に耳を集中しよう。';
-          } else if (/\b(when|what time|how many|how much|how long|how old)\b/.test(qLine)) {
-          p8Hint = '🕒 先読みのコツ：時間・曜日・数字がカギ！数字や時間帯を聞き逃さないようにしよう。';
+          } else if (/\bhow much\b/.test(qLine)) {
+          p8Hint = '💰 先読みのコツ：「値段・金額（How much）」がカギ！金額や割引の言い換えを聞き逃さないようにしよう。';
+          } else if (/\bhow many\b/.test(qLine)) {
+          p8Hint = '🔢 先読みのコツ：「数・個数（How many）」がカギ！数字や人数・個数の変化に注目して聞こう。';
+          } else if (/\bwhat day\b/.test(qLine)) {
+          p8Hint = '📅 先読みのコツ：「曜日・日程（What day）」がカギ！予定の変更や曜日の言い換えに気をつけて聞こう。';
+          } else if (/\b(when|what time|how long|how old)\b/.test(qLine)) {
+          p8Hint = '🕒 先読みのコツ：「時間・時刻（When / What time）」がカギ！時間帯や変更後の時刻を聞き逃さないようにしよう。';
           } else if (/\bwhy\b/.test(qLine)) {
           p8Hint = '💡 先読みのコツ：「理由・目的（Why）」がカギ！because や to〜 のうしろに注目しよう。';
           }
-        } else if (/\b(\d+|o\'clock|am|pm|monday|tuesday|wednesday|thursday|friday|saturday|sunday|morning|afternoon|evening|minutes|hours|dollars|yen)\b/.test(p8OptStr)) {
-          p8Hint = '🕒 先読みのコツ：時間・曜日・数字がカギ！数字や時間帯を聞き逃さないようにしよう。';
+        } else if (/\b(dollars?|yen|\$\d+)\b/.test(p8OptStr)) {
+          p8Hint = '💰 先読みのコツ：「値段・金額」がカギ！金額や割引の言い換えを聞き逃さないようにしよう。';
+        } else if (/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.test(p8OptStr)) {
+          p8Hint = '📅 先読みのコツ：「曜日・日程」がカギ！予定の変更や曜日の言い換えに気をつけて聞こう。';
+        } else if (/\b(\d+:\d+|o\'clock|am|pm|morning|afternoon|evening|minutes?|hours?)\b/.test(p8OptStr)) {
+          p8Hint = '🕒 先読みのコツ：「時間・時刻」がカギ！時間帯や変更後の時刻を聞き逃さないようにしよう。';
+        } else if (/\b\d+\b/.test(p8OptStr)) {
+          p8Hint = '🔢 先読みのコツ：「数・数字」がカギ！数字や個数・人数の変化に注目して聞こう。';
         } else if (/\b(library|station|park|school|store|shop|museum|hospital|airport|home|kitchen|restaurant|hotel|room)\b/.test(p8OptStr)) {
           p8Hint = '📍 先読みのコツ：「どこ（Where）」がカギ！場所を表す単語に耳を集中しよう。';
         } else if (/\b(because|for|to\s+[a-z]+)\b/.test(p8OptStr)) {

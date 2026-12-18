@@ -355,6 +355,27 @@
           ctaParent.insertBefore(capNote788, ctaBtn.nextSibling || null);
         }
       }
+      // #11: Clarify different measurement scales on Home (Step 1-5 vs overall %, and vocab touch count vs Eiken questions)
+      var msCard = doc.getElementById && doc.getElementById('p166MilestoneCard');
+      if (msCard && /Step\s*\d+\/5/.test(String(msCard.textContent || '')) && !(msCard.querySelector && msCard.querySelector('.p11-step-scale-note'))) {
+        if (typeof doc.createElement === 'function' && typeof msCard.appendChild === 'function') {
+          var stepNote = doc.createElement('div');
+          stepNote.className = 'p11-step-scale-note';
+          stepNote.style.cssText = 'font-size:0.72rem;color:#64748b;margin-top:4px;line-height:1.4;font-weight:700;';
+          stepNote.textContent = '※ Step（1〜5）は学習段階の節目、上の「全体の進捗%」はその中での細かな進み具合です。';
+          msCard.appendChild(stepNote);
+        }
+      }
+      var vtPill = doc.getElementById && doc.getElementById('p360VocabTouchPill');
+      if (vtPill && vtPill.parentNode && /単語接触/.test(String(vtPill.textContent || '')) && !(vtPill.parentNode.querySelector && vtPill.parentNode.querySelector('.p11-vocab-touch-note'))) {
+        if (typeof doc.createElement === 'function' && typeof vtPill.parentNode.insertBefore === 'function') {
+          var vtNote = doc.createElement('div');
+          vtNote.className = 'p11-vocab-touch-note';
+          vtNote.style.cssText = 'font-size:0.72rem;color:#64748b;margin-top:3px;line-height:1.4;font-weight:700;';
+          vtNote.textContent = '※「単語接触」は単語練習（コトバ・スプリント）で今日ふれた語数（英検問題数とは別カウント）です。';
+          vtPill.parentNode.insertBefore(vtNote, vtPill.nextSibling || null);
+        }
+      }
     } catch (_) {}
     // #759: When today's goal is cleared, demote "おすすめ" badge & unify unit (avoid mixing 1枚 + N問)
     var goalMetCtas = doc.querySelectorAll ? doc.querySelectorAll('.p85-main-cta[data-goal-met="1"]') : [];
