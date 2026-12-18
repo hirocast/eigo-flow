@@ -295,9 +295,11 @@
     node.textContent = lines.join('\n');
     if (node.style) node.style.whiteSpace = 'pre-line';
     if (node.dataset) node.dataset.distractorWhySig = signature;
-    var more = box.querySelector ? box.querySelector('.p141-explain-more') : null;
-    if (more && more.parentNode === box && box.insertBefore) {
-      box.insertBefore(node, more);
+    var lockBox459 = typeof box.querySelector === 'function' ? box.querySelector('.ek-lockin-box') : null;
+    var more = typeof box.querySelector === 'function' ? box.querySelector('.p141-explain-more') : null;
+    var anchor459 = (lockBox459 && lockBox459.parentNode === box) ? lockBox459 : ((more && more.parentNode === box) ? more : null);
+    if (anchor459 && typeof box.insertBefore === 'function') {
+      box.insertBefore(node, anchor459);
     } else {
       box.appendChild(node);
     }
