@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const coreLogicSrc = fs.readFileSync('js/data/core-logic.js', 'utf8');
+const coreLogicSrc = fs.readFileSync('js/data/core-logic-data.js', 'utf8') + '\n' + fs.readFileSync('js/core-logic.js', 'utf8');
 const coreModalsSrc = fs.readFileSync('js/app-core-modals.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
@@ -44,7 +44,7 @@ const strictLongestRatio = strictLongest / total;
 const lenRatio = (sumAnsLen / total) / (sumWrongLen / wrongCnt);
 assert.ok(strictLongestRatio <= 0.40, `Strict-longest-is-answer ratio must be <= 40% (got ${(strictLongestRatio*100).toFixed(1)}%)`);
 assert.ok(lenRatio <= 1.25, `Average answer/distractor length ratio must be <= 1.25x (got ${lenRatio.toFixed(2)}x)`);
-assert.ok(fs.statSync('js/data/core-logic.js').size < 102400, 'js/data/core-logic.js must remain < 100 KiB');
+assert.ok(fs.statSync('js/core-logic.js').size < 102400, 'js/data/core-logic.js must remain < 100 KiB');
 
 // 3. Runtime shuffleCoreQuizSet: non-uniform positions & retry non-repetition
 const sb2 = { window: {} }; sb2.globalThis = sb2;

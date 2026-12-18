@@ -40,7 +40,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 // 3. Zero-start 1-week (7-day) end-to-end simulation: fresh learner with 0 progress & all-wrong initial answers
 {
-  const clSrc = read('js/data/core-logic.js');
+  const clSrc = read('js/data/core-logic-data.js') + '\n' + read('js/core-logic.js');
   const cmSrc = read('js/app-core-modals.js');
   const sb = { window: {}, globalThis: {}, console };
   sb.window = sb;

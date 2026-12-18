@@ -86,7 +86,8 @@ function loadScript(ctx, relPath) {
   });
   ctx.window = ctx;
   ctx.globalThis = ctx;
-  loadScript(ctx, 'js/data/core-logic.js');
+  loadScript(ctx, 'js/data/core-logic-data.js');
+  loadScript(ctx, 'js/core-logic.js');
   loadScript(ctx, 'js/data/vocab-banks.js');
   loadScript(ctx, 'js/data/word-episodes-g5-a.js');
   loadScript(ctx, 'js/data/word-episodes-g5-b.js');
