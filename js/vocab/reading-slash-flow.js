@@ -575,6 +575,7 @@
         slashStatusEl
       ),
       el('div', { style: 'margin-top:4px;font-size:0.74rem;color:#334155;' }, 'まず下の短文を「👀 チャンク訳を見る」で確認してから「✔ 前から訳せた」を押し、そのあと長文の設問に進みましょう。'),
+      el('div', { class: 'p496-slash-purpose-note', style: 'margin-top:3px;font-size:0.72rem;font-weight:700;color:#0369a1;' }, '💡 工程④→⑤：短文を前から区切って訳せるようにしておくと、下の長文も返り読みせずスラスラ読めます。'),
       el('div', null, ...sentRows)
     );
 

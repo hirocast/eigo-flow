@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eigo-flow-v438';
+const CACHE_NAME = 'eigo-flow-v439';
 const ASSETS = [
   './',
   './index.html',
@@ -73,6 +73,7 @@ const ASSETS = [
   './js/fluency/app-score-typing.js',
   './js/home/app-dialogs.js',
   './js/core/app-audio-speech.js',
+  './js/core/stage-reading-guide.js',
   './js/core/app-typing-ui.js',
   './js/step/app-step-core.js',
   './js/home/core-logic-modal.js',
