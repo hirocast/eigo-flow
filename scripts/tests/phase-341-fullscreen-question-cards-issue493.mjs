@@ -21,8 +21,8 @@ assert.ok(Number(swVer.slice(1)) >= 286, `Expected version >= v286, got ${swVer}
 // 2. #493: Eiken stage (#ekStageWrap) fills viewport height (>=80%) with flex layout and natural in-card sticky Next bar
 assert.match(stylesCss, /#ekStageWrap\s*\{[^}]*display:\s*flex;[^}]*min-height:\s*calc\(100dvh\s*-\s*64px\);/s,
   '#ekStageWrap must use flex column layout with full-viewport min-height');
-assert.match(stylesCss, /#ekPlayBody\s*\{[^}]*flex:\s*1 0 auto;[^}]*justify-content:\s*center;/s,
-  '#ekPlayBody must expand and center problem content cleanly');
+assert.match(stylesCss, /#ekPlayBody\s*\{[^}]*flex:\s*1 0 auto;[^}]*justify-content:\s*flex-start;/s,
+  '#ekPlayBody must expand and top-align problem content without an awkward gap above the target gauge');
 assert.match(stylesCss, /#ekStageWrap:has\(#ekExplainBox:not\(\[hidden\]\)\)\s*#ekPlayBody\s*\{[^}]*justify-content:\s*flex-start;/s,
   '#ekPlayBody must switch to flex-start when explanation is shown');
 assert.match(stylesCss, /#ekStageWrap\s*>\s*#ekNextStickyBar\s*\{[^}]*position:\s*sticky;[^}]*bottom:\s*0;/s,
