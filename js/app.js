@@ -17,7 +17,7 @@
     const STORE_KEY = 'relay-town-ultimate-v2-multi';
     const LEGACY_STORE_KEY = 'relay-town-ultimate-v2';
     const CONTENT_VER = '2';
-    window.EIGO_FLOW_VERSION = 'v429';
+    window.EIGO_FLOW_VERSION = 'v430';
     const SRS_DAYS = [1, 3, 7, 14, 30];
     const SPEEDS = [0.7, 0.85, 1.0, 1.15];
     const SVGNS = 'http://www.w3.org/2000/svg';
@@ -1375,6 +1375,7 @@
       showView('viewGrowthHub');
       renderGrowthHub();
     }
+    window.openGrowthHubView = openGrowthHubView;
 
     function bindSimpleUiEvents() {
       if ($('btnSwitchToSimple')) {
