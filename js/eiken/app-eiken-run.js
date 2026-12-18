@@ -796,7 +796,14 @@
           const elB = $('ekSpkLive');
           const isErrMsg118 = /再生できませんでした/.test(String(s || ''));
           const isDoneMsg460 = !s || /再生完了/.test(String(s)) || isErrMsg118;
-          if (elB) elB.textContent = (isErrMsg118 && isAutoPlay && playCount === 0) ? '🎧 下の「🔊 音声を聞く」を押して再生しよう' : (s || defSpkLbl);
+          const isInitialAutoFail132 = isErrMsg118 && isAutoPlay && playCount === 0;
+          const safeMsg132 = String(s || '').replace(/「台本を見る」/g, '「📄 文字で見る（スクリプト）」');
+          if (elB) elB.textContent = isInitialAutoFail132 ? '🎧 下の「🔊 音声を聞く」を押して再生しよう' : (safeMsg132 || defSpkLbl);
+          const rescue132 = $('p132ScriptRescueBtn');
+          if (rescue132) {
+            if (isErrMsg118 && !isInitialAutoFail132) rescue132.hidden = false;
+            else if (!isErrMsg118) rescue132.hidden = true;
+          }
           if (!isDoneMsg460 && !countedThisCall) { playCount++; countedThisCall = true; if (typeof window !== 'undefined' && typeof window.p458StartListeningGauge === 'function') window.p458StartListeningGauge(); }
           if (isDoneMsg460 && p460PlayResetTimer) { clearTimeout(p460PlayResetTimer); p460PlayResetTimer = null; }
           isPlayingAudio = !isDoneMsg460;
@@ -884,6 +891,22 @@
           el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;align-items:center;' },
           btnReplay,
           modeBadge,
+          el('button', {
+            type: 'button', id: 'p132ScriptRescueBtn', class: 'btn xs soft p132-script-rescue-btn',
+            hidden: true,
+            style: 'min-height:40px;font-weight:800;border-color:#f59e0b;background:#fffbeb;color:#92400e;',
+            onclick: () => {
+              helpStage = 2;
+              scriptBodyEl.textContent = app.EK.answered ? String(it.script || '') : (isSilent ? ('🔇 声なしモード中（英文スクリプトを読んで答えを選ぼう）\n\n' + preScript) : preScript);
+              scriptBox.hidden = false;
+              if (app.EK) app.EK._p620UsedScript = true;
+              if ($('ekExplainBox') && $('ekExplainBox').dataset) $('ekExplainBox').dataset.scriptUsed = '1';
+              btnToggleScript.hidden = false;
+              btnToggleScript.textContent = '🙈 スクリプトを隠す';
+              helpTipEl.textContent = '💡 文字で確認して答えを選んでみよう';
+              helpTipEl.hidden = false;
+            }
+          }, '📄 文字で見る（スクリプト）'),
           el('span', { class: 'spk-live-badge', id: 'ekSpkLive' }, (/\bB\s*:/i.test(String(it.script || '')) || (!it.script && Array.isArray(it.audio) && it.audio.filter(x => !/^question:/i.test(String((x && (x.text || x.t)) || x || ''))).length >= 2)) ? '👩👨 男女2役対話' : '📢 パッセージ（1人の話）'),
           el('details', { class: 'ek-lis-opts', style: 'display:inline-block;' },
             el('summary', { class: 'btn xs soft', style: 'cursor:pointer;list-style:none;' }, '⚙️ 速度・本番設定'),
