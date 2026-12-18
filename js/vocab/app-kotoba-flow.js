@@ -495,8 +495,26 @@
       if (/\s\/\s/.test(en) || /\s\/\s/.test(ja)) return false;
       if (/^We try to\s+(?:a|an|the|my|your|our|his|her|their|this|that|these|those|some|any|many|much|bad|good|new|old|big|small|high|low|heavy|hard|easy|fast|slow|in|on|at|to|for|with|by|from|of|about|after|before|during|under|over|very|too|so|more|most|be)\b/i.test(en)) return false;
       if (/[^うくすつぬふむゆるぐずぶぷ]ようにしている/.test(ja)) return false;
+      const inner128 = ja.replace(/^今日は/, ''); if (/(?:[。、！？!?A-Za-z]|[はが]|(?:です|ます|だ|た|ない|しい|上手|やさしい|優しい))[^。]{0,40}について話した/.test(inner128)) return false;
+      if (/^We talked about\s+/i.test(en) && !/^We talked about\s+(?:a|an|the|my|your|our|his|her|their|this|that|these|those|some|many)\b/i.test(en) && !/\b(?:[a-z]{2,}s|people|children|men|women|music|water|money|time|weather|English|Japanese|math|science|history|soccer|tennis|baseball)\s+today\.$/i.test(en)) return false;
       return /^[A-Z"']/.test(en) && /[.!?]$/.test(en) && en.split(/\s+/).length >= 3;
     }
+
+    const KF_NATURAL_SENTENCE_MAP_128 = {
+      family: { en: 'I love my family very much.', ja: '私は家族がとても大好きです。' },
+      father: { en: 'My father cooks dinner on Sundays.', ja: '私の父は日曜日に夕食を作ります。' },
+      mother: { en: 'My mother likes to read mystery books.', ja: '私の母はミステリー小説を読むのが好きです。' },
+      parent: { en: 'My parents live in Tokyo.', ja: '私の両親は東京に住んでいます。' },
+      sister: { en: 'My older sister plays the piano well.', ja: '私の姉はピアノを上手に弾きます。' },
+      brother: { en: 'My little brother likes soccer.', ja: '私の弟はサッカーが好きです。' },
+      grandfather: { en: 'My grandfather walks in the park every morning.', ja: '私の祖父は毎朝公園を散歩します。' },
+      grandmother: { en: 'My grandmother makes delicious curry.', ja: '私の祖母はおいしいカレーを作ります。' },
+      uncle: { en: 'My uncle lives near the station.', ja: '私のおじは駅の近くに住んでいます。' },
+      aunt: { en: 'My aunt teaches English at school.', ja: '私のおばは学校で英語を教えています。' },
+      cousin: { en: 'My cousin came to our house yesterday.', ja: '私のいとこが昨日家に来ました。' },
+      baby: { en: 'The baby is sleeping in the room.', ja: 'その赤ちゃんは部屋で眠っています。' },
+      friend: { en: 'I went to the park with my friend.', ja: '私は友だちと公園へ行きました。' }
+    };
 
     function buildKfSentenceExample113(q) {
       const enWord = String((q && q.en) || '').trim();
@@ -511,10 +529,16 @@
         ? window.EigoFlowVocabExample
         : null;
       const exObj = exApi ? exApi.getExample(enWord, jaWord) : null;
+      const lowWord128 = enWord.toLowerCase();
+      const curated128 = KF_NATURAL_SENTENCE_MAP_128[lowWord128] || null;
+      const note128 = (!rawExJa && exObj && exObj.jaIsNote && exObj.ja) ? String(exObj.ja).trim() : '';
+      const rawObjJa128 = (exObj && exObj.ja && !exObj.jaIsNote) ? String(exObj.ja).trim() : '';
       let sentEn = rawEx || (exObj && exObj.hasExample !== false && exObj.en ? String(exObj.en).trim() : '');
-      let sentJa = rawExJa || (exObj && exObj.ja ? String(exObj.ja).trim() : '');
+      let sentJa = rawExJa || rawObjJa128;
       const looksLikeSentence = (s) => /^[A-Z"']/.test(s) && /[.!?]$/.test(s) && s.split(/\s+/).length >= 3;
       const hasSlashFrag = (s) => /\s\/\s/.test(String(s || ''));
+      const isCleanJaNoun128 = (j) => !!j && j.length <= 14 && !/[。、！？!?（）()「」『』：:→←A-Za-z0-9はが]/.test(j) && !/(?:です|ます|だ|た|ない|しい|いる|ある|する|なる|できる|上手|得意|苦手|やさしい|優しい)$/.test(j);
+      const isCleanEnNoun128 = (e) => /^(?:a|an|the|my|your|our|his|her|their|this|that|these|those|some|many)\b/i.test(e) || /(?:[a-z]{2,}s|people|children|men|women|music|water|money|time|weather|English|Japanese|math|science|history|soccer|tennis|baseball)$/i.test(e);
 
       if (sentEn && (!looksLikeSentence(sentEn) || hasSlashFrag(sentEn) || (exObj && exObj.isCollocation && !rawEx))) {
         const enParts = sentEn.split(/\s*\/\s*/).map((s) => s.replace(/[.!?]+$/, '').trim()).filter(Boolean);
@@ -523,15 +547,15 @@
         if (pickedIdx < 0) pickedIdx = 0;
         const phraseEn = enParts[pickedIdx] || '';
         const phraseJa = jaParts[pickedIdx] || jaParts[0] || '';
-        const lowerPhrase = phraseEn ? (phraseEn.charAt(0).toLowerCase() + phraseEn.slice(1)) : '';
+        const lowerPhrase = phraseEn ? (/^(?:Japanese|English|Japan|America|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|I\b)/.test(phraseEn) ? phraseEn : (phraseEn.charAt(0).toLowerCase() + phraseEn.slice(1))) : '';
         const hasPlaceholder = !phraseEn || /\b[AB]\b|[〜~\/]/.test(phraseEn) || /[〜~\/]/.test(phraseJa);
         const pos = (exApi && typeof exApi.detectPos === 'function') ? exApi.detectPos(enWord, jaWord) : '';
         const nonVerbHead = /^(?:a|an|the|my|your|our|his|her|their|this|that|these|those|some|any|many|much|bad|good|new|old|big|small|high|low|heavy|hard|easy|fast|slow|in|on|at|to|for|with|by|from|of|about|after|before|during|under|over|very|too|so|more|most|be)\b/i;
         const detHead = /^(?:a|an|the|my|your|our|his|her|their)\b/i;
         const prepHead = /^(?:in|on|at|to|for|with|by|from|of|about|after|before|during|under|over|very|too|so|more|most)\b/i;
-        const isJaVerb = !!phraseJa && /[うくすつぬふむゆるぐずぶぷ]$/.test(phraseJa) && !/(?:だ|です)$/.test(phraseJa) && !/[・]/.test(phraseJa);
+        const isJaVerb = !!phraseJa && phraseJa.length <= 18 && !/[。、！？!?A-Za-z0-9]/.test(phraseJa) && /[うくすつぬふむゆるぐずぶぷ]$/.test(phraseJa) && !/(?:だ|です)$/.test(phraseJa) && !/[・]/.test(phraseJa);
         const isVerbLike = !hasPlaceholder && !nonVerbHead.test(lowerPhrase) && isJaVerb && phraseEn.split(/\s+/).length >= 2 && (pos === 'verb' || !pos);
-        const isNounLike = !hasPlaceholder && !!phraseJa && !prepHead.test(lowerPhrase) && (detHead.test(lowerPhrase) || pos === 'noun');
+        const isNounLike = !hasPlaceholder && isCleanJaNoun128(phraseJa) && !prepHead.test(lowerPhrase) && isCleanEnNoun128(lowerPhrase) && (detHead.test(lowerPhrase) || pos === 'noun');
 
         if (isVerbLike) {
           sentEn = `We try to ${lowerPhrase}.`;
@@ -539,7 +563,10 @@
         } else if (isNounLike) {
           sentEn = `We talked about ${lowerPhrase} today.`;
           sentJa = `今日は${phraseJa}について話した。`;
-        } else if (!hasPlaceholder && phraseJa) {
+        } else if (curated128) {
+          sentEn = curated128.en;
+          sentJa = curated128.ja;
+        } else if (!hasPlaceholder && isCleanJaNoun128(phraseJa)) {
           sentEn = `Let's practice "${phraseEn}" today.`;
           sentJa = `今日は「${phraseJa}」（${phraseEn}）の表現を覚えよう。`;
         } else {
@@ -548,16 +575,16 @@
         }
       }
       if (!sentEn) {
-        sentEn = fallback.en;
-        sentJa = fallback.ja;
+        sentEn = curated128 ? curated128.en : fallback.en;
+        sentJa = curated128 ? curated128.ja : fallback.ja;
       }
       if (!sentJa) {
         sentJa = `（「${enWord}」＝${jaWord} を使った例文）`;
       }
       if (!isKfSentenceExampleValid125(sentEn, sentJa)) {
-        return fallback;
+        return curated128 ? { en: curated128.en, ja: curated128.ja, note: note128 } : { en: fallback.en, ja: fallback.ja, note: note128 };
       }
-      return { en: sentEn, ja: sentJa };
+      return { en: sentEn, ja: sentJa, note: note128 };
     }
 
     function hideKfLv1Preview113() {
@@ -608,7 +635,8 @@
         el('div', { class: 'p495-preview-meaning', style: 'font-size:1.15rem;font-weight:900;color:#0f766e;' }, `📖 意味：${q.ja}`),
         el('div', { class: 'p495-preview-ex', style: 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#ffffff;border:1px solid #bae6fd;text-align:left;' },
           el('div', { class: 'p495-preview-ex-en', style: 'font-size:0.86rem;font-weight:800;color:#0f172a;line-height:1.45;' }, `💬 例文：${ex113.en}`),
-          el('div', { class: 'p495-preview-ex-ja', style: 'font-size:0.78rem;font-weight:700;color:#475569;margin-top:3px;line-height:1.4;' }, ex113.ja)
+          el('div', { class: 'p495-preview-ex-ja', style: 'font-size:0.78rem;font-weight:700;color:#475569;margin-top:3px;line-height:1.4;' }, ex113.ja),
+          ex113.note ? el('div', { class: 'p503-preview-note', style: 'font-size:0.74rem;font-weight:700;color:#0369a1;margin-top:6px;padding-top:5px;border-top:1px dashed #cbd5e1;line-height:1.4;' }, `💡 ポイント：${ex113.note}`) : null
         ),
         btnConfirm
       );

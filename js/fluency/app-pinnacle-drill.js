@@ -478,7 +478,8 @@
           return {
             en: picked.map((c) => c.en).join(' / '),
             ja: jaText,
-            isCollocation: true
+            isCollocation: true,
+            jaIsNote: !jaParts.length && !!jaText
           };
         }
       }
