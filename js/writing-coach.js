@@ -81,6 +81,7 @@
 
   function saveWeaknessLog(list) {
     try {
+      if (typeof window !== 'undefined' && window.__EIGO_FLOW_READONLY__) return;
       if (typeof localStorage === 'undefined') return;
       const trimmed = Array.isArray(list) ? list.slice(0, WEAKNESS_LOG_MAX) : [];
       localStorage.setItem(LS_WEAKNESS_LOG_KEY, JSON.stringify(trimmed));
@@ -88,6 +89,7 @@
   }
 
   function recordWeaknessEntry(entry) {
+    if (typeof window !== 'undefined' && window.__EIGO_FLOW_READONLY__) return null;
     if (!entry || typeof entry !== 'object') return null;
     const list = loadWeaknessLog();
     const now = Date.now();
@@ -486,22 +488,7 @@
     };
   }
 
-  const WEAKNESS_CATEGORY_TIPS = {
-    '前置詞抜け': 'travel to / go to / listen to の to 抜けに注意',
-    '助動詞の後ろ（基本文法）': 'can/will/must/should の後ろは to なしで動詞の原形',
-    '三単現（基本文法）': 'he/she/it の否定は don\'t ではなく doesn\'t',
-    'be動詞の一致（基本文法）': 'I am / he・she・it is / we・they・you are を確認',
-    '不定詞（基本文法）': 'want/like/hope to の後ろは -ing ではなく動詞の原形',
-    'Eメール逆質問（2024新形式）': '下線部への具体的な質問文（?）を必ず2つ入れよう',
-    'Eメール不要署名': 'Dear / Best wishes は印刷済みなので本文に書かない',
-    'Eメール 語数（15〜25語）': '15〜25語に収めると減点リスクが最小になります',
-    '意見論述 語数（25〜35語）': '主張＋理由2つでバランスよくまとめよう',
-    '意見論述 主張（構成）': '最初に I think (that) 〜. で立場をはっきり書こう',
-    '意見論述 理由2つ（構成）': 'First, 〜. Second, 〜. の2本立てを意識しよう',
-    '構成・つなぎ表現': '文頭の Because, / And, は First, / Second, に置き換えよう',
-    '大文字・小文字': '文頭の大文字と一人称 I の大文字を見直そう',
-    '句読点・スペース': 'カンマの後ろの半角スペースと文末のピリオドを確認'
-  };
+  const WEAKNESS_CATEGORY_TIPS = (typeof window !== 'undefined' && window.EigoFlowWritingCoachExt && window.EigoFlowWritingCoachExt.WEAKNESS_CATEGORY_TIPS) || {};
 
   function buildTopWeaknessReminder(isEmail) {
     const list = loadWeaknessLog();
@@ -527,8 +514,9 @@
     if (!ranked.length) return null;
 
     const top = ranked[0];
-    const tip = WEAKNESS_CATEGORY_TIPS[top.category] || latestDetail[top.category] || '見直し時に1回確認しよう';
-    const cleanCat503 = String(top.category || '').replace(/[（(][^）)]*\d+\s*[〜~\-]\s*\d+\s*語[^）)]*[）)]/g, '').trim() || top.category;
+    const rawTip462 = WEAKNESS_CATEGORY_TIPS[top.category] || latestDetail[top.category] || '見直し時に1回確認しよう';
+    const tip = localizeLtReasonJa(rawTip462, '', []);
+    const cleanCat503 = localizeLtReasonJa(String(top.category || '').replace(/[（(][^）)]*\d+\s*[〜~\-]\s*\d+\s*語[^）)]*[）)]/g, '').trim() || top.category, '', []);
     return {
       category: top.category,
       count: top.count,
@@ -751,6 +739,8 @@
       length: m[0].length,
       source: 'eiken3_rule'
     }));
+    const ext462 = typeof window !== 'undefined' && window.EigoFlowWritingCoachExt;
+    if (ext462 && typeof ext462.extraRules === 'function') issues.push(...ext462.extraRules(src));
 
     addRegexIssues(/,([A-Za-z])/g, (m) => ({
       id: 'rule_comma_space_' + m.index,
@@ -944,6 +934,11 @@
     return '文法・表現';
   }
 
+  function localizeLtReasonJa(msg, bad, reps) {
+    const ext = typeof window !== 'undefined' && window.EigoFlowWritingCoachExt;
+    return (ext && typeof ext.localizeLtReasonJa === 'function') ? ext.localizeLtReasonJa(msg, bad, reps) : String(msg || '文法・スペルを確認しよう');
+  }
+
   function mergeAndCorrectEssay(text, ltMatches, isEmail) {
     const src = String(text || '');
     const ruleIssues = analyzeOfflineEiken3Rules(src, !!isEmail);
@@ -958,7 +953,7 @@
           bad,
           replacement: reps[0] || '',
           alternatives: reps,
-          reasonJa: String(m.message || m.msg || '文法・スペルを確認しよう'),
+          reasonJa: localizeLtReasonJa(m.message || m.msg, bad, reps),
           offset: m.offset,
           length: m.length,
           source: 'languagetool'

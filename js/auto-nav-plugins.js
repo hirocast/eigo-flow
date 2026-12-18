@@ -1056,4 +1056,54 @@
     }
   };
 
+  global.EigoFlowWritingCoachExt = {
+    WEAKNESS_CATEGORY_TIPS: {
+      '前置詞抜け': 'travel to / go to / listen to の to 抜けに注意',
+      '助動詞の後ろ（基本文法）': 'can/will/must/should の後ろは to なしで動詞の原形',
+      '三単現（基本文法）': 'he/she/it の否定は don\'t ではなく doesn\'t',
+      'be動詞の一致（基本文法）': 'I am / he・she・it is / we・they・you are を確認',
+      '不定詞（基本文法）': 'want/like/hope to の後ろは -ing ではなく動詞の原形',
+      'Eメール逆質問（2024新形式）': '下線部への具体的な質問文（?）を必ず2つ入れよう',
+      'Eメール不要署名': 'Dear / Best wishes は印刷済みなので本文に書かない',
+      'Eメール 語数（15〜25語）': '15〜25語に収めると減点リスクが最小になります',
+      '意見論述 語数（25〜35語）': '主張＋理由2つでバランスよくまとめよう',
+      '意見論述 主張（構成）': '最初に I think (that) 〜. で立場をはっきり書こう',
+      '意見論述 理由2つ（構成）': 'First, 〜. Second, 〜. の2本立てを意識しよう',
+      '構成・つなぎ表現': '文頭の Because, / And, は First, / Second, に置き換えよう',
+      '大文字・小文字': '文頭の大文字と一人称 I の大文字を見直そう',
+      '句読点・スペース': 'カンマの後ろの半角スペースと文末のピリオドを確認'
+    },
+    localizeLtReasonJa(msg, bad, reps) {
+      const raw = String(msg || '').trim();
+      const rep = Array.isArray(reps) && reps[0] ? String(reps[0]) : '';
+      const b = String(bad || '').trim();
+      if (!raw) return '文法・スペルを確認しよう';
+      if (/possible spelling mistake|spelling mistake|typo|did you mean/i.test(raw)) {
+        return b ? (`「${b}」のスペルを確認しよう` + (rep ? `（候補: ${rep}）` : '')) : 'スペルを確認しよう';
+      }
+      if (!/[\u3040-\u30ff\u4e00-\u9fff]/.test(raw)) {
+        if (/article|determiner/i.test(raw)) return '冠詞（a/an/the）を確認しよう';
+        if (/uppercase|capital/i.test(raw)) return '大文字・小文字を確認しよう';
+        if (/space|whitespace|punctuation/i.test(raw)) return 'スペース・句読点を確認しよう';
+        return b && rep ? `「${b}」→「${rep}」が自然です` : '文法・表現を確認しよう';
+      }
+      return raw;
+    },
+    extraRules(src) {
+      const out = [];
+      const add = (re, fn) => { re.lastIndex = 0; let m; while ((m = re.exec(src)) !== null) { out.push(fn(m)); if (m.index === re.lastIndex) re.lastIndex++; } };
+      add(/\b(see|visit|find)\s+(new|nice|good|famous|beautiful|interesting)\s+place\b/gi, (m) => ({
+        id: 'rule_place_plural_' + m.index, category: '冠詞・単数複数', bad: m[0],
+        replacement: `${m[1]} ${m[2]} places`, alternatives: [`${m[1]} ${m[2]} places`, `${m[1]} a ${m[2]} place`],
+        reasonJa: `placeは可算名詞のため places か a ${m[2]} place にします`, offset: m.index, length: m[0].length, source: 'eiken3_rule'
+      }));
+      add(/\bfreind(ly|s)?\b/gi, (m) => ({
+        id: 'rule_spell_friend_' + m.index, category: 'スペル', bad: m[0],
+        replacement: 'friend' + (m[1] || ''), alternatives: ['friend' + (m[1] || '')],
+        reasonJa: 'スペルは friend' + (m[1] || '') + ' です', offset: m.index, length: m[0].length, source: 'eiken3_rule'
+      }));
+      return out;
+    }
+  };
+
 })(typeof window !== 'undefined' ? window : globalThis);
