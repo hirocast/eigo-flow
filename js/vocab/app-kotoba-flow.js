@@ -462,6 +462,101 @@
       loadKotobaFlowQuestion();
     }
 
+    function isKfWordKnown113(ks, q) {
+      if (!ks || !q || !q.en) return false;
+      const key = String(q.en).trim().toLowerCase();
+      if (!key) return false;
+      if (ks.kotobaMastery && Number(ks.kotobaMastery[key]) >= 1) return true;
+      if (ks.g5VocabDone && ks.g5VocabDone[key]) return true;
+      const fc = ks.fsrsMap && ks.fsrsMap['wf:' + key];
+      if (fc && Number(fc.reps) >= 1 && (Number(fc.reps) - (Number(fc.lapses) || 0)) >= 1) return true;
+      return false;
+    }
+
+    function buildKfSentenceExample113(q) {
+      const enWord = String((q && q.en) || '').trim();
+      const jaWord = String((q && q.ja) || '').trim();
+      const rawEx = String((q && (q.ex || q.example || q.sentence)) || '').trim();
+      const rawExJa = String((q && (q.exJa || q.exampleJa)) || '').trim();
+      const exApi = (typeof window !== 'undefined' && window.EigoFlowVocabExample && typeof window.EigoFlowVocabExample.getExample === 'function')
+        ? window.EigoFlowVocabExample
+        : null;
+      const exObj = exApi ? exApi.getExample(enWord, jaWord) : null;
+      let sentEn = rawEx || (exObj && exObj.hasExample !== false && exObj.en ? String(exObj.en).trim() : '');
+      let sentJa = rawExJa || (exObj && exObj.ja ? String(exObj.ja).trim() : '');
+      const looksLikeSentence = (s) => /^[A-Z"']/.test(s) && /[.!?]$/.test(s) && s.split(/\s+/).length >= 3;
+      if (sentEn && !looksLikeSentence(sentEn)) {
+        const cleanPhrase = sentEn.replace(/[.!?]+$/, '').trim();
+        const lowerPhrase = cleanPhrase.charAt(0).toLowerCase() + cleanPhrase.slice(1);
+        sentEn = `We try to ${lowerPhrase}.`;
+        sentJa = sentJa
+          ? `私たちは${sentJa.replace(/。$/, '')}ようにしている。`
+          : `私たちは「${jaWord || enWord}」を意識している。`;
+      }
+      if (!sentEn) {
+        sentEn = `Please remember "${enWord}" today.`;
+        sentJa = `今日は「${jaWord || enWord}」（${enWord}）を覚えよう。`;
+      }
+      if (!sentJa) {
+        sentJa = `（「${enWord}」＝${jaWord} を使った例文）`;
+      }
+      return { en: sentEn, ja: sentJa };
+    }
+
+    function hideKfLv1Preview113() {
+      const box = $('kfLv1PreviewBox');
+      if (box) box.hidden = true;
+    }
+
+    function renderKfLv1Preview113(q, retryPrefix, stagePrefix) {
+      const grid = $('kfChoiceGrid');
+      if (grid) grid.hidden = true;
+      if ($('btnKfIdk')) $('btnKfIdk').hidden = true;
+      $('kfPromptLabel').textContent = retryPrefix + stagePrefix + '👀 まずは意味と例文を覚えよう！';
+      $('kfPromptMain').textContent = q.en;
+      $('kfSyllableHint').textContent = (typeof kmSyllabifyWord === 'function') ? kmSyllabifyWord(q.en) : '';
+      requestSpeak(q.en, 0.9);
+      const ex113 = buildKfSentenceExample113(q);
+      let box = $('kfLv1PreviewBox');
+      if (!box && grid && grid.parentNode) {
+        box = el('div', {
+          id: 'kfLv1PreviewBox',
+          class: 'p495-lv1-preview-box',
+          style: 'margin-top:10px;padding:14px;border-radius:14px;background:#f0f9ff;border:1.5px solid #7dd3fc;text-align:center;'
+        });
+        grid.parentNode.insertBefore(box, grid);
+      }
+      if (!box) {
+        q._lv1Previewed113 = true;
+        renderKfChoices(q, 'ja');
+        return;
+      }
+      box.hidden = false;
+      const btnConfirm = el('button', {
+        id: 'btnKfLv1Confirm',
+        type: 'button',
+        class: 'btn primary',
+        style: 'width:100%;min-height:48px;margin-top:12px;font-weight:900;font-size:0.95rem;'
+      }, '✅ 覚えた → 意味を確認する');
+      btnConfirm.addEventListener('click', () => {
+        if (!KF) return;
+        sfx.tap();
+        q._lv1Previewed113 = true;
+        KF.qStartAt = Date.now();
+        box.hidden = true;
+        $('kfPromptLabel').textContent = retryPrefix + stagePrefix + 'この英語の意味を選ぼう！';
+        renderKfChoices(q, 'ja');
+      });
+      box.replaceChildren(
+        el('div', { class: 'p495-preview-meaning', style: 'font-size:1.15rem;font-weight:900;color:#0f766e;' }, `📖 意味：${q.ja}`),
+        el('div', { class: 'p495-preview-ex', style: 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#ffffff;border:1px solid #bae6fd;text-align:left;' },
+          el('div', { class: 'p495-preview-ex-en', style: 'font-size:0.86rem;font-weight:800;color:#0f172a;line-height:1.45;' }, `💬 例文：${ex113.en}`),
+          el('div', { class: 'p495-preview-ex-ja', style: 'font-size:0.78rem;font-weight:700;color:#475569;margin-top:3px;line-height:1.4;' }, ex113.ja)
+        ),
+        btnConfirm
+      );
+    }
+
     function loadKotobaFlowQuestion() {
       if (!KF) return;
       if (KF.autoTimer) { clearTimeout(KF.autoTimer); KF.autoTimer = null; }
@@ -471,6 +566,7 @@
       KF.answered = false;
       KF.needFixChoice = false;
       KF.qStartAt = Date.now();
+      hideKfLv1Preview113();
       const oldSkipFix = $('btnKfSkipFix');
       if (oldSkipFix && typeof oldSkipFix.remove === 'function') oldSkipFix.remove();
       if ($('kfPlay') && $('kfPlay').classList && typeof $('kfPlay').classList.remove === 'function') $('kfPlay').classList.remove('kf-answered');
@@ -504,11 +600,16 @@
       const stagePrefix470 = (KF.isRevenge ? '🔥 単語リベンジ｜' : '') + (stMeta470 ? (stMeta470.badge + '｜') : '');
       const ctxPrompt470 = (lv >= 3 && vr470 && typeof vr470.buildContextBlankPrompt === 'function') ? vr470.buildContextBlankPrompt(q) : '';
       if (lv === 1) {
-        $('kfPromptLabel').textContent = retryPrefix + stagePrefix470 + 'この英語の意味を選ぼう！';
-        $('kfPromptMain').textContent = q.en;
-        $('kfSyllableHint').textContent = (typeof kmSyllabifyWord === 'function') ? kmSyllabifyWord(q.en) : '';
-        requestSpeak(q.en, 0.9);
-        renderKfChoices(q, 'ja');
+        const needsPreview113 = !q._isRetry && !KF.isRevenge && !q._lv1Previewed113 && !isKfWordKnown113(kmState(), q);
+        if (needsPreview113) {
+          renderKfLv1Preview113(q, retryPrefix, stagePrefix470);
+        } else {
+          $('kfPromptLabel').textContent = retryPrefix + stagePrefix470 + 'この英語の意味を選ぼう！';
+          $('kfPromptMain').textContent = q.en;
+          $('kfSyllableHint').textContent = (typeof kmSyllabifyWord === 'function') ? kmSyllabifyWord(q.en) : '';
+          requestSpeak(q.en, 0.9);
+          renderKfChoices(q, 'ja');
+        }
       } else if (lv === 2) {
         $('kfPromptLabel').textContent = retryPrefix + 'Lv.2：この意味の英単語を選ぼう！';
         $('kfPromptMain').textContent = q.ja;
