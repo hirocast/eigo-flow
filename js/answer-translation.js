@@ -605,9 +605,14 @@
     }
     // 7. Relative pronouns
     if (/関係代名詞/.test(exp)) {
-      return validateExplanationAgainstQuestion(/人/.test(exp)
-        ? '空所の前の名詞（先行詞）が「人」なのが手がかり → 人を説明する関係代名詞 who（または that）を選ぶ。'
-        : '空所の前の名詞（先行詞）が「モノ・動物」なのが手がかり → モノを説明する関係代名詞 which（または that）を選ぶ。', q, answerText);
+      var relS = String(answerText || '') + ' ' + exp;
+      var isW = /\bwho\b/i.test(relS) || (/人/.test(exp) && !/\bwhich\b/i.test(relS));
+      var isC = /\bwhich\b/i.test(relS) && !isW;
+      return validateExplanationAgainstQuestion(isW
+        ? '前の名詞（先行詞）が「人」なのが手がかり → 人を説明する関係代名詞 who（または that）を使う。'
+        : (isC
+          ? '前の名詞（先行詞）が「モノ・動物」なのが手がかり → モノを説明する関係代名詞 which（または that）を使う。'
+          : '前の名詞（先行詞）を後ろから説明する関係代名詞 that（または省略）を使う。'), q, answerText);
     }
     // 8. Clear time-marker tense clues (quote actual matched marker from q)
     var mPast = q.match(/\b(yesterday|last\s+(?:night|week|month|year|Sunday|Monday)|ago)\b/i);
