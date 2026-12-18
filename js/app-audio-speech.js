@@ -463,7 +463,7 @@
         }
         if (qIdx === queue.length - 1) {
           u.onend = () => { if (w) w.classList.remove('on'); if (onSpeakerChange) onSpeakerChange('🔊 再生完了（もう一度聞くこともできます）'); };
-          u.onerror = () => { if (w) w.classList.remove('on'); if (onSpeakerChange) onSpeakerChange(''); };
+          u.onerror = () => { if (w) w.classList.remove('on'); if (onSpeakerChange) onSpeakerChange('⚠ 音声を再生できませんでした（端末の音声設定を確認するか、「台本を見る」で進めてください）'); };
         }
         try { speechSynthesis.speak(u); } catch (_) {}
       });

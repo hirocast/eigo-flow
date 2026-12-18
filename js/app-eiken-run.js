@@ -727,12 +727,13 @@
           btnToggleScript.hidden = !!(!isSilent && !app.EK.answered && helpStage < 2);
           if (officialLimit && !isSilent) {
           const rem = Math.max(0, maxPlays - playCount);
-          btnReplay.disabled = rem <= 0;
-          btnSlow.disabled = rem <= 0;
+          btnReplay.disabled = !isPlayingAudio && rem <= 0;
+          btnSlow.disabled = !isPlayingAudio && rem <= 0;
           btnFast125.disabled = rem <= 0;
-          modeBadge.textContent = rem > 0 ? `🎯 本番制限 ON（残り${rem}回）` : '🎯 本番制限 ON（再生終了）';
+          modeBadge.textContent = rem > 0 ? `🎯 本番制限 ON（残り${rem}回）` : (isPlayingAudio ? '🎯 本番制限 ON（再生中）' : '🎯 本番制限 ON（再生終了）');
           modeBadge.hidden = false;
           btnReplay.textContent = isPlayingAudio ? '🔊 再生中… ■ 止める' : (rem > 0 ? (playCount === 0 ? `🔊 音声を聞く（残り${rem}回）` : `🔊 もう一度聞く（残り${rem}回）`) : '🔇 本番回数終了');
+          btnSlow.textContent = isPlayingAudio ? '■ 止める' : '🐢 ゆっくり聞く';
           } else if (isSilent) {
           btnReplay.disabled = true;
           btnSlow.disabled = true;
@@ -740,6 +741,7 @@
           modeBadge.textContent = '🔇 声なし（文字で解答）';
           modeBadge.hidden = false;
           btnReplay.textContent = '🔇 声なし中は文字で解答';
+          btnSlow.textContent = '🐢 ゆっくり聞く';
           } else {
           btnReplay.disabled = false;
           btnSlow.disabled = false;
@@ -747,6 +749,7 @@
           modeBadge.textContent = '練習モード（回数制限なし）';
           modeBadge.hidden = false;
           btnReplay.textContent = isPlayingAudio ? '🔊 再生中… ■ 止める' : (playCount === 0 ? '🔊 音声を聞く' : '🔊 もう一度聞く');
+          btnSlow.textContent = isPlayingAudio ? '■ 止める' : '🐢 ゆっくり聞く';
           }
         };
 
@@ -778,7 +781,7 @@
           speakDialogue(playSrc, s => {
           if (!app.EK || app.EK.queue?.[app.EK.idx] !== it) return;
           const elB = $('ekSpkLive');
-          const isDoneMsg460 = !s || /再生完了/.test(String(s));
+          const isDoneMsg460 = !s || /再生完了|再生できませんでした/.test(String(s));
           if (elB) elB.textContent = s || defSpkLbl;
           if (!isDoneMsg460 && !countedThisCall) { playCount++; countedThisCall = true; if (typeof window !== 'undefined' && typeof window.p458StartListeningGauge === 'function') window.p458StartListeningGauge(); }
           if (isDoneMsg460 && p460PlayResetTimer) { clearTimeout(p460PlayResetTimer); p460PlayResetTimer = null; }
@@ -790,14 +793,10 @@
         btnReplay.onclick = () => { if (isPlayingAudio) { try { speechSynthesis.cancel(); } catch (_) {} if (p460PlayResetTimer) { clearTimeout(p460PlayResetTimer); p460PlayResetTimer = null; } isPlayingAudio = false; syncLimitUi(); return; } playOfficialAudio(); };
         btnFast125.onclick = () => playOfficialAudio(1.25);
         btnSlow.onclick = () => {
-          if (officialLimit && !isSilent && playCount >= maxPlays) {
-          toast('本番制限中：この問題の再生回数は終了しました');
-          return;
-          }
-          if (officialLimit && !isSilent) { playCount++; syncLimitUi(); }
+          if (isPlayingAudio) { try { speechSynthesis.cancel(); } catch (_) {} if (p460PlayResetTimer) { clearTimeout(p460PlayResetTimer); p460PlayResetTimer = null; } isPlayingAudio = false; syncLimitUi(); return; }
           const slowArr = (isPart1 && !app.EK.answered && Array.isArray(it.audio) && it.audio.length >= 2) ? [it.audio[0]] : it.audio;
-          const lines = Array.isArray(slowArr) ? slowArr.map(a => typeof a === 'string' ? a : (a.text || a.t || '')).filter(Boolean).join('. ') : (it.script || '');
-          if (typeof nsSpeakSlow === 'function') nsSpeakSlow(lines);
+          if (!slowArr) return;
+          playOfficialAudio(0.75);
         };
         const startPreview10 = () => {
           if (window._p61PreviewTimer) {
