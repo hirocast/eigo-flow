@@ -131,6 +131,58 @@
     return changed;
   }
 
+  // #108: Hide wrong-reason lines that merely repeat .p268-explain-body verbatim
+  function normForDup108(text) {
+    return String(text || '')
+      .replace(/^❌\s*[「『][^」』]+[」』]\s*が間違いの理由[：:]\s*/, '')
+      .replace(/^💡\s*/, '')
+      .replace(/[「」『』（）()、。・.,!?\s]/g, '')
+      .toLowerCase();
+  }
+
+  function dedupeWrongReasonAgainstExplain(box) {
+    if (!box || typeof box.querySelectorAll !== 'function') return 0;
+    var expNodes = Array.prototype.slice.call(box.querySelectorAll('.p268-explain-body'));
+    var expNorms = [];
+    for (var i = 0; i < expNodes.length; i++) {
+      if (!expNodes[i] || expNodes[i].hidden) continue;
+      var en = normForDup108(expNodes[i].textContent || '');
+      if (en.length >= 12) expNorms.push(en);
+    }
+    if (expNorms.length === 0) return 0;
+    var hiddenCnt = 0;
+    var compareCard = typeof box.querySelector === 'function' ? box.querySelector('.ek-compare-card') : null;
+    var candidates = [];
+    if (compareCard && compareCard.children) {
+      candidates = candidates.concat(Array.prototype.slice.call(compareCard.children));
+    }
+    var whyNodes = Array.prototype.slice.call(box.querySelectorAll('.distractor-why-line'));
+    candidates = candidates.concat(whyNodes);
+    for (var j = 0; j < candidates.length; j++) {
+      var node = candidates[j];
+      if (!node || node.hidden) continue;
+      var t = String(node.textContent || '').trim();
+      var cls = String(node.className || '');
+      var isWrongReason = /^❌\s*[「『][^」』]+[」』]\s*が間違いの理由[：:]/.test(t) || cls.indexOf('distractor-why-line') !== -1;
+      if (!isWrongReason) continue;
+      var rn = normForDup108(t);
+      if (rn.length < 12) continue;
+      var isDup = false;
+      for (var k = 0; k < expNorms.length; k++) {
+        var base = expNorms[k];
+        if (rn === base || (rn.length >= 18 && base.indexOf(rn) !== -1) || (base.length >= 18 && rn.indexOf(base) !== -1)) {
+          isDup = true;
+          break;
+        }
+      }
+      if (isDup) {
+        node.hidden = true;
+        hiddenCnt++;
+      }
+    }
+    return hiddenCnt;
+  }
+
   function refineAnswerFeedback(nowMs) {
     if (typeof document === 'undefined') return false;
     var box = document.getElementById('ekExplainBox');
@@ -150,6 +202,7 @@
     dedupeExplanationLines(box);
     dedupeDiagramEntries(box);
     dedupeListeningFeedback(box);
+    dedupeWrongReasonAgainstExplain(box);
     var kids = Array.prototype.slice.call(box.children || []);
     var badge = null;
     var hasSpeedLine = false;
@@ -253,6 +306,7 @@
     dedupeExplanationLines: dedupeExplanationLines,
     dedupeDiagramEntries: dedupeDiagramEntries,
     dedupeListeningFeedback: dedupeListeningFeedback,
+    dedupeWrongReasonAgainstExplain: dedupeWrongReasonAgainstExplain,
     refineAnswerFeedback: refineAnswerFeedback,
     stripGenericWrongTemplates: stripGenericWrongTemplates,
     renumberWrongReasonsForDisplay: renumberWrongReasonsForDisplay
