@@ -109,14 +109,32 @@
           const corOpt310 = (Array.isArray(item.opts) && typeof item.ans === 'number' && item.opts[item.ans])
             ? String(item.opts[item.ans])
             : String(item.full || item.ans || '');
+          const clipClean107 = (raw, maxLen) => {
+            const txt = String(raw || '').replace(/\s+/g, ' ').trim();
+            if (txt.length <= maxLen) return txt;
+            let cut = txt.slice(0, maxLen);
+            const openIdx = cut.lastIndexOf('（');
+            if (openIdx > 0 && cut.lastIndexOf('）') < openIdx) {
+              cut = cut.slice(0, openIdx).trim();
+            } else {
+              const mBound = Math.max(cut.lastIndexOf('。'), cut.lastIndexOf('、'), cut.lastIndexOf(' '), cut.lastIndexOf('）'), cut.lastIndexOf(')'));
+              if (mBound >= Math.floor(maxLen * 0.55)) cut = cut.slice(0, mBound + (cut[mBound] === ' ' ? 0 : 1)).trim();
+            }
+            return cut.replace(/[（(\s]+$/, '') + '…';
+          };
+          const qNum107 = (typeof app.EK.idx === 'number' && app.EK.idx >= 0) ? (app.EK.idx + 1) : 0;
+          const promptRaw107 = String(item.q || item.ja || item.script || '').trim().split(/\r?\n/).slice(0, 2).join(' / ');
+          const expRaw107 = String(item.scriptJa || item.ja || item.exp || '').trim();
           app.EK._p310MissDetails.push({
             id: item.id || '',
+            qNum: qNum107,
             part: item._part || app.EK.partKey || '',
-            prompt: String(item.q || item.ja || item.script || '').trim().split(/\r?\n/).slice(0, 2).join(' / ').slice(0, 110),
+            prompt: clipClean107(promptRaw107, 110),
             chosen: isIdkAny789 ? '（分からない）' : (String(chosenText || '').trim() || '（未選択）'),
             isIdk: isIdkAny789,
             correct: corOpt310,
-            exp: String(item.scriptJa || item.ja || item.exp || '').trim().slice(0, 140),
+            exp: clipClean107(expRaw107, 140),
+            expFull: expRaw107,
             script: String(item.script || '').trim(),
             audio: Array.isArray(item.audio) ? item.audio : null
           });
