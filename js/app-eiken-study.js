@@ -593,14 +593,17 @@
                 : (correctOpt ? `❌ おしい！正解は ${correctNum}番「${correctOpt}」だよ（あとでリベンジ）` : '❌ おしい！（このあと即リベンジ＆苦手リストに登録）')));
       const p315LisQBanner = (item._part === 'listening') ? p315BuildListeningQuestionBanner(item) : null;
       const p650BuildListeningPointLine = (it, ansOpt) => {
-        const rawExp = String((it && it.exp) || '').trim();
+        let rawExp = String((it && it.exp) || '').trim();
         if (!rawExp || /選択肢を絞る練習を続けましょう|本番でも同じくらい聞き取れるよう/.test(rawExp)) return '';
+        if (it && (it.scriptJa || it.ja)) {
+          rawExp = rawExp.replace(/\s*2\.\s*和訳：[^3\n]*(?=\s*3\.|$)/, '').replace(/\s{2,}/g, ' ').trim();
+        }
         const scr = String((it && it.script) || '').trim();
         const cueTags = [];
         if (/\b(?:but|however|instead|actually|usually|only|not|never)\b/i.test(scr)) cueTags.push('逆接・変更に注意');
         if (/\b(?:\d{1,2}:\d{2}|ten|twenty|thirty|forty|fifty|hundred|dollars?|yen|minutes?|hours?|o'clock|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)\b/i.test(scr)) cueTags.push('数字・日時');
         const tagSuffix = cueTags.length ? `・${cueTags.join('／')}` : '';
-        const ansPart = ansOpt ? ` → 正解「${ansOpt}」` : '';
+        const ansPart = (ansOpt && !headingText.includes('正解は')) ? ` → 正解「${ansOpt}」` : '';
         return `🎧 聞き取りポイント（思考の道筋${tagSuffix}）：${rawExp}${ansPart}`;
       };
       const p465LisFullJaBox = (item._part === 'listening' && (item.scriptJa || item.ja)) ? (() => {

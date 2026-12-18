@@ -80,6 +80,46 @@
     return hiddenCnt;
   }
 
+  // #10: Deduplicate listening answer & evidence text between heading/listening-point and compare card
+  function dedupeListeningFeedback(box) {
+    if (!box || typeof box.querySelector !== 'function') return 0;
+    var changed = 0;
+    var heading = box.querySelector('.p268-result-heading');
+    var headingHasAns = heading && /正解は/.test(String(heading.textContent || ''));
+    var lpNode = box.querySelector('.p650-listening-point');
+    var lpCore = lpNode ? String(lpNode.textContent || '').replace(/^🎧\s*聞き取りポイント[^：]*：/, '').replace(/\s*→\s*正解「[^」]*」\s*$/, '').replace(/\s+/g, ' ').trim() : '';
+    var compareCard = box.querySelector('.ek-compare-card');
+    if (!compareCard || !compareCard.children) return 0;
+    var kids = Array.prototype.slice.call(compareCard.children);
+    var chosenText = '';
+    var correctText = '';
+    for (var i = 0; i < kids.length; i++) {
+      var t = String(kids[i].textContent || '').trim();
+      var mPick = t.match(/選んだ答え：[「『]?([^」』]+)[」』]?/);
+      if (mPick) chosenText = mPick[1].trim();
+      var mAns = t.match(/⭕\s*正解：[「『]?([^」』]+)[」』]?/);
+      if (mAns) {
+        correctText = mAns[1].trim();
+        if (headingHasAns && !kids[i].hidden) {
+          kids[i].hidden = true;
+          changed++;
+        }
+      }
+      if (lpCore && lpCore.length >= 10 && !kids[i].hidden && !mPick && !mAns) {
+        var norm = t.replace(/\s+/g, ' ').trim();
+        if (norm.indexOf(lpCore) !== -1 || lpCore.indexOf(norm) !== -1) {
+          if (chosenText && correctText) {
+            kids[i].textContent = '💡 選んだ「' + chosenText + '」ではなく、音声の根拠「' + correctText + '」を聞き取ろう。';
+          } else {
+            kids[i].hidden = true;
+          }
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
   function refineAnswerFeedback(nowMs) {
     if (typeof document === 'undefined') return false;
     var box = document.getElementById('ekExplainBox');
@@ -98,6 +138,7 @@
     }
     dedupeExplanationLines(box);
     dedupeDiagramEntries(box);
+    dedupeListeningFeedback(box);
     var kids = Array.prototype.slice.call(box.children || []);
     var badge = null;
     var hasSpeedLine = false;
@@ -161,6 +202,7 @@
     buildAnswerFeedbackText: buildAnswerFeedbackText,
     dedupeExplanationLines: dedupeExplanationLines,
     dedupeDiagramEntries: dedupeDiagramEntries,
+    dedupeListeningFeedback: dedupeListeningFeedback,
     refineAnswerFeedback: refineAnswerFeedback
   };
 
