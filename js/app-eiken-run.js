@@ -183,7 +183,7 @@
         });
 
         const btnVocabIdk = !isMockReview ? el('button', {
-          type: 'button', class: 'btn xs soft p260-vocab-idk-btn', style: 'margin-top:8px;',
+          type: 'button', class: 'btn sm soft p260-vocab-idk-btn', style: 'width:100%;margin-top:8px;min-height:44px;font-weight:800;',
           onclick: () => {
           if (app.EK.answered) return;
           if (grid.children[it.ans]) grid.children[it.ans].classList.add('ok');
