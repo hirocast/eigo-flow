@@ -424,30 +424,65 @@
       }
       if (weakIdsOverride) {
         queue = queue.filter(x => weakIdsOverride.includes(x.id));
+        queue.forEach(x => { if (x) x._pickReason = '🔥 苦手克服（以前ミスした問題）'; });
       } else if (partKey !== 'reading') {
         const sm = kmState().eikenSolved || {};
         const slowM = kmState().slowMasterMap || {};
         const fMap105 = kmState().fsrsMap || {};
         const F105 = window.EigoFlowFSRS;
         const now105 = Date.now();
+        const getFsrsCard48 = (it) => (it && it.id ? (fMap105['ek:' + it.id] || fMap105[it.id] || null) : null);
         const isBuried105 = (it) => {
           if (!F105 || !it || !it.id) return 0;
-          const c = fMap105['ek:' + it.id];
+          const c = getFsrsCard48(it);
           return (c && c.siblingKey && F105.isSiblingBuriedToday(fMap105, c.siblingKey, 'ek:' + it.id, now105)) ? 1 : 0;
         };
+        const getPriorityInfo48 = (it) => {
+          const id = it && it.id;
+          const w = (id && wm[id]) || 0;
+          const solved = (id && sm[id]) || 0;
+          const isSlow = !!(id && slowM[id]);
+          const c = getFsrsCard48(it);
+          const dueMs = (c && typeof c.due === 'number' && c.due > 0) ? c.due : 0;
+          const lastAt = (c && typeof c.lastAt === 'number' && c.lastAt > 0) ? c.lastAt : 0;
+          const isDue = dueMs > 0 && dueMs <= now105;
+          const isFastMasteredNotDue = solved > 0 && w <= 0 && !isSlow && dueMs > now105;
+          if (w > 0) return { tier: 0, dueMs, lastAt, solved, fastNotDue: false, reason: '🔥 苦手克服（以前ミスした問題）' };
+          if (solved <= 0) return { tier: 1, dueMs, lastAt, solved, fastNotDue: false, reason: '🆕 はじめての問題' };
+          if (isSlow) return { tier: 2, dueMs, lastAt, solved, fastNotDue: false, reason: '⏱ 目標タイム再挑戦' };
+          if (isDue) return { tier: 3, dueMs, lastAt, solved, fastNotDue: false, reason: '🔁 忘却タイミングの復習' };
+          return { tier: isFastMasteredNotDue ? 5 : 4, dueMs, lastAt, solved, fastNotDue: isFastMasteredNotDue, reason: '✨ 仕上げ確認（間隔あけ済み）' };
+        };
+        const meta48 = new Map();
+        queue.forEach(it => {
+          const info = getPriorityInfo48(it);
+          meta48.set(it, info);
+          if (it) {
+            it._pickReason = info.reason;
+            it._fastMasteredNotDue = info.fastNotDue;
+          }
+        });
         queue.sort((a, b) => {
-          const wDiff = (wm[b.id] || 0) - (wm[a.id] || 0);
-          if (wDiff !== 0) return wDiff;
+          const ma = meta48.get(a);
+          const mb = meta48.get(b);
+          if (ma.tier === 0 && mb.tier === 0) {
+            const wDiff = (wm[b.id] || 0) - (wm[a.id] || 0);
+            if (wDiff !== 0) return wDiff;
+          }
+          if (ma.tier !== mb.tier) return ma.tier - mb.tier;
           const bDiff = isBuried105(a) - isBuried105(b);
           if (bDiff !== 0) return bDiff;
-          const aUn = !(sm[a.id] > 0) ? 1 : 0;
-          const bUn = !(sm[b.id] > 0) ? 1 : 0;
-          if (bUn !== aUn) return bUn - aUn;
-          const aSl = slowM[a.id] ? 1 : 0;
-          const bSl = slowM[b.id] ? 1 : 0;
-          if (bSl !== aSl) return bSl - aSl;
-          return (sm[a.id] || 0) - (sm[b.id] || 0);
+          if (ma.tier >= 4) {
+            if (ma.dueMs !== mb.dueMs) return (ma.dueMs || Number.MAX_SAFE_INTEGER) - (mb.dueMs || Number.MAX_SAFE_INTEGER);
+            if (ma.lastAt !== mb.lastAt) return ma.lastAt - mb.lastAt;
+          }
+          return ma.solved - mb.solved;
         });
+        // #48: Exclude target-time mastered items still within FSRS cooldown when active items exist
+        const needItems48 = queue.filter(it => !(it && it._fastMasteredNotDue));
+        if (needItems48.length > 0 && (!batchSize || needItems48.length >= batchSize)) {
+          queue = needItems48;
+        }
       }
       // #319: Exclude items already fixed via instant revenge today from same-day new sheets
       if (!weakIdsOverride) {
