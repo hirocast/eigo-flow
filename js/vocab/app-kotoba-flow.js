@@ -477,9 +477,23 @@
       return false;
     }
 
+    function isKfSentenceExampleValid125(sentEn, sentJa) {
+      const en = String(sentEn || '').trim();
+      const ja = String(sentJa || '').trim();
+      if (!en || !ja) return false;
+      if (/\s\/\s/.test(en) || /\s\/\s/.test(ja)) return false;
+      if (/^We try to\s+(?:a|an|the|my|your|our|his|her|their|this|that|these|those|some|any|many|much|bad|good|new|old|big|small|high|low|heavy|hard|easy|fast|slow|in|on|at|to|for|with|by|from|of|about|after|before|during|under|over|very|too|so|more|most|be)\b/i.test(en)) return false;
+      if (/[^うくすつぬふむゆるぐずぶぷ]ようにしている/.test(ja)) return false;
+      return /^[A-Z"']/.test(en) && /[.!?]$/.test(en) && en.split(/\s+/).length >= 3;
+    }
+
     function buildKfSentenceExample113(q) {
       const enWord = String((q && q.en) || '').trim();
       const jaWord = String((q && q.ja) || '').trim();
+      const fallback = {
+        en: `Please remember "${enWord}" today.`,
+        ja: `今日は「${jaWord || enWord}」（${enWord}）を覚えよう。`
+      };
       const rawEx = String((q && (q.ex || q.example || q.sentence)) || '').trim();
       const rawExJa = String((q && (q.exJa || q.exampleJa)) || '').trim();
       const exApi = (typeof window !== 'undefined' && window.EigoFlowVocabExample && typeof window.EigoFlowVocabExample.getExample === 'function')
@@ -489,20 +503,48 @@
       let sentEn = rawEx || (exObj && exObj.hasExample !== false && exObj.en ? String(exObj.en).trim() : '');
       let sentJa = rawExJa || (exObj && exObj.ja ? String(exObj.ja).trim() : '');
       const looksLikeSentence = (s) => /^[A-Z"']/.test(s) && /[.!?]$/.test(s) && s.split(/\s+/).length >= 3;
-      if (sentEn && !looksLikeSentence(sentEn)) {
-        const cleanPhrase = sentEn.replace(/[.!?]+$/, '').trim();
-        const lowerPhrase = cleanPhrase.charAt(0).toLowerCase() + cleanPhrase.slice(1);
-        sentEn = `We try to ${lowerPhrase}.`;
-        sentJa = sentJa
-          ? `私たちは${sentJa.replace(/。$/, '')}ようにしている。`
-          : `私たちは「${jaWord || enWord}」を意識している。`;
+      const hasSlashFrag = (s) => /\s\/\s/.test(String(s || ''));
+
+      if (sentEn && (!looksLikeSentence(sentEn) || hasSlashFrag(sentEn) || (exObj && exObj.isCollocation && !rawEx))) {
+        const enParts = sentEn.split(/\s*\/\s*/).map((s) => s.replace(/[.!?]+$/, '').trim()).filter(Boolean);
+        const jaParts = sentJa.split(/\s*\/\s*/).map((s) => s.replace(/。$/, '').trim()).filter(Boolean);
+        let pickedIdx = enParts.findIndex((p) => !/\b[AB]\b|[〜~]/.test(p));
+        if (pickedIdx < 0) pickedIdx = 0;
+        const phraseEn = enParts[pickedIdx] || '';
+        const phraseJa = jaParts[pickedIdx] || jaParts[0] || '';
+        const lowerPhrase = phraseEn ? (phraseEn.charAt(0).toLowerCase() + phraseEn.slice(1)) : '';
+        const hasPlaceholder = !phraseEn || /\b[AB]\b|[〜~\/]/.test(phraseEn) || /[〜~\/]/.test(phraseJa);
+        const pos = (exApi && typeof exApi.detectPos === 'function') ? exApi.detectPos(enWord, jaWord) : '';
+        const nonVerbHead = /^(?:a|an|the|my|your|our|his|her|their|this|that|these|those|some|any|many|much|bad|good|new|old|big|small|high|low|heavy|hard|easy|fast|slow|in|on|at|to|for|with|by|from|of|about|after|before|during|under|over|very|too|so|more|most|be)\b/i;
+        const detHead = /^(?:a|an|the|my|your|our|his|her|their)\b/i;
+        const prepHead = /^(?:in|on|at|to|for|with|by|from|of|about|after|before|during|under|over|very|too|so|more|most)\b/i;
+        const isJaVerb = !!phraseJa && /[うくすつぬふむゆるぐずぶぷ]$/.test(phraseJa) && !/(?:だ|です)$/.test(phraseJa) && !/[・]/.test(phraseJa);
+        const isVerbLike = !hasPlaceholder && !nonVerbHead.test(lowerPhrase) && isJaVerb && phraseEn.split(/\s+/).length >= 2 && (pos === 'verb' || !pos);
+        const isNounLike = !hasPlaceholder && !!phraseJa && !prepHead.test(lowerPhrase) && (detHead.test(lowerPhrase) || pos === 'noun');
+
+        if (isVerbLike) {
+          sentEn = `We try to ${lowerPhrase}.`;
+          sentJa = `私たちは${phraseJa}ようにしている。`;
+        } else if (isNounLike) {
+          sentEn = `We talked about ${lowerPhrase} today.`;
+          sentJa = `今日は${phraseJa}について話した。`;
+        } else if (!hasPlaceholder && phraseJa) {
+          sentEn = `Let's practice "${phraseEn}" today.`;
+          sentJa = `今日は「${phraseJa}」（${phraseEn}）の表現を覚えよう。`;
+        } else {
+          sentEn = fallback.en;
+          sentJa = fallback.ja;
+        }
       }
       if (!sentEn) {
-        sentEn = `Please remember "${enWord}" today.`;
-        sentJa = `今日は「${jaWord || enWord}」（${enWord}）を覚えよう。`;
+        sentEn = fallback.en;
+        sentJa = fallback.ja;
       }
       if (!sentJa) {
         sentJa = `（「${enWord}」＝${jaWord} を使った例文）`;
+      }
+      if (!isKfSentenceExampleValid125(sentEn, sentJa)) {
+        return fallback;
       }
       return { en: sentEn, ja: sentJa };
     }
