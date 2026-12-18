@@ -538,10 +538,18 @@
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button'; closeBtn.className = 'btn xs soft'; closeBtn.style.cssText = 'flex-shrink:0;min-height:44px;padding:6px 12px;font-weight:800;'; closeBtn.textContent = '✕ とじる';
       closeBtn.setAttribute('aria-label', '閉じる');
+      closeBtn.setAttribute('title', 'とじるとこのセットは最初からになります');
       closeBtn.onclick = () => { clearPendingAdvance(); overlay.remove(); };
-      closeBtn.addEventListener('click', () => { if (stepIdx > 0 && typeof global.toast === 'function') global.toast('ホームに戻りました（5連変換はいつでもやり直せます）'); });
+      closeBtn.addEventListener('click', () => { if (stepIdx > 0 && typeof global.toast === 'function') global.toast('このセットは保存されず最初からになります（またいつでも挑戦できます）'); });
       hdr.appendChild(closeBtn);
       card.appendChild(hdr);
+      if (stepIdx > 0) {
+        const closeNote = document.createElement('div');
+        closeNote.className = 'k15-close-note';
+        closeNote.style.cssText = 'font-size:0.7rem;color:#64748b;text-align:right;margin:-6px 0 8px;';
+        closeNote.textContent = '※「とじる」を押すとこのセットの途中回答はリセットされます';
+        card.appendChild(closeNote);
+      }
 
       if (prevStep) {
         const prevBox = document.createElement('div');
@@ -699,8 +707,16 @@
         if (ansRes54.ok) {
           lastWrongBuilt = null; lastWrongMsg = ''; wrongDiffIdx = -1;
           stepLocked = true;
+          const sfxFn = (typeof o.onSfxOk === 'function') ? o.onSfxOk : (global.sfx && typeof global.sfx.ok === 'function' ? () => global.sfx.ok() : (global.EigoFlowApp && global.EigoFlowApp.sfx && typeof global.EigoFlowApp.sfx.ok === 'function' ? () => global.EigoFlowApp.sfx.ok() : null));
           const hasAudio = typeof o.onAudio === 'function';
-          if (hasAudio) o.onAudio(step.en);
+          if (sfxFn && !isSilentModeEnabled()) {
+            try { sfxFn(); } catch (_) {}
+            if (hasAudio) {
+              setTimeout(() => { try { o.onAudio(step.en); } catch (_) {} }, 280);
+            }
+          } else if (hasAudio) {
+            o.onAudio(step.en);
+          }
           fb.style.color = '#059669';
           fb.textContent = ansRes54.isAlt
             ? `⭕ 自然な英語で正解！ ${ansRes54.matched}（今回の型「${step.focus}」なら：${step.en}）`
