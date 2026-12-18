@@ -797,6 +797,28 @@
           onclick: () => { p101StopOverlap(); showJa = !showJa; sfx.tap(); render(); }
         }, showJa ? '🇯🇵 訳を隠す' : '🇯🇵 訳を見る');
 
+        function p455FindStoryEvidence(st, qObj) {
+          const sents = (st && Array.isArray(st.sentences)) ? st.sentences : [];
+          if (!sents.length) return null;
+          const ansText = (qObj && Array.isArray(qObj.opts) && typeof qObj.ans === "number" && qObj.opts[qObj.ans]) ? String(qObj.opts[qObj.ans]) : "";
+          const ref = (ansText + " " + String((qObj && qObj.exp) || "") + " " + String((qObj && qObj.q) || "")).toLowerCase();
+          const stop = new Set(["the","and","for","that","this","with","from","have","are","was","were","she","her","his","they","you","what","when","where","who","why","how","does","did","not","into","about"]);
+          const kws = ref.split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !stop.has(w));
+          const jaKws = String((qObj && qObj.exp) || "").replace(/[「」『』（）()、。！？・\s]/g, " ").split(/\s+/).filter(w => w.length >= 2);
+          let best = sents[0];
+          let bestSc = -1;
+          for (const snt of sents) {
+            const enLow = String((snt && snt.en) || "").toLowerCase();
+            const jaTxt = String((snt && snt.ja) || "");
+            let sc = 0;
+            for (const k of kws) if (enLow.includes(k)) sc += 3;
+            for (const jk of jaKws) if (jk.length >= 2 && jaTxt.includes(jk)) sc += 2;
+            if (sc > bestSc) { bestSc = sc; best = snt; }
+          }
+          return best && best.en ? { en: String(best.en), ja: String(best.ja || "") } : null;
+        }
+        if (typeof window !== "undefined") window.p455FindStoryEvidence = p455FindStoryEvidence;
+
         renderQuizSection596 = (curRec) => {
           quizSection.innerHTML = '';
           const unlocked = isQuizUnlocked596(curRec);
@@ -841,7 +863,14 @@
                     sfx.ng();
                     qAnswered = false;
                     qFeedback.innerHTML = '';
-                    qFeedback.appendChild(el('div', { style: 'color:#b45309;font-weight:900;' }, '❌ おしい！本文を見直してもう一回選んでみよう'));
+                    qFeedback.appendChild(el('div', { style: 'color:#b45309;font-weight:900;' }, '❌ おしい！本文のヒントを見て、もう一回選んでみよう'));
+                    const ev455 = p455FindStoryEvidence(st, qShuffled);
+                    if (ev455) {
+                      qFeedback.appendChild(el('div', { class: 'p455-story-wrong-hint', style: 'margin-top:4px;padding:6px 8px;border-radius:8px;background:#fffbeb;border:1px solid #fcd34d;color:#78350f;line-height:1.5;' },
+                        el('div', { style: 'font-weight:800;' }, `📖 本文のヒント：${ev455.en}`),
+                        ev455.ja ? el('div', { style: 'font-size:0.76rem;color:#92400e;margin-top:2px;' }, `（訳）${ev455.ja}`) : null
+                      ));
+                    }
                   }
                 }
               }, op))
