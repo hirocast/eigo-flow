@@ -1082,6 +1082,7 @@
         return b ? (`「${b}」のスペルを確認しよう` + (rep ? `（候補: ${rep}）` : '')) : 'スペルを確認しよう';
       }
       if (!/[\u3040-\u30ff\u4e00-\u9fff]/.test(raw)) {
+        if (/\bmodal\b|after\s+['"]?(?:can|will|must|should|may)\b|base\s+form/i.test(raw)) return '助動詞（can / will など）の後ろは動詞の原形にします';
         if (/article|determiner/i.test(raw)) return '冠詞（a/an/the）を確認しよう';
         if (/uppercase|capital/i.test(raw)) return '大文字・小文字を確認しよう';
         if (/space|whitespace|punctuation/i.test(raw)) return 'スペース・句読点を確認しよう';
@@ -1092,6 +1093,7 @@
     classifyLtCategory(msg) {
       const m = String(msg || '').toLowerCase();
       if (/spell|typo|did you mean/.test(m)) return 'スペル';
+      if (/\bmodal\b|after\s+['"]?(?:can|will|must|should|may)\b|base\s+form/.test(m)) return '助動詞の後の形';
       if (/subject|agreement|third-person|singular|plural|verb form|doesn't agree/.test(m)) return '主語と動詞の一致';
       if (/space|comma|punctuation|whitespace/.test(m)) return '句読点・スペース';
       if (/capital|uppercase/.test(m)) return '大文字・小文字';
@@ -1105,6 +1107,25 @@
         id: 'rule_i_likes_v_' + m.index, category: '主語と動詞の一致', bad: m[0],
         replacement: 'I like to ' + m[1].toLowerCase(), alternatives: ['I like to ' + m[1].toLowerCase(), 'I like ' + m[1].toLowerCase() + 'ing'],
         reasonJa: '主語が I のときは likes ではなく like にし、後ろの動詞は to + 原形にします', offset: m.index, length: m[0].length, source: 'eiken3_rule'
+      }));
+      add(/\bI\s+like\s+(travel|play|study|read|eat|go|visit|see|watch)\b/gi, (m) => ({
+        id: 'rule_i_like_v_' + m.index, category: '動詞の形', bad: m[0],
+        replacement: 'I like to ' + m[1].toLowerCase(), alternatives: ['I like to ' + m[1].toLowerCase(), 'I like ' + m[1].toLowerCase() + 'ing'],
+        reasonJa: 'like の後ろに動詞を続けるときは to + 原形（例: like to travel）または ~ing にします', offset: m.index, length: m[0].length, source: 'eiken3_rule'
+      }));
+      add(/\b(can|will|must|should|may)\s+(learns|eats|goes|plays|studies|makes|visits|reads|writes|speaks|helps|likes|wants|sees|watches|takes|gives|uses|buys|meets)\b/gi, (m) => {
+        const v = m[2].toLowerCase();
+        const base = v === 'studies' ? 'study' : (v === 'goes' ? 'go' : (v === 'watches' ? 'watch' : v.replace(/s$/, '')));
+        return {
+          id: 'rule_modal_base_' + m.index, category: '助動詞の後の形', bad: m[0],
+          replacement: m[1] + ' ' + base, alternatives: [m[1] + ' ' + base],
+          reasonJa: `助動詞「${m[1]}」の後は動詞の原形（${base}）にします`, offset: m.index, length: m[0].length, source: 'eiken3_rule'
+        };
+      });
+      add(/\bmany\s+(culuture|culture)\b/gi, (m) => ({
+        id: 'rule_many_culture_' + m.index, category: '可算名詞の複数形', bad: m[0],
+        replacement: 'many cultures', alternatives: ['many cultures'],
+        reasonJa: 'many の後ろは複数形（cultures）にします（つづりも culture）', offset: m.index, length: m[0].length, source: 'eiken3_rule'
       }));
       add(/\bI\s+(likes|loves|wants|hopes|goes|plays|eats)\b/gi, (m) => {
         const base = m[1].toLowerCase() === 'goes' ? 'go' : m[1].toLowerCase().replace(/s$/, '');
@@ -1135,6 +1156,7 @@
         [/\bcountrys\b/gi, () => 'countries'],
         [/\bdelisious\b/gi, () => 'delicious'],
         [/\bbeutiful\b/gi, () => 'beautiful'],
+        [/\bculuture\b/gi, () => 'culture'],
         [/\bpeple\b/gi, () => 'people']
       ];
       for (const [re, fix] of typos) {

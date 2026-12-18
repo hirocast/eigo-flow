@@ -1471,7 +1471,8 @@
             applyBtn.type = 'button';
             applyBtn.className = 'btn xs primary';
             applyBtn.style.cssText = 'margin-top:8px;width:100%;font-weight:900;';
-            applyBtn.textContent = '✨ この添削を本文へ反映して再採点';
+            applyBtn.disabled = !!isPendingOnline;
+            applyBtn.textContent = isPendingOnline ? '⏳ 確認完了後に反映できます…' : '✨ この添削を本文へ反映して再採点';
             applyBtn.addEventListener('click', () => {
               ta.value = result.correctedText;
               ta.dispatchEvent(new Event('input', { bubbles: true }));
