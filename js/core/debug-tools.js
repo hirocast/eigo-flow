@@ -192,6 +192,20 @@
         }
         return true;
       }
+      if (sc === 'grammar-unit') {
+        var uList126 = Array.isArray(global.EIGO_FLOW_STUDY_UNITS) ? global.EIGO_FLOW_STUDY_UNITS : (Array.isArray(global.KUMON_UNITS) ? global.KUMON_UNITS : []);
+        var uObj126 = (params.unit && uList126.find(function (x) { return x && x.id === params.unit; }))
+          || uList126.find(function (x) { return x && String(x.grade) === g; });
+        if (uObj126 && typeof global.openGrammarUnit === 'function') {
+          global.openGrammarUnit(uObj126.id, Number(params.step) || 1);
+          return true;
+        }
+        if (uObj126 && typeof app.startKumonStage === 'function') {
+          app.startKumonStage(uObj126, Number(params.step) || 1);
+          return true;
+        }
+        return false;
+      }
       if (sc === 'unit-step') {
         if (typeof app.p117OpenPatternDrill === 'function') {
           app.p117OpenPatternDrill(g, { unitId: params.unit || undefined, step: params.step || undefined, mode: params.mode || undefined });
