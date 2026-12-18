@@ -467,6 +467,62 @@
       { en: "how to use", ja: "〜の使い方" },
       { en: "be worried about", ja: "〜を心配する" },
       { en: "be looking forward to", ja: "〜を楽しみにしている" }
+    ],
+    er5_18: [
+      { en: "spring", ja: "春" },
+      { en: "flowers", ja: "花" },
+      { en: "sandwiches", ja: "サンドイッチ" },
+      { en: "taking pictures", ja: "写真を撮っている" },
+      { en: "river", ja: "川" },
+      { en: "picnic", ja: "ピクニック" }
+    ],
+    er5_19: [
+      { en: "sing", ja: "歌う" },
+      { en: "songs", ja: "歌" },
+      { en: "games", ja: "ゲーム" },
+      { en: "be good at", ja: "〜が得意である・上手である" },
+      { en: "notebook", ja: "ノート" },
+      { en: "leaves", ja: "出発する" },
+      { en: "be late for", ja: "〜に遅れる" }
+    ],
+    er4_19: [
+      { en: "brass band", ja: "吹奏楽部" },
+      { en: "gym", ja: "体育館" },
+      { en: "be full of", ja: "〜でいっぱいだ" },
+      { en: "cookies", ja: "クッキー" },
+      { en: "be sure to", ja: "必ず〜する" },
+      { en: "visitors", ja: "来場者" },
+      { en: "be glad to", ja: "喜んで〜する・〜してうれしい" }
+    ],
+    er4_20: [
+      { en: "swimmer", ja: "泳ぐ人" },
+      { en: "finished", ja: "（〜位で）ゴールした・終えた" },
+      { en: "be good at", ja: "〜が得意である・上手である" },
+      { en: "decided to", ja: "〜することに決めた" },
+      { en: "taught", ja: "教えた" },
+      { en: "faster than", ja: "〜より速く" },
+      { en: "be ready for", ja: "〜の準備ができている" },
+      { en: "be proud of", ja: "〜を誇りに思う" }
+    ],
+    er3_21: [
+      { en: "have used", ja: "（ずっと）使ってきた" },
+      { en: "carry", ja: "運ぶ" },
+      { en: "reduce", ja: "減らす" },
+      { en: "be made of", ja: "〜で作られている" },
+      { en: "wrap", ja: "包む" },
+      { en: "be surprised at", ja: "〜に驚く" },
+      { en: "instead of", ja: "〜の代わりに" },
+      { en: "be able to", ja: "〜できる" }
+    ],
+    er3_22: [
+      { en: "misses", ja: "〜がいなくてさびしく思う" },
+      { en: "won second prize", ja: "2位になった" },
+      { en: "so nervous that", ja: "とても緊張していたので" },
+      { en: "be afraid of", ja: "〜をこわがる" },
+      { en: "in front of", ja: "〜の前で" },
+      { en: "have never seen", ja: "一度も見たことがない" },
+      { en: "be able to", ja: "〜できる" },
+      { en: "which city", ja: "どの都市" }
     ]
   };
 
@@ -533,7 +589,13 @@
     er4_17: { unitId: "k4_3", label: "不定詞（decide to / want to / forget to）", example: "so I decided to join the club", tip: "decide to〜（〜すると決める）、forget to〜（〜するのを忘れる）。to の後ろは必ず動詞の原形！" },
     er4_18: { unitId: "k4_2", label: "助動詞＋be（will be / can be / Don't be）", example: "This salad will be popular with the younger students.", tip: "will / can / Don't の後ろは be動詞の原形 be。be afraid of / be popular with / be proud of はこの形でそのまま本文に出てきます。" },
     er3_19: { unitId: "k3_4", label: "関係代名詞 who と used to / be able to", example: "a group of junior high school students who loved nature", tip: "who loved nature が students を後ろから説明。長い主語の切れ目を見つけ、動詞 started をすばやく見抜こう！" },
-    er3_20: { unitId: "k3_2", label: "現在完了（経験 never / 継続 since）", example: "I have played the violin since I was seven", tip: "have never been to〜（一度も〜へ行ったことがない）と have played ... since〜（〜からずっと弾いている）の2用法をセットで確認！" }
+    er3_20: { unitId: "k3_2", label: "現在完了（経験 never / 継続 since）", example: "I have played the violin since I was seven", tip: "have never been to〜（一度も〜へ行ったことがない）と have played ... since〜（〜からずっと弾いている）の2用法をセットで確認！" },
+    er5_18: { unitId: "k5_5", label: "現在進行形（be動詞＋~ing）", example: "My mother is making sandwiches.", tip: "is＋~ing で「今〜している」。家族それぞれの動作（making / taking / running / reading）を、人とセットで読もう！" },
+    er5_19: { unitId: "k5_5", label: "命令文（Please〜 / Don't be〜）", example: "Don't be late for the bus!", tip: "Don't＋動詞の原形で「〜しないで」。be動詞の命令文は be をそのまま使います。be late for（〜に遅れる）が本文にそのまま出てきます。" },
+    er4_19: { unitId: "k4_2", label: "未来の will（will be full of / will be glad to）", example: "The gym will be full of people, so please come early.", tip: "will の後ろは be の原形。be full of と be glad to の熟語が、will be の形でそのまま本文に出てきます。" },
+    er4_20: { unitId: "k4_5", label: "比較級（faster than）", example: "he could swim faster than before", tip: "faster than before（前より速く）は比較級＋than。最下位から3位への変化を、比較の表現で読み取ろう！" },
+    er3_21: { unitId: "k3_4", label: "目的格の関係代名詞 which と現在完了", example: "a square piece of cloth which people in Japan have used for more than one thousand years", tip: "which 以下が cloth を後ろから説明しています。which の中に現在完了（have used ... for）が入った長い名詞のかたまりを、1つのまとまりとして読もう！" },
+    er3_22: { unitId: "k3_5", label: "so〜that（とても…なので〜）と間接疑問", example: "I was so nervous that I could not speak well.", tip: "so＋形容詞＋that〜で「とても…なので〜」。最後の which city we should visit（間接疑問）も、Eメール問題の定番です！" }
   };
 
   function inferGrade(passageId) {

@@ -26,7 +26,7 @@ const fourPartSum = snap3.formats
 assert.equal(snap3.eikenCovered, 11, 'eikenCovered must count only ev/eo/er/el, excluding ew');
 assert.equal(snap3.eikenCovered, fourPartSum, 'eikenCovered must equal sum of 4-part breakdown');
 assert.equal(snap3.writingCovered, 2, 'writingCovered must count ew3_* separately');
-assert.equal(snap3.eikenTotal, 273);
+assert.equal(snap3.eikenTotal, 279);
 assert.ok(ledgerSrc.includes('級の出題と定着の内訳を見る（本番問題 '), 'Ledger summary must use plain wording & real-exam numerator');
 assert.ok(ledgerSrc.includes('単語カードの記憶の目安とは別集計'), 'Ledger note must distinguish real-exam vs vocab card memory');
 
