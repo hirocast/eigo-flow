@@ -269,10 +269,20 @@
           }
         },
         gWeakRevenge: (g) => {
-          sfx.tap(); app.ekGrade = g; showView('viewEiken');
+          sfx.tap();
           const builtG = (window._p259 && typeof window._p259.buildWeakRevengeQueue === 'function') ? window._p259.buildWeakRevengeQueue(g, { commit: true }) : { queue: [] };
           const wItems = builtG.queue;
-          if (!wItems.length) { startEikenPart('vocab', null, { batchSize: 10 }); return; }
+          if (!wItems.length) {
+            // #93: Never silently open normal unmissed vocab quiz under a "missed questions only" entry
+            const suite93 = window.EigoFlowStudySuite;
+            if (suite93 && typeof suite93.openRapidVocabModal === 'function') {
+              suite93.openRapidVocabModal({ el, toast, sfx, speakNow, soundAllowed, kmState, saveData, renderHome, EIKEN5_FULL_VOCAB: app.EIKEN5_FULL_VOCAB, EIKEN4_FULL_VOCAB: app.EIKEN4_FULL_VOCAB, EIKEN3_FULL_VOCAB: app.EIKEN3_FULL_VOCAB }, g);
+              return;
+            }
+            if (typeof toast === 'function') toast('現在、間違えた問題はありません！');
+            return;
+          }
+          app.ekGrade = g; showView('viewEiken');
           stopEikenTimer();
           app.EK = { kind: 'part', grade: g, partKey: `g${g}_weak_revenge`, title: `🔥 英検${g}級 苦手リベンジ（${wItems.length}問）`, queue: wItems, idx: 0, ok: 0, ng: 0, missed: [], answered: false };
           openEikenStage();
