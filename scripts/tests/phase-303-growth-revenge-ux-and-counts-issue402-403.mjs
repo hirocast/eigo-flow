@@ -47,7 +47,7 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 
 // 2. Verify app-fluency-growth.js behavioral flow for #402 (4-choice + mask legacy exp + idk) & #403 (result screen stays + dailyHistory & dailyPrintHistory increment)
 {
-  const src = fs.readFileSync(path.join(repoRoot, 'js/app-fluency-growth.js'), 'utf8');
+  const src = (fs.readFileSync(path.join(repoRoot, 'js/app-fluency-growth.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/fluency-weak-box.js'), 'utf8'));
   const sz = fs.statSync(path.join(repoRoot, 'js/app-fluency-growth.js')).size;
   assert.ok(sz < 81920, `app-fluency-growth.js must stay < 80KB (${sz} B)`);
 

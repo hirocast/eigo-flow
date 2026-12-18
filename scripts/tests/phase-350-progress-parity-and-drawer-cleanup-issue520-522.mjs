@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const focusSrc = fs.readFileSync('js/app-focus-home.js', 'utf8');
 const cardsSrc = fs.readFileSync('js/app-focus-home-cards.js', 'utf8');
-const growthSrc = fs.readFileSync('js/app-fluency-growth.js', 'utf8');
+const growthSrc = (fs.readFileSync('js/app-fluency-growth.js', 'utf8') + '\n' + fs.readFileSync('js/fluency-weak-box.js', 'utf8'));
 const dialogsSrc = fs.readFileSync('js/app-dialogs.js', 'utf8');
 const unifySrc = fs.readFileSync('js/numeric-display-unify.js', 'utf8');
 const htmlSrc = fs.readFileSync('index.html', 'utf8');

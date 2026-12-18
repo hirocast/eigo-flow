@@ -41,7 +41,7 @@ assert.ok(swVer >= 268 && swVer === appVer, `sw.js/app.js version >= 268 (got sw
 
 // #457: Home & Growth Hub align revenge batch count, home hero deduplicated, mini revenge skips CSE card
 {
-  const growthSrc = read('js/app-fluency-growth.js');
+  const growthSrc = (read('js/app-fluency-growth.js') + '\n' + read('js/fluency-weak-box.js'));
   assert.ok(
     growthSrc.includes('const batchCnt = Math.min(5, uniqueMisses.length);') ||
     growthSrc.includes('const batchCnt = ekWeakCnt > 0 ? Math.min(5, ekWeakCnt, uniqueMisses.length) : Math.min(5, uniqueMisses.length);'),

@@ -138,7 +138,7 @@ assert.ok(explainAfterMiss.includes('あと4問') && explainAfterMiss.includes('
 const diagSrc = read('js/app-diag-clinic.js');
 assert.ok(diagSrc.includes('const skippedActivity = !!(app.EK && (app.EK.reviewMode || app.EK._p97InRevenge))'), 'app-diag-clinic.js must skip duplicate dailyHistory bump when recordStudyActivity ran');
 
-const growthSrc = read('js/app-fluency-growth.js');
+const growthSrc = (read('js/app-fluency-growth.js') + '\n' + read('js/fluency-weak-box.js'));
 assert.ok(growthSrc.includes('for (let i = 0; i < logs.length; i++)'), 'p6RenderCustomWeakBox must iterate newest-first');
 assert.ok(growthSrc.includes('苦手の残り全体は${ekWeakCnt}問') || growthSrc.includes('いま残る本番苦手 ${ekWeakCnt}問'), 'Growth Hub must explain active Eiken weak count alongside mistakeLogs count');
 

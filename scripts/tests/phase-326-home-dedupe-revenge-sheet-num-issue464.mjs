@@ -50,7 +50,7 @@ const outSrc = fs.readFileSync("js/app-eiken-output.js", "utf8");
 assert.ok(outSrc.includes("window.p116GetDailyPrintStats()") && outSrc.includes("ekPrintNumBadge"), "#464 Writing screen must sync ekPrintNumBadge");
 
 // 4. Growth screen separates recent mistake log count cleanly
-const growthSrc = fs.readFileSync("js/app-fluency-growth.js", "utf8");
+const growthSrc = (fs.readFileSync("js/app-fluency-growth.js", "utf8") + '\n' + fs.readFileSync("js/fluency-weak-box.js", "utf8"));
 assert.ok(growthSrc.includes("内訳：間違いノート") || growthSrc.includes("内訳：いま残る本番苦手"), "#464 Growth screen sub-label updated");
 
 console.log(`PASS phase-326-home-dedupe-revenge-sheet-num-issue464 (v${swVer}, all 4 #464 fixes verified)`);

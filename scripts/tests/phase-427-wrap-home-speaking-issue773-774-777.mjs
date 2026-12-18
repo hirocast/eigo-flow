@@ -9,7 +9,7 @@ const eikenCoreSrc = fs.readFileSync(path.join(root, 'js/app-eiken-core.js'), 'u
 const dialogsSrc = fs.readFileSync(path.join(root, 'js/app-dialogs.js'), 'utf8');
 const stylesCss = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
 const unifySrc = fs.readFileSync(path.join(root, 'js/numeric-display-unify.js'), 'utf8');
-const growthSrc = fs.readFileSync(path.join(root, 'js/app-fluency-growth.js'), 'utf8');
+const growthSrc = (fs.readFileSync(path.join(root, 'js/app-fluency-growth.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/fluency-weak-box.js'), 'utf8'));
 const shunkanSrc = fs.readFileSync(path.join(root, 'js/app-shunkan.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 

@@ -26,7 +26,7 @@ assert.ok(shunkan.includes('revealedAnswer: true'), 'reveal button must pass rev
 assert.ok(shunkan.includes('👀 答えを確認（復習リストに追加しました'), 'reveal status must be distinct from wrong answer');
 
 // 4. #169 弱点リベンジ: 空欄提出ガード
-const flGrowth = read('js/app-fluency-growth.js');
+const flGrowth = (read('js/app-fluency-growth.js') + '\n' + read('js/fluency-weak-box.js'));
 assert.ok(flGrowth.includes('英語を入力してから答え合わせしてください'), 'weak revenge blank guard must exist');
 
 // 5. #170 ペラペラ道場: 詰まった→答え表示＆自己評価ボタン競合防止＆タイマー停止
