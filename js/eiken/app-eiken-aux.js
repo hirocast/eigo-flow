@@ -348,7 +348,12 @@
             type: 'button', class: 'btn xs',
             style: used ? 'opacity:0.35;background:#e2e8f0;color:#64748b;border:1px solid #cbd5e1;padding:5px 10px;' : 'background:#fff;color:#0f172a;border:1px solid #94a3b8;font-weight:800;padding:5px 10px;',
             disabled: used || status === 'ok',
-            onclick: () => { picked.push(idx); status = 'idle'; renderQuiz(); }
+            onclick: () => {
+              if (soundAllowed() && typeof speakNow === 'function') speakNow(tok);
+              picked.push(idx);
+              status = 'idle';
+              renderQuiz();
+            }
           }, tok));
         });
         const ready = picked.length === cur.answer.length;
