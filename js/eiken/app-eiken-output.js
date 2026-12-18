@@ -16,6 +16,8 @@
       $('ekStageWrap').hidden = false;
       $('ekResultWrap').hidden = true;
       $('ekPartBadge').textContent = `英検${grade}級 英語即答トレーニング`;
+      if (typeof window !== 'undefined' && typeof window.eigoFlowClearEkStickyBar === 'function') window.eigoFlowClearEkStickyBar();
+      if ($('ekNextStickyBar')) $('ekNextStickyBar').hidden = true;
       $('ekExplainBox').hidden = true;
       $('btnEkNext').hidden = true;
 
@@ -73,6 +75,8 @@
       $('ekResultWrap').hidden = true;
       $('ekPartBadge').textContent = `英検${ekGradeLabel(grade)} ライティング＆二次面接`;
       $('ekProgBadge').textContent = '実践トレーニング';
+      if (typeof window !== 'undefined' && typeof window.eigoFlowClearEkStickyBar === 'function') window.eigoFlowClearEkStickyBar();
+      if ($('ekNextStickyBar')) $('ekNextStickyBar').hidden = true;
       $('ekExplainBox').hidden = true;
       $('btnEkNext').hidden = true;
 

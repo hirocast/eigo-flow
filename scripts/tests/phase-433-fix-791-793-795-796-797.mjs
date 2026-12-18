@@ -37,7 +37,7 @@ assert.ok(!coreBanksSrc.includes('Sorry, I help my mother at home on Sundays.'),
 
 // #8 (旧#797): Wrong-answer state hides disabled #btnEkNext and shows instructional banner + clear skip button
 const ekStudySrc = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
-assert.ok(ekStudySrc.includes("promptBanner.id = 'ekFixPromptBanner'") && ekStudySrc.includes('nb.hidden = true;'), 'wrong-answer fix state must replace giant disabled button with instructional banner');
+assert.ok(ekStudySrc.includes('clearEkStickyBar129') && !ekStudySrc.includes('スキップして次へ'), '#129: wrong-answer state keeps single primary Next CTA without skip banner');
 assert.ok(cssSrc.includes('.ek-next-sticky-bar:has(#btnEkNext[hidden]):not(:has(#btnEkSkipFix))'), 'sticky bar must stay visible when skip button is shown');
 
 console.log('[PASS] phase-433-fix-791-793-795-796-797 (all 5 test-play fixes verified)');

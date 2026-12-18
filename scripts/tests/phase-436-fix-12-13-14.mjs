@@ -47,9 +47,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 // 2. #13: Wrong-answer sticky bar has clickable scroll-to-choices button & primary-sized Skip CTA
 {
   const studySrc = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
-  assert.match(studySrc, /promptBanner\s*=\s*document\.createElement\('button'\)/, '#ekFixPromptBanner must be a real clickable button');
-  assert.match(studySrc, /promptBanner\.onclick\s*=/, '#ekFixPromptBanner must have a click handler to scroll to choices/chips');
-  assert.match(studySrc, /skipBtn\.className\s*=\s*'btn primary p654-skip-fix-btn'/, '#btnEkSkipFix must be promoted to primary button');
+  assert.ok(studySrc.includes('clearEkStickyBar129') && !studySrc.includes('スキップして次へ'), '#129: single primary Next CTA without split skip/back buttons');
   const cssSrc = read('css/styles.css');
   assert.match(cssSrc, /#ekNextStickyBar\s+#btnEkSkipFix\s*\{[^}]*flex:\s*1\s+1\s+auto/, '#btnEkSkipFix must flex-grow as the largest element');
   assert.match(cssSrc, /#ekNextStickyBar\s+#ekFixPromptBanner\s*\{[^}]*flex:\s*0\s+0\s+auto/, '#ekFixPromptBanner must stay compact secondary button');

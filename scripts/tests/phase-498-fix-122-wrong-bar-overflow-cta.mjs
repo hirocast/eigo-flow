@@ -132,10 +132,11 @@ recordEikenAnswerBase(app.EK.queue[0], false, '昼食は正午です。', 'In th
 
 const skipBtn = doc.getElementById('btnEkSkipFix');
 const backBtn = doc.getElementById('ekFixPromptBanner');
-assert.ok(skipBtn && skipBtn.className.includes('btn primary'), '#122: skip/next button must remain the single primary CTA');
-assert.ok(backBtn, '#122: secondary back-to-choices button must exist');
-assert.ok(/width:\s*auto/.test(backBtn.style.cssText) && /max-width:\s*100%/.test(backBtn.style.cssText), '#122: #ekFixPromptBanner must stay within card width');
-assert.ok(/background:\s*transparent/.test(backBtn.style.cssText) && /box-shadow:\s*none/.test(backBtn.style.cssText), '#122: #ekFixPromptBanner must use quiet secondary styling');
+assert.equal(skipBtn, null, '#129: no #btnEkSkipFix split button');
+assert.equal(backBtn, null, '#129: no #ekFixPromptBanner split button');
+assert.equal(btnEkNext.hidden, false, '#129: #btnEkNext must stay visible as the single primary CTA');
+assert.equal(btnEkNext.disabled, false, '#129: #btnEkNext must stay enabled');
+assert.ok(!btnEkNext.textContent.includes('スキップ'), '#129: no skip wording');
 
 const lockDetails = ekExplainBox.querySelector('.p122-lockin-details');
 assert.ok(lockDetails && lockDetails.tagName === 'DETAILS' && !lockDetails.open, '#122: optional typing lock-in box must be collapsed by default');

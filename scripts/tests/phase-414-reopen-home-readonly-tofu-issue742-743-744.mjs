@@ -30,7 +30,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
   const vocabSrc = read('js/vocab/study-vocab.js');
 
   assert.ok(studySrc.includes('const isRo743 = typeof window !== \'undefined\' && Boolean(window.__EIGO_FLOW_READONLY__);'), '#743: app-eiken-study.js must guard sm/wm mutations under readonly');
-  assert.ok(studySrc.includes("skipBtn.textContent = isRo743Post ? 'スキップして次へ' : 'スキップして次へ（苦手に残す）';"), '#743: skip button omits 苦手に残す under readonly');
+  assert.ok(!studySrc.includes('スキップして次へ（苦手に残す）') && !studySrc.includes('スキップして次へ'), '#129: skip button with 苦手に残す removed completely');
   assert.ok(finishSrc.includes('p743-result-readonly-notice'), '#743: app-eiken-finish.js must show top-level readonly notice on result screen');
   assert.ok(finishSrc.includes('if (!isRo743 && app.EK && app.EK.kind !== \'mock\')'), '#743: app-eiken-finish.js must guard p116RecordDailyPrintDone under readonly');
   assert.ok(appSrc.includes("if (window.__EIGO_FLOW_READONLY__) return (DATA && DATA.stats && DATA.stats.todayCount) || 0;"), '#743: __eigoFlowRecordTodayQuestion must not mutate todayCount under readonly');
