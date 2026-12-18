@@ -1,0 +1,19 @@
+{
+  "name": "Eigo Flow（英検満点＆ペラペラ英語学習）",
+  "short_name": "Eigo Flow",
+  "description": "登録不要・広告ゼロ・オフライン対応。英検5級〜1級とペラペラ発話の頂点を目指す英語学習PWAアプリ。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

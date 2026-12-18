@@ -1,0 +1,616 @@
+// 役割: 英検セッション終了時の結果集計・リザルト描画および英検UIイベントバインドを担当する
+// 公開する関数: window.EigoFlowEikenFinish (create)
+// 依存先: window.EigoFlowApp
+(function (global) {
+  'use strict';
+
+  function create(app) {
+    const {
+      getLocalDateStr, $, el, saveData, sfx, soundAllowed, speakNow, speakDialogue, toast, showView,
+      renderHome, kmState, kmGetCurrentGrade, p116GetDailyPrintStats, p116RecordDailyPrintDone,
+      p116BuildPrintStackBar, p116EvaluateKumonGrade, p116QueueRepeatSet, stopEikenTimer, ekPassedMap,
+      startEikenGlobalWeakDrill, p68StartMasteryGapScan, p90ShuffleChoiceQueue, p101StopOverlap,
+      p101PlayOverlapSequence, k13RecordReadingAction, k13EvaluateReadingClear, k13BuildStepBadgeRow,
+      p99BuildEPencilPanel, openEikenStage, p67LaunchConfetti, p67ComputeGrowthStats, p65IsDraftAnswered,
+      p65OpenMockReviewModal, p92BuildReadingBridgePanel, nsSpeakSlow, p20BuildWrongExplain, p41ScoreOfficial16
+    } = app;
+
+    function finishEikenSessionBase() {
+      stopEikenTimer();
+      if (app.EK && app.EK.kind === 'mock' && typeof window._p619ClearPausedMock === 'function') window._p619ClearPausedMock();
+      if (window._p259) window._p259.clearPartResume();
+      $('ekStageWrap').hidden = true;
+      if ($('ekNextStickyBar')) $('ekNextStickyBar').hidden = true;
+      $('ekResultWrap').hidden = false;
+      const total = app.EK._p97BaseTotal || app.EK.queue.length;
+      const score = total > 0 ? Math.round((app.EK.ok / total) * 100) : 0;
+      const p97UniqMiss = new Set((app.EK.missed || []).map(x => x.id)).size;
+      const p97FixedCnt = app.EK._p97FixedIds ? Object.keys(app.EK._p97FixedIds).length : 0;
+      const p97AllFixed = p97UniqMiss > 0 && p97FixedCnt >= p97UniqMiss;
+      const isPerfect = (score === 100 && app.EK.missed.length === 0) || p97AllFixed;
+      const displayScore = p97AllFixed ? 100 : score;
+      const hero = $('ekResHero');
+      hero.classList.toggle('win', displayScore >= 60);
+      $('ekResScore').textContent = (p97AllFixed || isPerfect) ? '100点！' : `${app.EK.ok} / ${total} 問正解`;
+      $('ekResScore').classList.toggle('perfect', isPerfect);
+
+      const isRo743 = typeof window !== 'undefined' && Boolean(window.__EIGO_FLOW_READONLY__);
+      const isSilentSession = !!(app.DATA && app.DATA.settings && (app.DATA.settings.silentMode || !app.DATA.settings.sound));
+      try {
+        const ksLog = kmState();
+        const todayS = getLocalDateStr(new Date());
+        if (!Array.isArray(ksLog.audioModeSessions)) ksLog.audioModeSessions = [];
+        const prevSameList = ksLog.audioModeSessions.filter(x => x && String(x.grade) === String(app.EK.grade) && x.part === (app.EK.partKey || app.EK.kind));
+        const prevSameScore = prevSameList.length ? prevSameList[prevSameList.length - 1].score : null;
+        const prevSameBest = prevSameList.length ? Math.max(...prevSameList.map(x => Number(x.score) || 0)) : null;
+        app.EK._p67Growth = {
+          prevScore: prevSameScore,
+          diff: prevSameScore !== null ? (score - prevSameScore) : null,
+          isNewBest: prevSameBest !== null && score > prevSameBest,
+          conquered: app.EK.conqueredThisRun || 0
+        };
+        if (!isRo743) {
+          ksLog.audioModeSessions.push({
+            date: todayS,
+            grade: app.EK.grade,
+            part: app.EK.partKey || app.EK.kind,
+            kind: app.EK.kind,
+            score,
+            ok: app.EK.ok,
+            total,
+            silent: isSilentSession
+          });
+          if (ksLog.audioModeSessions.length > 120) ksLog.audioModeSessions = ksLog.audioModeSessions.slice(-120);
+          if (!ksLog.dailySilentHistory) ksLog.dailySilentHistory = {};
+          if (isSilentSession) {
+            ksLog.dailySilentHistory[todayS] = (ksLog.dailySilentHistory[todayS] || 0) + total;
+          }
+          if (app.EK.kind === 'part' && app.EK.partKey === 'listening') {
+            ekPassedMap()[`${app.EK.grade}_listening_${isSilentSession ? 'silent' : 'audio'}`] = true;
+          }
+          saveData();
+          if (typeof window.eigoFlowAutoSync === 'function') window.eigoFlowAutoSync('eiken_' + (app.EK.partKey || app.EK.kind));
+        }
+      } catch (_) {}
+      if (!isRo743 && app.EK && app.EK.kind !== 'mock') {
+        try {
+          if (!app.EK._p271PrintRecorded) { app.EK._p271PrintRecorded = true; p116RecordDailyPrintDone(); }
+        } catch (_) {}
+      }
+      const rPassages13 = [];
+      const rSeen13 = new Set();
+      (app.EK.queue || []).forEach(x => {
+        if (x && x._part === 'reading' && x.passageId && !rSeen13.has(x.passageId)) {
+          rSeen13.add(x.passageId);
+          rPassages13.push({ id: x.passageId, title: x.passageTitle || x.passageId, passage: x.passage || '' });
+        }
+      });
+      const isReadingPart13 = app.EK.kind !== 'mock' && rPassages13.length > 0;
+      if (!isRo743 && isReadingPart13 && isSilentSession && typeof k13RecordReadingAction === 'function') {
+        rPassages13.forEach(p => k13RecordReadingAction(p.id, 'silentDone', { silent: true }));
+      }
+      const rMap13 = (kmState().readingReadAloudDone) || {};
+      const rEvals13 = rPassages13.map(p => (typeof k13EvaluateReadingClear === 'function' ? k13EvaluateReadingClear(rMap13[p.id], isSilentSession) : { masterStamped: true, canClear: true }));
+      const anyReadingMaster13 = !isReadingPart13 || isSilentSession || rEvals13.some(e => e.masterStamped);
+
+      if (!isRo743 && isPerfect && app.EK.kind === 'part' && (!(app.EK.partKey === 'reading' && !isSilentSession && !anyReadingMaster13))) {
+        ekPassedMap()[`${app.EK.grade}_${app.EK.partKey}`] = true;
+        saveData();
+      }
+      const ekWrapEl = $('ekResultWrap');
+      if (isPerfect) {
+        if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'perfect');
+        sfx.ok();
+        if (p97AllFixed) {
+          p67LaunchConfetti();
+          $('ekResBadge').textContent = '💯 リベンジ成功で100点！（全ミス克服）';
+          $('ekResMsg').textContent = `初回 ${app.EK.ok}/${total}問（${score}点）→ ミスした${p97FixedCnt}問をその場で訂正して100点達成！`;
+        } else {
+          $('ekResBadge').textContent = '💯 100点満点！完璧です！';
+          $('ekResMsg').textContent = `${app.EK.title} を全問正解で突破しました！`;
+        }
+      } else if (score >= 60) {
+        if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'pass');
+        sfx.ok();
+        $('ekResBadge').textContent = '🎉 英検合格ライン（60%以上）達成！';
+        $('ekResMsg').textContent = `${app.EK.ok} / ${total} 問正解。ミスした ${app.EK.missed.length} 問をやり直して100点を目指そう！`;
+      } else if (score >= 40 && score > 50 && ((Number(app.EK.idkCount) || 0) * 2 < total)) {
+        if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'near_pass');
+        sfx.nudge();
+        $('ekResBadge').textContent = '🔥 あと少しで合格ライン！苦手をつぶそう';
+        $('ekResMsg').textContent = `間違えた ${app.EK.missed.length} 問を集中復習しよう！`;
+      } else {
+        if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'review_first');
+        sfx.nudge();
+        const idkNote = (app.EK.idkCount > 0) ? `（うち「分からない」${app.EK.idkCount}問）` : '';
+        const longNote = total >= 20 ? `${total}問おつかれさま！ ` : '';
+        $('ekResBadge').textContent = `📖 まずはミスした${app.EK.missed.length}問を見直そう`;
+        $('ekResMsg').textContent = `${longNote}${idkNote ? idkNote + ' ' : ''}まずは間違えた ${app.EK.missed.length} 問を1問ずつ確認しよう！`;
+      }
+
+      const bd = $('ekResBreakdown');
+      bd.replaceChildren();
+      const hasTopRoBanner787 = typeof document !== 'undefined' && typeof document.getElementById === 'function' && !!document.getElementById('p478ReadonlyBanner');
+      if (isRo743 && !hasTopRoBanner787) {
+        bd.hidden = false;
+        bd.appendChild(el('div', {
+          class: 'p743-result-readonly-notice',
+          style: 'margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#1e293b;color:#f8fafc;font-size:0.78rem;font-weight:800;'
+        }, '🔒 確認モードのため、この結果・今日の枚数・苦手記録は保存されません'));
+      }
+      if (app.EK.kind !== 'mock') {
+        const elList = Array.isArray(app.EK._p116ElapsedList) ? app.EK._p116ElapsedList : [];
+        const avgMs = elList.length ? Math.round(elList.reduce((s, x) => s + x.ms, 0) / elList.length) : 0;
+        const avgStdMs = elList.length ? Math.round(elList.reduce((s, x) => s + x.stdMs, 0) / elList.length) : 15000;
+        const kGrade = p116EvaluateKumonGrade(displayScore, avgMs, avgStdMs);
+        const pStats116 = p116GetDailyPrintStats();
+        bd.hidden = false;
+        bd.appendChild(el('div', {
+          class: 'p116-grade-card',
+          style: `margin-bottom:8px;padding:10px 12px;border-radius:12px;background:${kGrade.bg};border:1.5px solid ${kGrade.border};color:${kGrade.color};`
+        },
+          el('div', { style: 'font-size:0.86rem;font-weight:900;' }, isRo743 ? '📋 今回のプレビュー結果' : kGrade.badge),
+          el('div', { style: 'font-size:0.74rem;font-weight:800;margin-top:2px;' }, `今回の結果：${app.EK.ok} / ${total}問（正答率 ${score}%）`),
+          !isRo743 ? el('div', { style: 'font-size:0.77rem;font-weight:700;margin-top:3px;' }, kGrade.desc) : null,
+          (!isRo743 && window._p259 && window._p259.buildSheetPrintSummary) ? window._p259.buildSheetPrintSummary(pStats116) : null,
+          !isRo743 ? el('div', { style: 'margin-top:7px;' }, p116BuildPrintStackBar(pStats116)) : null
+        ));
+        if (isReadingPart13 && typeof k13BuildStepBadgeRow === 'function') {
+          const k13ResCard = el('div', {
+          class: 'k13-res-card',
+          style: `margin-bottom:8px;padding:10px 12px;border-radius:12px;background:${isSilentSession ? '#f0f9ff' : (anyReadingMaster13 ? '#fefce8' : '#eef2ff')};border:1.5px solid ${isSilentSession ? '#7dd3fc' : (anyReadingMaster13 ? '#f59e0b' : '#a5b4fc')};`
+          });
+          const renderK13ResCard = () => {
+          const curMap = (kmState().readingReadAloudDone) || {};
+          const masterRec = rPassages13.map(p => curMap[p.id]).find(r => r && (r.heard || r.overlapped || r.passed || (r.practiceCount || 0) >= 1)) || curMap[rPassages13[0].id] || {};
+          const curEv = k13EvaluateReadingClear(masterRec, isSilentSession);
+          const firstSents = String(rPassages13[0].passage || '').split(/\n+|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+          k13ResCard.replaceChildren(
+          el('div', { style: 'font-size:0.84rem;font-weight:900;color:#0f172a;margin-bottom:6px;' },
+            isSilentSession
+              ? '📖 長文読了ステータス：サイレント読了（声なし・100%完了OK）'
+              : (curEv.masterStamped
+                ? '🏅 長文音読：音読マスター印 獲得！'
+                : '🎧 長文音読：あと1回音読で「🏅 音読マスター印」＆長文クリア確定！')
+          ),
+          k13BuildStepBadgeRow(masterRec, isSilentSession),
+          isSilentSession
+            ? el('div', { style: 'font-size:0.75rem;color:#0369a1;font-weight:700;' }, '声なしモードのため音読なしで100%完了です。帰宅後に声ありで音読すると「🏅 音読マスター印」も獲得できます！')
+            : (!curEv.masterStamped && firstSents.length ? el('button', {
+                type: 'button', class: 'btn sm primary', style: 'margin-top:4px;font-weight:900;',
+                onclick: () => {
+                  rPassages13.forEach(p => k13RecordReadingAction(p.id, 'overlapped', { practiceCount: 1 }));
+                  if (isPerfect && app.EK.kind === 'part') {
+                    ekPassedMap()[`${app.EK.grade}_${app.EK.partKey}`] = true;
+                    saveData();
+                  }
+                  p67LaunchConfetti();
+                  renderK13ResCard();
+                  p101PlayOverlapSequence(firstSents, null);
+                }
+              }, '🗣️ 今すぐ重ね音読（100%→35%）して「🏅 音読マスター印」を獲得！') : null)
+          );
+          };
+          renderK13ResCard();
+          bd.appendChild(k13ResCard);
+        }
+        if (app.EK.partKey === 'k19_promotion_exam' && window.EigoFlowKumonPromotion) {
+          const totalSec = Math.max(1, Math.round(elList.reduce((s, x) => s + (Number(x.ms) || 0), 0) / 1000) || (app.EK.queue.length * 15));
+          const promoRes = window.EigoFlowKumonPromotion.evaluatePromotionExam(app.EK.grade, app.EK.ok, app.EK.queue.length, totalSec);
+          const ksPromo = kmState();
+          if (!ksPromo.promotionPassed) ksPromo.promotionPassed = {};
+          if (promoRes.passed) {
+          ksPromo.promotionPassed[promoRes.grade] = { passed: true, date: promoRes.date, scorePct: promoRes.scorePct, sec: promoRes.elapsedSeconds, rank: promoRes.rank };
+          saveData();
+          try { p67LaunchConfetti(); } catch (_) {}
+          }
+          bd.appendChild(el('div', {
+          style: `margin-bottom:8px;padding:10px 12px;border-radius:12px;background:${promoRes.passed ? '#fef3c7' : '#f1f5f9'};border:1.5px solid ${promoRes.passed ? '#f59e0b' : '#cbd5e1'};color:#0f172a;`
+          },
+          el('div', { style: 'font-size:0.86rem;font-weight:900;' }, `🏅 進級テスト判定：ランク ${promoRes.rank}（${promoRes.scorePct}% / ${promoRes.elapsedSeconds}秒）`),
+          el('div', { style: 'font-size:0.78rem;margin-top:3px;font-weight:700;' }, promoRes.feedback)
+          ));
+        }
+      }
+      if (app.EK.kind === 'mock' && app.EK.partStats) {
+        const ks = kmState();
+        if (!ks.mockBest) ks.mockBest = {};
+        const prev = ks.mockBest[app.EK.grade];
+        if (!prev || score >= prev.score) {
+          ks.mockBest[app.EK.grade] = { score, elapsed: app.EK.totalSec - app.EK.remainSec, at: getLocalDateStr(new Date()) };
+          saveData();
+        }
+        bd.hidden = false;
+        const labels = { vocab: '短文・会話4択', order: '語順整序', reading: '長文読解', writing: '英作文・Eメール', listening: 'リスニング' };
+        const fmtSec = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        const partRates = [];
+        Object.entries(labels).forEach(([k, lb]) => {
+          const st = app.EK.partStats[k] || { ok: 0, tot: 0 };
+          if (st.tot === 0 && (k === 'writing' || k === 'order' || (k === 'listening' && app.EK.writtenOnly))) return;
+          const p = (k === 'writing' && st.maxPts > 0)
+          ? Math.round((st.pts / st.maxPts) * 100)
+          : (st.tot > 0 ? Math.round((st.ok / st.tot) * 100) : 0);
+          partRates.push({ k, lb, p, tot: st.tot });
+          const valText = (k === 'writing' && st.maxPts > 0)
+          ? `${st.pts} / ${st.maxPts}点 (${p}%)`
+          : `${st.ok} / ${st.tot} (${p}%)`;
+          const tSec = app.EK.partTimeSec && typeof app.EK.partTimeSec[k] === 'number' ? app.EK.partTimeSec[k] : 0;
+          bd.appendChild(el('div', { class: 'ek-bd-card' },
+          el('span', null, lb),
+          el('strong', null, valText),
+          tSec > 0 ? el('span', { style: 'font-size:0.72rem;color:var(--muted);' }, `⏱ ${fmtSec(tSec)}`) : null
+          ));
+        });
+        if (app.EK.grade === '3' && total >= 10) {
+          const rOk = (app.EK.partStats.vocab?.ok || 0) + (app.EK.partStats.order?.ok || 0) + (app.EK.partStats.reading?.ok || 0);
+          const rTot = (app.EK.partStats.vocab?.tot || 0) + (app.EK.partStats.order?.tot || 0) + (app.EK.partStats.reading?.tot || 0);
+          const rCse = rTot > 0 ? Math.round((rOk / rTot) * 550) : 0;
+          const wSt = app.EK.partStats.writing || { ok: 0, tot: 0, pts: 0, maxPts: 0 };
+          const wCse = wSt.maxPts > 0 ? Math.round((wSt.pts / wSt.maxPts) * 550) : (wSt.tot > 0 ? Math.round((wSt.ok / wSt.tot) * 550) : 0);
+          const lSt = app.EK.partStats.listening || { ok: 0, tot: 0 };
+          const lCse = lSt.tot > 0 ? Math.round((lSt.ok / lSt.tot) * 550) : 0;
+          const maxCse = (rTot > 0 ? 550 : 0) + (wSt.tot > 0 ? 550 : 0) + (lSt.tot > 0 ? 550 : 0);
+          const sumCse = rCse + wCse + lCse;
+          const passLine = maxCse === 1650 ? 1103 : Math.round(maxCse * (1103 / 1650));
+          const weakest = partRates.filter(x => x.tot > 0).sort((a, b) => a.p - b.p)[0];
+          const rxText = weakest && weakest.p < 100
+          ? `🎯 100点への最短ルート：「${weakest.lb}（${weakest.p}%）」を重点復習すると一気に満点に近づきます！`
+          : '👑 全セクション100%！本番100点満点レベルです！';
+          bd.appendChild(el('div', {
+          class: 'ek-bd-card',
+          style: 'grid-column: 1 / -1; background: linear-gradient(135deg, #f5f3ff, #ede9fe); border-color: #8b5cf6; text-align: left;'
+          },
+          el('strong', { style: 'color:#5b21b6;font-size:0.86rem;' },
+          `📊 英検3級 CSE推定スコア：${sumCse} / ${maxCse}（合格目安 ${passLine}｜${sumCse >= passLine ? '✅ 合格圏内！' : '🔥 あと' + (passLine - sumCse)}）`
+          ),
+          el('span', { style: 'font-size:0.75rem;color:#4c1d95;display:block;margin-top:3px;' },
+          `R ${rCse}/550` + (wSt.tot > 0 ? ` ・ W ${wCse}/550` : '') + (lSt.tot > 0 ? ` ・ L ${lCse}/550` : '（筆記のみ模試）') + `　｜　${rxText}`
+          )
+          ));
+        }
+      } else {
+        bd.hidden = true;
+      }
+
+      const gInfo = app.EK._p67Growth || { prevScore: null, diff: null, isNewBest: false, conquered: 0 };
+      const gHighlights = [];
+      if (isPerfect) gHighlights.push('💯 100点満点！この範囲は完全に自分のものになりました！');
+      if (gInfo.isNewBest) gHighlights.push(`👑 自己ベスト更新！（${gInfo.prevScore}点 → ${score}点）`);
+      else if (gInfo.diff !== null && gInfo.diff > 0) gHighlights.push(`📈 前回より +${gInfo.diff}点アップ！（${gInfo.prevScore}点 → ${score}点）`);
+      if (gInfo.conquered > 0) gHighlights.push(`✨ 前できなかった ${gInfo.conquered}問 を完全克服！`);
+      if (gHighlights.length > 0) {
+        if (isPerfect || gInfo.isNewBest || gInfo.conquered > 0) p67LaunchConfetti();
+        bd.hidden = false;
+        bd.prepend(el('div', { class: 'p67-result-growth' },
+          el('strong', { style: 'color:#065f46;font-size:0.88rem;display:block;margin-bottom:3px;' }, '🌱 今日の「できた！」成長ハイライト'),
+          ...gHighlights.map(txt => el('div', { style: 'font-size:0.82rem;font-weight:800;color:#047857;' }, txt))
+        ));
+      }
+      if (typeof setTimeout === 'function') {
+        setTimeout(() => {
+          const primaryResBtn = $('ekResActions') && $('ekResActions').querySelector('button.primary, button.p85-main-cta, button');
+          if (primaryResBtn && !primaryResBtn.disabled && typeof primaryResBtn.focus === 'function') {
+          try { primaryResBtn.focus({ preventScroll: true }); } catch (_) {}
+          }
+        }, 0);
+      }
+      if (app.EK.kind === 'mock' && Array.isArray(app.EK.reviewLog) && app.EK.reviewLog.length > 0) {
+        const partJa = { vocab: '短文・会話', order: '語順整序', reading: '長文読解', writing: '英作文', listening: 'リスニング' };
+        const sheet = el('div', { class: 'p66-review-sheet' },
+          el('div', { style: 'font-weight:900;font-size:0.94rem;color:#1e293b;margin-bottom:8px;' }, '📋 模試の振り返りシート（英作文詳細採点＋ミス・🚩見直し解説）')
+        );
+        const wLogs = app.EK.reviewLog.filter(r => r.part === 'writing' && r.writingScore);
+        if (wLogs.length > 0) {
+          wLogs.forEach(wLog => {
+          const ws = wLog.writingScore;
+          sheet.appendChild(el('div', { class: 'p66-review-item writing' },
+          el('div', { class: 'between', style: 'margin-bottom:4px;gap:6px;flex-wrap:wrap;' },
+            el('strong', { style: 'color:#6d28d9;' }, `Q${wLog.num} ${ws.isEmail ? '✉️ Eメール返信' : '✍️ 意見論述'}${wLog.flagged ? ' 🚩' : ''}`),
+            el('strong', { style: 'color:' + (ws.total >= 14 ? '#15803d' : (ws.total >= 11 ? '#b45309' : '#dc2626')) + ';' },
+              `${ws.total}/16点（内容${ws.content}・構成${ws.structure}・語彙${ws.vocab}・文法${ws.grammar}）`
+            )
+          ),
+          el('div', { style: 'font-size:0.8rem;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:7px 9px;white-space:pre-line;margin:4px 0;' }, `【あなたの答案】\n${wLog.userAnsText}`),
+          (ws.advice && ws.advice.length) ? el('div', { style: 'font-size:0.78rem;color:#475569;margin:4px 0;' }, ws.advice.join(' / ')) : null,
+          ws.model ? el('div', { style: 'font-size:0.8rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px 9px;margin-top:4px;' },
+            el('strong', { style: 'color:#166534;' }, '【満点モデル解答】'),
+            el('div', { style: 'white-space:pre-line;margin-top:2px;' }, ws.model),
+            el('button', { type: 'button', class: 'btn xs soft', style: 'margin-top:5px;', onclick: () => speakNow(ws.model) }, '🔊 モデル解答を聞く')
+          ) : null
+          ));
+          });
+        }
+        const missOrFlag = app.EK.reviewLog.filter(r => r.part !== 'writing' && (!r.isOk || r.flagged));
+        if (missOrFlag.length === 0) {
+          sheet.appendChild(el('div', { style: 'padding:8px 10px;border-radius:10px;background:#dcfce7;color:#166534;font-weight:800;font-size:0.84rem;' }, '💯 選択・読解・リスニングはミス0問！完璧です！'));
+        } else {
+          missOrFlag.forEach(r => {
+          sheet.appendChild(el('div', { class: 'p66-review-item' + (r.isOk ? ' ok-flag' : ' ng') },
+          el('div', { class: 'between', style: 'gap:6px;flex-wrap:wrap;margin-bottom:3px;' },
+            el('strong', null, `Q${r.num} [${partJa[r.part] || r.part}] ${r.isOk ? '⭕ 正解' : '❌ ミス'}${r.flagged ? ' 🚩見直し対象' : ''}`),
+            el('span', { style: 'font-size:0.76rem;color:#64748b;' }, `あなた：${r.userAnsText}`)
+          ),
+          r.qText ? el('div', { style: 'font-size:0.8rem;color:#334155;margin-bottom:3px;white-space:pre-line;' }, r.qText.length > 140 ? r.qText.slice(0, 140) + '…' : r.qText) : null,
+          el('div', { style: 'font-size:0.8rem;font-weight:800;color:#15803d;' }, `正解：${r.correctAnsText}`),
+          r.expText ? el('div', { style: 'font-size:0.77rem;color:#475569;margin-top:2px;' }, r.expText) : null
+          ));
+          });
+          const seenRev = new Set();
+          const revQueue = [];
+          missOrFlag.forEach(r => {
+          const orig = app.EK.queue && app.EK.queue[r.num - 1];
+          if (!orig) return;
+          const key = orig.id || (r.num - 1);
+          if (seenRev.has(key)) return;
+          seenRev.add(key);
+          revQueue.push(orig);
+          });
+          if (revQueue.length > 0) {
+          sheet.appendChild(el('button', {
+          type: 'button',
+          class: 'btn primary sm p68-revenge-btn',
+          onclick: () => {
+            app.EK = {
+              ...app.EK,
+              kind: 'weak',
+              reviewMode: false,
+              submitted: false,
+              reviewLog: [],
+              draftAnswers: {},
+              flags: {},
+              title: `🔥 模試ミス＋🚩見直し（${revQueue.length}問）即リベンジ`,
+              queue: revQueue.slice(),
+              idx: 0,
+              ok: 0,
+              ng: 0,
+              missed: [],
+              answered: false
+            };
+            openEikenStage();
+          }
+          }, `🔥 ミス＋🚩見直し（${revQueue.length}問）を今すぐリベンジ`));
+          }
+        }
+        bd.hidden = false;
+        bd.appendChild(sheet);
+      }
+
+      const acts = $('ekResActions');
+      acts.replaceChildren();
+      const gsRem259 = (app.EK.kind === 'gap_scan' && typeof p67ComputeGrowthStats === 'function') ? p67ComputeGrowthStats().gradeStats[String(app.EK.grade || '3')] : null;
+      if (window._p259) window._p259.renderResultActions(acts, score, p97AllFixed, isPerfect, p116GetDailyPrintStats(), gsRem259 ? Math.max(0, gsRem259.total - gsRem259.solved) : 0);
+    }
+
+    function bindEikenEvents() {
+        $('btnOpenEiken').addEventListener('click', () => {
+          sfx.tap();
+          app.ekGrade = kmGetCurrentGrade();
+          showView('viewEiken');
+          app.renderEikenMenu();
+        });
+        $('btnOpenEikenWeak').addEventListener('click', startEikenGlobalWeakDrill);
+        const P619_MOCK_STORAGE_KEY = 'eigo_flow_paused_mock_v1';
+        const p619SavePausedMock = (ek) => {
+          if (!ek || ek.kind !== 'mock' || ek.submitted || !Array.isArray(ek.queue) || !ek.queue.length) return;
+          window._p242PausedMock = ek;
+          try { localStorage.setItem(P619_MOCK_STORAGE_KEY, JSON.stringify(ek)); } catch (_) {}
+        };
+        const p619ClearPausedMock = () => {
+          window._p242PausedMock = null;
+          try { localStorage.removeItem(P619_MOCK_STORAGE_KEY); } catch (_) {}
+        };
+        const p619LoadPausedMock = () => {
+          if (window._p242PausedMock && !window._p242PausedMock.submitted && Array.isArray(window._p242PausedMock.queue) && window._p242PausedMock.queue.length) {
+            return window._p242PausedMock;
+          }
+          try {
+            const raw = localStorage.getItem(P619_MOCK_STORAGE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.kind === 'mock' && !parsed.submitted && Array.isArray(parsed.queue) && parsed.queue.length) {
+              window._p242PausedMock = parsed;
+              return parsed;
+            }
+          } catch (_) {}
+          return null;
+        };
+        window._p619SavePausedMock = p619SavePausedMock;
+        window._p619ClearPausedMock = p619ClearPausedMock;
+        window._p619LoadPausedMock = p619LoadPausedMock;
+        p619LoadPausedMock();
+
+        $('btnEkHome').addEventListener('click', () => { if (app.EK && app.EK.kind === 'mock' && !app.EK.submitted && Array.isArray(app.EK.queue) && app.EK.idx < app.EK.queue.length) { window._p242PausedMock = app.EK; stopEikenTimer(); p619SavePausedMock(app.EK); } renderHome(); showView('viewHome'); });
+        function p242StartResumedMockTimer() {
+          stopEikenTimer();
+          if (!app.EK || app.EK.kind !== 'mock') return;
+          const tb = $('ekTimerBadge');
+          const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+          if (tb) {
+          tb.hidden = false;
+          tb.textContent = app.EK.isOfficialFull ? `⏱ ${fmt(app.EK.remainSec)}` : `⏱ 残り ${fmt(app.EK.remainSec)}`;
+          tb.classList.toggle('urgent', app.EK.remainSec <= 180);
+          }
+          app.ekTimerId = setInterval(() => {
+          if (!app.EK || app.EK.kind !== 'mock') { stopEikenTimer(); return; }
+          app.EK.remainSec = Math.max(0, app.EK.remainSec - 1);
+          const curItem = app.EK.queue && app.EK.queue[app.EK.idx];
+          if (curItem && curItem._part && app.EK.partTimeSec && typeof app.EK.partTimeSec[curItem._part] === 'number') {
+          app.EK.partTimeSec[curItem._part] += 1;
+          }
+          if (tb) {
+          tb.textContent = app.EK.isOfficialFull ? `⏱ ${fmt(app.EK.remainSec)}` : `⏱ 残り ${fmt(app.EK.remainSec)}`;
+          tb.classList.toggle('urgent', app.EK.remainSec <= 180);
+          }
+          if (app.EK.remainSec <= 0) {
+          stopEikenTimer();
+          if (app.EK.reviewMode && !app.EK.submitted && typeof app.p65SubmitMockReview === 'function') app.p65SubmitMockReview();
+          else app.finishEikenSession();
+          }
+          }, 1000);
+        }
+        window._p242ResumePausedMock = () => {
+          const paused = p619LoadPausedMock();
+          if (!paused) return;
+          app.EK = paused;
+          p619ClearPausedMock();
+          openEikenStage();
+          p242StartResumedMockTimer();
+          toast('模試を途中から再開しました');
+        };
+        function p242OpenLeaveMockModal() {
+          const old = $('dlgConfirmLeaveMock');
+          if (old) old.remove();
+          stopEikenTimer();
+          const curIdx = (app.EK && typeof app.EK.idx === 'number') ? app.EK.idx + 1 : 1;
+          const totalQ = (app.EK && Array.isArray(app.EK.queue)) ? app.EK.queue.length : 0;
+          const rem = (app.EK && typeof app.EK.remainSec === 'number') ? app.EK.remainSec : 0;
+          const remStr = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+          const backdrop = el('div', {
+          id: 'dlgConfirmLeaveMock',
+          class: 'p35-modal-backdrop',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': '模試中断の確認'
+          });
+          const closeModal = () => { backdrop.remove(); };
+          const isRo780 = typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__;
+          const card = el('div', { class: 'p35-modal-card p242-leave-mock-card' },
+          el('h3', { style: 'margin:0 0 8px;font-size:1.02rem;' }, '⏱ 模試を中断して形式選択へ戻りますか？'),
+          el('p', { style: 'margin:0 0 10px;font-size:0.86rem;line-height:1.55;' }, isRo780
+            ? `現在 問${curIdx}/${totalQ}（残り ${remStr}）です。確認モードのため進行やミスは保存されません（この画面内での一時中断・再開のみ確認できます）。`
+            : `現在 問${curIdx}/${totalQ}（残り ${remStr}）です。「一時保存して戻る」を選ぶと進行と残り時間を保持したまま後で再開できます。すでに間違えた問題は苦手リストへ記録済みです。`),
+          el('div', { class: 'p242-leave-mock-actions' },
+          el('button', {
+            type: 'button', id: 'btnMockStay', class: 'btn primary',
+            onclick: () => { sfx.tap(); closeModal(); p242StartResumedMockTimer(); }
+          }, '模試を続ける'),
+          el('button', {
+            type: 'button', id: 'btnMockPauseLeave', class: 'btn soft',
+            onclick: () => {
+              sfx.tap();
+              p619SavePausedMock(app.EK);
+              closeModal();
+              app.renderEikenMenu();
+              toast(isRo780
+                ? '確認モードのため保存されません（この画面内だけ一時中断しました）'
+                : '模試を一時保存しました（英検テスト画面から再開できます）');
+            }
+          }, isRo780 ? '一時中断して戻る' : '一時保存して戻る'),
+          el('button', {
+            type: 'button', id: 'btnMockDiscardLeave', class: 'btn ghost',
+            onclick: () => {
+              sfx.tap();
+              p619ClearPausedMock();
+              closeModal();
+              app.renderEikenMenu();
+            }
+          }, '中断して破棄')
+          )
+          );
+          backdrop.appendChild(card);
+          document.body.appendChild(backdrop);
+        }
+        $('btnEkBackMenu').addEventListener('click', () => {
+          if (typeof window !== 'undefined' && typeof window.eigoFlowHideToast === 'function') window.eigoFlowHideToast();
+          const stg = $('ekStageWrap') || $('ekStage');
+          const inActiveMock = !!(app.EK && app.EK.kind === 'mock' && stg && !stg.hidden && !app.EK.submitted && Array.isArray(app.EK.queue) && app.EK.idx < app.EK.queue.length);
+          if (inActiveMock) {
+          p242OpenLeaveMockModal();
+          return;
+          }
+          if (app.EK && app.EK.answered && Array.isArray(app.EK.queue) && app.EK.idx + 1 >= app.EK.queue.length && app.EK.kind !== 'mock' && !app.EK.reviewMode) {
+          stopEikenTimer();
+          app.finishEikenSession();
+          return;
+          }
+          if (window._p259) window._p259.savePartResume();
+          stopEikenTimer();
+          app.renderEikenMenu();
+        });
+        $('btnEkWeakDrill').addEventListener('click', startEikenGlobalWeakDrill);
+        if (!window._p240EikenKbdBound) {
+          window._p240EikenKbdBound = true;
+          document.addEventListener('keydown', (e) => {
+          const view = $('viewEiken');
+          if (!view || view.hidden || !app.EK) return;
+          const tag = String((document.activeElement && document.activeElement.tagName) || '').toUpperCase();
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          if (document.querySelector('.p35-modal-backdrop')) return;
+          const body = $('ekPlayBody');
+          if (!body) return;
+          if (e.repeat && e.key === 'Enter') { e.preventDefault(); return; }
+          const resWrap = $('ekResultWrap');
+          if (resWrap && !resWrap.hidden && e.key === 'Enter') {
+          const primaryResBtn = $('ekResActions') && $('ekResActions').querySelector('button.primary, button.p85-main-cta, button');
+          if (primaryResBtn && !primaryResBtn.disabled && document.activeElement !== primaryResBtn) {
+            const isOtherBtn = tag === 'BUTTON' && document.activeElement && document.activeElement !== primaryResBtn;
+            if (!isOtherBtn) {
+              e.preventDefault();
+              primaryResBtn.click();
+            }
+          }
+          return;
+          }
+          const choices = Array.from(body.querySelectorAll('.ek-choice')).filter(b => !b.disabled);
+          if (!app.EK.answered && choices.length >= 2) {
+          const sinceShown = Date.now() - (app.EK._p249QuestionShownAt || 0);
+          if (sinceShown < 650 && (e.key === 'Enter' || e.key === ' ' || /^[1-4]$/.test(e.key))) {
+            e.preventDefault();
+            return;
+          }
+          if (e.key === 'Enter' && !(app.EK._p628KbdChoiceFocused && choices.includes(document.activeElement))) {
+            e.preventDefault();
+            return;
+          }
+          if (/^[1-4]$/.test(e.key)) {
+            const idx = Number(e.key) - 1;
+            if (choices[idx]) {
+              e.preventDefault();
+              choices[idx].focus();
+              choices[idx].click();
+            }
+            return;
+          }
+          if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const cur = choices.indexOf(document.activeElement);
+            const dir = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : -1;
+            const next = cur < 0 ? 0 : (cur + dir + choices.length) % choices.length;
+            app.EK._p628KbdChoiceFocused = true;
+            choices[next].focus();
+            return;
+          }
+          }
+          if (app.EK.answered && e.key === 'Enter') {
+          const nextBtn = $('btnEkNext');
+          if (nextBtn && !nextBtn.hidden && document.activeElement !== nextBtn) {
+            const isOtherBtn = tag === 'BUTTON' && document.activeElement && document.activeElement.id !== 'btnEkNext';
+            if (!isOtherBtn) {
+              e.preventDefault();
+              nextBtn.click();
+            }
+          }
+          }
+          });
+        }
+        $('btnEkNext').addEventListener('click', () => {
+          if (!app.EK || $('btnEkNext').disabled || app.EK._p654NeedFix) return;
+          if (document.activeElement === $('btnEkNext') && typeof $('btnEkNext').blur === 'function') {
+          try { $('btnEkNext').blur(); } catch (_) {}
+          }
+          if (app.EK.idx + 1 < app.EK.queue.length) { app.EK.idx++; app.loadEikenQuestion(); }
+          else app.finishEikenSession();
+        });
+        document.querySelectorAll('[data-ek-grade]').forEach(btn => {
+          btn.addEventListener('click', () => { app.ekGrade = btn.dataset.ekGrade; app.renderEikenMenu(); });
+        });
+    }
+
+    return {
+      finishEikenSessionBase,
+      bindEikenEvents
+    };
+  }
+
+  global.EigoFlowEikenFinish = { create };
+})(window);

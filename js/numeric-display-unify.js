@@ -1,0 +1,499 @@
+/* ============================================================================
+ * Eigo Flow — Phase 180: numeric display unification (数字表示の一本化)
+ * - Phase 179 strict audit measured three coexisting number systems on
+ *   home: "今日 0/15問" in three places (header streak pill, hero
+ *   motivation pill, stats), the print bundle "◯/5枚", and the exam
+ *   countdown. Result CTAs said "次のプリントへ進む（5/5枚目）" while
+ *   home said "3/5・次4枚目", so the same progress read as a
+ *   contradiction.
+ * - This split plugin (app.js untouched except the version line) makes
+ *   the print bundle the single primary number: the header pill keeps
+ *   only the streak, the hero pill shows today's prints from the shared
+ *   p116GetDailyPrintStats, and next-print CTAs are rewritten to
+ *   "次は◯枚目・今日◯/5枚完了" so result and home always agree.
+ *   The 0/15 question count stays only in the stats area.
+ * - No home buttons added, no display added (two pills relabelled),
+ *   voice/silent unaffected, localStorage untouched.
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  // Header pill: keep the streak, drop the duplicated today count.
+  function unifyHeaderStreak(text) {
+    return String(text || '').replace(/\s*\|\s*今日\s*\d+\/\d+.*$/, '');
+  }
+
+  // Hero pill: today's prints from the shared stats (single source).
+  function todayPrintPillText(stats) {
+    if (!stats) return null;
+    var done = Math.max(0, Number(stats.done) || 0);
+    var goal = Math.max(1, Number(stats.goal) || 5);
+    if (done >= goal) return '🎉 今日の目安クリア！';
+    return '📚 今日のプリント ' + done + '/' + goal + '枚・次は' + (done + 1) + '枚目';
+  }
+
+  // Result/home CTAs: "（5/5枚目）" -> "（次は5枚目・今日4/5枚完了）" so
+  // the fraction can never be misread against the home bundle count.
+  function unifyNextPrintText(text) {
+    var t = String(text || '');
+    t = t.replace(/次のプリントへ進む（(\d+)\/(\d+)枚目）/g, function (_, next, goal) {
+      if (Number(next) > Number(goal)) return '追加練習へ進む（今日の目安クリア済み）';
+      return '次のプリントへ進む（次は' + next + '枚目・今日' + (Number(next) - 1) + '/' + goal + '枚完了）';
+    });
+    t = t.replace(/(\d+)\/(\d+)枚目を(はじめる|すすめる)：/g, function (_, next, goal, verb) {
+      return '次は' + next + '枚目（今日' + (Number(next) - 1) + '/' + goal + '枚完了）を' + verb + '：';
+    });
+    return t;
+  }
+
+  function setTextIfChanged(el, text) {
+    if (el && text !== null && el.textContent !== text) el.textContent = text;
+  }
+
+  function dedupeHomeProgressAndGoal(doc, pacing) {
+    if (!doc || !doc.querySelector) return;
+    var pills = doc.querySelector('.p67-growth-pills');
+    var msCard = doc.getElementById ? doc.getElementById('p166MilestoneCard') : null;
+    if (pills && msCard && String(pills.textContent || '').indexOf('全体の進捗') !== -1) {
+      var spList = msCard.querySelectorAll ? Array.prototype.slice.call(msCard.querySelectorAll('span') || []) : [];
+      var blkList = msCard.querySelectorAll ? Array.prototype.slice.call(msCard.querySelectorAll('div, strong, p') || []) : [];
+      var nodes = spList.concat(blkList);
+      for (var s = 0; s < nodes.length; s++) {
+        if (nodes[s].children && nodes[s].children.length > 0) continue;
+        var st = String(nodes[s].textContent || '').trim();
+        if (st.indexOf('全体の進捗') !== -1 && nodes[s].style && nodes[s].style.display !== 'none') {
+          nodes[s].style.display = 'none';
+        }
+      }
+    }
+    var homeRoot = (doc.getElementById && doc.getElementById('viewHome')) || doc;
+    // #504/#517: Keep only 1 visible "全体の進捗" across Home & collapse contradictory milestone print counts
+    if (homeRoot && homeRoot.querySelectorAll) {
+      var seenOverall = false;
+      var allLeaf = homeRoot.querySelectorAll('span, div, strong, p, summary');
+      for (var oi = 0; oi < allLeaf.length; oi++) {
+        var on = allLeaf[oi];
+        if (!on || (on.children && on.children.length > 0)) continue;
+        var ot = String(on.textContent || '').trim();
+        if (ot.indexOf('全体の進捗') !== -1) {
+          if (!seenOverall && (!on.style || on.style.display !== 'none')) {
+            seenOverall = true;
+          } else if (on.style && on.style.display !== 'none') {
+            on.style.display = 'none';
+          }
+        }
+        var msMatch = ot.match(/次の節目「([^」]*（(\d+)%）)」まであと約\s*(\d+)枚（あと約\s*(\d+)枚で\s*(\d+)%へ前進）/);
+        if (msMatch) {
+          if (msMatch[2] === msMatch[5] || msMatch[3] === msMatch[4]) {
+            on.textContent = '次の節目「' + msMatch[1] + '」まであと約 ' + msMatch[4] + '枚';
+          }
+        }
+        if (/追加で練習する（任意・(\d+)枚目）/.test(ot)) {
+          on.textContent = ot.replace(/追加で練習する（任意・(\d+)枚目）/, '追加で練習する（任意・次は$1枚目）');
+        }
+      }
+    }
+    var hdrStreak = doc.getElementById ? doc.getElementById('hdrStreak') : null;
+    var hasHdrStreak = !!(hdrStreak && /連続/.test(String(hdrStreak.textContent || '')));
+    var gNodes = [];
+    var pushNodes = function (root) {
+      if (!root || !root.querySelectorAll) return;
+      var list = root.querySelectorAll('div, span, p');
+      for (var i = 0; i < list.length; i++) {
+        if (gNodes.indexOf(list[i]) === -1) gNodes.push(list[i]);
+      }
+    };
+    pushNodes(msCard);
+    if (homeRoot && homeRoot !== msCard) pushNodes(homeRoot);
+    if (gNodes.length > 0) {
+      var seenGain = false;
+      for (var g = 0; g < gNodes.length; g++) {
+        var gn = gNodes[g];
+        if (!gn || (gn.children && gn.children.length > 0)) continue;
+        var gt = String(gn.textContent || '');
+        if (hasHdrStreak && /連続\s*\d+日/.test(gt) && gn !== hdrStreak) {
+          var cleaned = gt
+            .replace(/\s*[・･]\s*連続\s*\d+日/g, '')
+            .replace(/連続\s*\d+日\s*[・･]\s*/g, '')
+            .replace(/✨\s*積み上げ実績：\s*連続\s*\d+日\s*$/, '');
+          if (cleaned !== gt) gn.textContent = cleaned;
+          gt = cleaned;
+        }
+        if (gt.indexOf('✨ 積み上げ実績：') !== -1) {
+          if (!seenGain && (!gn.style || gn.style.display !== 'none')) {
+            seenGain = true;
+          } else if (gn.style && gn.style.display !== 'none') {
+            gn.style.display = 'none';
+          }
+        }
+        var examChip526 = doc.getElementById ? doc.getElementById('p280ExamDateChip') : null;
+        if (examChip526 && /あと\s*\d+日/.test(String(examChip526.textContent || '')) && gn !== examChip526) {
+          if (/本番まであと\s*\d+日/.test(gt)) {
+            var noDays526 = gt
+              .replace(/🗓️?\s*本番まであと\s*\d+日\s*[｜|]\s*/g, '')
+              .replace(/[（(]本番まであと\s*\d+日[）)]/g, '')
+              .trim();
+            if (noDays526 !== gt) gn.textContent = noDays526;
+          }
+        }
+        if (/^★\s*おすすめ\s+/.test(gt) && !(gn.classList && gn.classList.contains('p85-main-cta'))) {
+          gn.textContent = gt.replace(/^★\s*おすすめ\s+/, '');
+        }
+      }
+    }
+    var heroTitle = doc.querySelector('.p85-hero-title');
+    if (pills && heroTitle && String(heroTitle.textContent || '').indexOf('今日の目標クリア') !== -1) {
+      var pItems = pills.querySelectorAll ? pills.querySelectorAll('.p67-g-pill') : [];
+      for (var p = 0; p < pItems.length; p++) {
+        if (String(pItems[p].textContent || '').indexOf('今日の目安クリア済み') !== -1 && pItems[p].style && pItems[p].style.display !== 'none') {
+          pItems[p].style.display = 'none';
+        }
+      }
+    }
+    var gradeBar = doc.querySelector('.p85-grade-bar');
+    var growthCard = doc.querySelector('.p67-growth-card');
+    if (gradeBar && growthCard && String(gradeBar.textContent || '').indexOf('今やる級') !== -1) {
+      var kNodes = growthCard.querySelectorAll ? growthCard.querySelectorAll('span, div, strong') : [];
+      for (var k = 0; k < kNodes.length; k++) {
+        if (kNodes[k].children && kNodes[k].children.length > 0) continue;
+        var kt = String(kNodes[k].textContent || '');
+        if (kt.indexOf('今やる級：') !== -1 && kNodes[k].style && kNodes[k].style.display !== 'none') {
+          kNodes[k].style.display = 'none';
+        }
+      }
+    }
+    var isRec = (pacing && pacing.mode === 'recovery') || !!doc.querySelector('.p117-pacing-banner');
+    var qLine = doc.getElementById('p167DailyQuotaLine');
+    if (qLine && qLine.style) {
+      var wantDisp = isRec ? 'none' : '';
+      if (qLine.style.display !== wantDisp) qLine.style.display = wantDisp;
+    }
+    // #522: Deduplicate 精密レベル診断 button when drawer already provides #btnHomePlacementDiag
+    var drawerDiagBtn = doc.getElementById ? doc.getElementById('btnHomePlacementDiag') : null;
+    if (drawerDiagBtn && doc.querySelectorAll) {
+      var dupDiagBtns = doc.querySelectorAll('.p138-reopen-diag');
+      for (var d522 = 0; d522 < dupDiagBtns.length; d522++) {
+        if (dupDiagBtns[d522] && dupDiagBtns[d522].style && dupDiagBtns[d522].style.display !== 'none') {
+          dupDiagBtns[d522].hidden = true;
+          dupDiagBtns[d522].style.display = 'none';
+        }
+      }
+    }
+    // #520/#539: Unify cumulative question count & unit (問・全級合計) across Home auto-save card and Growth
+    if (doc.querySelectorAll) {
+      var canonCum539 = null;
+      try {
+        if (global.EigoFlowQuestionTotals && typeof global.EigoFlowQuestionTotals.compute === 'function') {
+          var appRef539 = global.EigoFlowApp || global.app;
+          var data539 = appRef539 && appRef539.DATA ? appRef539.DATA : null;
+          var ks539 = data539 && data539.kumon ? data539.kumon : null;
+          if (data539 || ks539) {
+            var tot539 = global.EigoFlowQuestionTotals.compute(data539, ks539);
+            if (tot539 && typeof tot539.cumulativeTotal === 'number') canonCum539 = tot539.cumulativeTotal;
+          }
+        }
+      } catch (_) {}
+      var saveCards520 = doc.querySelectorAll('.p166-goal-progress-card, #p166MilestoneCard');
+      for (var sc = 0; sc < saveCards520.length; sc++) {
+        var leaves520 = saveCards520[sc] && saveCards520[sc].querySelectorAll ? saveCards520[sc].querySelectorAll('div, span, p') : [];
+        for (var li = 0; li < leaves520.length; li++) {
+          var ln = leaves520[li];
+          if (!ln || (ln.children && ln.children.length > 0)) continue;
+          var lt = String(ln.textContent || '');
+          if (lt.indexOf('自動保存済み') !== -1 && /累計\s*\d+(?:件の記録|問)/.test(lt)) {
+            var targetNum = canonCum539 !== null ? String(canonCum539) : '$1';
+            var nextLt = lt.replace(/累計\s*(\d+)(?:件の記録|問)(?:・全級合計|（全級合計）)?/, '累計 ' + targetNum + '問（全級合計）');
+            if (nextLt !== lt) ln.textContent = nextLt;
+          }
+        }
+      }
+    }
+    // #598: Deduplicate visible Home metrics (progress %, streak days, days left, today sheets) outside closed <details>
+    if (homeRoot && homeRoot.querySelectorAll) {
+      var isHiddenOrCollapsed598 = function (node) {
+        var cur = node;
+        while (cur && cur !== homeRoot) {
+          if (cur.hidden || (cur.style && cur.style.display === 'none')) return true;
+          if (cur.tagName === 'DETAILS' && !cur.open) return true;
+          cur = cur.parentNode;
+        }
+        return false;
+      };
+      var seenPct598 = false;
+      var seenDays598 = !!(doc.getElementById && doc.getElementById('p280ExamDateChip') && /あと\s*\d+日/.test(String(doc.getElementById('p280ExamDateChip').textContent || '')));
+      var seenToday598 = false;
+      var leaves598 = homeRoot.querySelectorAll('span, div, strong, p');
+      for (var i598 = 0; i598 < leaves598.length; i598++) {
+        var n598 = leaves598[i598];
+        if (!n598 || (n598.children && n598.children.length > 0)) continue;
+        if (isHiddenOrCollapsed598(n598)) continue;
+        var t598 = String(n598.textContent || '').trim();
+        if (!t598) continue;
+        if (hasHdrStreak && n598 !== hdrStreak && /🔥?\s*連続\s*\d+日/.test(t598)) {
+          if (/^🔥?\s*連続\s*\d+日$/.test(t598)) { n598.style.display = 'none'; continue; }
+          var sClean = t598.replace(/\s*[｜|・･]?\s*🔥?\s*連続\s*\d+日/g, '').trim();
+          if (sClean && sClean !== t598) { n598.textContent = sClean; t598 = sClean; }
+        }
+        if (/進捗\s*約?\d+%/.test(t598)) {
+          if (!seenPct598) seenPct598 = true;
+          else { n598.style.display = 'none'; continue; }
+        }
+        var examChipRef = doc.getElementById ? doc.getElementById('p280ExamDateChip') : null;
+        if (n598 !== examChipRef && /あと\s*\d+日/.test(t598) && !/復習|節目/.test(t598)) {
+          if (!seenDays598) seenDays598 = true;
+          else if (/^(?:📅\s*)?(?:\d+\/\d+\s*まで\s*)?あと\s*\d+日$/.test(t598)) { n598.style.display = 'none'; continue; }
+        }
+        if (/今日\s*\d+(?:\/\d+)?枚/.test(t598)) {
+          if (!seenToday598) seenToday598 = true;
+          else { n598.style.display = 'none'; continue; }
+        }
+        // #721: Collapse identical revenge count "今日のリベンジ N問（苦手の残り全体 N問）" -> "今日のリベンジ N問"
+        var revEq721 = t598.match(/(今日のリベンジ\s*(\d+)問)（苦手の残り全体\s*(\d+)問）/);
+        if (revEq721 && revEq721[2] === revEq721[3]) {
+          n598.textContent = t598.replace(revEq721[0], revEq721[1]);
+          t598 = n598.textContent;
+        }
+        // #721: Avoid repeating "目標 G枚＋追加 E枚" in print-stack header when stamp pills already show them
+        var stackHdr721 = t598.match(/^(💮\s*今日\s*\d+枚完了！)（目標\s*\d+枚＋追加\s*\d+枚・(次は\s*\d+枚目)）$/);
+        if (stackHdr721) {
+          n598.textContent = stackHdr721[1] + '（' + stackHdr721[2] + '）';
+          t598 = n598.textContent;
+        }
+      }
+      // #721: Strip duplicate "次はN枚目" from optional extra-practice summary when already shown on Home
+      var hasVisibleNextSheet721 = false;
+      for (var ni721 = 0; ni721 < leaves598.length; ni721++) {
+        var nn721 = leaves598[ni721];
+        if (!nn721 || (nn721.children && nn721.children.length > 0) || isHiddenOrCollapsed598(nn721)) continue;
+        if (/次は\s*\d+枚目/.test(String(nn721.textContent || ''))) { hasVisibleNextSheet721 = true; break; }
+      }
+      if (hasVisibleNextSheet721) {
+        var sumList721 = homeRoot.querySelectorAll('summary');
+        for (var si721 = 0; si721 < sumList721.length; si721++) {
+          var sm721 = sumList721[si721];
+          var smTxt721 = String((sm721 && sm721.textContent) || '');
+          if (/追加で練習する（任意・次は\d+枚目）/.test(smTxt721)) {
+            sm721.textContent = smTxt721.replace(/追加で練習する（任意・次は\d+枚目）/, '追加で練習する（任意）');
+          }
+        }
+      }
+      // #721: Hide duplicate vocab touch pill (0/100語) when a visible Home button already displays it
+      var touchPill721 = doc.getElementById ? doc.getElementById('p360VocabTouchPill') : null;
+      if (touchPill721 && touchPill721.style && touchPill721.style.display !== 'none') {
+        var btnList721 = homeRoot.querySelectorAll('button');
+        for (var bi721 = 0; bi721 < btnList721.length; bi721++) {
+          var bt721 = btnList721[bi721];
+          if (!bt721 || isHiddenOrCollapsed598(bt721)) continue;
+          if (/\d+\/\d+語/.test(String(bt721.textContent || ''))) {
+            touchPill721.style.display = 'none';
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  // #598: Move secondary roadmap metric pill inside collapsible result details so initial result shows a single metric
+  function collapseResultSecondaryMetrics(doc) {
+    if (!doc || !doc.getElementById) return;
+    var wraps = ['ekResultWrap', 'kmResultWrap'];
+    for (var wi = 0; wi < wraps.length; wi++) {
+      var wrap = doc.getElementById(wraps[wi]);
+      if (!wrap || wrap.hidden || !wrap.querySelector) continue;
+      var pill = wrap.querySelector('.p171-result-roadmap-pill');
+      var body = wrap.querySelector('.p141-result-details-body');
+      if (pill && global.__EIGO_FLOW_READONLY__) {
+        pill.hidden = true;
+      }
+      if (pill && body && pill.parentNode !== body) {
+        body.insertBefore(pill, body.firstChild || null);
+      }
+    }
+  }
+
+  function applyNumericDisplayUnify(doc, getStats, getPacing) {
+    if (!doc) return;
+    setTextIfChanged(doc.getElementById('hdrStreak'),
+      unifyHeaderStreak((doc.getElementById('hdrStreak') || {}).textContent));
+    var stats = null;
+    try { stats = typeof getStats === 'function' ? getStats() : null; } catch (_) { stats = null; }
+    if (stats) setTextIfChanged(doc.getElementById('nsTodayPill'), todayPrintPillText(stats));
+    var pacing = null;
+    try { pacing = typeof getPacing === 'function' ? getPacing() : null; } catch (_) { pacing = null; }
+    dedupeHomeProgressAndGoal(doc, pacing);
+    collapseResultSecondaryMetrics(doc);
+    // #774 / #788: Ensure Home grade-coverage expansion clearly explains per-grade denominator / history differences
+    // and place a short "1回最大5問ずつ" note near the primary revenge CTA (without touching FREEZE app-focus-home.js)
+    try {
+      var homeCovNote = doc.querySelector && doc.querySelector('#viewHome .p196-other-grades-details .p550-pct-diff-note');
+      if (homeCovNote && typeof homeCovNote.textContent === 'string' && homeCovNote.textContent.indexOf('以前ほかの級') === -1) {
+        homeCovNote.textContent = homeCovNote.textContent.trim() + ' ほかの級の％はその級の問題を1回以上解いた割合のため、以前ほかの級（3級など）を先に解いた履歴があると学習中の級より高く表示されることがあります。';
+      }
+      var covDetailsList = doc.querySelectorAll ? doc.querySelectorAll('#viewHome .p196-other-grades-details') : [];
+      for (var cd = 0; cd < covDetailsList.length; cd++) {
+        var detEl = covDetailsList[cd];
+        if (!detEl || (typeof detEl.querySelector === 'function' && detEl.querySelector('.p788-grade-coverage-note'))) continue;
+        if (typeof doc.createElement === 'function' && typeof detEl.appendChild === 'function') {
+          var covNote788 = doc.createElement('div');
+          covNote788.className = 'p788-grade-coverage-note';
+          covNote788.style.cssText = 'font-size:0.74rem;color:#334155;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.45;';
+          covNote788.textContent = '※級ごとに問題の母数と過去の学習履歴が違うため、％は級同士で直接比べられません（いま学習中の級を目安にしてください）。';
+          detEl.appendChild(covNote788);
+        }
+      }
+      var mainRevCtas = doc.querySelectorAll ? doc.querySelectorAll('#viewHome .p85-main-cta') : [];
+      for (var rc = 0; rc < mainRevCtas.length; rc++) {
+        var ctaBtn = mainRevCtas[rc];
+        if (!ctaBtn || !/苦手リベンジ/.test(String(ctaBtn.textContent || ''))) continue;
+        var ctaParent = ctaBtn.parentNode;
+        if (!ctaParent || (typeof ctaParent.querySelector === 'function' && ctaParent.querySelector('.p788-revenge-cap-note'))) continue;
+        if (typeof doc.createElement === 'function' && typeof ctaParent.insertBefore === 'function') {
+          var capNote788 = doc.createElement('div');
+          capNote788.className = 'p788-revenge-cap-note';
+          capNote788.style.cssText = 'font-size:0.74rem;color:#64748b;margin-top:4px;text-align:center;font-weight:700;';
+          capNote788.textContent = '※苦手は1回最大5問ずつ出題されます';
+          ctaParent.insertBefore(capNote788, ctaBtn.nextSibling || null);
+        }
+      }
+    } catch (_) {}
+    // #759: When today's goal is cleared, demote "おすすめ" badge & unify unit (avoid mixing 1枚 + N問)
+    var goalMetCtas = doc.querySelectorAll ? doc.querySelectorAll('.p85-main-cta[data-goal-met="1"]') : [];
+    for (var g = 0; g < goalMetCtas.length; g++) {
+      unifyGoalMetCta(goalMetCtas[g]);
+    }
+    var buttons = doc.querySelectorAll ? doc.querySelectorAll('button') : [];
+    for (var i = 0; i < buttons.length; i++) {
+      var label = buttons[i].textContent || '';
+      if (label.indexOf('枚目') === -1) continue;
+      setTextIfChanged(buttons[i], unifyNextPrintText(label));
+    }
+  }
+
+  function unifyGoalMetCta(btn) {
+    if (!btn) return false;
+    var changed = false;
+    if (typeof btn.getAttribute === 'function' && typeof btn.setAttribute === 'function') {
+      if (btn.getAttribute('data-rec-badge') !== '任意・追加練習') {
+        btn.setAttribute('data-rec-badge', '任意・追加練習');
+        changed = true;
+      }
+    }
+    var cur = String(btn.textContent || '');
+    var next = cur.replace(/^▶\s*追加でもう1枚（任意）：/, '▶ 追加練習（任意）：');
+    if (next !== cur) {
+      btn.textContent = next;
+      changed = true;
+    }
+    return changed;
+  }
+
+  // #744: Replace non-JIS/tofu-prone UI glyphs (▸, ✕, ↺, ZWJ family emoji) in rendered DOM text nodes with universal JIS/Latin-1 equivalents (▼, ×, text, 👥)
+  var TOFU_GLYPH_RE = /[▸✕↺]|👨‍👩‍👧‍👦/;
+  function replaceTofuText(str) {
+    var s = String(str == null ? '' : str);
+    if (!TOFU_GLYPH_RE.test(s)) return s;
+    var out = s
+      .replace(/👨‍👩‍👧‍👦/g, '👥')
+      .replace(/▸/g, '▼')
+      .replace(/✕/g, '×');
+    if (out.indexOf('↺') !== -1) {
+      out = out.trim() === '↺' ? 'リセット' : out.replace(/↺\s*/g, '');
+    }
+    return out;
+  }
+
+  function sanitizeTofuGlyphs(root) {
+    if (!root) return 0;
+    var changed = 0;
+    var skipTags = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1 };
+    if (typeof document !== 'undefined' && typeof document.createTreeWalker === 'function' && typeof NodeFilter !== 'undefined' && root.nodeType) {
+      try {
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var node;
+        while ((node = walker.nextNode())) {
+          var pTag = node.parentNode && node.parentNode.tagName ? String(node.parentNode.tagName).toUpperCase() : '';
+          if (skipTags[pTag]) continue;
+          var cur = node.nodeValue || '';
+          var next = replaceTofuText(cur);
+          if (next !== cur) {
+            node.nodeValue = next;
+            changed++;
+          }
+        }
+        return changed;
+      } catch (_) {}
+    }
+    // Fallback for lightweight DOM stubs in unit tests
+    var walk = function (el) {
+      if (!el) return;
+      var tag = el.tagName ? String(el.tagName).toUpperCase() : '';
+      if (skipTags[tag]) return;
+      if (el.nodeType === 3 && typeof el.nodeValue === 'string') {
+        var nv = replaceTofuText(el.nodeValue);
+        if (nv !== el.nodeValue) { el.nodeValue = nv; changed++; }
+        return;
+      }
+      var kids = el.childNodes || el.children || [];
+      if (kids.length) {
+        for (var i = 0; i < kids.length; i++) walk(kids[i]);
+      } else if (typeof el.textContent === 'string') {
+        var nt = replaceTofuText(el.textContent);
+        if (nt !== el.textContent) { el.textContent = nt; changed++; }
+      }
+    };
+    walk(root);
+    return changed;
+  }
+
+  function install() {
+    if (typeof document === 'undefined' || !document.documentElement) return;
+    if (document.documentElement.dataset.p180NumericUnify === '1') return;
+    document.documentElement.dataset.p180NumericUnify = '1';
+    var applying = false;
+    var obs = null;
+    var obsOpts = { childList: true, subtree: true, characterData: true };
+    function apply() {
+      if (applying) return;
+      applying = true;
+      if (obs) obs.disconnect();
+      try {
+        applyNumericDisplayUnify(document, function () {
+          return typeof global.p116GetDailyPrintStats === 'function'
+            ? global.p116GetDailyPrintStats() : null;
+        }, function () {
+          return typeof global.p117GetPacing === 'function'
+            ? global.p117GetPacing() : null;
+        });
+        sanitizeTofuGlyphs(document.body);
+      } finally {
+        applying = false;
+        if (obs && document.body) obs.observe(document.body, obsOpts);
+      }
+    }
+    apply();
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      obs = new MutationObserver(apply);
+      obs.observe(document.body, obsOpts);
+    }
+  }
+
+  global.EigoFlowNumericDisplayUnify = {
+    unifyHeaderStreak: unifyHeaderStreak,
+    todayPrintPillText: todayPrintPillText,
+    unifyNextPrintText: unifyNextPrintText,
+    dedupeHomeProgressAndGoal: dedupeHomeProgressAndGoal,
+    collapseResultSecondaryMetrics: collapseResultSecondaryMetrics,
+    unifyGoalMetCta: unifyGoalMetCta,
+    applyNumericDisplayUnify: applyNumericDisplayUnify,
+    replaceTofuText: replaceTofuText,
+    sanitizeTofuGlyphs: sanitizeTofuGlyphs
+  };
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', install);
+    } else {
+      install();
+    }
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

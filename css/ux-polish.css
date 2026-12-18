@@ -1,0 +1,749 @@
+/* Eigo Flow — UX Polish CSS (Zero-Scroll Mobile Play & Shared Layout Guards) */
+
+/* Clean Header: Remove ant mascot icon & duplicate speaker button, prevent streak clipping */
+.topbar .brand-mark {
+  display: none !important;
+}
+#hdrSoundBtn {
+  display: none !important;
+}
+.topbar .streak-pill {
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  flex-shrink: 0 !important;
+}
+
+/* Dedicated Full-Screen Study Views: Eliminate cramped popups & hide background screens completely */
+#p148InstantSpeakDlg[open],
+#p135InterviewBridgeDlg[open],
+#p133WritingBridgeDlg[open],
+#p111RapidVocabDlg[open],
+#p131MikanTimeAttackDlg[open],
+#p111ReadLookUpDlg[open],
+#p111DictationDlg[open],
+#p226PictureVocabDlg[open] {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--bg, #f5f4ec) !important;
+  padding: calc(env(safe-area-inset-top, 12px) + 14px) 14px calc(env(safe-area-inset-bottom, 16px) + 20px) !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+#p148InstantSpeakDlg[open] > :not(.p743-modal-readonly-banner),
+#p135InterviewBridgeDlg[open] > :not(.p743-modal-readonly-banner),
+#p133WritingBridgeDlg[open] > :not(.p743-modal-readonly-banner),
+#p111RapidVocabDlg[open] > :not(.p743-modal-readonly-banner),
+#p131MikanTimeAttackDlg[open] > :not(.p743-modal-readonly-banner),
+#p111ReadLookUpDlg[open] > :not(.p743-modal-readonly-banner),
+#p111DictationDlg[open] > :not(.p743-modal-readonly-banner),
+#p226PictureVocabDlg[open] > :not(.p743-modal-readonly-banner) {
+  width: 100%;
+  max-width: min(920px, 100%);
+  min-height: calc(100dvh - 36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #cfdcd2);
+  border-radius: 16px;
+  padding: 22px 26px;
+  box-shadow: var(--shadow, 0 8px 26px rgba(18, 52, 44, 0.08));
+}
+/* Phase 417 (#748) & Phase 426 (#775): Keep readonly banner compact and never clip .dlg-head */
+dialog[open] > .p743-modal-readonly-banner {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  line-height: 20px !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 6px 12px !important;
+  border-radius: 0 !important;
+  z-index: 25 !important;
+  box-sizing: border-box !important;
+}
+#dlgHistory[open]:has(> .p743-modal-readonly-banner) > .dlg-head,
+#dlgAnalytics[open]:has(> .p743-modal-readonly-banner) > .dlg-head,
+#dlgSettings[open]:has(> .p743-modal-readonly-banner) > .dlg-head {
+  top: 32px !important;
+  z-index: 15 !important;
+}
+#p148InstantSpeakDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+#p135InterviewBridgeDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+#p133WritingBridgeDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+#p111RapidVocabDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+#p131MikanTimeAttackDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+#p111ReadLookUpDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+#p111DictationDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+#p226PictureVocabDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner) {
+  min-height: calc(100dvh - 84px);
+}
+
+/* Phase 341 (#493): Enlarge falling 4-choice / mikan / KotobaFlow problem cards & choice tap targets */
+@media (min-width: 768px) {
+  #p111RapidVocabDlg .ek-opts {
+    gap: 14px !important;
+  }
+  #p111RapidVocabDlg .ek-opts button.btn,
+  #p131MikanTimeAttackDlg button.btn:not(.xs):not(.primary) {
+    min-height: 58px !important;
+    font-size: 1.08rem !important;
+    padding: 14px 16px !important;
+  }
+  #kfPlay {
+    min-height: calc(100dvh - 84px);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+  #kfPlay .kf-stage-layout {
+    flex: 1 0 auto;
+    align-items: center;
+  }
+}
+@media (max-width: 767px) {
+  #p148InstantSpeakDlg[open] > :not(.p743-modal-readonly-banner),
+  #p135InterviewBridgeDlg[open] > :not(.p743-modal-readonly-banner),
+  #p133WritingBridgeDlg[open] > :not(.p743-modal-readonly-banner),
+  #p111RapidVocabDlg[open] > :not(.p743-modal-readonly-banner),
+  #p131MikanTimeAttackDlg[open] > :not(.p743-modal-readonly-banner),
+  #p111ReadLookUpDlg[open] > :not(.p743-modal-readonly-banner),
+  #p111DictationDlg[open] > :not(.p743-modal-readonly-banner),
+  #p226PictureVocabDlg[open] > :not(.p743-modal-readonly-banner) {
+    min-height: calc(100dvh - 28px);
+    justify-content: flex-start;
+    padding: 14px 12px;
+  }
+  #p148InstantSpeakDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+  #p135InterviewBridgeDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+  #p133WritingBridgeDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+  #p111RapidVocabDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+  #p131MikanTimeAttackDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+  #p111ReadLookUpDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+  #p111DictationDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner),
+  #p226PictureVocabDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner) {
+    min-height: calc(100dvh - 76px);
+  }
+  #p111RapidVocabDlg .ek-opts button.btn,
+  #p131MikanTimeAttackDlg button.btn:not(.xs):not(.primary) {
+    min-height: 48px !important;
+    font-size: 0.98rem !important;
+  }
+}
+
+#p148InstantSpeakDlg::backdrop,
+#p135InterviewBridgeDlg::backdrop,
+#p133WritingBridgeDlg::backdrop,
+#p111RapidVocabDlg::backdrop,
+#p131MikanTimeAttackDlg::backdrop,
+#p111ReadLookUpDlg::backdrop,
+#p111DictationDlg::backdrop,
+#p226PictureVocabDlg::backdrop {
+  background: var(--bg, #f5f4ec) !important;
+  backdrop-filter: none !important;
+}
+
+/* Kotoba Flow Lv.3: Calm unselected letter tiles & filled slots (avoid flashy yellow/orange) */
+#kfPlay .kf-tile {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #1e293b;
+  box-shadow: 0 2px 0 #cbd5e1;
+}
+#kfPlay .kf-tile:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+#kfPlay .kf-tile:disabled {
+  opacity: 0.25;
+  box-shadow: none;
+}
+#kfPlay .kf-tile.is-wrong {
+  border-color: #ef4444 !important;
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+}
+
+#kfPlay .kf-tile-slots {
+  gap: 4px;
+  padding: 10px 8px;
+}
+#kfPlay .kf-slot {
+  width: 32px;
+  height: 40px;
+  border-radius: 8px;
+  font-size: 1.1rem;
+}
+#kfPlay .kf-slot.filled {
+  background: #eef2ff;
+  border-color: #6366f1;
+  color: #1e1b4b;
+}
+#kfPlay .kf-tile-pool {
+  gap: 9px;
+}
+
+/* Kotoba Flow Lv.3: Swap Reset (left) and Undo (middle, next to Submit) */
+#kfTileWrap > .row #btnKfTileReset {
+  order: 1;
+}
+#kfTileWrap > .row #btnKfTileUndo {
+  order: 2;
+}
+#kfTileWrap > .row #btnKfTileSubmit {
+  order: 3;
+}
+
+/* Hide Stock memory hook on correct answers (auto-advances in 780ms); keep visible on wrong answers when #btnKfNext is shown */
+#kfPlay:not(:has(#btnKfNext:not([hidden]))) .p109-word-ep-box {
+  display: none !important;
+}
+
+@media (max-width: 767px) {
+  /* Clean single-row mobile header with unclipped streak & single voice toggle */
+  .topbar-inner {
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    min-height: 48px !important;
+  }
+  .topbar .brand-group {
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    min-width: 0;
+  }
+  .topbar .brand-title {
+    font-size: 0.94rem !important;
+    white-space: nowrap !important;
+  }
+  .topbar .streak-pill {
+    font-size: 0.72rem !important;
+    padding: 3px 8px !important;
+    white-space: nowrap !important;
+  }
+  .topbar .nav {
+    flex-wrap: nowrap !important;
+    gap: 5px !important;
+    flex-shrink: 0;
+  }
+  #hdrSilentBtn {
+    font-size: 0.72rem !important;
+    padding: 4px 8px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Kotoba Flow Play View: Fit 100% within mobile viewport without scrolling (before & after answer) */
+  #viewKotobaFlow:has(#kfPlay:not([hidden])) > .between {
+    margin-bottom: 4px !important;
+    gap: 4px !important;
+  }
+  #viewKotobaFlow:has(#kfPlay:not([hidden])) > .between h2 {
+    font-size: 0.92rem !important;
+    line-height: 1.2 !important;
+  }
+  #viewKotobaFlow:has(#kfPlay:not([hidden])) > .between .btn.sm {
+    padding: 4px 8px !important;
+    font-size: 0.74rem !important;
+  }
+  #viewKotobaFlow:has(#kfPlay:not([hidden])) > .between .badge {
+    font-size: 0.7rem !important;
+    padding: 2px 7px !important;
+  }
+
+  #kfPlay {
+    padding: 8px 10px !important;
+  }
+  #kfPlay > .between {
+    margin-bottom: 6px !important;
+  }
+
+  #kfPlay .kf-stage-layout {
+    gap: 6px !important;
+  }
+
+  /* Compact horizontal pixel-art progress bar instead of tall stacked box */
+  #kfPlay .kf-art-box {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 5px 10px !important;
+    text-align: left !important;
+  }
+  #kfPlay .kf-art-stage-cv {
+    width: 64px !important;
+    height: 64px !important;
+    margin: 0 !important;
+    flex-shrink: 0;
+  }
+  #kfPlay #kfArtTitle {
+    margin-top: 0 !important;
+    font-size: 0.8rem !important;
+    flex: 1;
+  }
+  #kfPlay #kfLiveCombo {
+    margin-top: 0 !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap;
+  }
+
+  /* Compact prompt card */
+  #kfPlay .kf-stage-layout > div:last-child > div:first-child {
+    padding: 8px 10px !important;
+  }
+  #kfPlay #kfPromptLabel {
+    font-size: 0.72rem !important;
+    margin-bottom: 2px !important;
+  }
+  #kfPlay #kfPromptMain {
+    font-size: 1.38rem !important;
+    line-height: 1.2 !important;
+  }
+  #kfPlay #kfSyllableHint {
+    font-size: 0.78rem !important;
+    margin-top: 2px !important;
+  }
+  #kfPlay .kf-stage-layout > div:last-child > div:first-child .row {
+    margin-top: 5px !important;
+    gap: 6px !important;
+  }
+
+  /* 2x2 grid for 4-choice buttons saves ~115px vertically */
+  #kfPlay .kf-choice-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+    margin-top: 6px !important;
+  }
+  #kfPlay .kf-choice-btn {
+    min-height: 44px !important;
+    padding: 8px 6px !important;
+    font-size: 0.88rem !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Lv.3 Letter Tiles: Keep slots connected & give choice tiles comfortable Kotoba-Flow spacing */
+  #kfPlay .kf-tile-slots {
+    gap: 3px !important;
+    padding: 8px 6px !important;
+    min-height: 40px !important;
+    margin: 6px 0 !important;
+  }
+  #kfPlay .kf-slot {
+    width: 27px !important;
+    min-width: 26px !important;
+    height: 36px !important;
+    padding: 0 2px !important;
+    border-radius: 7px !important;
+    font-size: 1.02rem !important;
+  }
+  #kfPlay .kf-tile-pool {
+    gap: 8px !important;
+    margin: 10px 0 !important;
+  }
+  #kfPlay .kf-tile {
+    min-width: 38px !important;
+    height: 42px !important;
+    padding: 0 8px !important;
+    border-radius: 10px !important;
+    font-size: 1.06rem !important;
+  }
+
+  /* Compact Lv.4 & Lv.5 typing area on mobile */
+  #kfPlay #kfTypeWrap {
+    margin-top: 6px !important;
+  }
+  #kfPlay #kfTypeHint {
+    font-size: 1.05rem !important;
+    margin-bottom: 4px !important;
+  }
+  #kfPlay #kfTypeInput {
+    padding: 7px 10px !important;
+    font-size: 1rem !important;
+  }
+  #kfPlay #kfMiniKb {
+    margin-top: 5px !important;
+    gap: 4px !important;
+  }
+
+  /* After answering (e.g. wrong answer with btnKfNext visible), hide input keyboard & unused tile pool so feedback + Stock hook + Next CTA fit in 1 screen */
+  #kfPlay:has(#btnKfNext:not([hidden])) #kfMiniKb,
+  #kfPlay:has(#btnKfNext:not([hidden])) #kfTypeWrap > .row:nth-child(3),
+  #kfPlay:has(#btnKfNext:not([hidden])) #kfTilePool,
+  #kfPlay:has(#btnKfNext:not([hidden])) #kfTileWrap > .row {
+    display: none !important;
+  }
+
+  /* Compact feedback + Stock memory hook + Next CTA */
+  #kfPlay #kfFeedback {
+    margin-top: 5px !important;
+    font-size: 0.82rem !important;
+    min-height: 20px !important;
+    line-height: 1.3 !important;
+  }
+  #kfPlay .p109-word-ep-box {
+    margin-top: 5px !important;
+    padding: 6px 8px !important;
+    font-size: 0.7rem !important;
+    line-height: 1.35 !important;
+    max-height: 112px;
+    overflow-y: auto;
+  }
+  #kfPlay .p109-word-ep-box > div:last-child {
+    margin-top: 4px !important;
+    gap: 4px !important;
+  }
+  #kfPlay .p109-word-ep-box button {
+    font-size: 0.66rem !important;
+    padding: 2px 6px !important;
+  }
+  #kfPlay #btnKfNext {
+    width: 100% !important;
+    padding: 9px 12px !important;
+    font-size: 0.92rem !important;
+  }
+  #kfPlay .kf-stage-layout > div:last-child > .row:last-child {
+    margin-top: 5px !important;
+  }
+}
+
+/* Phase 231 (#247 / #248): Shunkan wrong-answer word diff, practice & resume card */
+.sh-diff-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+.sh-diff-row {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  word-break: break-word;
+}
+.sh-diff-label {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-right: 6px;
+  color: #475569;
+}
+.sh-diff-miss {
+  display: inline-block;
+  padding: 0 4px;
+  margin: 0 1px;
+  border-radius: 5px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-weight: 800;
+  text-decoration: underline wavy #dc2626 1.5px;
+  text-underline-offset: 3px;
+}
+.sh-diff-want {
+  display: inline-block;
+  padding: 0 4px;
+  margin: 0 1px;
+  border-radius: 5px;
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 900;
+  text-decoration: underline solid #16a34a 2px;
+  text-underline-offset: 3px;
+}
+.sh-practice-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: center;
+}
+.sh-practice-strip .btn {
+  min-height: 44px;
+}
+.sh-practice-msg {
+  width: 100%;
+  font-size: 0.84rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+.sh-resume-card {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border: 2px solid #38bdf8;
+  background: linear-gradient(135deg, #f0f9ff, #ffffff);
+}
+.sh-resume-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: center;
+}
+.sh-resume-actions .btn {
+  min-height: 44px;
+}
+#btnShPlayModel.is-playing {
+  background: #dbeafe;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+}
+
+/* Phase 232 (#208 / #209): Vocab book unified syllable & search UX */
+.g5-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.g5-search-clear {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.g5-search-clear[hidden] {
+  display: none !important;
+}
+.g5-vocab-count-bar {
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: #475569;
+}
+.g5-vocab-empty {
+  grid-column: 1 / -1;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  text-align: center;
+}
+.g5-vocab-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.g5-vocab-empty-actions .btn {
+  min-height: 44px;
+}
+.p30-vocab-syl {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Phase 264 (#262): Story Library Full-Screen Reader */
+#p100StoryModal {
+  padding: 0 !important;
+  background: var(--surface, #ffffff) !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+}
+#p100StoryModal > .p35-modal-card {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: var(--surface, #ffffff) !important;
+  padding: calc(env(safe-area-inset-top, 12px) + 12px) max(14px, calc((100vw - 720px) / 2)) calc(env(safe-area-inset-bottom, 16px) + 20px) !important;
+}
+
+/* Phase 266 (#275): Full-Screen Vocab Detail Modal */
+#p266VocabDetailModal {
+  padding: 0 !important;
+  background: var(--surface, #ffffff) !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+}
+#p266VocabDetailModal > .p35-modal-card {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: var(--surface, #ffffff) !important;
+  padding: calc(env(safe-area-inset-top, 12px) + 14px) max(16px, calc((100vw - 640px) / 2)) calc(env(safe-area-inset-bottom, 16px) + 24px) !important;
+}
+
+/* Phase 276 (#150/#151 Step 1): Common Full-Screen Sheet for Mainline Learning Modals */
+dialog.ef-fullscreen-sheet {
+  width: min(94vw, 920px) !important;
+  max-width: 920px !important;
+  max-height: 94vh !important;
+  border-radius: 18px !important;
+  padding: 20px 24px !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+}
+dialog.ef-fullscreen-sheet::backdrop {
+  background: rgba(15, 23, 42, 0.56);
+}
+.ef-fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.ef-fullscreen-overlay > .ef-fullscreen-card {
+  box-sizing: border-box;
+  width: min(94vw, 920px) !important;
+  max-width: 920px !important;
+  max-height: 94vh !important;
+  overflow-y: auto;
+  background: var(--surface, #ffffff);
+  border-radius: 18px;
+  padding: 20px 24px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+  font-family: inherit;
+  word-break: break-word;
+}
+@media (max-width: 767px) {
+  dialog.ef-fullscreen-sheet {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    padding: calc(env(safe-area-inset-top, 12px) + 12px) 14px calc(env(safe-area-inset-bottom, 16px) + 20px) !important;
+  }
+  .ef-fullscreen-overlay {
+    padding: 0 !important;
+    background: var(--surface, #ffffff) !important;
+    align-items: stretch !important;
+  }
+  .ef-fullscreen-overlay > .ef-fullscreen-card {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: calc(env(safe-area-inset-top, 12px) + 12px) 14px calc(env(safe-area-inset-bottom, 16px) + 20px) !important;
+  }
+}
+
+/* Phase 343 (#507): Sticky Next bar for KotobaFlow + full-width opaque full-screen for Instant Speaking & Result */
+#kfPlay .kf-next-sticky-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 35;
+  width: 100%;
+  background: var(--surface, #ffffff);
+  border-top: 1px solid var(--line, #e2e8f0);
+  padding: 10px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
+  box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.1);
+  box-sizing: border-box;
+}
+#kfPlay .kf-next-sticky-bar:has(#btnKfNext[hidden]) {
+  display: none;
+}
+#kfPlay #btnKfNext {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1rem;
+  font-weight: 900;
+}
+#p148InstantSpeakDlg.ef-fullscreen-sheet[open],
+#p111RapidVocabDlg.ef-fullscreen-sheet[open],
+#p131MikanTimeAttackDlg.ef-fullscreen-sheet[open],
+#p111ReadLookUpDlg.ef-fullscreen-sheet[open],
+#p111DictationDlg.ef-fullscreen-sheet[open],
+#p135InterviewBridgeDlg.ef-fullscreen-sheet[open],
+#p133WritingBridgeDlg.ef-fullscreen-sheet[open] {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: var(--bg, #f5f4ec) !important;
+  padding: calc(env(safe-area-inset-top, 10px) + 10px) 16px calc(env(safe-area-inset-bottom, 12px) + 14px) !important;
+}
+#p148InstantSpeakDlg.ef-fullscreen-sheet[open] > :not(.p743-modal-readonly-banner),
+#p172SpeakingFinishModal.ef-fullscreen-overlay > .ef-fullscreen-card,
+#p117PatternModal.ef-fullscreen-overlay > .ef-fullscreen-card {
+  width: 100% !important;
+  max-width: min(1160px, 100%) !important;
+  min-height: calc(100dvh - 28px) !important;
+  max-height: none !important;
+  box-sizing: border-box !important;
+}
+#p172SpeakingFinishModal.ef-fullscreen-overlay {
+  background: var(--bg, #f5f4ec) !important;
+  padding: 12px 16px !important;
+  align-items: stretch !important;
+}
+#p117PatternModal.ef-fullscreen-overlay {
+  background: var(--bg, #f5f4ec) !important;
+  padding: 12px 16px !important;
+  align-items: stretch !important;
+}
+/* Phase 378 (#612): Opaque full-screen Linked Reading Step 2 modal with non-clipped footer */
+#p94GrammarModal.ef-fullscreen-overlay {
+  background: var(--bg, #f5f4ec) !important;
+  padding: 10px 16px !important;
+  align-items: stretch !important;
+}
+#p94GrammarModal.ef-fullscreen-overlay > .ef-fullscreen-card {
+  width: 100% !important;
+  max-width: min(960px, 100%) !important;
+  min-height: calc(100dvh - 20px) !important;
+  max-height: calc(100dvh - 20px) !important;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px !important;
+  box-sizing: border-box !important;
+}
+#p94GrammarModal .p612-grammar-footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding-top: 8px;
+  background: var(--surface, #ffffff);
+  border-top: 1px solid var(--line, #e2e8f0);
+}
+
+/* Phase 344 (#512): Playing-state visual highlight for speech/pronunciation buttons */
+button.is-speaking,
+.p512-colloc-chip.is-speaking {
+  background: #dbeafe !important;
+  border-color: #2563eb !important;
+  color: #1e3a8a !important;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
+}

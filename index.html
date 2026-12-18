@@ -1,0 +1,2472 @@
+<!DOCTYPE html>
+<!--
+================================================================================
+AI DEVELOPMENT NORTH-STAR SPECIFICATION (READ THIS FIRST IN EVERY CHAT / TOOL)
+================================================================================
+ULTIMATE PINNACLE GOAL:
+全ての英語教材の頂点に立ち、このアプリさえあれば学校・塾・通信教材・教科書・参考書・他のアプリを一切必要とせずに、
+確実に最高効率で、ユーザーが何をすればいいのか悩ませずに、モチベーションを最大限に高め・維持しながら、
+「英検の満点合格」と「ペラペラに喋れる英語力」の両方を達成できる究極の英語学習アプリにする。
+
+5 CONCRETE WORLD-CLASS PINNACLE TARGETS:
+1. 「翻訳ゼロ・0.5秒以内」で口から出る英語脳（日本語訳なしの自動化）
+2. ネイティブ実速（150〜180 WPM）＆音声変化（リンキング・リダクション）を字幕なし100%理解
+3. 初対面のネイティブと15分間、詰まらず雑談・議論できる実戦会話力（言い換え・相槌・質問返し）
+4. CEFR A1（英検5級）→ C1（英検1級・海外進学/ビジネス水準）まで一生乗り換え不要の一本道
+5. 「勉強」ではなく「毎日つい開いてしまう」継続率の頂点（登録不要・広告ゼロ・毎日成長実感）
+
+4 CORE PILLARS:
+1. つまずきゼロ解説（参考書不要）
+   - 初見単元のビジュアル導入（時間軸・図解など）
+   - 全クイズで「なぜその選択肢が間違いか」＋「正解の理由」を即表示
+   - 聞き取れない英語を0.75倍速で即リプレイ
+2. 迷わせない最高効率ルート（1タスク集中×完全自動カリキュラム）
+   - ホームは1タスク集中（巨大スタートボタン1つで復習タイミング・弱点・次単元を自動出題）
+   - ①単語・②熟語・③文法は「インプット→半自力（頭文字ヒント）→次ステージ」の1本道
+3. 英検満点合格の4技能カバー（5級〜3級）
+   - 語彙・熟語・文法・時制（現在/進行/過去/未来/現在完了/現在完了進行/過去完了）
+   - 会話・長文読解・リスニング・3級ライティング・二次面接
+4. モチベーションの最大化と維持
+   - 「昨日できなかった問題が今日解けた（弱点リベンジ達成）」の即時祝福＆累計表示
+   - 今日の目標達成ペース、満点到達度バー、ドット絵図鑑（144種）、連続日数
+
+EVOLVED UX & ARCHITECTURE RULES (Gemini Single-File Friendly + Pinnacle Ready):
+- 配布・開発形式：単一自己完結HTMLを維持（どのGeminiチャットでも即読込・Canvas実行可能・登録なし・広告ゼロ・オフライン100%完結）。
+  ※オンライン時のみ任意オプトイン（APIキー設定時）でAIネイティブ対話・AI添削を強化し、未設定/オフライン時は無停止でオフラインエンジンへフォールバック。
+- 英語音声デフォルトON（speechSynthesisはtry/catch保護）＆マルチデバイス最適：
+  ・単語/熟語/時制/短文 ＝ Kotoba Flow式内蔵QWERTY（OS日本語キーボード非表示・BSと決定分離・下部単一決定ボタン）
+  ・iPad物理キーボード検知時は内蔵QWERTYを自動折りたたみ（ワンタップ復帰）
+  ・ライティング/15分英会話/面接 ＝ マイク音声入力主役＋通常入力＋1タップチャンクチップ
+- 学習データ互換100%保持 ＆ クリーン改修ルール：
+  ・STORE/DATA/dailyHistory/mistakeLogs/fluencyLogs/語彙習得キー等の保存データ構造と後方互換は100%死守。
+  ・一方、内部関数やUIは多重モンキーパッチを重ねず、元関数を直接クリーンにリファクタリング・整理すること（テスト検証必須）。
+
+AI SECTION INDEX (Modular PWA Layout — Phase 58):
+- index.html:                 HTML Views (viewHome / viewKumon / viewEiken / viewFluencyDojo / viewGrowthHub / viewTenseMaster / viewKotobaFlow) + PWA Registration
+- css/styles.css:             Theme Tokens & Responsive Styles (Mobile Portrait + iPad Landscape + kb-xl-mode + phys-kb-compact)
+- js/grading.js:              Pure Strict-Case & Contraction English Grading Engine
+- js/keyboard.js:             Mobile Keyboard Controller (#kmFlowKb, Shift uppercase, XL keys, Native OS KB toggle, Phys-KB Auto-Collapse)
+- js/data/core-banks.js:      Grade 5-3 Core Kumon Units (24) & Base Eiken Exam Banks
+- js/data/pixel-art.js:       144 Vector-to-Pixel Art Coordinates & Rasterizer (EIGO_FLOW_PIXEL_ART)
+- js/data/vocab-banks.js:     Grade 5/4/3 Full Vocab Banks, Collocations, Syllables, Units & Shunkan/G5 Decks
+- js/data/eiken-extra.js:     Phase 11-45 Eiken Listening, Reading, Vocab, Order, Writing, Emails & Interview Cards
+- js/data/fluency-lessons.js: Visual Grammar SVG Lessons, Tense Master, Roleplays, Fluency Flash/Shadow/Linking & 15-Min Marathon Data
+- js/data/grade-2p.js:        Eiken Grade Pre-2 (CEFR A2+〜B1) Expansion Pack via window.registerRelayTownGradeData('2p', ...)
+- js/cloud-sync.js:           Opt-in Private GitHub Repo Auto-Sync (Token isolated in localStorage)
+- js/app.js:                  Core Engines, State/Store, Routing, Home/Kumon/Eiken/Fluency/AI UI Controllers
+- sw.js / manifest.json:      Network-First Offline-Fallback PWA Cache (v59, 100% standalone)
+- scripts/check.mjs:          Zero-Dependency Node Stdlib CI Checks (lightweight, <2s)
+- scripts/e2e.mjs:            Local PC Mobile E2E Tests (Playwright 390x844 iPhone viewport)
+================================================================================
+-->
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.github.com https://api.languagetool.org https://generativelanguage.googleapis.com https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com; frame-src 'self' https://hirocast.firebaseapp.com https://accounts.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="description" content="登録不要・広告ゼロ・オフライン対応PWAで、英検5級・4級・3級の合格と英語での発信力を目指す英語学習アプリ。">
+  <title>Eigo Flow｜英検満点＆ペラペラ英語学習アプリ</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <meta name="theme-color" content="#145c52">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Eigo Flow">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="simple-ui-mode">
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand-group">
+        <button type="button" class="brand" id="btnBrandHome" aria-label="ホームへ戻る">
+          <span class="brand-mark" aria-hidden="true">🐜</span>
+          <span>
+            <span class="brand-title">Eigo Flow</span>
+            <span class="brand-sub">英検5級〜3級＆ペラペラ英語学習</span>
+          </span>
+        </button>
+
+        <div class="profile-box" id="headerProfileBox" title="セーブデータの切替・追加">
+          <span aria-hidden="true" style="font-size:0.82rem;">👤</span>
+          <select id="hdrProfileSel" aria-label="セーブデータ切替"></select>
+          <button type="button" class="btn xs" id="btnQuickAddProf" title="新しいセーブデータを作成">＋</button>
+          <div class="quick-add-pop" id="quickAddPop" hidden>
+            <input type="text" id="quickAddInput" placeholder="例: 自分用 / 家族用" maxlength="20" aria-label="新しいセーブ名">
+            <button type="button" class="btn primary xs" id="btnQuickAddOk">追加</button>
+            <button type="button" class="btn xs" id="btnQuickAddCancel">✕</button>
+          </div>
+        </div>
+
+        <span class="streak-pill" id="hdrStreak">🔥 連続 0日</span>
+      </div>
+
+      <nav class="nav" aria-label="メインメニュー">
+        <button type="button" class="btn sm" id="hdrSoundBtn" title="音声・効果音のON/OFF">🔊</button>
+        <button type="button" class="btn sm is-voice" id="hdrSilentBtn" aria-pressed="false" title="声あり／声なしモード切替（タップで切替）">🔊 いま：声あり</button>
+        <button type="button" class="btn sm" id="navAlbum" data-dev-only="1" hidden>📒 図鑑 <span id="hdrAlbum">0</span></button>
+        <button type="button" class="btn sm" id="navAnalytics">📊 診断</button>
+        <button type="button" class="btn sm gold" id="navTeacher">👩‍🏫 授業</button>
+        <button type="button" class="btn sm" id="navSettings" aria-label="設定">⚙️</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="appBootLoading" style="text-align:center;padding:28px 16px;font-weight:800;color:#64748b;">読み込み中…</div>
+    <!-- ==================== VIEW: HOME (SCORE CHALLENGE MAIN) ==================== -->
+    <section id="viewHome" class="home-shell">
+      <!-- ==================== SIMPLE UI HOME (DEFAULT) ==================== -->
+      <div id="simpleHomeShell" class="simple-home">
+        <!-- Phase 9: First-Time 30-Sec Placement Welcome Bar (auto-hides once started) -->
+        <div class="p9-welcome-bar" id="p9WelcomeBar" hidden>
+          <div class="between" style="gap:8px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:180px;">
+              <div class="sub" style="font-size:0.78rem;font-weight:800;color:#0369a1;">迷ったら12問のレベル診断で今の級を自動セットできます</div>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn sm soft" id="btnP9StartDiag">🎯 精密レベル診断（12問）</button>
+              <button type="button" class="btn xs" id="btnP9HideWelcome">✕</button>
+            </div>
+          </div>
+          <div id="p9DiagInline" class="p9-diag-box" hidden></div>
+        </div>
+
+        <!-- Phase 50: Grade 3 Perfect-Score Sprint & Restaurant Silent Mode Card -->
+        <div class="p50-sprint-card" id="p50SprintCard"></div>
+      </div>
+
+      <!-- ==================== LEGACY FULL MENU STACK (TOGGLEABLE) ==================== -->
+      <div id="legacyHomeStack">
+        <div class="classic-back-bar">
+          <span style="font-weight:850;font-size:0.86rem;">📂 フルメニュー表示中（全カード一覧）</span>
+          <button type="button" class="btn primary sm" id="btnSwitchToSimple">✨ シンプルUIに戻す</button>
+        </div>
+      <!-- TODAY'S SMART 1-TAP LAUNCHER (SRS -> Weak -> Next Step) -->
+      <div class="today-best-card" id="todayBestCard">
+        <div style="flex:1;min-width:250px;">
+          <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+            <span class="badge ok" id="todayBestTag">✨ 今日のベストメニュー</span>
+            <div class="row" style="gap:4px;">
+              <span style="font-size:0.75rem;font-weight:800;color:#065f46;">目標級：</span>
+              <button type="button" class="btn sm" data-home-target="5">5級</button>
+              <button type="button" class="btn sm" data-home-target="4">4級</button>
+              <button type="button" class="btn sm" data-home-target="3">3級</button>
+            </div>
+          </div>
+          <strong id="todayBestTitle">目標級を選ぶだけで最適な問題が自動で出ます！</strong>
+          <div class="sub" id="todayBestDesc" style="font-size:0.8rem;">下の級は「仮の100%完了」か「抜け漏れ高速確認」を選んで即スタートできます。</div>
+          <div class="goal-bar-wrap" id="homeGoalBarWrap">
+            <div class="goal-bar-track">
+              <div class="goal-bar-verified" id="homeGoalBarVer" style="width:0%;"></div>
+              <div class="goal-bar-prov" id="homeGoalBarProv" style="width:0%;"></div>
+            </div>
+            <div class="goal-bar-meta">
+              <span id="homeGoalBarLeft">🎯 目標到達度：0%</span>
+              <span id="homeGoalBarRight">緑＝本合格 ／ 水色＝仮合格</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn primary" id="btnTodayBest">▶ 最適な問題を開始！</button>
+      </div>
+
+      <div class="home-focus-bar" id="homeFocusBar">
+        <button type="button" class="btn sm" id="btnHomeModeSimple">🌟 かんたんホーム（迷わない3メニュー）</button>
+        <button type="button" class="btn sm primary" id="btnHomeModeAll">📂 すべてのメニューを表示</button>
+      </div>
+
+      <!-- KOTOBA FLOW: 5-STEP SMALL-STEP VOCAB + PIXEL ART REWARD -->
+      <div class="kf-home-card" id="kfHomeCard">
+        <div class="between" style="margin-bottom:6px;">
+          <div class="row">
+            <span class="badge" style="background:#f59e0b;color:#fff;">🌱 最初は選ぶだけ！</span>
+            <h2 style="margin:0;font-size:1.06rem;">✨ スモールステップ英単語（コトバフロー方式）</h2>
+          </div>
+          <span class="badge ok" id="kfHomeArtBadge">🎨 ドット絵 0 / 144 完成</span>
+        </div>
+        <p class="sub" style="margin:0 0 10px;font-size:0.86rem;">
+          <strong>Lv.1（英→日4択）→ Lv.2（日→英4択）→ Lv.3（文字タイル並べ替え）→ Lv.4（ヒント付き入力）→ Lv.5（ノーヒント入力）</strong>の5段階で挫折ゼロ！正解するごとにドット絵が完成します。
+        </p>
+        <div class="row" style="gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn primary" id="btnOpenKotobaFlow" style="flex:1 1 200px;background:linear-gradient(135deg,#f59e0b,#ea580c);border-color:#d97706;">🌱 スモールステップ英単語を始める</button>
+          <button type="button" class="btn soft" id="btnOpenKfLv1">Lv.1 4択からすぐ遊ぶ</button>
+        </div>
+      </div>
+
+      <!-- MAIN: Sushida-Style Score Challenge -->
+      <div class="home-advanced-card arcade-hero">
+        <div class="row" style="justify-content:center;margin-bottom:4px;">
+          <span class="badge ok">登録不要・無料・広告なし</span>
+          <span class="badge">🔊 音声つき</span>
+          <span class="badge warn">🏆 スコアチャレンジ</span>
+        </div>
+        <h1>⚡ 英語早打ち <span>スコアチャレンジ！</span></h1>
+        <p class="arcade-sub" id="homeStepDesc">Step 1：まずは短い単語・チャンクから！慣れたら短文→しっかり1文へステップアップ</p>
+
+        <div class="step-bar" role="group" aria-label="長さのステップ">
+          <button type="button" class="step-btn" data-sc-step="1" aria-pressed="true">Step 1：単語・チャンク</button>
+          <button type="button" class="step-btn" data-sc-step="2" aria-pressed="false">Step 2：短い1文</button>
+          <button type="button" class="step-btn" data-sc-step="3" aria-pressed="false">Step 3：しっかり1文</button>
+        </div>
+
+        <div class="eiken-grid">
+          <button type="button" class="eiken-btn e5" data-score-course="e5">
+            <span class="ek-tag">60秒・基準 3,000🪙</span>
+            <span class="ek-lv">🟢 お手軽</span>
+            <span class="ek-sub" id="subE5">英検5級（小5〜中1基礎）</span>
+            <span class="best-line" id="bestE5">ベスト: 未挑戦</span>
+          </button>
+          <button type="button" class="eiken-btn e4" data-score-course="e4">
+            <span class="ek-tag">90秒・基準 5,000🪙</span>
+            <span class="ek-lv">🔵 お勧め</span>
+            <span class="ek-sub" id="subE4">英検4級（中1後半〜中2）</span>
+            <span class="best-line" id="bestE4">ベスト: 未挑戦</span>
+          </button>
+          <button type="button" class="eiken-btn e3" data-score-course="e3">
+            <span class="ek-tag">120秒・基準 10,000🪙</span>
+            <span class="ek-lv">🟣 高級</span>
+            <span class="ek-sub" id="subE3">英検3級（中3・総仕上げ）</span>
+            <span class="best-line" id="bestE3">ベスト: 未挑戦</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP-UP MASTERY ROAD (Words -> Idioms -> Grammar -> 100% Promotion) -->
+      <div class="home-advanced-card kumon-home-card">
+        <div class="between" style="margin-bottom:6px;">
+          <div class="row">
+            <span class="badge warn" id="kmHomeGradeBadge">🟢 現在の級：英検5級</span>
+            <h2 style="margin:0;font-size:1.08rem;">🎓 ステップ合格ロード（単語 → 熟語 → 文法）</h2>
+          </div>
+          <span class="badge ok" id="kmHomeProgBadge">0 / 10 単元 100点合格</span>
+        </div>
+        <p class="sub" id="kmHomeNextDesc" style="margin:0 0 10px;font-size:0.82rem;">各単元で「単語 → 熟語 → 文法」すべて100点合格すると次へ進み、全単元合格で上の級へ昇格！苦手は集中出題されます。</p>
+        <div class="row">
+          <button type="button" class="btn primary" id="btnKmContinue" style="flex:1;">▶ つづきから100点テストに挑戦！</button>
+          <button type="button" class="btn soft" id="btnKmWeakDrill" hidden>🔥 苦手だけ集中特訓</button>
+          <button type="button" class="btn soft" id="btnKmHomeDiag">🎯 実力診断（飛び級）</button>
+          <button type="button" class="btn soft" id="btnKmHomeScan">⚡ 抜け漏れ高速確認</button>
+          <button type="button" class="btn soft" id="btnKmHomeSrs" hidden>🧠 忘れかけ復習（0問）</button>
+          <button type="button" class="btn sm" id="btnOpenHistory">📚 習得履歴</button>
+          <button type="button" class="btn" id="btnKmMap">🗺 進級マップを見る</button>
+        </div>
+      </div>
+
+      <!-- EIKEN FULL EXAM SUITE -->
+      <div class="kumon-home-card" style="background:linear-gradient(135deg,#fff 0%,#f5f3ff 100%);border-color:#c4b5fd;">
+        <div class="between" style="margin-bottom:6px;">
+          <div class="row">
+            <span class="badge" style="background:#ede9fe;color:#5b21b6;border-color:#c4b5fd;">📝 本番全形式対応</span>
+            <h2 style="margin:0;font-size:1.06rem;">英検 本番チャレンジ（4択・並び替え・長文・リスニング・3級英作文/面接）</h2>
+          </div>
+          <span class="badge ok" id="ekHomeWeakBadge">全5パート</span>
+        </div>
+        <p class="sub" style="margin:0 0 10px;font-size:0.82rem;">「文脈4択」「語順整序」「長文読解」「リスニングQ&A」「3級ライティング・二次面接」まで英検の全大問を練習＆苦手集中復習できます。</p>
+        <div class="row">
+          <button type="button" class="btn primary" id="btnOpenEiken" style="flex:1;">📝 英検本番チャレンジを開く</button>
+          <button type="button" class="btn soft" id="btnOpenEikenWeak" hidden>🔥 本番形式の苦手リベンジ</button>
+        </div>
+      </div>
+
+      <!-- ELEMENTARY EIKEN 5 CONVERSATION MASTER DOJO -->
+      <div class="g5-home-card">
+        <div class="between" style="margin-bottom:6px;">
+          <div class="row">
+            <span class="badge ok">🟢 小学生向け・英検5級完全網羅</span>
+            <h2 style="margin:0;font-size:1.06rem;">🗣️ 小学生の英検5級・英会話マスター道場（全500語＋対話）</h2>
+          </div>
+          <span class="badge ok" id="g5HomeProgBadge">即答 0/30・会話 0/6</span>
+        </div>
+        <p class="sub" style="margin:0 0 10px;font-size:0.82rem;">「英語で聞かれて即答30連発」「マイ単語パレットで自分ごと英作文」「6シーン×4往復のリアル会話（相づち＆聞き返し）」「5級全500語図鑑＆特訓」で、5級の言葉だけで自由にしゃべれるように仕上げます！</p>
+        <div class="row">
+          <button type="button" class="btn primary" id="btnOpenG5Talk" style="flex:1;background:linear-gradient(135deg,#16a34a,#22c55e);border-color:#16a34a;">🗣️ 5級・英会話マスター道場を開く</button>
+          <button type="button" class="btn soft" id="btnOpenG5Vocab">📖 5級 全500語図鑑</button>
+        </div>
+      </div>
+
+
+      <!-- AI COACH & FRONTEND HUB (A: Bridge / B: In-App Gemini API / C: MCP Sync) -->
+      <div class="home-advanced-card ai-home-card" id="aiCoachHomeCard" data-dev-only="1" hidden>
+        <div class="between" style="margin-bottom:6px;">
+          <div class="row">
+            <span class="badge" style="background:#4f46e5;color:#fff;">🤖 AIフロントエンド連動</span>
+            <h2 style="margin:0;font-size:1.06rem;">AI先生・連携ハブ（Gemini / Muse / MCP）</h2>
+          </div>
+          <span class="badge" id="aiHomeStatusBadge" style="background:#e0e7ff;color:#3730a3;">無料ブリッジ対応</span>
+        </div>
+        <p class="sub" style="margin:0 0 10px;font-size:0.86rem;">
+          Gemini や Muse を「英会話の先生」にして、このアプリの5級〜3級カリキュラム・弱点・復習リストと双方向連動！<strong>A.無料ワンタップ連携</strong>・<strong>B.アプリ内AI先生（自動ドリル出題）</strong>・<strong>C.MCP共有同期</strong>の3方式すべて対応。
+        </p>
+        <div class="row" style="gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn primary" id="btnOpenAiLive" style="flex:1 1 180px;background:linear-gradient(135deg,#4f46e5,#6366f1);border-color:#4338ca;">🎙️ B. アプリ内AI先生</button>
+          <button type="button" class="btn soft" id="btnOpenAiBridge" style="flex:1 1 160px;">🔗 A. Gemini/Muse連携</button>
+          <button type="button" class="btn soft" id="btnOpenAiMcp" style="flex:1 1 150px;">🔌 C. MCP・共有同期</button>
+        </div>
+      </div>
+
+      <!-- SHUNKAN EIGOSAKUBUN & FREE SPEAKING DOJO -->
+      <div class="home-advanced-card shunkan-home-card">
+        <div class="between" style="margin-bottom:6px;">
+          <div class="row">
+            <span class="badge ok">🎙 声＆タイプ即答</span>
+            <h2 style="margin:0;font-size:1.06rem;">⚡ 瞬間英作文＆自由スピーキング道場（5級〜3級）</h2>
+          </div>
+          <span class="badge ok" id="shHomeProgBadge">マスター 0 / 48</span>
+        </div>
+        <p class="sub" style="margin:0 0 10px;font-size:0.82rem;">「瞬間英作文（3〜10秒即答）」「パターン組み替え（肯定・否定・疑問・時制変換）」「級別・自由スピーキング」で、各級の英語を自由自在に口から出せる状態に仕上げます！</p>
+        <div class="row">
+          <button type="button" class="btn primary" id="btnOpenShunkan" style="flex:1;background:linear-gradient(135deg,#059669,#10b981);border-color:#059669;">⚡ 瞬間英作文＆スピーキング道場を開く</button>
+          <button type="button" class="btn soft" id="btnQuickShunkanDrill">🔥 目標級の瞬間英作文を即スタート</button>
+        </div>
+      </div>
+
+      <!-- SECONDARY MODES: Delivery Mission + Full-Sentence Dojo -->
+      <div class="sub-entries" data-dev-only="1" hidden>
+        <div class="sub-entry-card">
+          <div class="between">
+            <h2>📦 まちの配達ミッション</h2>
+            <span class="badge muted" id="homeUnitDoneTxt">達成 0/21</span>
+          </div>
+          <p class="sub" style="margin:0;font-size:0.78rem;">英語を読んで・聞いて・聞き返して届ける！クリア後に1回タイプで定着。</p>
+          <div class="row" style="margin-top:auto;">
+            <div class="seg" role="group" aria-label="配達モード">
+              <button type="button" data-hmode="read" aria-pressed="true">📖 読む</button>
+              <button type="button" data-hmode="listen" aria-pressed="false">🎧 聞く</button>
+              <button type="button" data-hmode="pair" aria-pressed="false">👥 ペア</button>
+            </div>
+            <button type="button" class="btn primary sm" id="btnDailyFive" style="flex:1;">▶ 配達する</button>
+          </div>
+        </div>
+
+        <div class="sub-entry-card">
+          <div class="between">
+            <h2>📘 しっかり英文道場</h2>
+            <span class="badge muted">全93文・4段階</span>
+          </div>
+          <p class="sub" style="margin:0;font-size:0.78rem;">長い英文をじっくり練習したいとき（穴埋め・自力英作文・ディクテーション）。</p>
+          <div class="row" style="margin-top:auto;">
+            <button type="button" class="btn soft sm" data-quick-eiken="EIKEN5">5級</button>
+            <button type="button" class="btn soft sm" data-quick-eiken="EIKEN4">4級</button>
+            <button type="button" class="btn soft sm" data-quick-eiken="EIKEN3">3級</button>
+            <button type="button" class="btn sm" id="btnHomeDojoSmart" style="flex:1;">🤖 おまかせ5問</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slim 1-Line Progress Pill -->
+      <div class="slim-stats">
+        <span>🔥 連続 <strong id="stStreak">0日</strong></span>
+        <span>📝 今日 <strong id="stToday">0/15</strong></span>
+        <span>⚡ 最高 <strong id="stBestWpm">0</strong> WPM</span>
+        <span>📒 図鑑 <strong id="stAlbum">0/21</strong></span>
+      </div>
+
+      <!-- Collapsible Unit Picker -->
+      <details class="unit-details" id="homeUnitsDetails" data-dev-only="1" hidden>
+        <summary>
+          <span>🗺 配達ミッションを単元から選ぶ（全7単元・21問）</span>
+          <span class="sub">タップして開く</span>
+        </summary>
+        <div class="unit-grid" id="unitGrid"></div>
+      </details>
+
+      <!-- Subtle Teacher Code & Safety Bar -->
+      <div class="home-subbar">
+        <div class="code-row">
+          <span class="sub" style="font-weight:800;white-space:nowrap;">🏫 授業コード:</span>
+          <input id="homeCodeInput" placeholder="例: R-501 / L-702 / P-601" autocomplete="off" spellcheck="false" aria-label="授業コード入力">
+          <button type="button" class="btn primary sm" id="btnHomeCodeGo">開始</button>
+        </div>
+        <div class="row">
+          <span class="badge muted" id="storageBadge">端末内保存</span>
+          <span class="sub" id="homeValidSummary" style="font-size:0.76rem;"></span>
+        </div>
+      </div>
+      </div><!-- /#legacyHomeStack -->
+    </section>
+
+    <!-- ==================== VIEW: SCORE CHALLENGE (ARCADE MODE) ==================== -->
+    <section id="viewScore" hidden>
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <div class="row">
+            <button type="button" class="btn sm" id="btnScHome">← ホーム</button>
+            <span class="badge" id="scCourseBadge">🟢 お手軽（英検5級）</span>
+            <span id="scComboBadge" class="combo-pill" hidden>🔥 0コンボ</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn sm" id="btnScRestart">🔄 やり直す</button>
+          </div>
+        </div>
+
+        <!-- Score Result Panel -->
+        <div id="scResultWrap" hidden>
+          <div id="scProfitHero" class="score-profit-hero">
+            <div class="badge ok" id="scRankBadge" style="margin-bottom:4px;">ランク A</div>
+            <div class="score-profit-val" id="scProfitText">🎉 900コイン お得！</div>
+            <div class="sub" id="scProfitSub" style="font-weight:750;margin-top:4px;"></div>
+          </div>
+
+          <div class="result-grid">
+            <div class="stat-box"><strong id="scResCount">0個</strong><span>クリア数</span></div>
+            <div class="stat-box"><strong id="scResCoins">0</strong><span>獲得コイン</span></div>
+            <div class="stat-box"><strong id="scResSpeed">0.0</strong><span>キー/秒 (WPM)</span></div>
+            <div class="stat-box"><strong id="scResAcc">100%</strong><span>正確率 (ミス)</span></div>
+          </div>
+
+          <div class="row" style="justify-content:center;margin:10px 0;">
+            <button type="button" class="btn primary" id="btnScAgain">🔄 もう1回チャレンジ！(Enter)</button>
+            <button type="button" class="btn gold" id="btnScNextStep" hidden>🚀 次のステップへ進む →</button>
+            <button type="button" class="btn" id="btnScChange">コースをかえる</button>
+          </div>
+
+          <div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px;">
+            <strong style="font-size:0.84rem;">🔊 今回クリアした英語（タップで発音）</strong>
+            <div class="score-review-chips" id="scReviewChips"></div>
+          </div>
+        </div>
+
+        <!-- Active Arcade Stage -->
+        <div id="scStageWrap">
+          <div class="score-hud">
+            <div class="hud-box time-box"><strong id="scTime">60.0s</strong><span>⏱ 残り時間</span></div>
+            <div class="hud-box"><strong id="scCount">0個</strong><span>📦 クリア数</span></div>
+            <div class="hud-box coin-box"><strong id="scCoins">0</strong><span id="scTargetLbl">🪙 基準 3,000</span></div>
+            <div class="hud-box"><strong id="scSpeed">0.0</strong><span>⚡ キー/秒</span></div>
+          </div>
+
+          <div class="bonus-bar-wrap">
+            <span id="scBonusLabel">⚡ 連続ノーミスで +1秒！</span>
+            <div class="bonus-track"><div class="bonus-fill" id="scBonusFill"></div></div>
+          </div>
+
+          <div id="scImeAlert" class="ime-alert" hidden>
+            ⚠️ 日本語入力（全角）になっています！半角英数に切り替えてください。
+          </div>
+
+          <div id="scStartGate" class="sc-start-gate" hidden>
+            <div class="sc-start-gate-title">⚡ 英単語タイピング 準備OK？</div>
+            <p class="sub sc-start-gate-rule" id="scStartGateRule">制限時間内にどんどん英語をタイプしよう！各語句の制限バーが0になると時間切れで次の語句に切り替わります。</p>
+            <button type="button" class="btn primary" id="btnScStart">▶ スタート（Space / Enter）</button>
+          </div>
+
+          <div class="dojo-sticky-stage" id="scPlayStage">
+            <div class="score-plate">
+              <div class="plate-timer-track"><div class="plate-timer-fill" id="scPlateFill"></div></div>
+              <div class="between" style="margin-bottom:6px;">
+                <div class="row" style="flex:1;flex-wrap:nowrap;">
+                  <button type="button" class="btn soft xs" id="btnScSpeak" aria-label="発音を聞く">🔊</button>
+                  <div id="scJa" style="font-size:1.12rem;font-weight:900;"></div>
+                </div>
+                <span class="badge warn" id="scItemCoin">+200 🪙</span>
+              </div>
+              <div class="typing-box focus" id="scTypingBox" tabindex="0" aria-label="スコアチャレンジ入力エリア"></div>
+              <div class="mobile-input-bar">
+                <input type="text" id="scTouchInput" placeholder="ここをタップして入力" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+                <button type="button" class="btn xs" id="btnScSkip">スキップ (Esc)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="between" style="margin-top:4px;">
+            <span class="sub" id="scFeedback" style="font-size:0.78rem;">どんどん打って時間ボーナスを狙おう！ Shift+Space: 音声 / Esc: スキップ</span>
+            <strong id="scFingerHint" style="font-size:0.78rem;color:var(--primary);"></strong>
+          </div>
+
+          <div class="between" style="margin-top:6px;">
+            <span class="sub" style="font-size:0.76rem;">⌨️ 運指ガイド</span>
+            <div class="row">
+              <button type="button" class="btn xs" id="btnScKbToggle">⌨️ 画面キーボード: ON</button>
+            </div>
+          </div>
+          <div id="scKbWrap">
+            <div class="kb-rows" id="scKb"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: STEP-UP MASTERY ROAD ==================== -->
+    <section id="viewKumon" hidden>
+      <!-- Step-Up Curriculum Map -->
+      <div class="card" id="kmMapWrap">
+        <div class="between" style="margin-bottom:10px;">
+          <div class="row">
+            <button type="button" class="btn sm" id="btnKmHome">← ホーム</button>
+            <h2 style="margin:0;font-size:1.12rem;">🎓 ステップ合格ロード（100点で次へ・全単元合格で昇級）</h2>
+          </div>
+          <button type="button" class="btn sm soft" id="btnOpenHistoryMap">📚 習得履歴</button>
+          <label class="row" style="font-size:0.78rem;font-weight:750;cursor:pointer;">
+            <input type="checkbox" id="kmFreeUnlock" style="width:16px;height:16px;">
+            <span>🔓 先生・復習用（全単元を自由選択）</span>
+          </label>
+        </div>
+
+        <div class="kumon-diag-bar">
+          <div>
+            <strong style="font-size:0.9rem;color:#312e81;">🎯 実力診断＆目標級（経験者のムダをカット！）</strong>
+            <div class="sub" style="font-size:0.76rem;">わかる単元は自動で飛び級クリア、穴のある単元だけピンポイントで復習できます。</div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <span style="font-size:0.78rem;font-weight:800;color:#4338ca;">目標：</span>
+            <button type="button" class="btn sm" data-km-target="5">5級</button>
+            <button type="button" class="btn sm" data-km-target="4">4級</button>
+            <button type="button" class="btn sm" data-km-target="3">3級</button>
+            <button type="button" class="btn sm primary" id="btnKmDiagStart">🎯 飛び級診断テスト</button>
+          </div>
+        </div>
+
+        <div class="kumon-scan-bar" id="kmScanBar">
+          <div class="kumon-scan-head">
+            <div>
+              <strong style="font-size:0.92rem;color:#0c4a6e;">⚡ 抜け漏れ高速確認モード（全問ノンストップ走破）</strong>
+              <div class="sub" style="font-size:0.76rem;">最上位の「書き（文法再現）」から検証！書けた単元の単語・熟語・読みは自動スキップして最短3分の1の問題数で抜け漏れを100%特定します（ミス時のみ単語・熟語へ自動深掘り）。</div>
+            </div>
+            <label class="row" style="font-size:0.78rem;font-weight:750;cursor:pointer;">
+              <input type="checkbox" id="kmScanRecall" checked style="width:16px;height:16px;">
+              <span>🧠 記憶モード（頭文字のみ）</span>
+            </label>
+          </div>
+          <div class="row" id="kmScanBtns" style="gap:6px;"></div>
+        </div>
+
+        <div class="kumon-grade-tabs" id="kmGradeTabs">
+          <button type="button" class="btn sm active" data-km-grade="5">🟢 英検5級</button>
+          <button type="button" class="btn sm" data-km-grade="4">🔵 英検4級</button>
+          <button type="button" class="btn sm" data-km-grade="3">🟣 英検3級</button>
+        </div>
+
+        <div class="kumon-readiness" id="kmReadinessBox"></div>
+        <div class="kumon-unit-list" id="kmUnitList"></div>
+        <div class="kumon-promo-card" id="kmPromoCard"></div>
+      </div>
+
+      <!-- Step-Up Active Drill / 100-Point Test Stage -->
+      <div class="card" id="kmTestWrap" hidden>
+        <div class="between" style="margin-bottom:8px;">
+          <div class="row">
+            <button type="button" class="btn sm" id="btnKmBackMap">← マップへ</button>
+            <button type="button" class="btn sm soft" id="btnKmScanPause" hidden>⏸ ここまでで結果を見る</button>
+            <span class="badge" id="kmTestBadge">Unit 5-1 ① 単語</span>
+            <span class="badge warn" id="kmModeBadge">💯 100点合格テスト</span>
+            <span class="badge muted" id="kmProgBadge">1 / 5 問</span>
+            <span class="badge soft p248-print-num-pill" id="kmPrintNumBadge" hidden>📄 今日 1枚目</span>
+            <span class="badge ok" id="kmTestGoalBadge">🎯 目標到達 0%</span>
+          </div>
+          <div class="row" style="font-size:0.84rem;font-weight:800;gap:8px;">
+            <button type="button" class="btn xs" id="btnKmShowGuide" hidden>📘 単元ガイド</button>
+            <span>ノーミス <span id="kmCleanCnt" style="color:var(--ok);">0</span></span>
+            <span>ミス <span id="kmMissCnt" style="color:var(--ng);">0</span></span>
+          </div>
+        </div>
+
+        <!-- Step-Up Result Card -->
+        <div id="kmResultBox" hidden>
+          <div class="score-profit-hero" id="kmResHero">
+            <div class="badge ok" id="kmResBadge">結果</div>
+            <div class="kumon-score-big" id="kmResScore">100点！</div>
+            <div class="sub" id="kmResMsg" style="font-weight:800;margin-top:4px;"></div>
+          </div>
+          <div id="kmWeakReviewWrap" style="margin:10px 0;" hidden>
+            <strong style="font-size:0.85rem;color:var(--ng);">🔥 今回ミスした問題（次回から集中出題されます）</strong>
+            <div class="score-review-chips" id="kmWeakChips"></div>
+          </div>
+          <div class="row" style="justify-content:center;margin-top:12px;" id="kmResActions"></div>
+        </div>
+
+        <!-- 30-Second Unit Intro Guide -->
+        <div id="kmGuideCard" class="km-guide-card" hidden>
+          <div class="between" style="margin-bottom:6px;">
+            <span class="badge ok">📘 30秒わかる単元ガイド</span>
+          </div>
+          <div id="kmGuideIntro" class="sub" style="font-size:0.82rem;font-weight:700;color:#0369a1;margin-bottom:6px;">💡 まず1分だけポイントを見て、すぐ下のボタンから練習をはじめよう</div>
+          <div id="kmGuideTitle" style="font-size:1.05rem;font-weight:900;color:#0c4a6e;"></div>
+          <div id="kmGuideSummary" style="font-size:0.88rem;font-weight:700;margin-top:4px;color:#1e293b;"></div>
+          <ul id="kmGuidePoints" class="km-guide-points"></ul>
+          <div id="kmGuideCompare" class="km-guide-compare"></div>
+          <div class="km-guide-sticky-bar">
+            <button type="button" class="btn primary" id="btnKmGuideStart">🚀 練習をはじめる (Enter)</button>
+            <button type="button" class="btn xs km-guide-skip-sub" id="btnKmGuideSkip">説明をとばす</button>
+          </div>
+        </div>
+
+        <!-- Step-Up Typing Stage -->
+        <div id="kmStageBox">
+          <div id="kmImeAlert" class="ime-alert" hidden>
+            ⚠️ 日本語入力（全角）になっています！半角英数に切り替えてください。
+          </div>
+
+          <div class="dojo-sticky-stage">
+            <div class="card dojo-prompt-box" style="background:var(--surface-soft);box-shadow:none;padding:9px 12px;margin-bottom:7px;">
+              <div class="between">
+                <div class="row" style="flex:1;flex-wrap:nowrap;">
+                  <button type="button" class="btn soft sm" id="btnKmSpeak" aria-label="音声再生">🔊</button>
+                  <button type="button" class="btn sm" id="btnKmSlow" aria-label="ゆっくり再生">🐢</button>
+                  <div style="flex:1;min-width:0;">
+                    <div id="kmJa" style="font-size:1.06rem;font-weight:900;"></div>
+                    <div id="kmHintNote" class="sub" style="font-size:0.78rem;"></div>
+                  </div>
+                </div>
+                <span class="badge warn" id="kmWeakTag" hidden>🔥 苦手問題</span>
+              </div>
+            </div>
+
+            <div class="typing-box focus" id="kmTypingBox" tabindex="0" aria-label="テスト入力エリア"></div>
+
+            <div class="km-answer-wrap" id="kmAnswerWrap" hidden>
+              <div class="km-answer-guide" id="kmAnswerGuide"></div>
+              <div class="km-answer-row">
+                <input type="text" class="km-answer-input" id="kmAnswerInput" placeholder="ここに入力（Backspaceで訂正OK・Enterで確定）" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+                <button type="button" class="btn primary" id="btnKmSubmit">✔ 答え合わせ (Enter)</button>
+              </div>
+              <div class="btn-row" id="kmRecallHintRow" style="margin-top:6px;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn xs" id="btnKmRevealGuide">💡 頭文字ヒント</button>
+                <button type="button" class="btn xs" id="btnKmAudioHint">🔊 音声ヒント (Shift+Space)</button>
+                <button type="button" class="btn xs" id="btnKmCharHint">🔤 1文字ヒント (Tab)</button>
+              </div>
+              <div class="km-answer-diff" id="kmAnswerDiff" hidden></div>
+            </div>
+
+            <div class="mobile-input-bar" id="kmRealtimeBar">
+              <input type="text" id="kmTouchInput" placeholder="ここをタップして入力" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+              <button type="button" class="btn sm" id="btnKmHint">💡 1文字ヒント (Tab)</button>
+            </div>
+            <div class="row" style="justify-content:flex-end;margin-top:6px;">
+              <button type="button" class="btn primary sm" id="btnKmNext" hidden>次へ (Enter) →</button>
+            </div>
+
+            <!-- Kotoba-Flow Style Built-in English QWERTY Pad -->
+            <div class="km-flow-meta" id="kmFlowMeta">
+              <span id="kmFlowLenInfo">英語を入力しよう</span>
+              <div class="km-flow-kb-tools">
+                <button type="button" class="km-flow-tool-btn active" id="btnKmKbXl" aria-pressed="true">🔍 キー特大ON</button>
+                <button type="button" class="km-flow-tool-btn" id="btnKmKbOs" aria-pressed="false">📱 標準KB</button>
+                <button type="button" class="km-flow-hint-link" id="btnKmFlowHint">1文字ヒント</button>
+              </div>
+            </div>
+            <div class="km-flow-kb" id="kmFlowKb" aria-label="英語キーボード">
+              <div class="km-flow-row">
+                <button type="button" class="km-flow-key" data-fk="q">q</button>
+                <button type="button" class="km-flow-key" data-fk="w">w</button>
+                <button type="button" class="km-flow-key" data-fk="e">e</button>
+                <button type="button" class="km-flow-key" data-fk="r">r</button>
+                <button type="button" class="km-flow-key" data-fk="t">t</button>
+                <button type="button" class="km-flow-key" data-fk="y">y</button>
+                <button type="button" class="km-flow-key" data-fk="u">u</button>
+                <button type="button" class="km-flow-key" data-fk="i">i</button>
+                <button type="button" class="km-flow-key" data-fk="o">o</button>
+                <button type="button" class="km-flow-key" data-fk="p">p</button>
+              </div>
+              <div class="km-flow-row" style="padding:0 4%;">
+                <button type="button" class="km-flow-key" data-fk="a">a</button>
+                <button type="button" class="km-flow-key" data-fk="s">s</button>
+                <button type="button" class="km-flow-key" data-fk="d">d</button>
+                <button type="button" class="km-flow-key" data-fk="f">f</button>
+                <button type="button" class="km-flow-key" data-fk="g">g</button>
+                <button type="button" class="km-flow-key" data-fk="h">h</button>
+                <button type="button" class="km-flow-key" data-fk="j">j</button>
+                <button type="button" class="km-flow-key" data-fk="k">k</button>
+                <button type="button" class="km-flow-key" data-fk="l">l</button>
+              </div>
+              <div class="km-flow-row">
+                <button type="button" class="km-flow-key k-shift" id="btnKmFlowShift" data-action="shift" aria-label="大文字切替" aria-pressed="false">⇧</button>
+                <button type="button" class="km-flow-key" data-fk="z">z</button>
+                <button type="button" class="km-flow-key" data-fk="x">x</button>
+                <button type="button" class="km-flow-key" data-fk="c">c</button>
+                <button type="button" class="km-flow-key" data-fk="v">v</button>
+                <button type="button" class="km-flow-key" data-fk="b">b</button>
+                <button type="button" class="km-flow-key" data-fk="n">n</button>
+                <button type="button" class="km-flow-key" data-fk="m">m</button>
+                <button type="button" class="km-flow-key k-bs" data-fk="BACKSPACE" aria-label="1文字消す">⌫</button>
+              </div>
+              <div class="km-flow-row" id="kmFlowExtraRow" hidden>
+                <button type="button" class="km-flow-key k-punct" data-fk="'">'</button>
+                <button type="button" class="km-flow-key k-space" data-fk=" ">スペース</button>
+                <button type="button" class="km-flow-key k-punct" data-fk=".">.</button>
+                <button type="button" class="km-flow-key k-punct" data-fk="?">?</button>
+                <button type="button" class="km-flow-key k-punct" data-fk=",">,</button>
+              </div>
+              <div class="km-flow-row" style="margin-top:4px;">
+                <button type="button" class="km-flow-key k-enter" id="btnKmFlowEnter" data-fk="ENTER" style="flex:1;height:46px;font-size:1rem;">決定</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="between" style="margin-top:6px;">
+            <span class="sub" id="kmFeedback" style="font-size:0.8rem;">ノーミス＆ヒントなしで100点合格！ Tab: ヒント / Shift+Space: 音声</span>
+            <strong id="kmFingerHint" style="font-size:0.8rem;color:var(--primary);"></strong>
+          </div>
+
+          <div class="between mobile-kb-hide" style="margin-top:8px;">
+            <span class="sub" style="font-size:0.76rem;">⌨️ 運指ガイド</span>
+            <button type="button" class="btn xs" id="btnKmKbToggle">⌨️ 画面キーボード: ON</button>
+          </div>
+          <div id="kmKbWrap">
+            <div class="kb-rows" id="kmKb"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SHUNKAN EIGOSAKUBUN & FREE SPEAKING VIEW ==================== -->
+    <section id="viewShunkan" class="view" hidden>
+      <div class="between" style="margin-bottom:10px;">
+        <div class="row">
+          <button type="button" class="btn sm" id="btnShBackHome">← ホーム</button>
+          <h2 style="margin:0;font-size:1.12rem;">⚡ スピーキング・瞬間英作文</h2>
+        </div>
+      </div>
+
+      <!-- Lobby / Mode Selector -->
+      <div id="shLobbyWrap">
+        <div id="p283ShPrimaryCard" class="card" style="padding:14px;margin-bottom:10px;border:2px solid #10b981;background:linear-gradient(135deg,#ecfdf5,#ffffff);">
+          <div class="between" style="margin-bottom:6px;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:1rem;color:#065f46;">🗣️ 今日のスピーキング（おすすめ本線）</strong>
+            <span class="badge ok" id="shMasteryPct">0%</span>
+          </div>
+          <p class="sub" style="font-size:0.8rem;margin:0 0 8px;color:#334155;">まずは単元別（同じ型）で口慣らし音読 → そのまま同じ単元の瞬間英作文へ進みます。全単元が終わると全体ミックスに切り替わります。</p>
+          <div id="p528SpeakPreInfo" style="font-size:0.76rem;color:#334155;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;margin-bottom:8px;line-height:1.55;">
+            <div>⏱ <strong>所要時間</strong>：約2〜3分（1単元6文）</div>
+            <div>🎤 <strong>マイク</strong>：任意（声を出せるときはマイク推奨）</div>
+            <div>⌨️ <strong>声なし代替</strong>：キーボード入力・確認モードで静かな場所でもOK</div>
+            <div>💾 <strong>途中離脱</strong>：いつでも「← ホーム」で戻れます</div>
+          </div>
+          <div id="p283CurrentScopeSummary" style="font-size:0.82rem;font-weight:800;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:7px 10px;margin-bottom:10px;">🎯 いまの練習範囲を読み込み中…</div>
+          <button type="button" class="btn primary" id="btnP283StartTodaySpeak" style="width:100%;min-height:52px;font-size:0.98rem;font-weight:900;border-radius:12px;">▶ 今日のスピーキングをはじめる（口慣らし音読 → 瞬間英作文）</button>
+        </div>
+
+        <details id="p283ShAdvancedDetails" class="card" style="padding:10px 14px;margin-bottom:10px;">
+          <summary style="cursor:pointer;font-weight:800;font-size:0.88rem;color:#334155;min-height:44px;display:flex;align-items:center;">⚙️ くわしく選ぶ（級・タブ・単元・制限時間・パターン・テーマで話す）</summary>
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px;">
+            <div id="p283ShHubBarSlot"></div>
+
+            <div class="between" style="gap:8px;flex-wrap:wrap;">
+              <span class="sub" style="font-size:0.78rem;font-weight:800;">級の切替：</span>
+              <div class="seg" role="group" aria-label="級の切替">
+                <button type="button" class="sh-grade-btn" data-sh-grade="5" aria-pressed="true">🟢 5級</button>
+                <button type="button" class="sh-grade-btn" data-sh-grade="4" aria-pressed="false">🔵 4級</button>
+                <button type="button" class="sh-grade-btn" data-sh-grade="3" aria-pressed="false">🟣 3級</button>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 14px;">
+              <div class="between" style="margin-bottom:6px;">
+                <strong id="shGradeTitle" style="font-size:0.92rem;">🟢 英検5級 スピーキング＆瞬間英作文 進捗</strong>
+              </div>
+              <div class="kumon-readiness-bar">
+                <div class="kumon-readiness-fill" id="shMasteryBar" style="width:0%;"></div>
+              </div>
+              <div class="between sub" style="font-size:0.76rem;margin-top:5px;flex-wrap:wrap;gap:4px;">
+                <span id="shStatInstant">⚡ 瞬間英作文：0 / 48</span>
+                <span id="shStatPattern">🔀 パターン組み替え：0 / 24</span>
+                <span id="shStatFree">💬 自由スピーキング：0 / 6</span>
+              </div>
+            </div>
+
+            <div class="sub-entries">
+              <div class="card" style="padding:13px 14px;border:1.5px solid #6ee7b7;">
+                <div class="between" style="margin-bottom:6px;">
+                  <strong style="font-size:0.94rem;">① 🎧 口慣らし → ⚡ 瞬間英作文（範囲・時間指定）</strong>
+                </div>
+                <div style="margin-bottom:8px;">
+                  <label for="shUnitSelect" class="sub" style="font-size:0.74rem;font-weight:800;display:block;margin-bottom:3px;">📚 練習する範囲（初期値は単元別 ／ 全単元完了後に全体ミックス）：</label>
+                  <select id="shUnitSelect" style="width:100%;padding:7px 10px;border-radius:10px;border:1.5px solid #94a3b8;font-size:0.82rem;font-weight:700;background:#fff;"></select>
+                </div>
+                <div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+                  <span class="sub" style="font-size:0.74rem;font-weight:800;">制限時間：</span>
+                  <div class="seg" role="group" aria-label="制限時間">
+                    <button type="button" class="sh-sec-btn" data-sh-sec="0" aria-pressed="true">♾ 無制限</button>
+                    <button type="button" class="sh-sec-btn" data-sh-sec="10" aria-pressed="false">🌱 10秒</button>
+                    <button type="button" class="sh-sec-btn" data-sh-sec="6" aria-pressed="false">⚡ 6秒</button>
+                    <button type="button" class="sh-sec-btn" data-sh-sec="3" aria-pressed="false">🔥 3秒</button>
+                  </div>
+                </div>
+                <div class="row" style="gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn sh-repeat-start-btn" id="btnStartShRepeat" style="flex:1;">🎧 Step 0: 口慣らし音読（全8文・約2分）</button>
+                  <button type="button" class="btn primary" id="btnStartShInstant" style="flex:1;">⚡ 瞬間英作文スタート！</button>
+                </div>
+              </div>
+
+              <div class="card" style="padding:13px 14px;border:1.5px solid #93c5fd;">
+                <div class="between" style="margin-bottom:6px;">
+                  <strong style="font-size:0.94rem;">② 🔀 パターン組み替えドリル</strong>
+                  <span class="badge" style="background:#dbeafe;color:#1d4ed8;">丸暗記を卒業</span>
+                </div>
+                <p class="sub" style="font-size:0.78rem;margin:0 0 8px;">同じ文法を「肯定→否定→疑問→時制・主語変更」と自在に言い換える口頭＆タイピング変換特訓！</p>
+                <button type="button" class="btn primary" id="btnStartShPattern" style="width:100%;margin-top:auto;">🔀 パターン組み替え 8問スタート！</button>
+              </div>
+            </div>
+
+            <div class="card" style="padding:13px 14px;border:1.5px solid #fcd34d;background:linear-gradient(135deg,#fffbeb,#ffffff);">
+              <div class="between" style="margin-bottom:4px;">
+                <strong style="font-size:0.94rem;">③ 💬 級別・自由スピーキング（テーマで話す）</strong>
+                <span class="badge warn">マイク＆タイプ対応</span>
+              </div>
+              <p class="sub" style="font-size:0.78rem;margin:0 0 6px;">テーマを選んで、画面の「使える文法・表現チップ」を組み合わせながら自分の言葉で自由に話してみよう！</p>
+              <div id="shFreeTopicGrid" class="sh-topic-grid"></div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Active Drill Stage (Instant / Pattern) -->
+      <div id="shDrillWrap" hidden>
+        <div class="between" style="margin-bottom:6px;">
+          <div class="row">
+            <button type="button" class="btn sm" id="btnShExitDrill">← 道場メニュー</button>
+            <span class="badge ok" id="shDrillTitle">⚡ 瞬間英作文</span>
+            <span class="badge muted" id="shDrillProg">1 / 8</span>
+          </div>
+          <div class="row" style="font-size:0.84rem;font-weight:800;">
+            <span>⏱ <span id="shTimerTxt" style="color:var(--primary);">6.0s</span></span>
+            <span>⭕ <span id="shOkCnt" style="color:var(--ok);">0</span></span>
+            <span>🔥 <span id="shNgCnt" style="color:var(--ng);">0</span></span>
+          </div>
+        </div>
+        <div class="sh-timer-bar"><div class="sh-timer-fill" id="shTimerFill"></div></div>
+
+        <div class="sh-prompt-card">
+          <div id="shMissionPill" class="sh-mission-pill" hidden></div>
+          <div id="shBaseLine" class="sub" style="font-size:0.86rem;font-weight:800;margin-bottom:4px;" hidden></div>
+          <div id="shJaText" class="sh-ja-big"></div>
+          <div id="shHintLine" class="sub" style="font-size:0.8rem;margin-top:4px;"></div>
+        </div>
+
+        <div class="row sh-action-row" style="justify-content:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <button type="button" class="btn soft" id="btnShRepeatAudio" hidden>① 🔊 お手本を聞く</button>
+          <button type="button" class="sh-mic-btn" id="btnShMic">🎙 声で即答する（マイク）</button>
+          <button type="button" class="btn primary" id="btnShRepeatDone" hidden>③ ✅ 言えた！（次へ）</button>
+          <button type="button" class="btn sm" id="btnShRevealHint">💡 頭文字ヒント</button>
+          <button type="button" class="btn sm" id="btnShSkip">⏭ 答えを見る</button>
+        </div>
+
+        <div class="km-answer-row" id="shTypeRow" style="margin-bottom:8px;">
+          <input type="text" class="km-answer-input" id="shInput" placeholder="キーボード即答もOK（Backspace訂正OK・Enterで確定）" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <button type="button" class="btn primary" id="btnShSubmit">✔ 判定 (Enter)</button>
+        </div>
+
+        <div id="shResultPanel" class="card" style="padding:12px 14px;" hidden>
+          <div id="shResStatus" style="font-size:1rem;font-weight:900;margin-bottom:4px;"></div>
+          <div id="shResDetail" style="font-size:0.88rem;line-height:1.55;"></div>
+          <div class="row" style="margin-top:8px;gap:8px;">
+            <button type="button" class="btn sm" id="btnShPlayModel">🔊 正解を聞く（シャドーイング）</button>
+            <button type="button" class="btn primary" id="btnShNext" style="margin-left:auto;">次の問題へ (Enter) →</button>
+          </div>
+        </div>
+
+        <div id="shSummaryPanel" class="card" style="padding:16px;text-align:center;" hidden>
+          <div class="badge ok" id="shSumBadge" style="margin-bottom:6px;">完了</div>
+          <div id="shSumScore" class="kumon-score-big">100点！</div>
+          <p id="shSumMsg" class="sub" style="font-weight:800;margin:6px 0 12px;"></p>
+          <div id="shSumActions" class="row" style="justify-content:center;gap:8px;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+
+      <!-- Free Speaking Stage -->
+      <div id="shFreeWrap" hidden>
+        <div class="between" style="margin-bottom:8px;">
+          <div class="row">
+            <button type="button" class="btn sm" id="btnShExitFree">← 道場メニュー</button>
+            <span class="badge warn" id="shFreeBadge">💬 自由スピーキング</span>
+          </div>
+          <button type="button" class="btn sm" id="btnShFreeSpeakQ">🔊 質問をもう一度聞く</button>
+        </div>
+
+        <div class="sh-prompt-card" style="text-align:left;">
+          <div class="sub" style="font-size:0.78rem;font-weight:800;" id="shFreeThemeTitle"></div>
+          <div id="shFreeQuestionEn" style="font-size:1.12rem;font-weight:900;color:#0f172a;margin:4px 0;"></div>
+          <div id="shFreeQuestionJa" class="sub" style="font-size:0.86rem;"></div>
+          <div style="margin-top:8px;font-size:0.78rem;font-weight:800;color:#065f46;">🛡 この級で使える表現チップ（タップで発音）：</div>
+          <div id="shFreeWeapons" class="sh-weapon-chips" style="justify-content:flex-start;"></div>
+        </div>
+
+        <div class="row" style="gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <button type="button" class="sh-mic-btn" id="btnShFreeMic">🎙 マイクで自由に話す（追加録音OK）</button>
+          <button type="button" class="btn sm" id="btnShFreeClear">🗑 クリア</button>
+          <button type="button" class="btn primary" id="btnShFreeEval" style="margin-left:auto;">✨ スピーチをチェックする</button>
+        </div>
+
+        <textarea id="shFreeTextarea" rows="3" style="width:100%;padding:10px 12px;border-radius:12px;border:2px solid #cbd5e1;font-size:0.96rem;font-family:inherit;box-sizing:border-box;" placeholder="マイクで話すか、ここに自分の英語を自由に入力しよう！（例：I like soccer. I play it with my friends after school.）"></textarea>
+
+        <div id="shFreeFeedback" class="card" style="padding:12px 14px;margin-top:10px;" hidden></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         VIEW: ELEMENTARY EIKEN 5 CONVERSATION MASTER DOJO (#viewG5Talk)
+         ========================================================================= -->
+    <section id="viewG5Talk" class="view" hidden>
+      <div class="between" style="margin-bottom:8px;">
+        <div class="row">
+          <button type="button" class="btn sm" id="btnG5BackHome">← ホーム</button>
+          <h2 id="g5TalkHeading" style="margin:0;font-size:1.1rem;">🟢 基礎英会話（即答・パレット・会話）</h2>
+        </div>
+        <span class="badge ok" id="g5MasterSummary">即答 0/30 ｜ 会話 0/6 ｜ 単語 0/500</span>
+      </div>
+
+      <div class="p768-g5-order-hint" id="g5TalkOrderHint" style="font-size:0.78rem;font-weight:800;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:6px 10px;margin-bottom:8px;">
+        🧭 おすすめの進め方：①英語で即答 → ②マイ単語パレット → ③6シーン会話 → ④全単語帳（まずは下のボタンから①をスタート）
+      </div>
+
+      <details id="g5TalkSwitchDetails" class="p768-g5-more-details" style="margin-bottom:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:6px 10px;">
+        <summary style="cursor:pointer;font-size:0.8rem;font-weight:800;color:#334155;padding:4px 2px;">📂 関連スピーキングメニュー（5種）と基礎英会話タブ（①〜④）を見る</summary>
+        <div id="g5TalkHubSlot" style="margin-top:8px;"></div>
+        <div class="g5-tabs" role="tablist" style="margin-top:6px;">
+          <button type="button" class="g5-tab active" data-g5-tab="qa">① 👂 英語で即答30連発</button>
+          <button type="button" class="g5-tab" data-g5-tab="palette">② 🎨 マイ単語パレット</button>
+          <button type="button" class="g5-tab" data-g5-tab="roleplay">③ 💬 6シーン×4往復会話</button>
+          <button type="button" class="g5-tab" data-g5-tab="vocab">④ 📖 全単語帳（5〜3級）</button>
+        </div>
+      </details>
+
+      <!-- TAB 1: English Audio-First Rapid Q&A (30 Questions) -->
+      <div id="g5TabQa">
+        <div id="p528G5TalkIntro" class="card" style="padding:14px 16px;margin-bottom:10px;border:2px solid #10b981;background:linear-gradient(135deg,#ecfdf5,#ffffff);">
+          <strong style="font-size:1rem;color:#065f46;display:block;margin-bottom:6px;">🟢 基礎英会話：英語で即答（開始前ガイド）</strong>
+          <div style="font-size:0.78rem;color:#334155;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.6;">
+            <div>⏱ <strong>所要時間</strong>：約2〜3分（1問ずつ自分のペース・全30問）</div>
+            <div>🎤 <strong>マイク</strong>：任意（声で返事する練習ができます）</div>
+            <div>⌨️ <strong>声なし代替</strong>：キーボード入力で返事OK（電車・夜間でも安心）</div>
+            <div>💾 <strong>途中離脱</strong>：1問ごとに自動保存・いつでも「← ホーム」で戻れます</div>
+          </div>
+          <button type="button" class="btn primary" id="btnP528StartG5Qa" style="width:100%;min-height:48px;font-size:0.95rem;font-weight:900;border-radius:12px;">▶ 基礎英会話（英語で即答）をはじめる</button>
+        </div>
+        <div id="g5QaPlayCard" class="card" style="padding:13px 15px;" hidden>
+          <div class="between" style="margin-bottom:6px;">
+            <span class="badge ok" id="g5QaProg">1 / 30 問</span>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn xs" id="btnG5QaReplay">🔊 もう一回聞く</button>
+              <button type="button" class="btn xs" id="btnG5QaSlow">🐢 ゆっくり聞く</button>
+              <button type="button" class="btn xs" id="btnG5QaShowJa">🇯🇵 日本語を見る</button>
+            </div>
+          </div>
+
+          <div class="sh-prompt-card" style="text-align:left;margin-bottom:8px;">
+            <div class="sub" style="font-size:0.76rem;font-weight:800;">👂 英語を聞いて、声かキーボードで返してみよう！</div>
+            <div id="g5QaEn" style="font-size:1.22rem;font-weight:900;color:#0f172a;margin:4px 0;"></div>
+            <div id="g5QaJa" class="sub" style="font-size:0.86rem;" hidden></div>
+          </div>
+
+          <div id="g5QaAnswerControls">
+            <div class="row" style="gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <button type="button" class="sh-mic-btn" id="btnG5QaMic" style="flex:1;">🎙 声で返事する（マイク）</button>
+            </div>
+
+            <div class="km-answer-row" style="margin-bottom:8px;">
+              <input type="text" class="km-answer-input" id="g5QaInput" placeholder="キーボードで返事してもOK（Enterで送信）" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+              <button type="button" class="btn primary" id="btnG5QaSubmit">✔ 返事する (Enter)</button>
+            </div>
+
+            <details id="g5QaHelpDetails" class="g5-qa-help-details">
+              <summary class="g5-qa-help-summary">🆘 困ったときの助け舟・聞き返しフレーズ</summary>
+              <div style="margin-top:6px;">
+                <div class="sub" style="font-size:0.74rem;font-weight:800;color:#854d0e;margin-bottom:4px;">返事のヒント（タップで音声）：</div>
+                <div id="g5QaHelpers" class="g5-help-chips"></div>
+                <div class="sub" style="font-size:0.74rem;font-weight:800;color:#475569;margin:8px 0 4px;">英語で聞き返す練習：</div>
+                <div class="row" style="gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn xs" id="btnG5QaLifeboat1">🗣️ One more time, please.</button>
+                  <button type="button" class="btn xs" id="btnG5QaLifeboat2">🐢 Slowly, please.</button>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div id="g5QaFeedback" class="card g5-qa-feedback" style="padding:10px 12px;background:#f0fdf4;border:1.5px solid #86efac;" hidden></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: My Word Palette (Personalized Grade 5 Composition & Speaking) -->
+      <div id="g5TabPalette" hidden>
+        <div class="card" style="padding:13px 15px;">
+          <div class="sub" style="font-size:0.8rem;font-weight:800;margin-bottom:6px;">① 話したい「型」を選んで、② 下のパレットから自分の好きな単語をタップしよう！</div>
+          <div id="g5PalFrames" class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>
+          <div id="g5PalWords" class="g5-pal-chips" style="margin-bottom:10px;"></div>
+
+          <div class="sh-prompt-card" style="margin-bottom:8px;">
+            <div class="sub" style="font-size:0.76rem;font-weight:800;">✨ あなたのオリジナル英文</div>
+            <div id="g5PalSentence" style="font-size:1.28rem;font-weight:900;color:#15803d;margin:4px 0;">I like soccer.</div>
+            <div id="g5PalJa" class="sub" style="font-size:0.86rem;">私はサッカーが好きです。</div>
+          </div>
+
+          <div class="row" style="justify-content:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <button type="button" class="btn soft" id="btnG5PalSpeak">🔊 お手本を聞く</button>
+            <button type="button" class="sh-mic-btn" id="btnG5PalMic">🎙 自分の文を声に出してチェック！</button>
+          </div>
+
+          <div class="km-answer-row">
+            <input type="text" class="km-answer-input" id="g5PalType" placeholder="作った自分の文を1回タイプして定着！（Enter）" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+            <button type="button" class="btn primary" id="btnG5PalCheckType">✔ チェック</button>
+          </div>
+          <div id="g5PalFeedback" style="margin-top:8px;font-size:0.86rem;font-weight:800;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: 6 Scenes x 4 Back-and-Forth Roleplay -->
+      <div id="g5TabRoleplay" hidden>
+        <div id="g5RpMenu">
+          <div class="sub" style="font-size:0.82rem;margin-bottom:8px;">シーンを選んで、相づち（Me too! / Sounds good!）や聞き返し（How about you?）を入れながら<strong>4往復の英会話</strong>をクリアしよう！</div>
+          <div id="g5RpGrid" class="sh-topic-grid"></div>
+        </div>
+
+        <div id="g5RpStage" class="card" style="padding:13px 15px;" hidden>
+          <div class="between" style="margin-bottom:6px;">
+            <div class="row">
+              <button type="button" class="btn xs" id="btnG5RpBack">← シーン一覧</button>
+              <strong id="g5RpTitle" style="font-size:0.94rem;"></strong>
+            </div>
+            <span class="badge ok" id="g5RpTurnBadge">ターン 1 / 4</span>
+          </div>
+
+          <div id="g5RpLog" class="g5-chat-log"></div>
+
+          <div id="g5RpPromptBox" style="padding:9px 11px;border-radius:12px;background:#fffbeb;border:1.5px solid #fcd34d;margin-bottom:8px;">
+            <div class="between">
+              <strong id="g5RpMission" style="font-size:0.86rem;color:#92400e;"></strong>
+              <div class="row" style="gap:4px;">
+                <button type="button" class="btn xs" id="btnG5RpReplay">🔊 相手の声を聞く</button>
+                <button type="button" class="btn xs" id="btnG5RpShowJa">🇯🇵 訳</button>
+              </div>
+            </div>
+            <div id="g5RpAiJa" class="sub" style="font-size:0.78rem;margin-top:3px;" hidden></div>
+            <div style="font-size:0.74rem;font-weight:800;color:#854d0e;margin-top:5px;">🆘 助け舟（言いたい日本語をタップ→英語が流れるよ）：</div>
+            <div id="g5RpHelpers" class="g5-help-chips"></div>
+          </div>
+
+          <div id="g5RpInputArea">
+            <div class="row" style="gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+              <button type="button" class="sh-mic-btn" id="btnG5RpMic">🎙 声で返事する（マイク）</button>
+              <input type="text" class="km-answer-input" id="g5RpInput" style="flex:1;min-width:180px;" placeholder="入力して返事してもOK（Enter）" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+              <button type="button" class="btn primary" id="btnG5RpSend">送信</button>
+            </div>
+          </div>
+          <div id="g5RpDoneBox" style="text-align:center;padding:10px 0;" hidden>
+            <div style="font-size:1.1rem;font-weight:900;color:#15803d;margin-bottom:6px;">🎉 4往復の英会話クリア！英語で会話が続いたね！</div>
+            <div class="row" style="justify-content:center;gap:8px;">
+              <button type="button" class="btn gold" id="btnG5RpAgain">🔄 もう一回会話する</button>
+              <button type="button" class="btn primary" id="btnG5RpToMenu">他のシーンへ →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Complete Eiken Grade 5 Vocabulary Bank (500+ words across 14 categories) -->
+      <div id="g5TabVocab" hidden>
+        <div class="card" style="padding:13px 15px;">
+          <div class="between" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+            <strong id="g5VocabHeader" style="font-size:0.96rem;">📖 英検5級 全単語図鑑</strong>
+            <button type="button" class="btn primary sm" id="btnG5VocabDrill">⚡ このカテゴリを10問特訓（声・タイプ）</button>
+          </div>
+          <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+            <select id="g5VocabCatSel" style="flex:1;min-width:180px;padding:7px 10px;border-radius:10px;border:1.5px solid #94a3b8;font-size:0.84rem;font-weight:700;background:#fff;"></select>
+            <div class="g5-search-wrap" style="flex:1;min-width:160px;">
+              <input type="text" id="g5VocabSearch" style="width:100%;padding:7px 36px 7px 10px;border-radius:10px;border:1.5px solid #94a3b8;font-size:0.84rem;" placeholder="🔍 英語・日本語で検索...">
+              <button type="button" id="btnG5VocabSearchClear" class="g5-search-clear" aria-label="検索をクリア" hidden>✕</button>
+            </div>
+          </div>
+          <div id="g5VocabCountBar" class="sub g5-vocab-count-bar" aria-live="polite"></div>
+
+          <div id="g5VocabDrillBox" class="sh-prompt-card" style="margin-bottom:10px;" hidden>
+            <div class="between" style="margin-bottom:4px;">
+              <span class="badge ok" id="g5VdProg">1 / 10</span>
+              <button type="button" class="btn xs" id="btnG5VdClose">✕ 図鑑に戻る</button>
+            </div>
+            <div id="g5VdJa" style="font-size:1.3rem;font-weight:900;color:#0f172a;margin:4px 0;"></div>
+            <div id="g5VdHint" class="sub" style="font-size:0.8rem;margin-bottom:8px;">声で言うかスペルを打とう！</div>
+            <div class="row" style="justify-content:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+              <button type="button" class="sh-mic-btn" id="btnG5VdMic">🎙 声で答える</button>
+              <button type="button" class="btn xs" id="btnG5VdAudio">🔊 音声ヒント</button>
+              <button type="button" class="btn xs" id="btnG5VdShow">👀 答えを見る</button>
+            </div>
+            <div class="km-answer-row">
+              <input type="text" class="km-answer-input" id="g5VdInput" placeholder="英語スペルを入力（Enter）" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+              <button type="button" class="btn primary" id="btnG5VdSubmit">✔ 判定</button>
+            </div>
+            <div id="g5VdRes" style="margin-top:6px;font-size:0.86rem;font-weight:800;"></div>
+          </div>
+
+          <div id="g5VocabGrid" class="g5-vocab-grid"></div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- =========================================================================
+         VIEW: KOTOBA FLOW (5-STEP SMALL-STEP VOCAB + PIXEL ART REWARD)
+         ========================================================================= -->
+    <section id="viewKotobaFlow" class="view" hidden>
+      <div class="between" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+        <div class="row">
+          <button type="button" class="btn sm" id="btnKfBackHome">← ホーム</button>
+          <h2 style="margin:0;font-size:1.1rem;">📚 単語トレーニング（5段階練習・全単語帳）</h2>
+        </div>
+        <div class="row" style="gap:6px;">
+          <span class="badge warn" id="kfComboBadge">🔥 0 COMBO</span>
+          <span class="badge ok" id="kfArtBadge">🎨 0 / 144 完成</span>
+        </div>
+      </div>
+
+      <!-- LOBBY: CATEGORY + 5-LEVEL STEPPER + PIXEL ART COLLECTION -->
+      <div id="kfLobby" class="card">
+        <div id="kfStagesSection">
+          <div class="between" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <label style="font-weight:800;font-size:0.9rem;">📚 ステージ（単語セット）を選ぶ：
+              <select id="kfCatSelect" style="margin-left:6px;padding:7px 10px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:0.9rem;"></select>
+            </label>
+            <span class="sub" id="kfCatProgressText" style="font-weight:700;"></span>
+          </div>
+
+          <div class="kf-level-grid" id="kfLevelGrid"></div>
+        </div>
+
+        <div id="kfGallerySection" style="padding-top:4px;margin-top:4px;">
+          <div class="between" style="margin-bottom:4px;flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:0.92rem;">🎨 ごほうび図鑑（全144種・ステージクリアで1枚解放！）</strong>
+            <span class="sub" id="kfGalleryCountText" style="font-size:0.8rem;font-weight:700;"></span>
+          </div>
+          <div class="sub" id="kfNextUnlockHint" style="font-size:0.78rem;margin-bottom:8px;"></div>
+          <div class="kf-art-filter-bar" id="kfArtFilterBar"></div>
+          <div class="kf-art-gallery" id="kfArtGallery"></div>
+          <div class="kf-art-pager" id="kfArtPager" hidden>
+            <button type="button" class="btn xs" id="btnKfGalPrev">◀ 前へ</button>
+            <span id="kfGalPageInfo">1 / 6 ページ</span>
+            <button type="button" class="btn xs" id="btnKfGalNext">次へ ▶</button>
+          </div>
+        </div>
+        <div id="kfArtPreviewModal" hidden>
+          <div class="kf-art-preview-card">
+            <div class="between" style="margin-bottom:4px;">
+              <span class="badge ok" id="kfPrevTheme">たべもの</span>
+              <span class="sub" id="kfPrevSize" style="font-size:0.78rem;font-weight:700;"></span>
+            </div>
+            <h3 id="kfPrevTitle" style="margin:6px 0 4px;font-size:1.15rem;color:#0f172a;"></h3>
+            <canvas id="kfPrevCanvas" class="kf-pixel-canvas kf-art-preview-cv"></canvas>
+            <button type="button" class="btn primary" id="btnKfPrevClose" style="width:100%;margin-top:8px;">✕ とじる</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAY STAGE -->
+      <div id="kfPlay" class="card" hidden>
+        <div class="between" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+          <div class="row" style="gap:6px;">
+            <button type="button" class="btn xs" id="btnKfBackLobby">← ステージ一覧</button>
+            <span class="badge" id="kfPlayLevelBadge" style="background:#f59e0b;color:#fff;">Lv.1 英→日 4択</span>
+          </div>
+          <span class="badge ok" id="kfProgText">1 / 8 問</span>
+        </div>
+
+        <div class="kf-stage-layout">
+          <div class="kf-art-box">
+            <canvas id="kfArtCanvas" class="kf-pixel-canvas kf-art-stage-cv" width="16" height="16"></canvas>
+            <div id="kfArtTitle" style="font-weight:800;font-size:0.84rem;margin-top:6px;color:#475569;">🍎 りんご（0%）</div>
+            <div id="kfLiveCombo" style="font-weight:900;font-size:0.86rem;color:#ea580c;margin-top:2px;"></div>
+          </div>
+
+          <div>
+            <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:14px;text-align:center;">
+              <div id="kfPromptLabel" class="sub" style="font-size:0.8rem;font-weight:700;margin-bottom:4px;">この英語の意味は？</div>
+              <div id="kfPromptMain" style="font-size:1.7rem;font-weight:900;color:#0f172a;letter-spacing:0.02em;">apple</div>
+              <div id="kfSyllableHint" class="sub" style="font-size:0.86rem;color:#0369a1;margin-top:4px;font-weight:700;"></div>
+              <div class="row" style="justify-content:center;gap:8px;margin-top:8px;">
+                <button type="button" class="btn xs" id="btnKfSpeak">🔊 発音を聞く</button>
+                <button type="button" class="btn xs" id="btnKfSlow">🐢 ゆっくり</button>
+              </div>
+            </div>
+
+            <!-- Lv.1 & Lv.2: 4-Choice -->
+            <div id="kfChoiceGrid" class="kf-choice-grid" hidden></div>
+            <button type="button" class="btn xs soft" id="btnKfIdk" hidden style="width:100%;min-height:44px;margin-top:8px;font-weight:800;">🤷 分からない</button>
+
+            <!-- Lv.3: Letter Tile Scramble -->
+            <div id="kfTileWrap" hidden>
+              <div id="kfTileSlots" class="kf-tile-slots"></div>
+              <div id="kfTilePool" class="kf-tile-pool"></div>
+              <div class="row" style="justify-content:center;gap:8px;margin-top:6px;">
+                <button type="button" class="btn sm" id="btnKfTileUndo">⌫ 1文字もどす</button>
+                <button type="button" class="btn sm" id="btnKfTileReset">🔄 やり直す</button>
+                <button type="button" class="btn primary sm" id="btnKfTileSubmit" hidden>✔ 答え合わせ</button>
+              </div>
+            </div>
+
+            <!-- Lv.4 & Lv.5: Hint / No-Hint Typing -->
+            <div id="kfTypeWrap" hidden style="margin-top:12px;">
+              <div id="kfTypeHint" style="text-align:center;font-family:monospace;font-size:1.25rem;font-weight:900;letter-spacing:0.18em;color:#0369a1;margin-bottom:8px;"></div>
+              <div class="row" style="gap:8px;">
+                <input type="text" id="kfTypeInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="英単語を打って Enter" style="flex:1;padding:10px 12px;font-size:1.1rem;font-weight:800;border-radius:12px;border:2px solid #cbd5e1;">
+                <button type="button" class="btn primary" id="btnKfTypeSubmit">答え合わせ</button>
+              </div>
+              <div class="row" style="justify-content:flex-end;margin-top:6px;">
+                <button type="button" class="btn xs" id="btnKfToggleMiniKb">⌨️ 画面キーボード</button>
+              </div>
+              <div id="kfMiniKb" hidden style="margin-top:8px;display:flex;flex-direction:column;gap:5px;align-items:center;"></div>
+            </div>
+
+            <div id="kfFeedback" style="margin-top:10px;text-align:center;font-weight:800;font-size:0.94rem;min-height:24px;"></div>
+            <div class="row kf-next-sticky-bar" id="kfNextStickyBar" style="justify-content:center;margin-top:8px;">
+              <button type="button" class="btn primary" id="btnKfNext" hidden>次の問題へ (Enter) →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLEAR CELEBRATION -->
+      <div id="kfClear" class="card" hidden style="text-align:center;padding:20px;">
+        <h2 id="kfClearTitle" style="margin:0 0 8px;color:#15803d;">🎉 ステージクリア！ドット絵が完成したよ！</h2>
+        <canvas id="kfClearCanvas" class="kf-pixel-canvas kf-art-clear-cv" width="16" height="16"></canvas>
+        <p id="kfClearMsg" class="sub" style="font-size:0.94rem;font-weight:700;margin:8px 0 14px;"></p>
+        <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn primary" id="btnKfNextLevel" style="background:linear-gradient(135deg,#f59e0b,#ea580c);border-color:#d97706;">▶ 次のレベルへステップアップ！</button>
+          <button type="button" class="btn soft" id="btnKfClearToLobby">ステージ一覧へ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         VIEW: AI COACH & FRONTEND HUB (A: Bridge, B: In-App Gemini API, C: MCP)
+         ========================================================================= -->
+    <section id="viewAiCoach" class="view" hidden>
+      <div class="between" style="margin-bottom:8px;">
+        <div class="row">
+          <button type="button" class="btn sm" id="btnAiBackHome">← ホーム</button>
+          <h2 style="margin:0;font-size:1.1rem;">🤖 AI先生・連携ハブ（A・B・C全対応）</h2>
+        </div>
+        <span class="badge ok" id="aiCoachHeaderBadge">目標: 英検5級</span>
+      </div>
+
+      <div class="ai-tabs" role="tablist">
+        <button type="button" class="ai-tab active" data-ai-tab="bridge" id="aiTabBtnBridge">🔗 A. Gemini/Muse連携（無料）</button>
+        <button type="button" class="ai-tab" data-ai-tab="live" id="aiTabBtnLive">🎙️ B. アプリ内AI先生（自動連動）</button>
+        <button type="button" class="ai-tab" data-ai-tab="mcp" id="aiTabBtnMcp">🔌 C. MCP / 共有ファイル同期</button>
+      </div>
+
+      <!-- TAB A: ONE-TAP STATE BRIDGE -->
+      <div id="aiTabBridge" class="ai-panel">
+        <div class="between" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+          <div>
+            <h3 style="margin:0;font-size:1rem;">🔗 A. ワンタップ状態ブリッジ（APIキー不要・全AI対応）</h3>
+            <p class="sub" style="margin:2px 0 0;font-size:0.83rem;">今の目標級・弱点文法・復習リスト・5級570語ルールをまとめた指導指示書をコピーして、Gemini や Muse に貼るだけ！</p>
+          </div>
+        </div>
+
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <label class="sub" style="font-size:0.82rem;font-weight:700;">レッスン形式
+            <select id="aiBridgeMode" style="margin-left:4px;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+              <option value="kids5">🟢 小学生向け・英検5級570語限定トーク</option>
+              <option value="weak">🧠 弱点文法・忘れかけ復習の集中コーチング</option>
+              <option value="talk">💬 目標級フリートーク（語彙レベル固定）</option>
+              <option value="roleplay">🎭 英検リアル場面ロールプレイ面接</option>
+            </select>
+          </label>
+          <label class="sub" style="font-size:0.82rem;font-weight:700;">対象級
+            <select id="aiBridgeGrade" style="margin-left:4px;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+              <option value="auto">現在の目標級（自動）</option>
+              <option value="5">英検5級</option>
+              <option value="4">英検4級</option>
+              <option value="3">英検3級</option>
+            </select>
+          </label>
+          <input type="text" id="aiBridgeTopic" placeholder="話題の指定（任意・例：好きな食べ物、学校）" style="flex:1 1 200px;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;">
+        </div>
+
+        <textarea id="aiBridgePromptOut" class="ai-code-box" rows="9" readonly></textarea>
+
+        <div class="row" style="gap:8px;margin:10px 0 14px;flex-wrap:wrap;">
+          <button type="button" class="btn primary" id="btnAiCopyPrompt" style="flex:1 1 220px;">📋 指導プロンプトをコピー</button>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="btn soft" id="btnAiOpenGemini">✨ Gemini を開く</a>
+          <button type="button" class="btn sm" id="btnAiRefreshPrompt">🔄 最新状態に更新</button>
+        </div>
+
+        <div style="border-top:1.5px dashed #cbd5e1;padding-top:12px;">
+          <h4 style="margin:0 0 4px;font-size:0.94rem;">📥 レッスン結果コードの取り込み（学習記録・復習リストへ自動反映）</h4>
+          <p class="sub" style="margin:0 0 8px;font-size:0.82rem;">会話の最後に Gemini / Muse が出力した <code>RTAI1:...</code> コード（またはJSON）を貼り付けてください。</p>
+          <textarea id="aiBridgeImportInput" rows="3" placeholder="RTAI1:... または { &quot;mastered&quot;: [...], &quot;review&quot;: [...] } を貼り付け" style="width:100%;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;font-family:monospace;font-size:0.82rem;box-sizing:border-box;"></textarea>
+          <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <button type="button" class="btn primary" id="btnAiImportCode">✅ 結果を取り込んで反映</button>
+            <button type="button" class="btn sm" id="btnAiImportSample">🧪 サンプルで動作テスト</button>
+          </div>
+          <div id="aiBridgeImportStatus" class="sub" style="margin-top:8px;font-weight:700;"></div>
+        </div>
+      </div>
+
+      <!-- TAB B: IN-APP AI TEACHER (GEMINI API + FUNCTION CALLING) -->
+      <div id="aiTabLive" class="ai-panel" hidden>
+        <div class="between" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div>
+            <h3 style="margin:0;font-size:1rem;">🎙️ B. アプリ内AI先生（Function Calling リアルタイム連動）</h3>
+            <p class="sub" style="margin:2px 0 0;font-size:0.82rem;">AI先生が会話しながら、裏側で<strong>「今の表現を特訓カードで出題」「復習リストへ追加」「習得記録を更新」</strong>を直接実行します。</p>
+          </div>
+          <span class="badge" id="aiLiveKeyBadge">APIキー未設定</span>
+        </div>
+
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;background:#f8fafc;padding:8px 10px;border-radius:10px;border:1px solid #e2e8f0;">
+          <label class="sub" style="font-size:0.8rem;font-weight:700;">動作モード
+            <select id="aiLiveEngineMode" style="margin-left:4px;padding:5px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+              <option value="api">✨ Gemini API（無料枠対応・本格連動）</option>
+              <option value="offline">🧪 オフライン模擬AI先生（キー不要・体験用）</option>
+            </select>
+          </label>
+          <label class="sub" style="font-size:0.8rem;font-weight:700;">モデル
+            <select id="aiLiveModel" style="margin-left:4px;padding:5px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推奨・無料枠）</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash（高性能・無料枠）</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash（互換）</option>
+            </select>
+          </label>
+          <label class="sub" style="font-size:0.8rem;font-weight:700;">テーマ
+            <select id="aiLiveFocus" style="margin-left:4px;padding:5px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+              <option value="kids5">🟢 小学生・5級英会話</option>
+              <option value="weak">🧠 弱点文法の攻略</option>
+              <option value="free">💬 目標級フリートーク</option>
+            </select>
+          </label>
+          <button type="button" class="btn xs" id="btnAiLiveKeySetup">🔑 APIキー設定</button>
+          <button type="button" class="btn xs" id="btnAiLiveReset">🔄 リセット</button>
+        </div>
+
+        <!-- Inline Quick API Key Box -->
+        <div id="aiLiveKeyBox" hidden style="background:#eef2ff;border:1.5px solid #818cf8;border-radius:10px;padding:10px;margin-bottom:8px;">
+          <div class="sub" style="font-size:0.82rem;margin-bottom:6px;">
+            Google AI Studio の無料枠APIキー（カード不要・0円〜）を入力すると、Gemini API の Function Calling 先生が使えます。<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">キーを取得する ↗</a>
+          </div>
+          <div class="row" style="gap:6px;flex-wrap:wrap;">
+            <input type="password" id="aiLiveKeyInput" placeholder="AIza..." style="flex:1 1 200px;padding:6px 10px;border-radius:8px;border:1px solid #a5b4fc;">
+            <button type="button" class="btn sm primary" id="btnAiLiveKeySave">保存</button>
+            <button type="button" class="btn sm" id="btnAiLiveKeyClose">閉じる</button>
+          </div>
+        </div>
+
+        <!-- Chat Feed -->
+        <div id="aiLiveChat" class="ai-chat-feed" aria-live="polite"></div>
+
+        <!-- Interactive Drill Card spawned by AI Function Calling or MCP Queue -->
+        <div id="aiLiveDrillCard" class="ai-drill-card" hidden>
+          <div class="between" style="margin-bottom:6px;">
+            <span class="badge" style="background:#f59e0b;color:#fff;">⚡ AI先生からの即席特訓カード</span>
+            <button type="button" class="btn xs" id="btnAiDrillClose">閉じる</button>
+          </div>
+          <div id="aiDrillReason" class="sub" style="font-size:0.82rem;margin-bottom:4px;"></div>
+          <div id="aiDrillJa" style="font-weight:800;font-size:0.96rem;color:#92400e;margin-bottom:4px;"></div>
+          <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+            <span id="aiDrillEn" style="font-weight:800;font-size:1.05rem;color:#1e293b;letter-spacing:0.02em;"></span>
+            <button type="button" class="btn xs" id="btnAiDrillSpeak">🔊 お手本</button>
+            <button type="button" class="btn xs" id="btnAiDrillMic">🎙 声で練習</button>
+          </div>
+          <div class="row" style="gap:6px;">
+            <input type="text" id="aiDrillInput" placeholder="声またはタイピングで打ってみよう！" style="flex:1;padding:8px 10px;border-radius:8px;border:1.5px solid #f59e0b;font-size:0.92rem;">
+            <button type="button" class="btn sm primary" id="btnAiDrillCheck">判定</button>
+          </div>
+          <div id="aiDrillFeedback" class="sub" style="margin-top:6px;font-weight:800;"></div>
+        </div>
+
+        <!-- Chat Input Bar -->
+        <div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+          <button type="button" class="btn xs" id="btnAiQuickRepeat">🗣️ One more time, please.</button>
+          <button type="button" class="btn xs" id="btnAiQuickHint">🇯🇵 英語でどう言うの？</button>
+          <button type="button" class="btn xs" id="btnAiQuickFinish">📝 レッスンをまとめて記録</button>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button type="button" class="btn soft" id="btnAiLiveMic">🎙 話す</button>
+          <input type="text" id="aiLiveInput" placeholder="英語で話しかけよう（日本語での質問もOK）" style="flex:1;padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:0.94rem;">
+          <button type="button" class="btn primary" id="btnAiLiveSend">送信</button>
+        </div>
+      </div>
+
+      <!-- TAB C: MCP / SHARED STATE SYNC HUB -->
+      <div id="aiTabMcp" class="ai-panel" hidden>
+        <h3 style="margin:0 0 4px;font-size:1rem;">🔌 C. MCP / 共有ファイル同期ハブ（外部AIから直接操作）</h3>
+        <p class="sub" style="margin:0 0 10px;font-size:0.83rem;">
+          付属の <code>relaytown_mcp_server.py</code>（Python標準ライブラリのみ・追加インストール不要）を Gemini CLI / Muse / Claude 等に登録すると、外部AIが <code>relaytown_state.json</code> を通じて学習履歴の参照・復習追加・特訓キュー投入を直接実行できます。
+        </p>
+
+        <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:12px;">
+          <div class="between" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:0.92rem;">1. 共有状態ファイル（relaytown_state.json）の同期</strong>
+            <span class="badge" id="aiMcpSyncStatus">未同期</span>
+          </div>
+          <div class="row" style="gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn primary sm" id="btnAiMcpLinkFile">📂 同期ファイルと直接リンク（PC/Drive）</button>
+            <button type="button" class="btn soft sm" id="btnAiMcpExportJson">💾 状態JSONを書き出す</button>
+            <button type="button" class="btn soft sm" id="btnAiMcpImportJson">📥 外部AIの更新JSONを読み込む</button>
+            <input type="file" id="aiMcpFileInput" accept=".json,application/json" hidden>
+          </div>
+          <div id="aiMcpQueueBox" style="margin-top:10px;padding:8px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;font-size:0.84rem;"></div>
+        </div>
+
+        <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:12px;">
+          <strong style="font-size:0.92rem;display:block;margin-bottom:6px;">2. MCP設定JSON（コピペで登録）</strong>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <input type="text" id="aiMcpScriptInput" value="/path/to/relaytown_mcp_server.py" placeholder="relaytown_mcp_server.py のパス" style="flex:1 1 220px;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.8rem;font-family:monospace;">
+            <input type="text" id="aiMcpPathInput" value="/path/to/GoogleDrive/relaytown_state.json" placeholder="relaytown_state.json のパス" style="flex:1 1 220px;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.8rem;font-family:monospace;">
+          </div>
+          <textarea id="aiMcpConfigOut" class="ai-code-box" rows="10" readonly></textarea>
+          <div class="row" style="margin-top:8px;">
+            <button type="button" class="btn sm primary" id="btnAiMcpCopyConfig">📋 MCP設定JSONをコピー</button>
+          </div>
+          <div class="ai-tool-grid">
+            <div class="ai-tool-chip"><strong>get_student_profile_and_progress</strong><br>目標級・弱点単元・習得率を取得</div>
+            <div class="ai-tool-chip"><strong>get_grade_curriculum_guardrail</strong><br>5級〜3級の許可語彙・文法範囲を取得</div>
+            <div class="ai-tool-chip"><strong>get_due_srs_reviews</strong><br>今日の復習リストを取得</div>
+            <div class="ai-tool-chip"><strong>record_conversation_result</strong><br>会話の習得・復習を直接保存</div>
+            <div class="ai-tool-chip"><strong>queue_targeted_drill</strong><br>次回アプリ起動時の特訓キューを登録</div>
+            <div class="ai-tool-chip"><strong>generate_app_sync_code</strong><br>iPad Safari用 RTAI1 コード発行</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         VIEW: EIKEN FULL EXAM SUITE (4-choice, Order, Reading, Listening, Writing/Interview)
+         ========================================================================= -->
+    <section id="viewEiken" hidden>
+      <div class="card" id="ekMenuWrap">
+        <div class="between" style="margin-bottom:10px;">
+          <div class="row">
+            <button type="button" class="btn sm" id="btnEkHome">← ホーム</button>
+            <h2 style="margin:0;font-size:1.12rem;">📝 英検 本番全形式チャレンジ</h2>
+          </div>
+          <button type="button" class="btn sm soft" id="btnEkWeakDrill" hidden>🔥 苦手リベンジ（0問）</button>
+        </div>
+
+        <div class="kumon-grade-tabs" id="ekGradeTabs">
+          <button type="button" class="btn sm active" data-ek-grade="5">🟢 英検5級</button>
+          <button type="button" class="btn sm" data-ek-grade="4">🔵 英検4級</button>
+          <button type="button" class="btn sm" data-ek-grade="3">🟣 英検3級</button>
+          <button type="button" class="btn sm" data-ek-grade="2p" data-dev-only="1" hidden>🟠 英検準2級</button>
+        </div>
+
+        <div class="eiken-part-grid" id="ekPartGrid"></div>
+        <div class="ek-mock-card" id="ekMockCard"></div>
+      </div>
+
+      <!-- Active Exam Stage -->
+      <div class="card" id="ekStageWrap" hidden>
+        <div class="between ek-stage-sticky-hdr" id="ekStageStickyHdr" style="margin-bottom:10px;">
+          <div class="row">
+            <button type="button" class="btn sm" id="btnEkBackMenu">← 形式選択へ</button>
+            <span class="badge" id="ekPartBadge">① 短文・会話4択</span>
+            <span class="badge muted" id="ekProgBadge">1 / 12</span>
+            <span class="badge soft p248-print-num-pill" id="ekPrintNumBadge" hidden>📄 今日 1枚目</span>
+            <span class="ek-timer-badge" id="ekTimerBadge" hidden>⏱ 25:00</span>
+          </div>
+          <div class="row" style="font-size:0.84rem;font-weight:800;">
+            <span>このセット 正解 <span id="ekOkCnt" style="color:var(--ok);">0</span></span>
+            <span>ミス <span id="ekNgCnt" style="color:var(--danger);">0</span></span>
+          </div>
+        </div>
+
+        <div id="ekPlayBody"></div>
+
+        <div class="ek-explain" id="ekExplainBox" hidden></div>
+
+        <div class="ek-next-sticky-bar" id="ekNextStickyBar" hidden>
+          <button type="button" class="btn primary ek-next-primary-btn" id="btnEkNext" hidden>次の問題へ →</button>
+        </div>
+      </div>
+
+      <!-- Result Box -->
+      <div class="card" id="ekResultWrap" hidden>
+        <div class="score-result-hero" id="ekResHero">
+          <div class="badge" id="ekResBadge">結果</div>
+          <div class="score-big" id="ekResScore">100点！</div>
+          <p class="sub" id="ekResMsg" style="margin:6px 0 0;"></p>
+        </div>
+        <div class="ek-breakdown" id="ekResBreakdown" hidden></div>
+        <div class="row" id="ekResActions" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PLAY (DELIVERY & PRODUCE) ==================== -->
+    <section id="viewPlay" hidden>
+      <div class="between">
+        <div class="row">
+          <button type="button" class="btn sm" id="btnQuitPlay">← ホーム</button>
+          <span class="badge" id="playUnitTag"></span>
+          <span class="badge warn" id="playModeTag"></span>
+          <span class="badge ok" id="playClassTag" hidden>授業モード（保存なし）</span>
+        </div>
+        <div class="row">
+          <button type="button" class="btn sm" id="btnToggleSlash" aria-pressed="true">/ 区切り</button>
+          <button type="button" class="btn sm" id="btnPlayUndo">↩ 1手もどす</button>
+        </div>
+      </div>
+
+      <div class="prog-track" id="playProg" aria-label="進行状況"></div>
+
+      <div class="play-grid">
+        <!-- Left: Town Map -->
+        <div class="card" style="padding:10px;">
+          <div class="between" style="margin-bottom:6px;">
+            <strong id="mapLead" style="font-size:0.88rem;">🧭 Relay Town マップ</strong>
+            <span class="sub" style="font-size:0.78rem;">人をタップ → 「届ける」で確認</span>
+          </div>
+          <svg id="townMap" class="map-svg" viewBox="0 0 960 600" role="group" aria-label="6つの場所と住人がいる街の地図"></svg>
+
+          <div class="between" id="deliverBar" style="margin-top:8px;">
+            <div id="selSummary" class="sub" style="font-size:0.82rem;">① 荷物を選び、② 地図の人をタップしてください。</div>
+            <button type="button" class="btn primary sm" id="btnConfirmDeliver" disabled>📦 この人に届ける →</button>
+          </div>
+          <div class="feedback" id="playFeedback" role="status" aria-live="polite"></div>
+          <div id="playNextWrap" style="margin-top:8px;" hidden>
+            <button type="button" class="btn primary big" id="btnPlayNext">つぎのミッションへ →</button>
+          </div>
+        </div>
+
+        <!-- Right: Mission Controls -->
+        <div class="card" id="missionSide">
+          <div class="between">
+            <div>
+              <span class="sub" id="mNum" style="font-size:0.78rem;"></span>
+              <h2 id="mTitle" style="margin:1px 0 3px;font-size:1.1rem;"></h2>
+            </div>
+            <div class="wave" id="playWave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <!-- Pair Mode Panel -->
+          <div id="pairBox" class="card" style="background:var(--surface-tint);box-shadow:none;margin:8px 0;" hidden>
+            <strong id="pairWho"></strong>
+            <p class="sub" id="pairGuide" style="margin:4px 0 8px;"></p>
+            <div id="pairSecret" style="background:var(--surface);padding:10px;border-radius:10px;border:1.5px dashed var(--primary);margin-bottom:8px;" hidden></div>
+            <div class="row">
+              <button type="button" class="btn primary sm" id="btnPairStep" style="flex:1;"></button>
+              <button type="button" class="btn sm" id="btnPairSpeak" hidden>🔊 Aさん用に聞く</button>
+            </div>
+          </div>
+
+          <!-- Standard Prompt & Audio Tools -->
+          <div id="soloBox">
+            <div class="row" id="audioToolbar" style="margin-bottom:6px;">
+              <button type="button" class="btn soft sm" id="btnSpeakMain">🔊 聞く</button>
+              <button type="button" class="btn sm" id="btnSpeakSlow">🐢 ゆっくり</button>
+              <button type="button" class="btn sm" id="btnHintStep">💡 ヒント</button>
+              <button type="button" class="btn sm" id="btnSwitchRead" hidden>📖 文字で見る</button>
+            </div>
+
+            <div class="msg-log" id="msgLog" aria-live="polite"></div>
+
+            <!-- Scheduled Update (Interrupt) Explicit Button -->
+            <div id="updateAlert" class="bubble update" style="margin-bottom:8px;" hidden>
+              <span class="who">📩 新しい連絡が届いています！</span>
+              <p style="margin:3px 0 6px;font-size:0.86rem;font-weight:700;">配達する前に、変更連絡を確認しよう。</p>
+              <button type="button" class="btn gold sm" id="btnOpenUpdate">📩 新しい連絡を読む →</button>
+            </div>
+
+            <!-- Item Selection Tray (Deliver / Ask / Change) -->
+            <div id="itemTrayBox" style="margin-top:8px;">
+              <strong style="font-size:0.86rem;">① 届ける荷物を選ぶ</strong>
+              <div class="item-grid" id="itemTray"></div>
+            </div>
+
+            <!-- Ask Back Panel -->
+            <div id="qaBox" style="margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);" hidden>
+              <strong style="font-size:0.86rem;">❓ 候補が複数いるときは英語で質問しよう</strong>
+              <div class="qa-list" id="qaList"></div>
+            </div>
+
+            <!-- Production Panel (Chunk / Unified Real-Time Typing Engine) -->
+            <div id="prodBox" style="margin-top:6px;" hidden>
+              <div class="between" style="margin-bottom:5px;">
+                <strong style="font-size:0.88rem;">🗣️ あなたが英語で指示を出そう！</strong>
+                <div class="seg">
+                  <button type="button" id="btnProdChunk" aria-pressed="true">👆 チャンク並べ</button>
+                  <button type="button" id="btnProdType" aria-pressed="false">⌨️ タイピング</button>
+                </div>
+              </div>
+              <p class="sub" id="prodGoalHint" style="margin-bottom:6px;font-size:0.82rem;"></p>
+
+              <!-- Safe Step-by-Step Hints & Non-Leaking Audio for Produce -->
+              <div class="row" id="prodToolbar" style="margin-bottom:6px;">
+                <button type="button" class="btn soft sm" id="btnProdSpeak">🔊 組んだ文を聞く</button>
+                <button type="button" class="btn sm" id="btnProdSlow">🐢 ゆっくり</button>
+                <button type="button" class="btn sm" id="btnProdHintStep">💡 ヒント (1/3)</button>
+              </div>
+              <div id="prodHintBox" class="bubble" style="margin-bottom:7px;font-size:0.84rem;" hidden></div>
+
+              <div id="prodChunkArea">
+                <div class="slots" id="prodSlots" aria-label="組み立てた英文"></div>
+                <div class="row" id="prodPool" style="margin-bottom:8px;"></div>
+                <div class="row">
+                  <button type="button" class="btn sm" id="btnProdClear">クリア</button>
+                  <button type="button" class="btn primary sm" id="btnProdSubmitChunk" style="flex:1;">🚀 この英語で配達する</button>
+                </div>
+                <p class="sub" style="margin:4px 0 0;font-size:0.75rem;">PC：数字キー 1〜7 で選択 / Backspace で1手もどす</p>
+              </div>
+
+              <!-- Unified Real-Time Typing Area for Produce -->
+              <div id="prodTypeArea" hidden>
+                <div id="prodImeAlert" class="ime-alert" hidden>
+                  ⚠️ 日本語入力（全角）になっています！半角英数に切り替えてください。
+                </div>
+                <div class="between" style="margin-bottom:4px;">
+                  <span class="sub" id="prodWordBank" style="font-size:0.78rem;"></span>
+                  <div class="row" style="font-size:0.78rem;font-weight:800;">
+                    <span><span id="prodWpm" style="color:var(--primary);">0</span> WPM</span>
+                    <span>正確率 <span id="prodAcc" style="color:var(--ok);">100</span>%</span>
+                  </div>
+                </div>
+                <div class="typing-box compact focus" id="prodTypingBox" tabindex="0" aria-label="指示出しタイピングエリア"></div>
+                <div class="mobile-input-bar">
+                  <input type="text" id="prodTouchInput" placeholder="ここをタップして入力" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+                  <button type="button" class="btn xs" id="btnProdCharHint">💡 1文字 (Tab)</button>
+                  <button type="button" class="btn xs" id="btnProdGuideToggle">ガイド: OFF</button>
+                </div>
+                <div class="between" style="margin-top:5px;">
+                  <span class="sub" id="prodTypeFeedback" style="font-size:0.76rem;">先頭から半角英数でタイプ！ Tab: 1文字 / Esc: やり直し</span>
+                  <strong id="prodFingerHint" style="font-size:0.76rem;color:var(--primary);"></strong>
+                </div>
+                <div id="prodKbWrap" style="margin-top:6px;" hidden>
+                  <div class="kb-rows" id="prodKb"></div>
+                </div>
+                <div class="row" style="margin-top:6px;">
+                  <button type="button" class="btn xs" id="btnProdKbToggle">⌨️ 運指キーボード</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Post-clear Grammar & Review Card + Mini Typing Bridge -->
+            <div id="clearReview" class="card" style="background:var(--surface-soft);box-shadow:none;margin-top:10px;padding:12px;" hidden>
+              <div id="clearReviewContent"></div>
+              <!-- Post-Delivery 1-Shot Mini Typing -->
+              <div id="miniTypeWrap" class="mini-type-card" hidden>
+                <div class="between" style="margin-bottom:5px;">
+                  <strong style="font-size:0.86rem;color:var(--primary);">⌨️ 今の決め手英文を1回タイプして定着！（スキップ可）</strong>
+                  <div class="row" style="font-size:0.76rem;font-weight:800;">
+                    <span><span id="miniWpm" style="color:var(--primary);">0</span> WPM</span>
+                    <span><span id="miniAcc" style="color:var(--ok);">100</span>%</span>
+                  </div>
+                </div>
+                <div id="miniImeAlert" class="ime-alert" hidden>⚠️ 半角英数に切り替えてください。</div>
+                <div class="typing-box compact focus" id="miniTypingBox" tabindex="0" aria-label="定着ミニタイピングエリア"></div>
+                <div class="mobile-input-bar">
+                  <input type="text" id="miniTouchInput" placeholder="ここをタップして入力" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+                  <button type="button" class="btn xs" id="btnMiniSpeak">🔊</button>
+                  <button type="button" class="btn xs" id="btnMiniSkip">スキップ →</button>
+                </div>
+                <div class="between" style="margin-top:4px;">
+                  <span class="sub" id="miniFeedback" style="font-size:0.76rem;">1回タイプすると道場の定着記録にも反映されます！</span>
+                  <strong id="miniFingerHint" style="font-size:0.75rem;color:var(--primary);"></strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SESSION SUMMARY ==================== -->
+    <section id="viewSummary" hidden>
+      <div class="card" style="max-width:760px;margin:0 auto;">
+        <div style="text-align:center;">
+          <div style="font-size:2.8rem;" aria-hidden="true">📬</div>
+          <span class="badge ok" id="sumBadge">ミッション完了</span>
+          <h1 id="sumTitle" style="margin:6px 0 4px;font-size:1.45rem;">おつかれさま！ことばが届きました</h1>
+          <p class="sub" id="sumDesc"></p>
+        </div>
+        <div class="mini-stats" style="grid-template-columns:repeat(3,1fr);">
+          <div class="stat-box"><strong id="sumCount">0</strong><span>完了ミッション</span></div>
+          <div class="stat-box"><strong id="sumClean">0</strong><span>自力クリア</span></div>
+          <div class="stat-box"><strong id="sumAsked">0</strong><span>英語で質問</span></div>
+        </div>
+        <div id="sumList"></div>
+        <div class="bubble" style="margin:12px 0;">
+          <span class="who">💬 ふり返り</span>
+          <div id="sumReflect" style="font-weight:700;font-size:0.92rem;"></div>
+        </div>
+        <div id="sumClassStop" class="feedback ok" hidden>
+          ✅ 指定された授業ミッションはここまでです。この画面のまま先生の合図を待ちましょう（端末に記録は保存していません）。
+        </div>
+        <div class="row" style="justify-content:center;margin-top:12px;" id="sumActions"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: DOJO (UNIFIED TYPING & SPRINT) ==================== -->
+    <section id="viewDojo" hidden>
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <div class="row">
+            <button type="button" class="btn sm" id="btnDojoHome">← ホーム</button>
+            <h2 style="margin:0;font-size:1.06rem;">⌨️ 英語タイピング道場</h2>
+            <span id="djSprintTimer" class="sprint-timer" hidden>⏱ 60s</span>
+          </div>
+          <div class="row">
+            <select id="dojoScope" style="width:auto;max-width:240px;" aria-label="出題範囲">
+              <optgroup label="🌟 おすすめ">
+                <option value="smart">🌟 スマート適応（復習＋未習）</option>
+                <option value="weak">🔥 弱点・要復習集中</option>
+              </optgroup>
+              <optgroup label="🎯 英検レベル別（小5〜中3）">
+                <option value="EIKEN5">🟢 英検5級レベル（小5〜中1基礎）</option>
+                <option value="EIKEN4">🔵 英検4級レベル（中1後半〜中2）</option>
+                <option value="EIKEN3">🟣 英検3級レベル（中3・中学総仕上げ）</option>
+              </optgroup>
+              <optgroup label="📦 配達ミッション単元">
+                <option value="501">小5基礎 (501)</option>
+                <option value="601">小6前期・聞き返し (601)</option>
+                <option value="602">小6後期・can (602)</option>
+                <option value="701">中1前期・否定/進行形 (701)</option>
+                <option value="702">中1後期・過去/変更 (702)</option>
+                <option value="801">中2基礎・理由/不定詞 (801)</option>
+                <option value="901">中3基礎・関係代名詞 (901)</option>
+              </optgroup>
+              <optgroup label="📘 中学英語 単元別（60例文＋3級基礎）">
+                <option value="U01">Unit 1: be動詞</option>
+                <option value="U02">Unit 2: 一般動詞</option>
+                <option value="U03">Unit 3: 疑問詞（5W1H）</option>
+                <option value="U04">Unit 4: can・命令文・Let's</option>
+                <option value="U05">Unit 5: 複数形・How many/much</option>
+                <option value="U06">Unit 6: 三人称単数現在</option>
+                <option value="U07">Unit 7: 代名詞</option>
+                <option value="U08">Unit 8: 現在進行形</option>
+                <option value="U09">Unit 9: 一般動詞の過去形</option>
+                <option value="U10">Unit 10: be動詞の過去形・過去進行形</option>
+                <option value="U11">Unit 11: 前置詞・頻度副詞・時刻日付</option>
+                <option value="U12">Unit 12: 不定詞・動名詞入門</option>
+                <option value="E3">英検3級基礎（現在完了・受動態・接続詞）</option>
+              </optgroup>
+              <optgroup label="✨ カスタム">
+                <option value="CUSTOM">✨ カスタムTSV問題</option>
+              </optgroup>
+            </select>
+            <select id="dojoLevel" style="width:auto;" aria-label="ステップレベル">
+              <option value="auto">🤖 自動進化 (Lv.1→3)</option>
+              <option value="1">Lv.1 ガイド入力</option>
+              <option value="2">Lv.2 重要語穴埋め</option>
+              <option value="3">Lv.3 自力フル英作文</option>
+              <option value="4">Lv.4 ディクテーション</option>
+            </select>
+            <select id="dojoSetSize" style="width:auto;" aria-label="セット形式">
+              <option value="5" selected>5問セット</option>
+              <option value="10">10問セット</option>
+              <option value="sprint">⚡ 1分スプリント</option>
+            </select>
+            <button type="button" class="btn primary sm" id="btnDojoStart">🔄 スタート</button>
+          </div>
+        </div>
+
+        <!-- Set Completion Result Card -->
+        <div id="djResultCard" class="result-card" hidden>
+          <div class="between">
+            <h3 id="djResTitle" style="margin:0;font-size:1.15rem;">🎉 セット完了！おつかれさま！</h3>
+            <div class="row">
+              <button type="button" class="btn primary sm" id="btnDjAgain">🔄 もう1セット (Enter)</button>
+              <button type="button" class="btn sm" id="btnDjResHome">🏠 ホームへ</button>
+            </div>
+          </div>
+          <div class="result-grid">
+            <div class="stat-box"><strong id="djResWpm">0</strong><span>平均 WPM</span></div>
+            <div class="stat-box"><strong id="djResAcc">100%</strong><span>正確率</span></div>
+            <div class="stat-box"><strong id="djResPromo">0</strong><span>レベル昇格</span></div>
+            <div class="stat-box"><strong id="djResChars">0</strong><span>正打文字数</span></div>
+          </div>
+        </div>
+
+        <!-- Active Typing Stage -->
+        <div id="djStageWrap">
+          <!-- Audio Consent Inline Prompt (Prevents Silent Dead-End in Lv.4 etc.) -->
+          <div id="djAudioBanner" class="audio-banner" hidden>
+            <span id="djAudioBannerText">🔊 音声読み上げがまだONになっていません。タップすると英語音声が流れます！</span>
+            <button type="button" class="btn primary sm" id="btnDjEnableAudio">🔊 音声ONにして再生</button>
+          </div>
+
+          <div id="dojoImeAlert" class="ime-alert" hidden>
+            ⚠️ 日本語入力（全角）になっています！半角英数に切り替えてください。
+          </div>
+
+          <div class="dojo-sticky-stage">
+            <div class="between" style="margin-bottom:5px;">
+              <div class="row">
+                <span class="badge" id="djUnitBadge"></span>
+                <span class="badge warn" id="djStepBadge"></span>
+                <span class="badge muted" id="djMasteryBadge"></span>
+                <span class="badge muted" id="djProgBadge"></span>
+              </div>
+              <div class="row" style="font-size:0.84rem;font-weight:800;">
+                <span id="djCombo" class="combo-pill" hidden>🔥 0コンボ</span>
+                <span>速度 <span id="djWpm" style="color:var(--primary);">0</span> WPM</span>
+                <span>正確率 <span id="djAcc" style="color:var(--ok);">100</span>%</span>
+              </div>
+            </div>
+
+            <div class="card dojo-prompt-box" style="background:var(--surface-soft);box-shadow:none;padding:9px 12px;margin-bottom:7px;">
+              <div class="between">
+                <div class="row" style="flex:1;flex-wrap:nowrap;">
+                  <button type="button" class="btn soft sm" id="btnDjSpeak" aria-label="音声再生">🔊</button>
+                  <button type="button" class="btn sm" id="btnDjSlow" aria-label="ゆっくり再生">🐢</button>
+                  <div style="flex:1;min-width:0;">
+                    <div id="djJa" style="font-size:1.02rem;font-weight:800;"></div>
+                    <div id="djJaSub" class="sub" style="font-size:0.75rem;"></div>
+                  </div>
+                </div>
+                <span class="badge muted" id="djWords"></span>
+              </div>
+            </div>
+
+            <div class="typing-box focus" id="djTypingBox" tabindex="0" aria-label="英語タイピングエリア"></div>
+
+            <!-- Mobile / Tablet Touch Input Bridge -->
+            <div class="mobile-input-bar">
+              <input type="text" id="djTouchInput" placeholder="ここをタップして入力" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+              <button type="button" class="btn sm" id="btnDjHint">💡 ヒント (Tab)</button>
+              <button type="button" class="btn primary sm" id="btnDjNext" hidden>次へ (Enter) →</button>
+            </div>
+          </div>
+
+          <div class="between" style="margin-top:6px;">
+            <span class="sub" id="djFeedback" style="font-size:0.8rem;">先頭から半角英数でタイプ！ Tab: 1文字ヒント / Shift+Space: 音声 / Esc: やり直し</span>
+            <strong id="djFingerHint" style="font-size:0.8rem;color:var(--primary);"></strong>
+          </div>
+
+          <div class="info-3">
+            <div class="info-cell"><b>📘 重要英単語</b><div id="djVocab">-</div></div>
+            <div class="info-cell"><b>🔗 重要熟語・チャンク</b><div id="djIdiom">-</div></div>
+            <div class="info-cell"><b>💡 英文法ポイント</b><div id="djGrammar">-</div></div>
+          </div>
+
+          <!-- Virtual Keyboard (Default OFF on smartphone <=767px, toggleable) -->
+          <div class="between" style="margin-top:8px;">
+            <span class="sub" style="font-size:0.78rem;">⌨️ 運指ガイド兼タッチキーボード</span>
+            <div class="row">
+              <button type="button" class="btn xs" id="btnDjKbToggle">⌨️ 画面キーボード: ON</button>
+              <button type="button" class="btn xs" id="btnKbLayout">配列: JIS</button>
+            </div>
+          </div>
+          <div id="djKbWrap">
+            <div class="kb-rows" id="djKb"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible TSV Custom Importer -->
+      <details class="unit-details">
+        <summary>
+          <span>➕ 定期テスト・授業用：TSV一括問題追加（端末内保存）</span>
+          <span class="sub" id="tsvCountBadge">登録 0問</span>
+        </summary>
+        <div class="card" style="margin-top:8px;">
+          <p class="sub" style="font-size:0.82rem;">Excel等からタブ区切りで貼り付け可能：<code>英文 [TAB] 日本語訳 [TAB] 穴埋め語(カンマ区切り) [TAB] 単語 [TAB] 熟語 [TAB] 文法</code></p>
+          <textarea id="tsvArea" rows="3" placeholder="She practices the flute every day.&#9;彼女は毎日フルートを練習します。&#9;practices,every&#9;practice:練習する&#9;every day:毎日&#9;三単現のsをつける。"></textarea>
+          <div class="row" style="margin-top:8px;">
+            <button type="button" class="btn primary sm" id="btnTsvImport">📥 追加する</button>
+            <button type="button" class="btn sm" id="btnTsvSample">📝 サンプル挿入</button>
+            <button type="button" class="btn danger sm" id="btnTsvClear">🗑️ カスタム削除</button>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+
+    <!-- ==================== VIEW: TENSE & PERFECT MASTER DOJO ==================== -->
+    <section id="viewTenseMaster" class="view" hidden>
+      <div class="tm-shell">
+        <div class="between">
+          <button type="button" class="btn sm" id="btnTmBackHome">← ホーム</button>
+          <span class="badge ok" id="tmProgBadge">⏱️ 時制マスター 0/24</span>
+        </div>
+
+        <div class="tm-tabs" role="tablist" aria-label="時制マスターメニュー">
+          <button type="button" class="tm-tab active" data-tm-tab="timeline" role="tab" aria-selected="true">📈 時間軸で見る</button>
+          <button type="button" class="tm-tab" data-tm-tab="quiz" role="tab" aria-selected="false">🎯 使い分けクイズ</button>
+          <button type="button" class="tm-tab" data-tm-tab="pp" role="tab" aria-selected="false">⌨️ 過去分詞ドリル</button>
+        </div>
+
+        <!-- TAB 1: INTERACTIVE TIMELINE -->
+        <div id="tmTabTimeline" class="card">
+          <div class="tm-scene-bar" id="tmSceneBar">
+            <button type="button" class="tm-scene-btn active" data-tm-scene="key">🔑 カギをなくす</button>
+            <button type="button" class="tm-scene-btn" data-tm-scene="tokyo">🏙️ 東京に住む</button>
+            <button type="button" class="tm-scene-btn" data-tm-scene="hw">📚 宿題を終える</button>
+          </div>
+
+          <div class="tm-tense-pills" id="tmTensePills">
+            <button type="button" class="tm-pill" data-tm-tense="pres">現在形</button>
+            <button type="button" class="tm-pill" data-tm-tense="pres_prog">現在進行形</button>
+            <button type="button" class="tm-pill" data-tm-tense="past">過去形</button>
+            <button type="button" class="tm-pill" data-tm-tense="future">未来</button>
+            <button type="button" class="tm-pill perfect-pill active" data-tm-tense="pres_perf">✨ 現在完了</button>
+            <button type="button" class="tm-pill perfect-pill" data-tm-tense="pres_perf_prog">現在完了進行形</button>
+            <button type="button" class="tm-pill pastperf-pill" data-tm-tense="past_perf">⏳ 過去完了</button>
+          </div>
+
+          <div class="tm-timeline-box">
+            <svg class="tm-svg" id="tmTimelineSvg" viewBox="0 0 640 120" aria-label="時制のタイムライン図"></svg>
+          </div>
+
+          <div class="tm-sentence-card">
+            <div class="between">
+              <span class="badge ok" id="tmCardLabel">✨ 現在完了（have / has + 過去分詞）</span>
+              <button type="button" class="btn soft sm" id="btnTmSpeak">🔊 聞く</button>
+            </div>
+            <div class="tm-en-line" id="tmEnLine"></div>
+            <div class="tm-ja-line" id="tmJaLine"></div>
+            <div class="tm-point-box" id="tmPointBox"></div>
+          </div>
+
+          <div class="tm-cmp-grid">
+            <div class="tm-cmp-card">
+              <strong style="color:#0369a1;">🔵 過去形（過去の1点）</strong>
+              今とは切れている。<br><code>yesterday / ago</code> とセット。
+              <div class="tm-cmp-ex">例: I <b>lost</b> my key yesterday.</div>
+            </div>
+            <div class="tm-cmp-card" style="border-color:#c4b5fd;">
+              <strong style="color:#6d28d9;">🟣 現在完了（過去 → 今）</strong>
+              過去から<b>今</b>につながる矢印！<br><code>for / since / already / yet</code>
+              <div class="tm-cmp-ex">例: I <b>have lost</b> my key.（今も無い）</div>
+            </div>
+            <div class="tm-cmp-card" style="border-color:#fcd34d;">
+              <strong style="color:#b45309;">🟠 過去完了（大過去 → 過去）</strong>
+              過去のある時点より<b>さらに前</b>！<br><code>had + 過去分詞</code>
+              <div class="tm-cmp-ex">例: I <b>had lost</b> my key before I got home.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: TENSE DISTINCTION QUIZ -->
+        <div id="tmTabQuiz" class="card" hidden>
+          <div class="between" style="margin-bottom:8px;">
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn sm primary" id="btnTmFilterPerf">🔥 過去・現在完了・過去完了</button>
+              <button type="button" class="btn sm" id="btnTmFilterAll">🌈 全時制ミックス</button>
+            </div>
+            <span class="badge muted" id="tmQuizCount">1 / 12</span>
+          </div>
+
+          <div class="tm-timeline-box" style="padding:8px 10px;margin-bottom:10px;">
+            <div class="between" style="margin-bottom:4px;">
+              <span class="badge" id="tmQuizTag">使い分けポイント</span>
+              <button type="button" class="btn xs soft" id="btnTmQuizSpeak" hidden>🔊 英文を聞く</button>
+            </div>
+            <div id="tmQuizJa" style="font-weight:850;font-size:0.96rem;margin-bottom:4px;"></div>
+            <div id="tmQuizEn" style="font-weight:900;font-size:1.12rem;color:var(--primary);line-height:1.4;"></div>
+          </div>
+
+          <div class="tm-quiz-opts" id="tmQuizOpts"></div>
+          <div class="tm-exp-box" id="tmQuizExp" hidden></div>
+          <button type="button" class="btn primary" id="btnTmQuizNext" hidden style="width:100%;margin-top:10px;min-height:46px;">次の問題へ →</button>
+        </div>
+
+        <!-- TAB 3: PAST PARTICIPLE (p.p.) DRILL WITH KOTOBA-FLOW QWERTY PAD -->
+        <div id="tmTabPp" class="card" hidden>
+          <div class="between" style="margin-bottom:6px;">
+            <span class="badge warn">⌨️ 過去分詞（p.p.）変換ドリル</span>
+            <span class="badge ok" id="tmPpProg">1 / 20</span>
+          </div>
+          <p class="sub" style="margin:0 0 8px;font-size:0.82rem;">現在完了（have + p.p.）と過去完了（had + p.p.）に必須の不規則変化をマスターしよう！</p>
+
+          <div style="text-align:center;padding:10px;background:var(--bg);border-radius:14px;border:1.5px solid var(--line);">
+            <div class="between" style="margin-bottom:4px;">
+              <span id="tmPpJa" style="font-weight:900;font-size:1.08rem;">行く</span>
+              <button type="button" class="btn xs soft" id="btnTmPpSpeak">🔊 発音</button>
+            </div>
+            <div class="tm-pp-slots">
+              <span class="tm-pp-pill" id="tmPpBase">go</span>
+              <span style="font-weight:900;color:var(--muted);">→</span>
+              <span class="tm-pp-pill" id="tmPpPast">went</span>
+              <span style="font-weight:900;color:var(--muted);">→</span>
+              <span class="tm-pp-pill target" id="tmPpInputBox">____</span>
+            </div>
+            <div id="tmPpFeedback" class="sub" style="font-size:0.82rem;min-height:20px;"></div>
+          </div>
+
+          <div class="km-flow-meta">
+            <span id="tmPpLenInfo">4文字の過去分詞</span>
+            <button type="button" class="km-flow-hint-link" id="btnTmPpHint">1文字ヒント</button>
+          </div>
+          <div class="km-flow-kb" id="tmPpKb" aria-label="過去分詞キーボード">
+            <div class="km-flow-row">
+              <button type="button" class="km-flow-key" data-pk="q">q</button>
+              <button type="button" class="km-flow-key" data-pk="w">w</button>
+              <button type="button" class="km-flow-key" data-pk="e">e</button>
+              <button type="button" class="km-flow-key" data-pk="r">r</button>
+              <button type="button" class="km-flow-key" data-pk="t">t</button>
+              <button type="button" class="km-flow-key" data-pk="y">y</button>
+              <button type="button" class="km-flow-key" data-pk="u">u</button>
+              <button type="button" class="km-flow-key" data-pk="i">i</button>
+              <button type="button" class="km-flow-key" data-pk="o">o</button>
+              <button type="button" class="km-flow-key" data-pk="p">p</button>
+            </div>
+            <div class="km-flow-row" style="padding:0 4%;">
+              <button type="button" class="km-flow-key" data-pk="a">a</button>
+              <button type="button" class="km-flow-key" data-pk="s">s</button>
+              <button type="button" class="km-flow-key" data-pk="d">d</button>
+              <button type="button" class="km-flow-key" data-pk="f">f</button>
+              <button type="button" class="km-flow-key" data-pk="g">g</button>
+              <button type="button" class="km-flow-key" data-pk="h">h</button>
+              <button type="button" class="km-flow-key" data-pk="j">j</button>
+              <button type="button" class="km-flow-key" data-pk="k">k</button>
+              <button type="button" class="km-flow-key" data-pk="l">l</button>
+            </div>
+            <div class="km-flow-row" style="padding-left:4%;">
+              <button type="button" class="km-flow-key" data-pk="z">z</button>
+              <button type="button" class="km-flow-key" data-pk="x">x</button>
+              <button type="button" class="km-flow-key" data-pk="c">c</button>
+              <button type="button" class="km-flow-key" data-pk="v">v</button>
+              <button type="button" class="km-flow-key" data-pk="b">b</button>
+              <button type="button" class="km-flow-key" data-pk="n">n</button>
+              <button type="button" class="km-flow-key" data-pk="m">m</button>
+              <button type="button" class="km-flow-key k-bs" data-pk="BACKSPACE" style="margin-left:6px;">⌫</button>
+            </div>
+            <div class="km-flow-row" style="margin-top:4px;">
+              <button type="button" class="km-flow-key k-enter" id="btnTmPpEnter" data-pk="ENTER" style="flex:1;height:46px;font-size:1rem;">✔ 答え合わせ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+      <!-- ==================== FLUENCY & 0.5s AUTOMATICITY DOJO ==================== -->
+    <section id="viewFluencyDojo" hidden>
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <button type="button" class="btn sm" id="btnFlHome">← ホーム</button>
+          <span class="badge ok" id="flProgBadge">🗣️ ペラペラ習得 0問</span>
+        </div>
+        <div style="font-size:1.08rem;font-weight:900;color:#0f172a;">🗣️ ペラペラ発話＆英語脳トレーニング</div>
+        <div class="sub" style="font-size:0.8rem;margin-top:2px;">翻訳ゼロ・0.5秒即答、ネイティブ実速シャドーイング、詰まらない会話力を鍛えます。</div>
+
+        <div class="fl-tabs" style="grid-template-columns:repeat(5,1fr);" role="tablist">
+          <button type="button" class="fl-tab-btn active" id="flTabFlash">⚡ 即答</button>
+          <button type="button" class="fl-tab-btn" id="flTabShadow">🎧 ｼｬﾄﾞｰ</button>
+          <button type="button" class="fl-tab-btn" id="flTabConv">💬 言換</button>
+          <button type="button" class="fl-tab-btn" id="flTabRole">🎭 会話</button>
+          <button type="button" class="fl-tab-btn" id="flTabPron">👄 発音</button>
+        </div>
+
+        <div id="flBody"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PHASE 5: GROWTH DASHBOARD & CEFR A1->C1 LADDER ==================== -->
+    <section id="viewGrowthHub" hidden>
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <button type="button" class="btn sm" id="btnGrowthHome">← ホーム</button>
+          <span class="badge ok" id="p5CefrNowBadge">現在：英検5級に挑戦中</span>
+        </div>
+        <div style="font-size:1.1rem;font-weight:900;color:#0f172a;">📊 成長ダッシュボード</div>
+        <div class="sub" style="font-size:0.8rem;margin-top:2px;">英検5級〜3級の進み具合と、次にやると一番伸びるポイントがわかります。</div>
+
+        <div class="p5-grid" id="p5StatGrid"></div>
+        <div id="p6CustomWrap"></div>
+        <div id="p8DiagWrap"></div>
+
+        <div style="margin-top:12px;font-weight:900;font-size:0.9rem;color:#0f172a;">📈 直近7日間の学習ペース（単位：問）</div>
+        <div id="p5ChartBox" style="margin-top:6px;padding:10px;border-radius:12px;background:#ffffff;border:1px solid #e2e8f0;"></div>
+
+        <div style="margin-top:14px;font-weight:900;font-size:0.9rem;color:#0f172a;">🗺️ 級ごとのステップ（英検5級〜3級）</div>
+        <div class="sub" style="font-size:0.75rem;margin:2px 0 6px;">※いま挑戦中の級を表示しています。ほかの級の実績は下の折りたたみから確認できます。</div>
+        <div class="p5-cefr-list" id="p5CefrList"></div>
+
+        <div id="p5AdvDrillBox" style="margin-top:12px;" hidden></div>
+        <details id="p674ManageDetails" style="margin-top:12px;">
+          <summary style="cursor:pointer;font-weight:800;font-size:0.82rem;color:#475569;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">⚙️ 診断・保護者向けレポート・管理（コピー／印刷）</summary>
+          <div class="p9-report-bar" id="p9ReportBar" style="margin-top:8px;">
+            <div>
+              <div style="font-weight:900;font-size:0.88rem;color:#0f766e;">📋 保護者・先生向け 学習レポート</div>
+              <div class="sub" style="font-size:0.74rem;">今の到達度・7日間のペース・弱点トップ3を1クリックで共有できます。</div>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn xs soft" id="btnP9ReDiag">🎯 精密レベル診断（12問）</button>
+              <button type="button" class="btn xs soft" id="btnP9CopyReport">📋 テキストコピー</button>
+              <button type="button" class="btn xs soft" id="btnP9PrintReport">🖨️ 印刷</button>
+            </div>
+          </div>
+        </details>
+        <div id="p230GrowthBottomBar" style="margin-top:14px;padding-top:10px;border-top:1px solid #e2e8f0;">
+          <button type="button" class="btn sm soft" id="btnGrowthBackBottom" style="width:100%;min-height:44px;font-weight:800;">← 今日の学習に戻る</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PHASE 214: FULL-SCREEN PLACEMENT DIAGNOSTIC (Issue #217) ==================== -->
+    <section id="viewPlacementDiag" class="p214-diag-view" hidden>
+      <div class="card p214-diag-card" id="p214DiagRoot" aria-live="polite"></div>
+    </section>
+
+<!-- ==================== DIALOGS ==================== -->
+  <dialog id="dlgTeacher" aria-labelledby="dlgTeacherTitle">
+    <div class="dlg-head">
+      <h2 id="dlgTeacherTitle">👩‍🏫 先生・授業モード（登録不要・非保存）</h2>
+      <button type="button" class="btn sm" data-close="dlgTeacher">✕</button>
+    </div>
+    <div class="dlg-body">
+      <p class="sub">単元・活動形式を選ぶと、全員が同じ配置で開始し、指定問題数で自動停止する授業コード＆固定リンクを生成します（端末に記録を残しません）。</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0;">
+        <div>
+          <label class="sub" for="tUnit"><b>① 単元</b></label>
+          <select id="tUnit"></select>
+        </div>
+        <div>
+          <label class="sub" for="tStyle"><b>② 活動形式</b></label>
+          <select id="tStyle">
+            <option value="R">📖 読む（音なし教室OK）</option>
+            <option value="L">🎧 聞く（音声中心）</option>
+            <option value="P">👥 1台2人ペア活動</option>
+          </select>
+        </div>
+      </div>
+      <label class="row" style="margin:6px 0;">
+        <input type="checkbox" id="tMute" style="width:18px;height:18px;">
+        <span><b>🔇 端末の音を完全にミュートする</b></span>
+      </label>
+      <div class="card" style="background:var(--surface-soft);box-shadow:none;margin-top:8px;">
+        <div class="sub"><b>方法A：黒板に書く短縮コード（例: R-501 / L-702 / P-601）</b></div>
+        <div class="bigcode" id="tCodeOut" style="font-size:2.2rem;text-align:left;margin:4px 0;">R-501</div>
+        <div class="sub" style="margin-top:6px;"><b>方法B：同じ配置で揃う配布URL</b></div>
+        <input id="tUrlOut" class="field-input" readonly style="margin-top:4px;font-size:0.8rem;">
+        <div class="row" style="margin-top:8px;">
+          <button type="button" class="btn primary sm" id="btnTCopy">📋 URLコピー</button>
+          <button type="button" class="btn sm" id="btnTBig">🖥️ コードを大きく表示</button>
+          <button type="button" class="btn sm" id="btnTTry">▶ この授業を試す</button>
+        </div>
+      </div>
+      <div class="sub" style="margin-top:8px;font-size:0.82rem;">
+        <b>5分授業モデル例：</b> ① 電子黒板で1問目を全員確認（1分） → ② 各自／ペアで3問挑戦（3分） → ③ 決め手になった英語表現を共有（1分）
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlgBigCode" aria-labelledby="dlgBigCodeTitle">
+    <div class="dlg-head">
+      <h2 id="dlgBigCodeTitle">授業コード（電子黒板表示）</h2>
+      <button type="button" class="btn sm" data-close="dlgBigCode">✕</button>
+    </div>
+    <div class="dlg-body" style="text-align:center;">
+      <div class="bigcode" id="bigCodeText"></div>
+      <p class="sub">ホーム画面下の「授業コード」に入力して「開始」を押してください。</p>
+    </div>
+  </dialog>
+
+  <dialog id="dlgAlbum" aria-labelledby="dlgAlbumTitle">
+    <div class="dlg-head">
+      <h2 id="dlgAlbumTitle">📒 街のアルバム＆表現図鑑</h2>
+      <button type="button" class="btn sm" data-close="dlgAlbum">✕</button>
+    </div>
+    <div class="dlg-body">
+      <p class="sub" id="albumMeta"></p>
+      <div id="albumAwards" class="row" style="margin-bottom:10px;"></div>
+      <div class="album-grid" id="albumGrid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="dlgAnalytics" aria-labelledby="dlgAnalyticsTitle">
+    <div class="dlg-head">
+      <h2 id="dlgAnalyticsTitle">📊 学習診断・弱点分析</h2>
+      <button type="button" class="btn sm" data-close="dlgAnalytics">✕</button>
+    </div>
+    <div class="dlg-body" id="analyticsBody"></div>
+  </dialog>
+
+  <dialog id="dlgHistory" aria-labelledby="dlgHistTitle" style="width:min(96vw, 1180px);max-width:1180px;">
+    <div class="dlg-head">
+      <h2 id="dlgHistTitle">📚 マイ習得履歴（理解した単語・熟語・文法・本番問題）</h2>
+      <button type="button" class="btn sm" data-close="dlgHistory" aria-label="閉じる">✕ とじる</button>
+    </div>
+    <div class="dlg-body">
+      <div class="ek-breakdown" id="histSummaryGrid" style="margin-top:0;margin-bottom:10px;"></div>
+      <div class="row" style="margin-bottom:8px;justify-content:space-between;">
+        <div class="row" style="gap:4px;">
+          <button type="button" class="btn sm primary" data-hist-filter="learned">💯 習得済み</button>
+          <button type="button" class="btn sm" data-hist-filter="weak">🔥 苦手</button>
+          <button type="button" class="btn sm" data-hist-filter="due">🧠 復習の時期が来たもの</button>
+          <button type="button" class="btn sm" data-hist-filter="mistakes">🔍 間違いの記録</button>
+          <button type="button" class="btn sm" data-hist-filter="all">すべて</button>
+        </div>
+        <div class="row" style="gap:4px;">
+          <button type="button" class="btn sm primary" data-hist-grade="all">全級</button>
+          <button type="button" class="btn sm" data-hist-grade="5">5級</button>
+          <button type="button" class="btn sm" data-hist-grade="4">4級</button>
+          <button type="button" class="btn sm" data-hist-grade="3">3級</button>
+        </div>
+      </div>
+      <div id="histMistakeBanner" hidden style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:0.82rem;"></div>
+      <div style="max-height:52vh;overflow-y:auto;border:1px solid var(--border);border-radius:12px;">
+        <table style="width:100%;font-size:0.84rem;">
+          <thead>
+            <tr id="histTblHead"><th>英語（タップで音声）</th><th>意味</th><th>級・分類</th><th>覚えた度合い</th></tr>
+          </thead>
+          <tbody id="histTblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlgGoalSetup" aria-labelledby="dlgGoalTitle">
+    <div class="dlg-head">
+      <h2 id="dlgGoalTitle">🎯 目標級の設定（下の級の進め方を選択）</h2>
+      <button type="button" class="btn sm" data-close="dlgGoalSetup">✕</button>
+    </div>
+    <div class="dlg-body">
+      <p class="sub" id="dlgGoalDesc" style="margin:0 0 12px;font-size:0.88rem;"></p>
+
+      <button type="button" class="goal-choice-btn rec" id="btnGoalChoiceScan">
+        <strong>⚡ 下の級の「抜け漏れ高速確認」をしてから目標級へ進む（おすすめ）</strong>
+        <span>書ける単元は自動スキップして最短3分の1の問題数で抜け漏れをチェック！確認した分だけ目標到達度もプラスで増えていきます。</span>
+      </button>
+
+      <button type="button" class="goal-choice-btn" id="btnGoalChoiceProv">
+        <strong>🏷 下の級は「仮の100%完了（仮合格）」にして、今すぐ目標級から始める</strong>
+        <span>下の級を仮完了扱いにして即スタートします（進捗バーでは「本合格」と色分けして管理され、あとからいつでも本合格へ確定できます）。</span>
+      </button>
+    </div>
+  </dialog>
+
+  <dialog id="dlgSettings" aria-labelledby="dlgSettingsTitle">
+    <div class="dlg-head">
+      <h2 id="dlgSettingsTitle">⚙️ 設定</h2>
+      <button type="button" class="btn sm" data-close="dlgSettings">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div id="p700SettingsStudyPolicy" style="font-size:0.78rem;font-weight:800;color:#0369a1;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.45;">🧭 学習順の方針：まず合格点を最速で（Lv.1〜2・基本問題重点）→ 届いたら満点を目指して仕上げます（Lv.3〜5・応用重点）</div>
+      <div class="row" style="margin-bottom:6px;">
+        <button type="button" class="btn sm" id="setSound">🔊 音: ON</button>
+        <button type="button" class="btn sm" id="setSpeed">🗣️ 読み上げ速度: 1.0x</button>
+        <button type="button" class="btn sm" id="setCud">🎨 色覚サポート: OFF</button>
+        <button type="button" class="btn sm" id="setReduce">🐢 動き軽減: OFF</button>
+        <button type="button" class="btn sm" id="setTheme">☀️ テーマ: ライト</button>
+      </div>
+      <p class="sub p243-settings-guide" id="settingsChipGuide">※ ボタンはすべて「いまの状態」を表示しています（読み上げ速度＝英語音声の速さ／色覚サポート＝識別しやすい配色／動き軽減＝画面アニメ控えめ）。</p>
+      <label class="row" style="margin-bottom:12px;">
+        <input type="checkbox" id="setPersist" style="width:18px;height:18px;">
+        <span><b>家庭用：このブラウザに記録を保存する</b> <span class="sub">（共有端末はOFF推奨・授業モードは常に非保存）</span></span>
+      </label>
+
+      <div style="margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1.5px solid var(--border);" data-dev-only="1" hidden>
+        <div style="font-weight:800;font-size:0.86rem;margin-bottom:4px;">🤖 英検3級ライティング AI精密添削設定（任意）</div>
+        <p class="sub" style="margin:0 0 6px;font-size:0.76rem;">オンライン文法添削（LanguageTool）は設定不要で使えます。さらにAI先生による英検3級16点満点添削を使う場合のみ、Gemini APIキーを入力してください（このブラウザ内のみに保存されます）。</p>
+        <div class="row">
+          <input type="password" id="setGeminiKey" class="field-input" style="flex:1;min-width:190px;" placeholder="任意：Gemini APIキー (AIza...)" autocomplete="off">
+          <button type="button" class="btn sm primary" id="btnSaveGeminiKey">保存</button>
+          <button type="button" class="btn sm" id="btnClearGeminiKey">削除</button>
+        </div>
+      </div>
+
+      <div style="margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;">
+        <div style="font-weight:800;font-size:0.86rem;margin-bottom:4px;color:#065f46;">🔑 GoogleログインでPC・スマホ自動同期（おすすめ）</div>
+        <p class="sub" style="margin:0 0 6px;font-size:0.75rem;">Googleアカウントでログインするだけで、リポジトリ名やトークン入力なしにPCとスマホで続きから遊べます。</p>
+        <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+          <button type="button" class="btn sm primary" id="btnFbSignIn">🔑 Googleでログイン</button>
+          <button type="button" class="btn sm soft" id="btnFbSyncNow" hidden>☁️ 今すぐ同期</button>
+          <button type="button" class="btn sm soft" id="btnFbForcePush" hidden>⬆️ この端末を保存</button>
+          <button type="button" class="btn sm soft" id="btnFbForcePull" hidden>⬇️ クラウドから読込</button>
+          <button type="button" class="btn sm" id="btnFbSignOut" hidden>ログアウト</button>
+          <span id="fbSyncStatus" class="sub" style="font-size:0.74rem;font-weight:700;">未設定</span>
+        </div>
+        <details style="font-size:0.74rem;color:#334155;">
+          <summary style="cursor:pointer;font-weight:700;">⚙️ Firebase設定（管理者初回のみ / <code>FIREBASE_SETUP.md</code>）</summary>
+          <div style="margin-top:6px;">
+            <textarea id="setFbConfigJson" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' style="width:100%;font-family:monospace;font-size:0.72rem;"></textarea>
+            <div class="row" style="gap:6px;margin-top:4px;">
+              <button type="button" class="btn xs primary" id="btnSaveFbConfig">設定を保存</button>
+              <button type="button" class="btn xs" id="btnClearFbConfig">設定削除</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div style="margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:#f5f3ff;border:1.5px solid #c4b5fd;" data-dev-only="1" hidden>
+        <div style="font-weight:800;font-size:0.86rem;margin-bottom:4px;color:#5b21b6;">☁️ PC・スマホ 続きから自動同期（非公開GitHub連携）</div>
+        <p class="sub" style="margin:0 0 6px;font-size:0.75rem;">非公開リポジトリ（例：<code>hirocast/eigo-flow-logs</code>）へセーブデータ全体を自動保存＆起動時に最新を自動読込！PCでやった続きをそのままスマホで、スマホの続きをPCで遊べます。</p>
+        <div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+          <input type="text" id="setSyncRepo" class="field-input" style="flex:1;min-width:170px;" placeholder="hirocast/eigo-flow-logs" autocomplete="off">
+          <input type="password" id="setSyncToken" class="field-input" style="flex:1;min-width:190px;" placeholder="github_pat_...（非公開ログリポのみ書込可）" autocomplete="off">
+        </div>
+        <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn sm primary" id="btnSaveSync">保存＆同期開始</button>
+          <button type="button" class="btn sm soft" id="btnSyncNow">☁️ 今すぐ同期</button>
+          <button type="button" class="btn sm soft" id="btnCopySyncLink">📱 別端末用URLをコピー</button>
+          <button type="button" class="btn sm" id="btnClearSync">解除</button>
+          <span id="syncStatusText" class="sub" style="font-size:0.74rem;font-weight:700;">未設定</span>
+        </div>
+        <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap;">
+          <input type="text" id="setDevFeedbackNote" class="field-input" style="flex:1;min-width:180px;" placeholder="💬 使いにくい点・気づきメモを送信（任意）" autocomplete="off">
+          <button type="button" class="btn sm" id="btnSendDevFeedback">メモ送信</button>
+        </div>
+      </div>
+
+      <details id="settingsAdvancedDetails" style="margin:12px 0 6px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);">
+        <summary style="cursor:pointer;font-weight:800;font-size:0.86rem;color:#334155;">📦 セーブ切替・引き継ぎ・アプリ情報（保護者・別端末向け）</summary>
+        <div style="margin-top:8px;">
+      <h3 style="margin:12px 0 6px;font-size:0.98rem;">👤 マルチセーブ管理（個人・家族・周回用）</h3>
+      <p class="sub" style="margin-bottom:6px;font-size:0.8rem;">本名・個人情報は入力せず、ラベル名（例: 自分用 / 家族用 / テスト前周回用）で分けて保存できます。</p>
+      <p id="p280SaveSlotScopeNote" class="sub" style="margin-bottom:6px;font-size:0.76rem;color:#475569;">※ 進捗%は級別の<strong>本番出題済み率</strong>（ホームの「全体の進捗（復習の予測込み）」とは定義が異なります）。「今日X枚・累計Y問（本番クリア・重複除く）・連続日数・図鑑・道場」は同じセーブ内の全級共通です（成長画面の累計はリベンジ含む全解答数）。</p>
+      <div class="row" style="margin-bottom:8px;">
+        <input type="text" id="newProfNameInput" class="field-input" style="flex:1;min-width:170px;" placeholder="新しいセーブ名（例: 家族用 / 周回用）" maxlength="20">
+        <button type="button" class="btn primary sm" id="btnAddProfDlg">➕ セーブ追加</button>
+      </div>
+      <div style="overflow-x:auto;margin-bottom:12px;">
+        <table>
+          <thead>
+            <tr><th>セーブ名</th><th>級別進捗 / 共通記録</th><th>図鑑</th><th>道場Master</th><th>連続/最高WPM</th><th>操作</th></tr>
+          </thead>
+          <tbody id="profilesTblBody"></tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:12px 0 6px;font-size:0.98rem;">🔑 引き継ぎコード / JSONバックアップ＆復元</h3>
+      <p class="sub" style="margin-bottom:8px;font-size:0.8rem;">個人情報ゼロのコードやJSONファイルで別端末へ移行できます。Google自動同期は最後に保存した端末の記録を優先します。</p>
+      <div id="transferStepCards" class="transfer-step-cards">
+        <div class="transfer-step-card">
+          <div class="transfer-step-title">① 送る端末（コピー元）：コードを作る</div>
+          <div class="row" style="gap:6px;margin-top:6px;">
+            <button type="button" class="btn sm" id="btnExportCode">📤 コード作成</button>
+            <button type="button" class="btn sm" id="btnExportJson">💾 JSON保存</button>
+          </div>
+        </div>
+        <div class="transfer-step-card">
+          <div class="transfer-step-title">② 受け取る端末（貼り付け先）：コードを貼って読み込む</div>
+          <p class="sub" style="font-size:0.76rem;margin:4px 0 6px;">⚠️ 読み込むと、この端末の学習記録はコードの記録に置き換わります（音・テーマ設定はそのまま維持）。</p>
+          <textarea id="backupArea" rows="2" placeholder="ここに引き継ぎコード（RTU1.〜）を貼り付け"></textarea>
+          <div id="transferInlineStatus" class="transfer-inline-status" role="status" aria-live="polite" hidden></div>
+          <div class="row" style="gap:6px;margin-top:6px;">
+            <button type="button" class="btn primary sm" id="btnImportCode">📥 コード読込</button>
+            <button type="button" class="btn sm soft" id="btnImportJson">📂 JSONファイル復元</button>
+            <input type="file" id="importJsonInput" accept=".json,application/json" hidden>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px dashed var(--border);">
+        <button type="button" class="btn sm soft" id="btnAppForceUpdate">🔄 アプリを最新版に更新 (<span class="app-ver-label">v132</span>)</button>
+        <button type="button" class="btn danger sm" id="btnResetAll">🗑️ 現在のセーブ消去</button>
+      </div>
+
+      <h3 style="margin:14px 0 6px;font-size:0.98rem;">🛡️ 安全性・教材自動検証</h3>
+      <table>
+        <tr><th>現在のバージョン</th><td id="appVersionDetail">v132</td></tr>
+        <tr><th>個人情報・広告</th><td>氏名・メール・学校名の入力なし。広告・課金・外部解析ゼロ。</td></tr>
+        <tr><th>保存と通信</th><td>通常のタイピング・ステップ合格ロードは端末内完結（授業モード時は非保存）。任意で「オンライン添削（LanguageTool）」や「AI添削（Gemini API）」を押した時のみ英文を外部送信します。マイク認識はブラウザの音声認識機能を使用します。</td></tr>
+        <tr data-dev-only="1" hidden><th>教材自動検査</th><td id="validDetail">検証中...</td></tr>
+      </table>
+        </div>
+      </details>
+      <div class="p243-settings-footer" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn sm soft" id="btnOpenFeedbackReport">💬 不具合・要望を送る</button>
+        <button type="button" class="btn soft" id="btnCloseSettingsBottom" data-close="dlgSettings">閉じる</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlgConfirmReset" class="dlg" style="max-width:440px;width:92vw;">
+    <h3 style="margin:0 0 8px;color:#b91c1c;">⚠️ セーブデータの消去確認</h3>
+    <p id="confirmResetDesc" style="font-size:0.88rem;line-height:1.6;margin:0 0 14px;"></p>
+    <div class="row" style="justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn primary sm" id="btnCancelResetAll">キャンセル</button>
+      <button type="button" class="btn danger sm" id="btnDoResetAll">消去する</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlgAudio" aria-labelledby="dlgAudioTitle">
+    <div class="dlg-head">
+      <h2 id="dlgAudioTitle">🔊 端末の英語読み上げを使いますか？</h2>
+      <button type="button" class="btn sm" data-close="dlgAudio">✕</button>
+    </div>
+    <div class="dlg-body">
+      <p class="sub">このアプリはブラウザ・OS内蔵の読み上げ機能を使います（マイク不使用・録音なし）。端末内ローカル音声を優先します。音なしでも全問遊べます。</p>
+      <div class="row">
+        <button type="button" class="btn primary" id="btnAudioOk">読み上げを使う</button>
+        <button type="button" class="btn" id="btnAudioNo">音なしで遊ぶ</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status" hidden></div>
+  <div id="srLive" class="sr" role="status" aria-live="polite"></div>
+  <script src="./js/grading.js"></script>
+  <script src="./js/fsrs.js"></script>
+  <script src="./js/keyboard.js"></script>
+  <script src="./js/placement-diag.js"></script>
+  <script src="./js/data/core-banks.js"></script>
+  <script src="./js/data/pixel-art.js"></script>
+  <script src="./js/data/vocab-banks.js"></script>
+  <script src="./js/data/eiken-extra.js"></script>
+  <script src="./js/data/g3-master-pack.js"></script>
+  <script src="./js/data/g3-ultimate-pack.js"></script>
+  <script src="./js/data/g54-foundation-pack.js"></script>
+  <script src="./js/data/reading-vocab-bridge.js"></script>
+  <script src="./js/data/reading-passage-ja.js"></script>
+  <script src="./js/data/story-readers.js"></script>
+  <script src="./js/data/fluency-lessons.js"></script>
+  <script src="./js/data/core-logic.js"></script>
+  <script src="./js/data/word-episodes-ext.js"></script>
+  <script src="./js/data/word-episodes-g5-a.js"></script>
+  <script src="./js/data/word-episodes-g5-b.js"></script>
+  <script src="./js/data/word-episodes-g4.js"></script>
+  <script src="./js/data/word-episodes-g3-a.js"></script>
+  <script src="./js/data/word-episodes-g3-b.js"></script>
+  <script src="./js/study-suite.js"></script>
+  <script src="./js/vocab-sprint.js"></script>
+  <script src="./js/vocab-time-attack.js"></script>
+  <script src="./js/reading-grammar-cycle.js"></script>
+  <script src="./js/reading-slash-flow.js"></script>
+  <script src="./js/study-bridge.js"></script>
+  <script src="./js/study-vocab.js"></script>
+  <script src="./js/kumon-drill-suite.js"></script>
+  <script src="./js/kumon-promotion.js"></script>
+  <script src="./js/study-order.js"></script>
+  <script src="./js/study-coach.js"></script>
+  <script src="./js/instant-speaking.js"></script>
+  <script src="./js/auto-nav-plugins.js"></script>
+  <script src="./js/mastery-ledger.js"></script>
+  <script src="./js/grade54-testout.js"></script>
+  <script src="./js/mock-writing-flow.js"></script>
+  <script src="./js/exam-phase-controller.js"></script>
+  <script src="./js/wrong-reason-fix.js"></script>
+  <script src="./js/g3-speaking-finish.js"></script>
+  <script src="./js/writing-coach.js"></script>
+  <script src="./js/pron-lab-finish.js"></script>
+  <script src="./js/story-reading-finish.js"></script>
+  <script src="./js/numeric-display-unify.js"></script>
+  <script src="./js/answer-feedback.js"></script>
+  <script src="./js/answer-translation.js"></script>
+  <script src="./js/distractor-why.js"></script>
+  <script src="./js/ask-chatgpt.js"></script>
+  <script src="./js/tts-head-guard.js"></script>
+  <script src="./js/picture-vocab-game.js"></script>
+  <script src="./js/entry-hubs.js"></script>
+  <script src="./js/app-tense-master.js"></script>
+  <script src="./js/app-ai-coach.js"></script>
+  <script src="./js/app-play-dojo.js"></script>
+  <script src="./js/vocab-revenge-stages.js"></script>
+  <script src="./js/debug-tools.js"></script>
+  <script src="./js/app-kotoba-flow.js"></script>
+  <script src="./js/app-shunkan.js"></script>
+  <script src="./js/app-score-typing.js"></script>
+  <script src="./js/app-dialogs.js"></script>
+  <script src="./js/app-audio-speech.js"></script>
+  <script src="./js/app-typing-ui.js"></script>
+  <script src="./js/app-kumon-core.js"></script>
+  <script src="./js/app-core-modals.js"></script>
+  <script src="./js/app-kumon-run.js"></script>
+  <script src="./js/app-g5-talk.js"></script>
+  <script src="./js/app-eiken-aux.js"></script>
+  <script src="./js/app-eiken-core.js"></script>
+  <script src="./js/app-eiken-study.js"></script>
+  <script src="./js/app-eiken-finish.js"></script>
+  <script src="./js/app-eiken-run.js"></script>
+  <script src="./js/app-eiken-output.js"></script>
+  <script src="./js/app-exam-rehearsal.js"></script>
+  <script src="./js/app-writing-accent.js"></script>
+  <script src="./js/app-story-roadmap.js"></script>
+  <script src="./js/exam-date-ui.js"></script>
+  <script src="./js/app-focus-home-cards.js"></script>
+  <script src="./js/app-focus-home.js"></script>
+  <script src="./js/app-home-bind.js"></script>
+  <script src="./js/app-fluency-growth.js"></script>
+  <script src="./js/app-diag-clinic.js"></script>
+  <script src="./js/app-fluency-rally.js"></script>
+  <script src="./js/app-pinnacle-drill.js"></script>
+  <script src="./js/app.js"></script>
+  <script src="./js/data/grade-2p.js"></script>
+  <script src="./js/cloud-sync.js"></script>
+  <script src="./js/firebase-sync.js"></script>
+  <script src="./js/feedback-report.js"></script>
+  <script src="./js/relaytown-bridge.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,547 @@
+// User-request fix: say why the other choices do not fit, briefly.
+// The one-line explanation (exp) only justified the correct answer, so a
+// learner could not tell why e.g. "every" was wrong in
+// "She has been to London ( ) times." (several). Question data carries no
+// per-distractor notes (measured 0 across the data packs), so this plugin
+// adds short, fact-only usage notes for frequent closed-class distractors
+// (quantifiers, prepositions, question words, conjunctions, auxiliaries).
+// Unknown choices get no note at all -- never a meaningless template.
+// Front stays simple: at most three short lines, grouped by shared reason;
+// on a wrong answer the chosen choice comes first.
+(function (global) {
+  'use strict';
+
+  // word -> [groupKey, short factual usage note]
+  var DISTRACTOR_NOTES = {
+    // quantifiers: countable / uncountable / singular is the whole point
+    much: ['much', '名詞の前では不可算用（How much・比較級も）'],
+    little: ['uncountable', '数えられない名詞用'],
+    many: ['plural', '複数名詞用'],
+    few: ['plural', '複数名詞用'],
+    several: ['plural', '複数名詞用'],
+    every: ['every', '単数名詞の前（every time）'],
+    each: ['each', '単数名詞の前（each day）'],
+    some: ['some', '肯定文の「いくらか」'],
+    any: ['any', '疑問・否定の「いくらか」／肯定の「どれでも」'],
+    all: ['all', '全体・全部を表す'],
+    both: ['both', '2つとも、の意味'],
+    either: ['either', 'どちらか一方'],
+    neither: ['neither', 'どちらも〜ない'],
+    none: ['none', '1つも〜ない'],
+    another: ['another', 'もう1つの・別の（単数）'],
+    other: ['other', 'ほかの（複数名詞の前。the等があれば単数可）'],
+    others: ['others', 'ほかの人・もの（代名詞）'],
+    more: ['more', '比較級（thanとセット）'],
+    most: ['most', '最上級（theとセット）'],
+    less: ['less', '〜ほど…でない（形容詞・副詞・不可算の比較）'],
+    least: ['least', '最も…でない（形容詞・副詞・不可算の最上級）'],
+    // prepositions
+    at: ['at', '時刻やピンポイントの場所'],
+    on: ['on', '曜日・日付・表面'],
+    in: ['in', '月・季節・広い空間の中'],
+    to: ['to', '方向・到達点（〜へ）／to＋動詞の原形'],
+    for: ['for', '期間の長さ・〜のために'],
+    of: ['of', '〜の（所属・部分）'],
+    by: ['by', '手段・〜によって・期限'],
+    with: ['with', '〜と一緒に・道具'],
+    from: ['from', '出発点（〜から）'],
+    about: ['about', '〜について・およそ'],
+    into: ['into', '中へ入る動き'],
+    over: ['over', '〜の上に・超えて'],
+    under: ['under', '〜の下に'],
+    before: ['before', '〜の前に（時・場所）'],
+    after: ['after', '〜の後に'],
+    during: ['during', '〜の間（特定の期間）'],
+    through: ['through', '〜を通り抜けて'],
+    between: ['between', '2つの間'],
+    among: ['among', '3つ以上の間'],
+    against: ['against', '〜に反対して・もたれて'],
+    without: ['without', '〜なしで'],
+    since: ['since', '〜以来（過去の時点から）'],
+    until: ['until', '〜までずっと'],
+    // question words (default to basic interrogative meanings; relative-clause terms only when exp explicitly uses them, #563)
+    who: ['who', 'だれ（人）'],
+    whose: ['whose', 'だれの〜（持ち主）'],
+    where: ['where', 'どこ（場所）'],
+    when: ['when', 'いつ（時）'],
+    which: ['which', 'どれ・どちら（選択）'],
+    what: ['what', '何'],
+    why: ['why', 'なぜ（理由）'],
+    how: ['how', 'どのように・どれくらい'],
+    // conjunctions
+    because: ['because', '理由（〜だから）'],
+    though: ['though', '譲歩（〜だけれども）'],
+    although: ['although', '譲歩（〜だけれども）'],
+    if: ['if', '条件（もし〜なら）'],
+    while: ['while', '〜している間・一方で'],
+    so: ['so', '結果（だから）／so＋形容詞＋that'],
+    but: ['but', '逆接（しかし）'],
+    and: ['and', '並列（そして・〜と）'],
+    or: ['or', '選択（または）'],
+    that: ['that', '節をつなぐ・あの'],
+    than: ['than', '比較の相手（〜より）'],
+    as: ['as', '〜として・同じくらい'],
+    unless: ['unless', '〜でない限り'],
+    // auxiliaries / modals: subject and tense agreement is the point
+    am: ['be1', '主語Iのbe動詞（現在）'],
+    is: ['be3', '主語が3人称単数（現在）'],
+    are: ['bepl', '主語がyou・複数（現在）'],
+    was: ['be3past', '主語がI・3人称単数（過去）'],
+    were: ['beplpast', '主語がyou・複数（過去）'],
+    do: ['do', '一般動詞の疑問・否定（主語が複数など）'],
+    does: ['does', '一般動詞の疑問・否定（主語が3人称単数）'],
+    did: ['did', '一般動詞の疑問・否定（過去）'],
+    have: ['have', '現在形（I・you・複数の主語）'],
+    has: ['has', '現在形（he・she・単数の主語）'],
+    had: ['had', '過去形（過去の出来事）'],
+    will: ['will', '未来（〜するつもり・だろう）'],
+    would: ['would', '仮定・丁寧な依頼'],
+    can: ['can', '可能（〜できる）'],
+    could: ['could', '過去の可能・丁寧な依頼'],
+    must: ['must', '義務（〜しなければならない）'],
+    should: ['should', '助言（〜すべき）'],
+    may: ['may', '許可・推量（〜かもしれない）'],
+    might: ['might', '弱い推量（〜かもしれない）'],
+    // frequency / aspect adverbs
+    always: ['always', 'いつも（100%）'],
+    usually: ['usually', 'ふだんは'],
+    often: ['often', 'よく・しばしば'],
+    sometimes: ['sometimes', 'ときどき'],
+    never: ['never', '決して〜ない'],
+    already: ['already', 'すでに（肯定文）'],
+    yet: ['yet', '否定文：まだ／疑問文：もう'],
+    still: ['still', 'まだ〜している'],
+    just: ['just', 'ちょうど・今しがた'],
+    ever: ['ever', '今までに（疑問文・最上級）']
+  };
+
+  function normalizeChoice(text) {
+    return String(text || '').replace(/^\d+\.\s*/, '').trim();
+  }
+
+  // Grade 5/4 or sentence-initial WH questions must never leak 3rd-grade relative pronouns/adverbs (#551)
+  var BASIC_WH_NOTES = {
+    who: ['who', 'だれ（人）'],
+    where: ['where', 'どこ（場所）'],
+    when: ['when', 'いつ（時）'],
+    which: ['which', 'どれ・どちら（選択）']
+  };
+
+  function isBasicWhContext(opts) {
+    var o = opts || {};
+    var g = String(o.grade || '').trim();
+    if (g === '5' || g === '4') return true;
+    var q = String(o.questionText || '').trim();
+    if (q && /^(?:[AB]:\s*)?(?:\(\s*\)|_{2,})\s+/.test(q)) return true;
+    return false;
+  }
+
+  var activeWhCtx551 = null;
+
+  function distractorNote(choice, opts) {
+    var key = normalizeChoice(choice).toLowerCase();
+    if (isBasicWhContext(opts || activeWhCtx551) && BASIC_WH_NOTES[key]) {
+      var b = BASIC_WH_NOTES[key];
+      return { word: normalizeChoice(choice), group: b[0], note: b[1] };
+    }
+    var entry = DISTRACTOR_NOTES[key];
+    if (!entry) return null;
+    return { word: normalizeChoice(choice), group: entry[0], note: entry[1] };
+  }
+
+  // Dynamic verb-form elimination notes when choices are verb inflections (e.g., read/reads/reading/to reading) (#551)
+  function verbFormNote(choice, correct) {
+    var c = normalizeChoice(choice).toLowerCase();
+    var ans = normalizeChoice(correct).toLowerCase();
+    if (!c || !ans) return null;
+    if (/^to\s+[a-z]+ing$/.test(c)) {
+      return { word: normalizeChoice(choice), group: 'to_ing', note: 'to の後ろは動詞の原形にする（to＋-ing は不可）' };
+    }
+    if (/^[a-z]{3,}ing$/.test(ans)) {
+      var stem = ans.replace(/ing$/, '');
+      if (c === stem || c === stem + 'e' || c === stem + 's' || c === stem + 'es') {
+        return { word: normalizeChoice(choice), group: 'bare_vs_ing', note: '動詞の原形・s形（この位置の「〜すること／〜している」には使えない）' };
+      }
+      if (c === ans) {
+        return { word: normalizeChoice(choice), group: 'ing_ans', note: '動詞の -ing 形（「〜すること／〜している」を表す）' };
+      }
+    }
+    return null;
+  }
+
+  // Build at most maxLines short lines. Chosen (wrong) choice first;
+  // distractors sharing a reason are grouped ("much / little：...").
+  function buildDistractorWhyLines(opts) {
+    var o = opts || {};
+    var choices = (o.choices || []).map(normalizeChoice).filter(Boolean);
+    var correct = normalizeChoice(o.correct);
+    var chosen = normalizeChoice(o.chosen);
+    var maxLines = typeof o.maxLines === 'number' ? o.maxLines : 3;
+    var alreadyExplained = {};
+    (o.alreadyExplained || []).forEach(function (w) {
+      alreadyExplained[normalizeChoice(w).toLowerCase()] = true;
+    });
+    var ordered = choices.filter(function (c) {
+      return c.toLowerCase() !== correct.toLowerCase();
+    });
+    ordered.sort(function (a, b) {
+      var aFirst = chosen && a.toLowerCase() === chosen.toLowerCase() ? 0 : 1;
+      var bFirst = chosen && b.toLowerCase() === chosen.toLowerCase() ? 0 : 1;
+      return aFirst - bFirst;
+    });
+    var groups = [];
+    var byGroup = {};
+    ordered.forEach(function (choice) {
+      if (alreadyExplained[choice.toLowerCase()]) return;
+      var found = distractorNote(choice, o) || verbFormNote(choice, correct);
+      if (!found) return;
+      if (!byGroup[found.group]) {
+        byGroup[found.group] = { words: [], note: found.note };
+        groups.push(byGroup[found.group]);
+      }
+      byGroup[found.group].words.push(found.word);
+    });
+    return groups.slice(0, maxLines).map(function (g) {
+      return '✕ ' + g.words.join(' / ') + '：' + g.note;
+    });
+  }
+
+  function readChoices() {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return null;
+    var nodes = document.querySelectorAll('#ekPlayBody .ek-choice');
+    if (!nodes || nodes.length === 0) nodes = document.querySelectorAll('.ek-choice');
+    if (!nodes || nodes.length < 2) return null;
+    var choices = [];
+    var correct = '';
+    var chosen = '';
+    Array.prototype.forEach.call(nodes, function (node) {
+      var text = normalizeChoice(node.textContent);
+      if (!text) return;
+      choices.push(text);
+      var cls = String(node.className || '');
+      if (/(^|\s)ok(\s|$)/.test(cls)) {
+        correct = text;
+        if (!chosen) chosen = text;
+      }
+      if (/(^|\s)ng(\s|$)/.test(cls)) chosen = text;
+    });
+    if (!correct || choices.length < 2) return null;
+    return { choices: choices, correct: correct, chosen: chosen };
+  }
+
+  function refineDistractorWhy() {
+    if (typeof document === 'undefined') return false;
+    var box = document.getElementById('ekExplainBox');
+    if (!box || box.hidden) return false;
+    var state = readChoices();
+    if (!state) return false;
+    var signature = state.choices.join('|') + '=>' + state.correct + '/' + state.chosen;
+    var existing = null;
+    if (box.querySelectorAll) {
+      var candList = box.querySelectorAll('.distractor-why-line');
+      for (var ci = 0; ci < candList.length; ci++) {
+        var cNode = candList[ci];
+        if (cNode && String(cNode.className || '').indexOf('p676-reading-detail') === -1) {
+          existing = cNode;
+          break;
+        }
+      }
+    } else if (box.querySelector) {
+      var singleCand = box.querySelector('.distractor-why-line');
+      if (singleCand && String(singleCand.className || '').indexOf('p676-reading-detail') === -1) {
+        existing = singleCand;
+      }
+    }
+    if (existing && existing.dataset && existing.dataset.distractorWhySig === signature) return false;
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    var boxText = String(box.textContent || '');
+    var already = [];
+    if (state.chosen && state.chosen.toLowerCase() !== state.correct.toLowerCase() &&
+        (boxText.indexOf('「' + state.chosen + '」が間違いの理由') >= 0 ||
+         boxText.indexOf('なぜ「' + state.chosen + '」はNG') >= 0)) {
+      already.push(state.chosen);
+    }
+    var isWrong = state.chosen && state.chosen.toLowerCase() !== state.correct.toLowerCase();
+    var qNode = document.querySelector ? (document.querySelector('#ekPlayBody .ek-q-box') || document.querySelector('.ek-q-box')) : null;
+    var qText = qNode ? String(qNode.textContent || '') : '';
+    var curGrade = '';
+    try {
+      if (global.app && global.app.EK && global.app.EK.grade) curGrade = String(global.app.EK.grade);
+      else if (global.app && global.app.ekGrade) curGrade = String(global.app.ekGrade);
+    } catch (_) {}
+    var ctx551 = { questionText: qText, grade: curGrade };
+    var lines = buildDistractorWhyLines({
+      choices: state.choices,
+      correct: state.correct,
+      chosen: isWrong ? state.chosen : '',
+      alreadyExplained: already,
+      questionText: qText,
+      grade: curGrade,
+      maxLines: 3
+    });
+    activeWhCtx551 = ctx551;
+    var correctInfo = distractorNote(state.correct);
+    activeWhCtx551 = null;
+    if (!correctInfo) correctInfo = verbFormNote(state.correct, state.correct);
+    var heading579 = box.querySelector ? box.querySelector('.p268-result-heading') : null;
+    var headingHasAns579 = !!(heading579 && state.correct && String(heading579.textContent || '').toLowerCase().indexOf(state.correct.toLowerCase()) >= 0);
+    if (correctInfo && lines.length > 0 && !headingHasAns579) {
+      lines = lines.concat(['⭕ ' + correctInfo.word + '：' + correctInfo.note]);
+    }
+    if (lines.length === 0) return false;
+    var node = document.createElement('div');
+    node.className = 'distractor-why-line';
+    node.style.cssText = 'margin-top:6px;font-size:0.8rem;line-height:1.5;color:#475569;';
+    node.textContent = lines.join('\n');
+    if (node.style) node.style.whiteSpace = 'pre-line';
+    if (node.dataset) node.dataset.distractorWhySig = signature;
+    var more = box.querySelector ? box.querySelector('.p141-explain-more') : null;
+    if (more && more.parentNode === box && box.insertBefore) {
+      box.insertBefore(node, more);
+    } else {
+      box.appendChild(node);
+    }
+    return true;
+  }
+
+  function cleanupEmptyExplainMore(doc) {
+    var d = doc || (typeof document !== 'undefined' ? document : null);
+    if (!d) return false;
+    var box = d.getElementById('ekExplainBox');
+    if (!box || box.hidden || !box.querySelector) return false;
+    var more = box.querySelector('.p141-explain-more');
+    if (!more) return false;
+    var body = more.querySelector ? more.querySelector('.p141-explain-more-body') : null;
+    if (!body || !body.children) return false;
+    // #679: Move reading problem-specific detail (.p676-reading-detail) into the collapsible body
+    // so opening「もっとくわしい解説」always displays real explanation text instead of only buttons.
+    var readingDetail = box.querySelector('.p676-reading-detail');
+    if (readingDetail && readingDetail.parentNode === box) {
+      if (body.firstChild && typeof body.insertBefore === 'function') body.insertBefore(readingDetail, body.firstChild);
+      else if (typeof body.appendChild === 'function') body.appendChild(readingDetail);
+    }
+    var kids = Array.prototype.slice.call(body.children);
+    var hasSubstantive = kids.some(function (ch) {
+      if (!ch) return false;
+      var tag = String(ch.tagName || '').toUpperCase();
+      if (tag === 'BUTTON') return false;
+      var cls = String(ch.className || '');
+      if (cls.indexOf('ek-explain-audio') !== -1 || cls.indexOf('ek-lockin-box') !== -1 || cls.indexOf('p244-back-passage-btn') !== -1) return false;
+      if (ch.getAttribute && ch.getAttribute('data-ek-audio-btn') === '1') return false;
+      var txt = String(ch.textContent || '').replace(/🔊|■|📄|英語を聞く|会話をAから聞く|もう一度聞く|止める|本文・根拠を見直す|\s+/g, '');
+      return txt.length > 0;
+    });
+    if (hasSubstantive) {
+      if (more.hidden) more.hidden = false;
+      if (more.removeAttribute) more.removeAttribute('data-p687-empty');
+      return false;
+    }
+    for (var i = 0; i < kids.length; i++) {
+      if (more.parentNode === box && box.insertBefore) box.insertBefore(kids[i], more);
+      else box.appendChild(kids[i]);
+    }
+    // #687: Keep the empty details node hidden instead of removing it so kumon-promotion's
+    // MutationObserver does not recreate & detach it in an infinite loop.
+    more.hidden = true;
+    if (more.setAttribute) more.setAttribute('data-p687-empty', '1');
+    return true;
+  }
+
+  function attachDistractorWhyObserver() {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+    var target = document.body || document.documentElement;
+    if (!target) return;
+    var scheduled = false;
+    var obs = new MutationObserver(function () {
+      if (scheduled) return;
+      scheduled = true;
+      setTimeout(function () {
+        scheduled = false;
+        try { refineDistractorWhy(); cleanupEmptyExplainMore(document); } catch (_) {}
+      }, 0);
+    });
+    obs.observe(target, { childList: true, subtree: true });
+    try { refineDistractorWhy(); cleanupEmptyExplainMore(document); } catch (_) {}
+  }
+
+  var READING_STOPWORDS = {
+    the: 1, and: 1, for: 1, with: 1, from: 1, that: 1, this: 1, they: 1, them: 1, their: 1,
+    have: 1, has: 1, had: 1, will: 1, would: 1, can: 1, could: 1, should: 1, are: 1, was: 1,
+    were: 1, been: 1, being: 1, not: 1, but: 1, you: 1, your: 1, our: 1, his: 1, her: 1,
+    she: 1, him: 1, its: 1, who: 1, what: 1, when: 1, where: 1, why: 1, how: 1, all: 1,
+    some: 1, any: 1, many: 1, much: 1, more: 1, most: 1, very: 1, only: 1, also: 1, just: 1,
+    into: 1, onto: 1, over: 1, under: 1, about: 1, after: 1, before: 1, because: 1, while: 1,
+    there: 1, here: 1, than: 1, then: 1, does: 1, did: 1, doing: 1, make: 1, makes: 1, made: 1,
+    take: 1, takes: 1, took: 1, give: 1, gives: 1, gave: 1, get: 1, gets: 1, got: 1, one: 1
+  };
+
+  function extractEnglishTokens(text) {
+    var raw = String(text || '').match(/[A-Za-z0-9][A-Za-z0-9':.-]*/g) || [];
+    var out = [];
+    var seen = {};
+    for (var i = 0; i < raw.length; i++) {
+      var clean = raw[i].replace(/^['.:-]+|['.:-]+$/g, '');
+      if (!clean) continue;
+      var low = clean.toLowerCase();
+      if (!/\d/.test(clean) && (low.length < 3 || READING_STOPWORDS[low])) continue;
+      if (seen[low]) continue;
+      seen[low] = true;
+      out.push({ raw: clean, low: low, isNum: /\d/.test(clean) });
+    }
+    return out;
+  }
+
+  function findReadingEvidenceSentence(item) {
+    if (!item) return '';
+    if (item.evidence && String(item.evidence).trim()) return String(item.evidence).trim();
+    var passage = String(item.passage || '').trim();
+    if (!passage) return '';
+    var parts = passage.split(/(?<=[.!?])\s+|\n+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length >= 10; });
+    if (!parts.length) return '';
+    var expToks = extractEnglishTokens(item.exp || '');
+    var ansOpt = (Array.isArray(item.opts) && typeof item.ans === 'number' && item.opts[item.ans]) ? String(item.opts[item.ans]) : '';
+    var ansToks = extractEnglishTokens(ansOpt);
+    var best = '';
+    var bestScore = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var low = parts[i].toLowerCase();
+      var score = 0;
+      for (var j = 0; j < expToks.length; j++) {
+        if (low.indexOf(expToks[j].low) >= 0) score += expToks[j].isNum ? 5 : 3;
+      }
+      for (var k = 0; k < ansToks.length; k++) {
+        if (low.indexOf(ansToks[k].low) >= 0) score += ansToks[k].isNum ? 4 : 2;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = parts[i];
+      }
+    }
+    return bestScore > 0 ? best : '';
+  }
+
+  var READING_WHY_OTHERS_BY_ID = {
+    er3_1a: { 0: '本文は instead of buying plastic ones（ペットボトルを買う代わりに）と言っており逆です。', 2: 'Room 204 は水曜放課後の集合場所で、掃除するとは書かれていません。', 3: 'ゴミのレポートを書くという記述は本文にありません。' },
+    er3_1b: { 0: 'Room 204 は手伝いたい人が集まる教室で、受け取る人ではありません。', 2: '学校の先生に渡すとは書かれていません。', 3: 'Maya はメールの宛先ですが、Maya の家族に渡すという記述はありません。' },
+    er3_2a: { 0: '車が全面禁止とは書かれていません（専用道路があるという説明です）。', 2: '自転車が無料だという記述は本文にありません。', 3: '天気がいつも暖かいという話は本文に出てきません。' },
+    er3_2b: { 0: '飛行機より速いという記述は本文にありません。', 2: 'お金がたくさんかかることは利点ではなく、本文にもありません。', 3: '本文は People of all ages（あらゆる年齢の人）が使うと述べており逆です。' },
+    er3_3a: { 0: '本文は cheap（安い）と述べており、高価で甘いとは逆です。', 2: '子ども専用という記述はなく、食料が足りない多くの人々向けです。', 3: '本文は with hot water（お湯で調理）とあり、冷たい食べ物ではありません。' },
+    er3_3b: { 0: '1か月（one month）ではなく a whole year（丸1年）です。', 1: '6か月（six months）ではなく a whole year（丸1年）です。', 3: '10年（ten years）という記述は本文にありません。' },
+    er3_4a: { 0: '本文が挙げているのは書道や茶道などの伝統文化で、スポーツではありません。', 2: 'Anna はオーストラリア出身で音楽室で歓迎会をしますが、オーストラリア音楽に興味があるとは書かれていません。', 3: 'お菓子を持参するのは部員への依頼で、Anna の興味ではありません。' },
+    er3_4b: { 0: 'オーストラリアから来るのは Anna であり、生徒が行くわけではありません。', 2: '空港へ迎えに行くという指示は本文にありません。', 3: '茶道具を買うようには書かれていません（お菓子持参か飾り付けの手伝いです）。' },
+    er3_5a: { 0: '本文は without creating dirty smoke（汚い煙を出さずに）とあり逆です。', 2: '本文冒頭で houses and schools are using solar panels とあり学校でも使われています。', 3: '本文は地震などの災害時に電力を供給できると述べており逆です。' },
+    er3_5b: { 0: '地震そのものを止める力は書かれていません。', 1: '送電線を修理するのではなく、送電線が止まったときに電気を供給します。', 3: '屋根を強くするという記述は本文にありません。' },
+    er3_6a: { 0: '本文は日中に学んだ情報を整理して記憶しやすくすると述べており逆です。', 2: 'お腹が空くという記述は本文にありません。', 3: '完全に止まるのではなく、睡眠中に情報を整理します。' },
+    er3_6b: { 0: 'あと2時間夜更かしして勉強することは推奨されていません。', 1: '寝る前にスマホで動画を見るのではなく、1時間前に電源を切ることを勧めています。', 3: '5時間睡眠は8時間睡眠より記憶が劣る例として挙げられており逆です。' },
+    er3_11a: { 0: '本文は several different parts of the brain work together（脳の複数の部分が連携する）と述べており、1か所だけ使われるというのは逆です。', 2: '音を聴くのを止めるのではなく、聴覚や運動など複数の領域が同時に働きます。', 3: '楽譜の読み方を忘れるという記述は本文にありません。' }
+  };
+
+  function hasWordOrStemInText(hayLow, wordLow) {
+    if (!hayLow || !wordLow) return false;
+    if (hayLow.indexOf(wordLow) !== -1) return true;
+    var stems = [];
+    if (wordLow.length >= 5 && /ies$/.test(wordLow)) stems.push(wordLow.slice(0, -3) + 'y');
+    if (wordLow.length >= 5 && /ing$/.test(wordLow)) {
+      stems.push(wordLow.slice(0, -3));
+      stems.push(wordLow.slice(0, -3) + 'e');
+    }
+    if (wordLow.length >= 4 && /ed$/.test(wordLow)) {
+      stems.push(wordLow.slice(0, -2));
+      stems.push(wordLow.slice(0, -1));
+    }
+    if (wordLow.length >= 4 && /es$/.test(wordLow)) stems.push(wordLow.slice(0, -2));
+    if (wordLow.length >= 4 && /s$/.test(wordLow)) stems.push(wordLow.slice(0, -1));
+    for (var i = 0; i < stems.length; i++) {
+      var st = stems[i];
+      if (st.length >= 3 && hayLow.indexOf(st) !== -1) return true;
+    }
+    return false;
+  }
+
+  function buildReadingDistractorDetail(item) {
+    if (!item || !Array.isArray(item.opts) || item.opts.length < 2) {
+      return { lines: [], evidence: '', guide: '' };
+    }
+    var evidence = findReadingEvidenceSentence(item);
+    var shortEv = evidence.length > 96 ? evidence.slice(0, 95) + '…' : evidence;
+    var passageLow = String(item.passage || '').toLowerCase();
+    var evLow = evidence.toLowerCase();
+    var ansIdx = typeof item.ans === 'number' ? item.ans : -1;
+    var correctOpt = (ansIdx >= 0 && item.opts[ansIdx]) ? String(item.opts[ansIdx]) : '';
+    var wrongs = [];
+    for (var i = 0; i < item.opts.length; i++) {
+      if (i !== ansIdx) wrongs.push({ oi: i, opt: String(item.opts[i] || '') });
+    }
+    var customMap = item.whyOthers || (item.id && READING_WHY_OTHERS_BY_ID[item.id]) || null;
+    var reasons = [];
+    var usedReasonText = {};
+    var missingTemplateIdx = 0;
+    for (var w = 0; w < wrongs.length; w++) {
+      var x = wrongs[w];
+      var customWhy = (customMap && customMap[x.oi]) ? String(customMap[x.oi]).trim() : '';
+      var reason = '';
+      if (customWhy) {
+        reason = customWhy;
+      } else {
+        var toks = extractEnglishTokens(x.opt);
+        var missing = [];
+        var inPassage = [];
+        var otherPlace = [];
+        for (var t = 0; t < toks.length; t++) {
+          var tk = toks[t];
+          var inP = passageLow ? hasWordOrStemInText(passageLow, tk.low) : false;
+          var inE = evLow ? hasWordOrStemInText(evLow, tk.low) : false;
+          if (passageLow && !inP) {
+            missing.push(tk.raw);
+          } else if (inP) {
+            inPassage.push(tk.raw);
+            if (evLow && !inE) otherPlace.push(tk.raw);
+          }
+        }
+        var hasContraCue = /\b(only|never|cannot|can't|don't|doesn't|didn't|stop|stops|stopped|without|no longer)\b/i.test(x.opt);
+        if (inPassage.length > 0 && (hasContraCue || missing.length === 0)) {
+          if (otherPlace.length > 0 && !hasContraCue) {
+            reason = '「' + otherPlace.slice(0, 2).join(' / ') + '」は本文の別箇所に出る語句で、この設問の答え（' + correctOpt + '）とは別内容です。';
+          } else if (shortEv) {
+            reason = '本文の「' + inPassage.slice(0, 2).join(' / ') + '」に触れていますが、根拠文「' + shortEv + '」の内容と逆または条件が異なります。';
+          } else {
+            reason = '本文に出る語句を含みますが、正解（' + correctOpt + '）とは内容・条件が食い違います。';
+          }
+        } else if (missing.length > 0 && passageLow) {
+          var missStr = missing.slice(0, 2).join(' / ');
+          if (missingTemplateIdx === 0) {
+            reason = '本文に「' + missStr + '」に相当する記述が見当たりません（正解は「' + correctOpt + '」）。';
+          } else if (missingTemplateIdx === 1 && shortEv) {
+            reason = '「' + missStr + '」は根拠文「' + shortEv + '」の内容と一致せず、本文の主張は「' + correctOpt + '」です。';
+          } else {
+            reason = '選択肢「' + x.opt + '」の要素（' + missStr + '）は本文から読み取れません。根拠文と見比べて確認しよう。';
+          }
+          missingTemplateIdx++;
+        } else if (shortEv) {
+          reason = '「' + x.opt + '」は根拠文「' + shortEv + '」の主語・条件と食い違います（本文は「' + correctOpt + '」）。';
+        } else {
+          reason = '「' + x.opt + '」は本文の記述と合わず、正解は「' + correctOpt + '」です。';
+        }
+        if (usedReasonText[reason]) {
+          reason = '「' + x.opt + '」は本文の根拠（' + (shortEv || correctOpt) + '）と内容が異なります。';
+        }
+      }
+      usedReasonText[reason] = true;
+      reasons.push('・(' + (x.oi + 1) + ') ' + x.opt + '：' + reason);
+    }
+    var guide = shortEv ? ('根拠文「' + shortEv + '」と見比べて確認しよう。') : '';
+    return { lines: reasons, evidence: evidence, guide: guide };
+  }
+
+  global.EigoFlowDistractorWhy = {
+    DISTRACTOR_NOTES: DISTRACTOR_NOTES,
+    READING_WHY_OTHERS_BY_ID: READING_WHY_OTHERS_BY_ID,
+    distractorNote: distractorNote,
+    buildDistractorWhyLines: buildDistractorWhyLines,
+    buildReadingDistractorDetail: buildReadingDistractorDetail,
+    refineDistractorWhy: refineDistractorWhy,
+    cleanupEmptyExplainMore: cleanupEmptyExplainMore
+  };
+
+  attachDistractorWhyObserver();
+})(typeof window !== 'undefined' ? window : globalThis);
