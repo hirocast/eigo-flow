@@ -5024,3 +5024,40 @@ body.simple-ui-mode #viewHome .p438-home-details #p360VocabTouchPill {
 [data-theme="dark"] .p441-tg-wrap.is-over .p441-tg-label { color: #fde68a; }
 .p441-ev-wrap { margin: 0 0 6px; display: flex; justify-content: flex-start; }
 .p441-ev-in-explain { font-size: 0.75rem; padding: 3px 9px; }
+
+/* === Phase 442 (#33 / #40): Dark settings contrast & non-blocking dismissible toast === */
+#toast {
+  bottom: max(68px, calc(env(safe-area-inset-bottom) + 56px)) !important;
+  cursor: pointer;
+}
+#toast::after {
+  content: " ×";
+  opacity: 0.78;
+  font-weight: 900;
+}
+[data-theme="dark"] #settingsAdvancedDetails {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+[data-theme="dark"] #settingsAdvancedDetails > summary,
+[data-theme="dark"] #settingsAdvancedDetails h3,
+[data-theme="dark"] #settingsAdvancedDetails p,
+[data-theme="dark"] #p280SaveSlotScopeNote {
+  color: #e2e8f0 !important;
+}
+[data-theme="dark"] #settingsAdvancedDetails table th {
+  color: #cbd5e1 !important;
+  background: #0f172a !important;
+}
+[data-theme="dark"] #settingsAdvancedDetails table td {
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+.p442-key-hint {
+  text-align: center;
+  margin-top: 6px;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+[data-theme="dark"] .p442-key-hint { color: #94a3b8; }

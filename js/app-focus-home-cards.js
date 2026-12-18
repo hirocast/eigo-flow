@@ -227,7 +227,10 @@
         el('button', { type: 'button', class: 'btn xs soft', onclick: copyImprovementReport }, '📋 学習＆改善レポートコピー'),
         el('button', {
           type: 'button', id: 'btnHomeFbSync', class: 'btn xs soft',
+          disabled: (typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__),
+          title: (typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__) ? '確認モードのため同期は無効です' : '',
           onclick: () => {
+            if ((typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__)) return;
             const fb = window.eigoFlowFirebaseSync;
             if (fb && fb.isConfigured()) {
               if (fb.isSignedIn()) fb.syncNow();
@@ -236,7 +239,7 @@
               $('navSettings').click();
             }
           }
-        }, (window.eigoFlowFirebaseSync && window.eigoFlowFirebaseSync.isSignedIn()) ? '☁️ Google同期中' : ((window.eigoFlowFirebaseSync && window.eigoFlowFirebaseSync.isConfigured()) ? '🔑 Googleで同期' : '🔑 Google同期(設定)')),
+        }, (typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__) ? '🔒 Google同期（確認モードでは無効）' : ((window.eigoFlowFirebaseSync && window.eigoFlowFirebaseSync.isSignedIn()) ? '☁️ Google同期中' : ((window.eigoFlowFirebaseSync && window.eigoFlowFirebaseSync.isConfigured()) ? '🔑 Googleで同期' : '🔑 Google同期(設定)'))),
         el('button', {
           type: 'button', id: 'btnP85GhSync', class: 'btn xs soft',
           'data-dev-only': '1', hidden: !p85DevOn,

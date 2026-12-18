@@ -136,7 +136,11 @@
     if (pullBtn) pullBtn.hidden = !currentUser;
 
     if (homeBtn) {
-      if (!cfg) {
+      if (typeof window !== 'undefined' && window.__EIGO_FLOW_READONLY__) {
+        homeBtn.disabled = true;
+        homeBtn.title = '確認モードのため同期は無効です';
+        homeBtn.textContent = '🔒 Google同期（確認モードでは無効）';
+      } else if (!cfg) {
         homeBtn.textContent = '🔑 Google同期(設定)';
       } else if (currentUser) {
         const name = currentUser.displayName || currentUser.email || 'Google';

@@ -480,7 +480,7 @@
           choices.forEach(function (ch) {
             grid.appendChild(el('button', {
               type: 'button',
-              class: 'btn soft',
+              class: 'btn soft p442-pic-choice',
               style: 'min-height:52px;font-size:1.05rem;font-weight:900;',
               onclick: function () { submitAnswer(cur, ch.id === cur.id, false); }
             }, ch.en));
@@ -492,7 +492,8 @@
               onclick: function () { submitAnswer(cur, false, true); }
             }, 'わからない（答えを見る）')
           );
-          answerArea = el('div', null, grid, idkRow);
+          var keyHint = el('div', { class: 'p442-key-hint' }, 'キー操作: 1〜4で選択・矢印キー＋Enter');
+          answerArea = el('div', null, grid, keyHint, idkRow);
         } else {
           var inp = el('input', {
             type: 'text',
@@ -594,6 +595,36 @@
     }
 
     render();
+    if (!dlg._p442KeyBound) {
+      dlg._p442KeyBound = true;
+      var onPicKey = function (e) {
+        if (!dlg.open || !e) return;
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+        var nextBtn = dlg.querySelector('#btnP226Next');
+        if (nextBtn && e.key === 'Enter') {
+          e.preventDefault();
+          nextBtn.click();
+          return;
+        }
+        var btns = Array.prototype.slice.call(dlg.querySelectorAll('.p442-pic-choice'));
+        if (!btns.length) return;
+        if (/^[1-4]$/.test(e.key)) {
+          var idx = Number(e.key) - 1;
+          if (btns[idx]) { e.preventDefault(); btns[idx].click(); }
+          return;
+        }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          var curIdx = btns.indexOf(document.activeElement);
+          var dir = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : -1;
+          var nextIdx = curIdx === -1 ? 0 : (curIdx + dir + btns.length) % btns.length;
+          btns[nextIdx].focus();
+        }
+      };
+      dlg.addEventListener('keydown', onPicKey);
+      dlg.addEventListener('close', function () { dlg.removeEventListener('keydown', onPicKey); dlg._p442KeyBound = false; }, { once: true });
+    }
     if (!dlg.open && typeof dlg.showModal === 'function') dlg.showModal();
     return dlg;
   }
