@@ -614,14 +614,14 @@
           ? '前の名詞（先行詞）が「モノ・動物」なのが手がかり → モノを説明する関係代名詞 which（または that）を使う。'
           : '前の名詞（先行詞）を後ろから説明する関係代名詞 that（または省略）を使う。'), q, answerText);
     }
-    // 8. Clear time-marker tense clues (quote actual matched marker from q)
+    // 8. Time-marker clues
     var mPast = q.match(/\b(yesterday|last\s+(?:night|week|month|year|Sunday|Monday)|ago)\b/i);
-    if (mPast && /過去/.test(exp)) {
-      return validateExplanationAgainstQuestion('文中の過去の目印（' + mPast[1] + '）が手がかり → 過去形を選ぶ。', q, answerText);
-    }
+    if (mPast && /過去/.test(exp)) return validateExplanationAgainstQuestion('文中の過去の目印（' + mPast[1] + '）が手がかり → 過去形を選ぶ。', q, answerText);
     var mFut = q.match(/\b(tomorrow|next\s+(?:week|month|year|Sunday))\b/i);
     if (mFut && /未来|will|going to/.test(exp)) {
-      return validateExplanationAgainstQuestion('文中の未来の目印（' + mFut[1] + '）が手がかり → 未来を表す形（will / be going to）を選ぶ。', q, answerText);
+      var aFut = /\b(?:will|won't|going\s+to|'ll)\b/i.test(String(answerText || ''));
+      if (!aFut && /\b(?:if|when|before|after|until)\b/i.test(q) && /現在形/.test(exp)) return '時・条件の節の中なので未来のことでも現在形を選ぶ。';
+      if (aFut) return validateExplanationAgainstQuestion('文中の未来の目印（' + mFut[1] + '）が手がかり → 未来を表す形（will / be going to）を選ぶ。', q, answerText);
     }
     // 9. Dialogue response clues
     if (/^A:\s*/.test(q) && /B:\s*/.test(q)) {
