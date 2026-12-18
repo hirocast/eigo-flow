@@ -16,6 +16,7 @@ assert.ok(Number(swM[1]) >= 190, 'version must be >= 190');
 // 2. Load writing-coach.js in VM & verify Repro A and Repro B from #161
 const ctx = { window: {}, document: {}, localStorage: { getItem: () => null, setItem: () => {} }, console };
 ctx.window = ctx;
+vm.runInNewContext(read('js/data/writing-coach-data.js'), ctx);
 vm.runInNewContext(read('js/writing-coach.js'), ctx);
 const wc = ctx.EigoFlowWritingCoach;
 
