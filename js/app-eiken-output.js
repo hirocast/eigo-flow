@@ -359,7 +359,7 @@
               ? window.EigoFlowGrading.evaluateWritingZkaiChecklist(txt, isMail, w)
               : null;
             const isOffTopic309 = !!(zkaiGate309 && Array.isArray(zkaiGate309.checks) && zkaiGate309.checks.some(c => (c.id === 'topic' || c.id === 'email_q') && !c.ok));
-            const isTooShort309 = wcInfo.countForEval < Math.floor(wcInfo.min / 2);
+            const isTooShort309 = wcInfo.countForEval < wcInfo.min;
             const mwf = window.EigoFlowMockWritingFlow;
             const preChk = (mwf && typeof mwf.checkWritingPreSubmit === 'function')
               ? mwf.checkWritingPreSubmit(txt, w, { shortMode })

@@ -345,6 +345,10 @@
       if (trapRes68.trapCount > 0) grammar = Math.max(1, grammar - 1);
       if (trapRes68.trapCount >= 2) grammar = Math.max(1, grammar - 1);
       if (clean && (!/^[A-Z]/.test(clean) || (!isEmail && !/[.!?]$/.test(clean)) || (isEmail && !/[.!?,]$/.test(clean)))) grammar = Math.max(1, grammar - 1);
+      const p448Errs = [];
+      if (/\blike\s+travel\b/i.test(clean)) p448Errs.push('⚠️ "like travel" は "like traveling" または "like to travel" にしよう！');
+      if (/\bsee\s+new\s+place\b(?!s)/i.test(clean)) p448Errs.push('⚠️ "new place" は "new places" または "a new place" にしよう！');
+      if (p448Errs.length) grammar = Math.max(1, grammar - p448Errs.length);
       if (weakSv) grammar = Math.max(1, grammar - 1);
       if (wc < 5) grammar = 1;
 
@@ -373,6 +377,7 @@
       }
       if (vocab < 4) advice.push('同じ単語の繰り返しを減らし、useful / exciting / enjoy などを混ぜよう！');
       if (weakSv) advice.push('主語＋動詞（I think / It is / We can 等）の文の形を各文にしっかり入れよう！');
+      if (p448Errs.length > 0) advice.push(...p448Errs);
       if (trapRes68.issues.length > 0) advice.push(...trapRes68.issues.slice(0, 2));
       const hasCapOrPunctErr = hasLowerI || hasMidLower || (clean && (!/^[A-Z]/.test(clean) || (!isEmail && !/[.!?]$/.test(clean)) || (isEmail && !/[.!?,]$/.test(clean))));
       if (grammar < 4 && !weakSv) {
@@ -433,14 +438,14 @@
                 : null;
               const minW309 = Number(sc.minWords) || (isEmail ? 15 : 25);
               const effW309 = Number(sc.effWc) || (txt ? txt.split(/\s+/).length : 0);
-              const isTooShort309 = effW309 < Math.floor(minW309 / 2);
+              const isTooShort309 = effW309 < minW309;
               const zkaiTopicNg = !!(zkai && Array.isArray(zkai.checks) && zkai.checks.some(c => (c.id === 'topic' || c.id === 'email_q') && !c.ok));
               const isOffTopic309 = !!sc.offTopic || zkaiTopicNg;
               const kwList309 = (Array.isArray(sc.topicKeywords) && sc.topicKeywords.length) ? sc.topicKeywords.slice(0, 3).join(' / ') : 'お題のキーワード';
               const headNode309 = isTooShort309
                 ? el('div', { class: 'p309-writing-warn-head' },
                     el('strong', { style: 'color:#b45309;font-size:0.94rem;display:block;' }, `⚠️ まず${minW309}語まで書こう（いま${effW309}語）`),
-                    el('div', { style: 'font-size:0.78rem;color:#64748b;margin-top:2px;' }, `参考スコア：${sc.total} / 16点（目安の半分未満のため参考表示）`)
+                    el('div', { style: 'font-size:0.78rem;color:#64748b;margin-top:2px;' }, `参考スコア：${sc.total} / 16点（語数不足・目安${minW309}語未満のため参考表示）`)
                   )
                 : (isOffTopic309
                     ? el('div', { class: 'p309-writing-warn-head' },
