@@ -374,6 +374,13 @@
       uDet.appendChild(uSum);
 
       var passedMap126 = (ks && ks.passed && typeof ks.passed === 'object') ? ks.passed : {};
+      var nextUnitId131 = '';
+      for (var ni = 0; ni < gradeUnits126.length; ni++) {
+        var nu = gradeUnits126[ni];
+        var nd = 0;
+        for (var ns = 1; ns <= 4; ns++) { if (passedMap126[nu.id + '_' + ns]) nd++; }
+        if (nd < 4) { nextUnitId131 = nu.id; break; }
+      }
       var uWrap = document.createElement('div');
       uWrap.style.cssText = 'margin-top:6px;display:flex;flex-direction:column;gap:5px;';
       for (var ui = 0; ui < gradeUnits126.length; ui++) {
@@ -388,7 +395,7 @@
           row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 6px;border-top:1px solid #e2e8f0;';
           var lbl = document.createElement('div');
           lbl.style.cssText = 'min-width:0;flex:1;line-height:1.35;';
-          lbl.textContent = u.title + '（' + badgeTxt + '）';
+          lbl.textContent = (u.id === nextUnitId131 ? '★ 次はこれ｜' : '') + u.title + '（' + badgeTxt + '）';
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'btn xs soft p126-open-unit-btn';
