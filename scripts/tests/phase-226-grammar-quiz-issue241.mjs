@@ -86,7 +86,8 @@ const sandbox = {
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
-vm.runInContext(read('js/data/core-logic.js'), sandbox);
+vm.runInContext(read('js/data/core-logic-data.js'), sandbox);
+vm.runInContext(read('js/core-logic.js'), sandbox);
 vm.runInContext(read('js/app-core-modals.js'), sandbox);
 
 const kmStore = {

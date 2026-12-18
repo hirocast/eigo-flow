@@ -784,9 +784,10 @@ if (existsSync('js/placement-diag.js')) {
   console.log('PASS: Phase 106 Anki/SuperMemo A4/A8 verified — ALL 8/8 ANKI/SUPERMEMO PILLARS COMPLETE (Leech rescue + memory stability & exam forecast dashboard)');
 
   // Phase 107: Seki Masao Method Core-Image SVG & 10-Verb Character Encyclopedia (S1/S2/S4/S5)
-  if (!existsSync('js/data/core-logic.js')) fail('Phase 107 js/data/core-logic.js missing');
+  if (!existsSync('js/data/core-logic-data.js') || !existsSync('js/core-logic.js')) fail('Phase 107 js/data/core-logic-data.js or js/core-logic.js missing');
   const clWin107 = {};
-  new Function('window', 'globalThis', readFileSync('js/data/core-logic.js', 'utf8'))(clWin107, clWin107);
+  new Function('window', 'globalThis', readFileSync('js/data/core-logic-data.js', 'utf8'))(clWin107, clWin107);
+  new Function('window', 'globalThis', readFileSync('js/core-logic.js', 'utf8'))(clWin107, clWin107);
   const CL107 = clWin107.EIGO_FLOW_CORE_LOGIC;
   if (!CL107 || !Array.isArray(CL107.GRAMMAR_CORES) || CL107.GRAMMAR_CORES.length < 8) {
     fail('Phase 107 GRAMMAR_CORES missing or fewer than 8 items');

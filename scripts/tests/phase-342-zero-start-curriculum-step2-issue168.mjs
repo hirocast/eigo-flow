@@ -11,7 +11,7 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 const swJs = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(repoRoot, 'js/app.js'), 'utf8');
 const cmSrc = fs.readFileSync(path.join(repoRoot, 'js/app-core-modals.js'), 'utf8');
-const clSrc = fs.readFileSync(path.join(repoRoot, 'js/data/core-logic.js'), 'utf8');
+const clSrc = fs.readFileSync(path.join(repoRoot, 'js/data/core-logic-data.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/core-logic.js'), 'utf8');
 
 // 1. Version sync >= v287
 const swVer = (swJs.match(/eigo-flow-(v\d+)/) || [])[1];

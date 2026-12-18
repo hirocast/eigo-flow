@@ -808,7 +808,7 @@ export function runAuditGuard(repoRoot) {
   const instantSpeakingResult = checkInstantSpeakingFinishWiring(jsEntries);
   const readLookUpResult = checkReadLookUpFinishWiring(jsEntries);
   const storyReadingResult = checkStoryReadingFinishWiring(jsEntries);
-  const coreLogicPath = path.join(dataDir, 'core-logic.js');
+  const coreLogicPath = path.join(jsDir, 'core-logic.js');
   const coreLogicText = fs.existsSync(coreLogicPath) ? fs.readFileSync(coreLogicPath, 'utf8') : '';
   const wordEpisodeResult = checkWordEpisodeInflectionWiring(coreLogicText);
   const wrongReasonResult = checkWrongReasonTemplateWiring(jsEntries);

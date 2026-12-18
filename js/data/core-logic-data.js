@@ -1,17 +1,6 @@
-// ============================================================================
-// Eigo Flow Phase 107: Seki Masao / Studysapuri Core-Image Logic Bank
-// Implements Benchmark Pillars S1, S2, S4, S5:
-//  - S1: Single core image unifying all usages (zero rote memorization)
-//  - S2: "Trap -> Native Why -> Exam Tip" reasoning cards
-//  - S4: 10 Core Verb Character Encyclopedia (phrasal verbs from 1 core)
-//  - S5: Interactive SVG diagrams (tense, modals, to vs -ing, passive, relative, prepositions)
-// ============================================================================
+/* Eigo Flow: Pure declarative core-logic data (split from js/data/core-logic.js) */
 (function (global) {
   'use strict';
-
-  function svgWrap(inner, label) {
-    return `<svg viewBox="0 0 340 118" width="100%" height="118" role="img" aria-label="${label}" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;display:block;max-width:360px;">${inner}</svg>`;
-  }
 
   var GRAMMAR_CORES = [
     {
@@ -27,7 +16,7 @@
         { tag: '経験', en: 'Have you ever been to Kyoto?', ja: '過去から今までに京都へ行った経験を持っている？' },
         { tag: '完了', en: 'I have already finished my homework.', ja: 'さっき終えて「完了した状態」を今持っている' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<line x1="30" y1="68" x2="310" y2="68" stroke="#94a3b8" stroke-width="2"/>' +
         '<circle cx="75" cy="68" r="6" fill="#64748b"/><text x="75" y="92" text-anchor="middle" font-size="11" fill="#475569">過去</text>' +
         '<circle cx="245" cy="68" r="8" fill="#0284c7"/><text x="245" y="92" text-anchor="middle" font-size="11" font-weight="bold" fill="#0369a1">今 (NOW)</text>' +
@@ -35,7 +24,7 @@
         '<polygon points="242,59 230,50 233,63" fill="#0284c7"/>' +
         '<text x="160" y="26" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">過去 → 今へ迫る1本の矢印</text>',
         '現在完了の過去から今への矢印図解'
-      )
+      ]
     },
     {
       id: 'past_distance',
@@ -50,7 +39,7 @@
         { tag: '心理の距離', en: 'Could you open the window?', ja: 'canより一歩引いた丁寧なお願い' },
         { tag: '現実の距離', en: 'I wish I could fly.', ja: '現実から離れた願望（発展・仮定法）' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<rect x="20" y="20" width="84" height="76" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>' +
         '<text x="62" y="54" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">今・ここ</text>' +
         '<text x="62" y="72" text-anchor="middle" font-size="10" fill="#0369a1">(現在形)</text>' +
@@ -60,7 +49,7 @@
         '<rect x="196" y="46" width="126" height="26" rx="6" fill="#fef3c7" stroke="#f59e0b"/><text x="259" y="63" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">② 心理の距離（丁寧）</text>' +
         '<rect x="196" y="78" width="126" height="26" rx="6" fill="#fef3c7" stroke="#f59e0b"/><text x="259" y="95" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">③ 現実の距離（仮定）</text>',
         '過去形の3つの距離感図解'
-      )
+      ]
     },
     {
       id: 'to_vs_ing',
@@ -75,7 +64,7 @@
         { tag: 'リアル -ing', en: 'She enjoys playing the piano.', ja: '実際に弾いているリアルな楽しみ' },
         { tag: '反復/完了 -ing', en: 'He finished reading the book.', ja: 'これまで読んできたリアルな行為を終えた' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<rect x="14" y="16" width="148" height="86" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>' +
         '<text x="88" y="38" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d4ed8">to + 動詞（未来→）</text>' +
         '<text x="88" y="58" text-anchor="middle" font-size="10" fill="#1e40af">まだやってない・これから</text>' +
@@ -85,7 +74,7 @@
         '<text x="252" y="58" text-anchor="middle" font-size="10" fill="#065f46">今やってる・過去の体験</text>' +
         '<text x="252" y="78" text-anchor="middle" font-size="10" font-weight="bold" fill="#047857">enjoy / finish / stop / practice</text>',
         'to不定詞と動名詞の対比図解'
-      )
+      ]
     },
     {
       id: 'modals',
@@ -100,7 +89,7 @@
         { tag: '80% 当然', en: 'You should get some rest.', ja: '当然そうすべきだよ（アドバイス）' },
         { tag: '50% 半々', en: 'It may rain this afternoon.', ja: '降るかも・降らないかも五分五分' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<defs><linearGradient id="mgrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs>' +
         '<rect x="24" y="42" width="292" height="16" rx="8" fill="url(#mgrad)"/>' +
         '<text x="36" y="34" font-size="11" font-weight="bold" fill="#b91c1c">must 99%</text>' +
@@ -110,7 +99,7 @@
         '<text x="170" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">強い確信・圧力 ◀━━━━━━━━━━▶ 半々・控えめ</text>' +
         '<text x="170" y="102" text-anchor="middle" font-size="10" fill="#64748b">※ can＝潜在的な能力・可能性（「やろうと思えばできる」）</text>',
         '助動詞の確信度スペクトラム図解'
-      )
+      ]
     },
     {
       id: 'passive',
@@ -125,7 +114,7 @@
         { tag: '行為者を添える', en: 'This book was written by Soseki.', ja: '本が主役、そばに行為者(by)を添える' },
         { tag: '感情の受身', en: 'I am interested in history.', ja: '歴史によって興味を持たされた状態' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<polygon points="105,12 52,82 158,82" fill="#fef08a" opacity="0.65"/>' +
         '<circle cx="105" cy="14" r="7" fill="#eab308"/>' +
         '<rect x="64" y="64" width="82" height="32" rx="8" fill="#0284c7"/><text x="105" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">受け手(主語)</text>' +
@@ -133,7 +122,7 @@
         '<rect x="218" y="68" width="102" height="26" rx="6" fill="#e2e8f0" stroke="#94a3b8"/><text x="269" y="85" text-anchor="middle" font-size="10" fill="#475569">(by 行為者・省略可)</text>' +
         '<text x="230" y="34" text-anchor="middle" font-size="11" font-weight="bold" fill="#854d0e">主役を文頭に置く！</text>',
         '受動態のスポットライト図解'
-      )
+      ]
     },
     {
       id: 'relative',
@@ -148,7 +137,7 @@
         { tag: 'モノ（目的格）', en: 'This is the cake which my mom made.', ja: 'ケーキ → どんな？母が作った' },
         { tag: '万能 that', en: 'I have a dog that can swim well.', ja: '犬 → どんな？上手に泳げる' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<rect x="18" y="38" width="96" height="36" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>' +
         '<text x="66" y="60" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e40af">名詞 (先行詞)</text>' +
         '<rect x="130" y="38" width="192" height="36" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>' +
@@ -157,7 +146,7 @@
         '<polygon points="66,37 78,36 73,27" fill="#7c3aed"/>' +
         '<text x="170" y="100" text-anchor="middle" font-size="11" font-weight="bold" fill="#475569">結論(名詞)を先に言い、後ろから詳しく説明！</text>',
         '関係代名詞の後ろ修飾矢印図解'
-      )
+      ]
     },
     {
       id: 'if_when_present',
@@ -171,7 +160,7 @@
         { tag: '条件 if', en: 'If it rains tomorrow, I will stay home.', ja: 'if の中は現在形 rains、メインに will' },
         { tag: '時 when', en: 'Call me when you arrive at the station.', ja: 'when の中は現在形 arrive（will不要）' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<rect x="16" y="28" width="146" height="54" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>' +
         '<text x="89" y="50" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">If / When の中</text>' +
         '<text x="89" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#b91c1c">現在形 (will 禁止!)</text>' +
@@ -181,7 +170,7 @@
         '<text x="255" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d">will + 動詞の原形</text>' +
         '<text x="170" y="104" text-anchor="middle" font-size="10" fill="#475569">例: If it rains tomorrow, I will read a book.</text>',
         'if/when節で現在形を使う図解'
-      )
+      ]
     },
     {
       id: 'articles',
@@ -196,7 +185,7 @@
         { tag: '共通認識 the', en: 'The book was very interesting.', ja: 'さっき話した「その本」に絞れる' },
         { tag: '最上級 the', en: 'Mt. Fuji is the highest mountain in Japan.', ja: '一番高い山は1つに絞れるから the' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<rect x="16" y="18" width="146" height="84" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>' +
         '<text x="89" y="38" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">a / an（どれか1つ）</text>' +
         '<circle cx="56" cy="68" r="9" fill="#bbf7d0"/><circle cx="89" cy="68" r="9" fill="#22c55e"/><circle cx="122" cy="68" r="9" fill="#bbf7d0"/>' +
@@ -206,7 +195,7 @@
         '<circle cx="251" cy="68" r="12" fill="#2563eb"/><text x="251" y="72" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">★</text>' +
         '<text x="251" y="94" text-anchor="middle" font-size="10" fill="#1e40af">お互いに「あれ！」と特定</text>',
         '冠詞aとtheの比較図解'
-      )
+      ]
     }    ,
     {
       id: 'comparison', grade: '3',
@@ -220,7 +209,7 @@
         { tag: '比較級(＞)', en: 'This book is more interesting than that one.', ja: 'この本はあの本より面白い（2つを比較・長い語は more）' },
         { tag: '最上級(頂点)', en: 'Mt. Fuji is the highest mountain in Japan.', ja: '富士山は日本で一番高い山だ（3つ以上で1番＝the -est）' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<line x1="55" y1="74" x2="285" y2="54" stroke="#4f46e5" stroke-width="3"/>' +
         '<polygon points="170,64 156,96 184,96" fill="#94a3b8"/>' +
         '<rect x="55" y="48" width="52" height="24" rx="6" fill="#dbeafe" stroke="#2563eb"/>' +
@@ -228,7 +217,7 @@
         '<rect x="233" y="28" width="52" height="24" rx="6" fill="#dcfce7" stroke="#16a34a"/>' +
         '<text x="259" y="44" text-anchor="middle" font-size="10" font-weight="bold" fill="#166534">B (-er)</text>' +
         '<text x="170" y="20" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">2つなら -er than ／ 3つ以上で1番なら the -est</text>'
-      )
+      ]
     },
     {
       id: 'participle', grade: '3',
@@ -242,7 +231,7 @@
         { tag: '受動(p.p.)', en: 'This is a picture painted by my sister.', ja: 'これは妹によって描かれた絵です（絵は描かれる側）' },
         { tag: '感情の罠', en: 'The movie was exciting, so I was excited.', ja: '映画はワクワクさせる側(-ing)、私はワクワクさせられた側(-ed)' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<rect x="20" y="34" width="138" height="44" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>' +
         '<text x="89" y="53" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e40af">名詞 + -ing</text>' +
         '<text x="89" y="69" text-anchor="middle" font-size="10" fill="#1e3a8a">〜している（する側）</text>' +
@@ -250,7 +239,7 @@
         '<text x="251" y="53" text-anchor="middle" font-size="11" font-weight="bold" fill="#9d174d">名詞 + 過去分詞</text>' +
         '<text x="251" y="69" text-anchor="middle" font-size="10" fill="#831843">〜された（される側）</text>' +
         '<text x="170" y="20" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">直前の名詞が「する」か「される」かで一発！</text>'
-      )
+      ]
     },
     {
       id: 'five_patterns', grade: '3',
@@ -264,7 +253,7 @@
         { tag: 'SVOC(O=C)', en: 'This song makes me happy.', ja: 'この歌は私を幸せにする（me ＝ happy）' },
         { tag: 'SVOC(呼ぶ)', en: 'We call this dog Pochi.', ja: '私たちはこの犬をポチと呼ぶ（this dog ＝ Pochi）' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<rect x="18" y="30" width="144" height="50" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>' +
         '<text x="90" y="49" text-anchor="middle" font-size="11" font-weight="bold" fill="#065f46">SVOO（give / show）</text>' +
         '<text x="90" y="67" text-anchor="middle" font-size="10" fill="#047857">人 に → モノ を</text>' +
@@ -272,7 +261,7 @@
         '<text x="250" y="49" text-anchor="middle" font-size="11" font-weight="bold" fill="#3730a3">SVOC（make / call）</text>' +
         '<text x="250" y="67" text-anchor="middle" font-size="10" fill="#4338ca">O ＝ C の状態にする</text>' +
         '<text x="170" y="18" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">動詞1つで後ろの語順設計図が決まる</text>'
-      )
+      ]
     },
     {
       id: 'conjunctions', grade: '4',
@@ -286,7 +275,7 @@
         { tag: '結果(→)', en: 'It rained, so I stayed home.', ja: '雨が降った、だから家にいた（because と併用NG）' },
         { tag: '逆接(⇄)', en: 'Although he was tired, he studied hard.', ja: '疲れていたけれど、彼は一生懸命勉強した' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<rect x="20" y="36" width="90" height="36" rx="8" fill="#dbeafe" stroke="#2563eb"/>' +
         '<text x="65" y="58" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e40af">文 A</text>' +
         '<rect x="130" y="32" width="80" height="44" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>' +
@@ -295,7 +284,7 @@
         '<rect x="230" y="36" width="90" height="36" rx="8" fill="#dcfce7" stroke="#16a34a"/>' +
         '<text x="275" y="58" text-anchor="middle" font-size="10" font-weight="bold" fill="#166534">文 B</text>' +
         '<text x="170" y="19" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">順接(because/so) vs 逆接(although/but)</text>'
-      )
+      ]
     },
     {
       id: 'indirect_q', grade: '3',
@@ -309,91 +298,93 @@
         { tag: '間接疑問2', en: 'Tell me what you want.', ja: 'あなたが何を欲しいか教えて（what + S + V）' },
         { tag: '疑問詞+to', en: 'I don’t know how to use this machine.', ja: 'この機械の使い方（どう使うべきか）がわからない' }
       ],
-      svg: svgWrap(
+      svgArgs: [
         '<rect x="18" y="34" width="95" height="40" rx="8" fill="#f1f5f9" stroke="#64748b"/>' +
         '<text x="65" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">I know</text>' +
         '<rect x="122" y="28" width="200" height="52" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>' +
         '<text x="222" y="49" text-anchor="middle" font-size="11" font-weight="bold" fill="#3730a3">[ 疑問詞 + S + V ]</text>' +
         '<text x="222" y="67" text-anchor="middle" font-size="10" fill="#4338ca">where he lives（普通語順!）</text>' +
         '<text x="170" y="18" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">文のパーツに入ったら疑問の語順は解除</text>'
-      )
+      ]
     }
   ];
+
 
   var PREPOSITION_CORES = [
     {
       p: 'at', core: '一点（ピンポイントの点）',
       why: '地図上の小さな点・時計の針が指す一点。だから時刻も駅も「狙いを定める look at」も全部 at！',
       uses: ['at 7:00（時刻の1点）', 'at the station（地図の1点）', 'look at me（視線を1点に）'],
-      svg: svgWrap('<circle cx="170" cy="58" r="10" fill="#ef4444"/><line x1="120" y1="58" x2="154" y2="58" stroke="#ef4444" stroke-width="3"/><polygon points="158,58 148,52 148,64" fill="#ef4444"/><text x="170" y="94" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">at ＝ 1点にピタッと狙う</text>', '前置詞atの図解')
+      svgArgs: ['<circle cx="170" cy="58" r="10" fill="#ef4444"/><line x1="120" y1="58" x2="154" y2="58" stroke="#ef4444" stroke-width="3"/><polygon points="158,58 148,52 148,64" fill="#ef4444"/><text x="170" y="94" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">at ＝ 1点にピタッと狙う</text>', '前置詞atの図解']
     },
     {
       p: 'on', core: '接触（ピタッとくっつく）',
       why: '「上」ではなく「接触」！だから壁の絵(on the wall)・天井の虫(on the ceiling)・特定の曜日(on Sunday)・テレビ画面(on TV)まで全部 on！',
       uses: ['on the desk（机に接触）', 'on the wall（壁に接触）', 'on Sunday（カレンダーの1日に接触）'],
-      svg: svgWrap('<rect x="80" y="66" width="180" height="14" rx="4" fill="#94a3b8"/><rect x="145" y="42" width="50" height="24" rx="4" fill="#0284c7"/><text x="170" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">on ＝ 面にピタッと接触（壁・曜日も！）</text>', '前置詞onの図解')
+      svgArgs: ['<rect x="80" y="66" width="180" height="14" rx="4" fill="#94a3b8"/><rect x="145" y="42" width="50" height="24" rx="4" fill="#0284c7"/><text x="170" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">on ＝ 面にピタッと接触（壁・曜日も！）</text>', '前置詞onの図解']
     },
     {
       p: 'in', core: '枠の中（立体の空間・大きな時間）',
       why: '箱・都市・季節・年・言語など「大きな枠にすっぽり包まれている」感覚。',
       uses: ['in the box（箱の中）', 'in Tokyo / in Japan（広いエリアの中）', 'in summer / in 2027（広い時間枠の中）'],
-      svg: svgWrap('<rect x="110" y="24" width="120" height="62" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><circle cx="170" cy="55" r="14" fill="#2563eb"/><text x="170" y="106" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">in ＝ 枠の中にすっぽり包まれる</text>', '前置詞inの図解')
+      svgArgs: ['<rect x="110" y="24" width="120" height="62" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><circle cx="170" cy="55" r="14" fill="#2563eb"/><text x="170" y="106" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">in ＝ 枠の中にすっぽり包まれる</text>', '前置詞inの図解']
     },
     {
       p: 'to', core: '到達点（矢印のゴール→●）',
       why: '相手や目的地に「ピタッと届く」感覚。だから go to school も give it to her も「聞く先」の listen to music も全部 to！',
       uses: ['go to school（学校へ到達）', 'give a gift to her（彼女に届く）', 'listen to music（音に意識が届く）'],
-      svg: svgWrap('<line x1="70" y1="56" x2="238" y2="56" stroke="#16a34a" stroke-width="5"/><polygon points="248,56 232,46 232,66" fill="#16a34a"/><circle cx="262" cy="56" r="12" fill="#15803d"/><text x="170" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">to ＝ ゴールに到達する矢印 →●</text>', '前置詞toの図解')
+      svgArgs: ['<line x1="70" y1="56" x2="238" y2="56" stroke="#16a34a" stroke-width="5"/><polygon points="248,56 232,46 232,66" fill="#16a34a"/><circle cx="262" cy="56" r="12" fill="#15803d"/><text x="170" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">to ＝ ゴールに到達する矢印 →●</text>', '前置詞toの図解']
     },
     {
       p: 'for', core: '向かう方向・目的（気持ちの矢印）',
       why: 'to は「到達」、for は「そっちへ向かっている（まだ届いていない）」。だから「〜を求めて(look for)」「〜のために(for you)」「〜の間ずっと(for 3 days)」に繋がります。',
       uses: ['leave for Tokyo（東京へ向かって出発）', 'wait for you（あなたを求めて待つ）', 'for three years（3年の長さにわたって）'],
-      svg: svgWrap('<line x1="70" y1="56" x2="220" y2="56" stroke="#f59e0b" stroke-width="5" stroke-dasharray="10,6"/><polygon points="234,56 216,46 216,66" fill="#f59e0b"/><circle cx="274" cy="56" r="12" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4,3"/><text x="170" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45309">for ＝ 目標へ向かう方向・目的（未到達）</text>', '前置詞forの図解')
+      svgArgs: ['<line x1="70" y1="56" x2="220" y2="56" stroke="#f59e0b" stroke-width="5" stroke-dasharray="10,6"/><polygon points="234,56 216,46 216,66" fill="#f59e0b"/><circle cx="274" cy="56" r="12" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4,3"/><text x="170" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45309">for ＝ 目標へ向かう方向・目的（未到達）</text>', '前置詞forの図解']
     },
     {
       p: 'from', core: '起点（そこから離れる ●→）',
       why: '出発点・出どころから離れていく矢印。「出身(from Japan)」「開始(from 9)」「違い(different from＝離れている)」まで1本化！',
       uses: ['from Japan（日本が出発点）', 'from 9 to 5（9時から5時まで）', 'be different from（〜から離れて違う）'],
-      svg: svgWrap('<circle cx="84" cy="56" r="12" fill="#7c3aed"/><line x1="98" y1="56" x2="250" y2="56" stroke="#7c3aed" stroke-width="5"/><polygon points="262,56 244,46 244,66" fill="#7c3aed"/><text x="170" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="#5b21b6">from ＝ 起点から離れていく ●→</text>', '前置詞fromの図解')
+      svgArgs: ['<circle cx="84" cy="56" r="12" fill="#7c3aed"/><line x1="98" y1="56" x2="250" y2="56" stroke="#7c3aed" stroke-width="5"/><polygon points="262,56 244,46 244,66" fill="#7c3aed"/><text x="170" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="#5b21b6">from ＝ 起点から離れていく ●→</text>', '前置詞fromの図解']
     },
     {
       p: 'by', core: 'すぐそば（近接）',
       why: '「すぐそばにある」が核！だから「窓のそば(by the window)」「電車をそばに置いて移動(by train)」「5時のそばまでに(by 5:00)」「そばでやった行為者(written by him)」全部1つ！',
       uses: ['by the window（窓のそば）', 'by bus / by train（手段）', 'by five o\'clock（5時までに・期限）'],
-      svg: svgWrap('<rect x="118" y="34" width="44" height="44" rx="6" fill="#94a3b8"/><circle cx="192" cy="56" r="16" fill="#0ea5e9"/><text x="170" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">by ＝ すぐそば（場所・手段・期限・行為者）</text>', '前置詞byの図解')
+      svgArgs: ['<rect x="118" y="34" width="44" height="44" rx="6" fill="#94a3b8"/><circle cx="192" cy="56" r="16" fill="#0ea5e9"/><text x="170" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">by ＝ すぐそば（場所・手段・期限・行為者）</text>', '前置詞byの図解']
     },
     {
       p: 'with', core: '一緒に（同伴・道具・付帯）',
       why: 'いつも隣に一緒にいる感覚。「友達と一緒に(with friends)」「ペンを一緒に持って書く(with a pen)」「青い目を持った少女(a girl with blue eyes)」。',
       uses: ['play with friends（友達と一緒に）', 'write with a pen（ペンを使って）', 'a dog with long ears（長い耳を持った犬）'],
-      svg: svgWrap('<circle cx="144" cy="56" r="18" fill="#10b981"/><circle cx="196" cy="56" r="18" fill="#34d399"/><line x1="162" y1="56" x2="178" y2="56" stroke="#065f46" stroke-width="4"/><text x="170" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="#047857">with ＝ 一緒にセット（同伴・道具）</text>', '前置詞withの図解')
+      svgArgs: ['<circle cx="144" cy="56" r="18" fill="#10b981"/><circle cx="196" cy="56" r="18" fill="#34d399"/><line x1="162" y1="56" x2="178" y2="56" stroke="#065f46" stroke-width="4"/><text x="170" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="#047857">with ＝ 一緒にセット（同伴・道具）</text>', '前置詞withの図解']
     },
     {
       p: 'of', core: '結びつき・一部（〜の中身/所属）',
       why: '全体と一部がくっついている関係。「友達の1人(one of my friends)」「お茶1杯(a cup of tea)」「木でできた(made of wood)」。',
       uses: ['one of my friends（友達の中の1人）', 'a cup of tea（お茶の入ったカップ）', 'be proud of（〜を誇りに思う）'],
-      svg: svgWrap('<circle cx="170" cy="54" r="30" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/><circle cx="170" cy="54" r="11" fill="#4f46e5"/><text x="170" y="104" text-anchor="middle" font-size="12" font-weight="bold" fill="#3730a3">of ＝ 全体の一部・深い結びつき</text>', '前置詞ofの図解')
+      svgArgs: ['<circle cx="170" cy="54" r="30" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/><circle cx="170" cy="54" r="11" fill="#4f46e5"/><text x="170" y="104" text-anchor="middle" font-size="12" font-weight="bold" fill="#3730a3">of ＝ 全体の一部・深い結びつき</text>', '前置詞ofの図解']
     },
     {
       p: 'about', core: 'まわり（周辺・およそ）',
       why: '中心のまわりをぐるっと囲む感覚。だから「〜の周辺の話(talk about)」「10分の前後(about 10 minutes)」が1つで理解できます！',
       uses: ['talk about music（音楽のまわりを話す）', 'about ten minutes（約10分）', 'How about you?（あなたの周りはどう？）'],
-      svg: svgWrap('<circle cx="170" cy="54" r="28" fill="none" stroke="#ec4899" stroke-width="3" stroke-dasharray="6,4"/><circle cx="170" cy="54" r="10" fill="#ec4899"/><text x="170" y="104" text-anchor="middle" font-size="12" font-weight="bold" fill="#be185d">about ＝ 中心のまわり（話題・およそ）</text>', '前置詞aboutの図解')
+      svgArgs: ['<circle cx="170" cy="54" r="28" fill="none" stroke="#ec4899" stroke-width="3" stroke-dasharray="6,4"/><circle cx="170" cy="54" r="10" fill="#ec4899"/><text x="170" y="104" text-anchor="middle" font-size="12" font-weight="bold" fill="#be185d">about ＝ 中心のまわり（話題・およそ）</text>', '前置詞aboutの図解']
     },
     {
       p: 'into', core: '外から中へ飛び込む（in + to）',
       why: 'to（矢印）＋ in（中）＝「外から中へ入る動き」や「別の姿への変化」。',
       uses: ['go into the room（部屋の中へ入る）', 'turn into ice（氷に変わる）', 'jump into the pool（プールに飛び込む）'],
-      svg: svgWrap('<rect x="170" y="26" width="100" height="58" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><line x1="76" y1="55" x2="206" y2="55" stroke="#2563eb" stroke-width="4"/><polygon points="216,55 200,46 200,64" fill="#2563eb"/><text x="170" y="104" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">into ＝ 外から中へ入る動き</text>', '前置詞intoの図解')
+      svgArgs: ['<rect x="170" y="26" width="100" height="58" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><line x1="76" y1="55" x2="206" y2="55" stroke="#2563eb" stroke-width="4"/><polygon points="216,55 200,46 200,64" fill="#2563eb"/><text x="170" y="104" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">into ＝ 外から中へ入る動き</text>', '前置詞intoの図解']
     },
     {
       p: 'out of', core: '中から外へ出る（into の逆）',
       why: '枠の中から外へ飛び出す動き。だから「外に出る(go out of)」「使い切って外になる(run out of)」に繋がります！',
       uses: ['go out of the room（部屋から外へ出る）', 'run out of time（時間切れになる）', 'look out of the window（窓の外を見る）'],
-      svg: svgWrap('<rect x="70" y="26" width="100" height="58" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/><line x1="126" y1="55" x2="254" y2="55" stroke="#ef4444" stroke-width="4"/><polygon points="264,55 248,46 248,64" fill="#ef4444"/><text x="170" y="104" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">out of ＝ 中から外へ出る・尽きる</text>', '前置詞out ofの図解')
+      svgArgs: ['<rect x="70" y="26" width="100" height="58" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/><line x1="126" y1="55" x2="254" y2="55" stroke="#ef4444" stroke-width="4"/><polygon points="264,55 248,46 248,64" fill="#ef4444"/><text x="170" y="104" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">out of ＝ 中から外へ出る・尽きる</text>', '前置詞out ofの図解']
     }
   ];
+
 
   var VERB_CHARACTERS = [
     {
@@ -501,33 +492,7 @@
   ];
 
   // Helper for Phase 108 (S3/S7): detect matching core logic from any English sentence
-  function findCoreByText(text) {
-    var low = String(text || '').toLowerCase();
-    var hits = { grammar: [], preps: [], verbs: [] };
-    if (/\b(have|has)\s+(been|lived|visited|seen|finished|known|studied|had|done|gone|written|eaten|played|already|just|ever|never)\b/.test(low)) hits.grammar.push('present_perfect');
-    if (/\b(could|would)\s+you\b|\byesterday\b|\blast\s+(week|year|month|night)\b|\bago\b/.test(low)) hits.grammar.push('past_distance');
-    if (/\b(enjoy|finish|stop|practice)\s+\w+ing\b|\b(want|hope|decide|plan)\s+to\b/.test(low)) hits.grammar.push('to_vs_ing');
-    if (/\b(must|should|may|might|could|would|can)\b/.test(low)) hits.grammar.push('modals');
-    if (/\b(is|are|was|were)\s+(made|spoken|written|built|used|known|loved|interested|born|cleaned|painted|called|invited)\b/.test(low)) hits.grammar.push('passive');
-    if (/\b(who|which|that)\s+(is|are|was|were|can|has|have|i|he|she|we|they|my)\b/.test(low)) hits.grammar.push('relative');
-    if (/\b(if|when)\b.*\bwill\b/.test(low)) hits.grammar.push('if_when_present');
-    if (/\b(more|most)\s+[a-z]+|\b[a-z]+er\s+than\b|\bthe\s+[a-z]+est\b|\bas\s+[a-z]+\s+as\b/.test(low)) hits.grammar.push('comparison');
-    if (/\b(interesting|interested|exciting|excited|surprising|surprised)\b|\b(boy|girl|man|woman|picture|book|language)\s+[a-z]+(ing|ed|en)\b/.test(low)) hits.grammar.push('participle');
-    if (/\b(makes?|made|call(?:s|ed)?|keep(?:s)?|kept)\s+(me|him|her|us|them|it|the\s+[a-z]+)\s+[a-z]+/.test(low)) hits.grammar.push('five_patterns');
-    if (/\b(because|although|though)\b|,\s*so\b/.test(low)) hits.grammar.push('conjunctions');
-    if (/\b(know|tell|ask)\b.*\b(what|where|when|how|who)\s+(to\s+[a-z]+|[a-z]+\s+[a-z]+)/.test(low)) hits.grammar.push('indirect_q');
-    for (var i = 0; i < PREPOSITION_CORES.length; i++) {
-      var p = PREPOSITION_CORES[i].p;
-      if (new RegExp('\\b' + p.replace(/\s+/g, '\\s+') + '\\b').test(low)) hits.preps.push(p);
-    }
-    for (var j = 0; j < VERB_CHARACTERS.length; j++) {
-      var v = VERB_CHARACTERS[j].v;
-      if (new RegExp('\\b' + v + '\\b').test(low)) hits.verbs.push(v);
-    }
-    return hits;
-  }
 
-  // Phase 108 (S6): 3-question reason-focused micro-quizzes per grammar core (8 themes x 3 = 24 Qs)
   var CORE_QUIZZES = {
     present_perfect: [
       { q: "「昨日、京都に行った」に have been (現在完了) が使えない「本当の理由」は？", opts: ["yesterday は必ず文頭に置く決まりだから","現在完了は「今」を含むので yesterday と矛盾するから","過去の場所への移動は常に過去形しか使えないから","go の過去分詞は been ではなく went を使うから"], ans: 1, why: "現在完了の核は「過去→今へ迫る矢印」。今と切り離された過去の一点（yesterday / ago）とは絶対に同居できません！" },
@@ -596,6 +561,7 @@
     ]
   };
 
+
   var WORD_EPISODES = [
     { w: 'important', ja: '重要な', root: 'im(中に) + port(運ぶ) → 心の中に運び込むほど大切', memoryHook: 'airport(空港)の port＝運ぶ。頭の中に必ず運んでおくべきこと！', collocations: [{ en: 'important for us', ja: '私たちにとって重要' }, { en: 'an important role', ja: '重要な役割' }] },
     { w: 'experience', ja: '経験・経験する', root: 'ex(外へ) + peri(試す) → 外の世界に出て試したこと', memoryHook: 'experiment(実験)の親戚。机の上ではなく外で試して得るのが experience！', collocations: [{ en: 'a good experience', ja: '良い経験' }, { en: 'experience Japanese culture', ja: '日本文化を体験する' }] },
@@ -644,40 +610,7 @@
   // making -> make, studied/studies -> study, stopped/stopping -> stop,
   // lying -> lie), otherwise the post-answer memory-hook box silently vanishes.
   // Exact matches always rank before inflection matches.
-  function wordEpisodeForms(wLow) {
-    var forms = [wLow];
-    if (/ie$/.test(wLow)) forms.push(wLow.slice(0, -2) + 'ying');
-    else if (/e$/.test(wLow) && wLow.length > 2) forms.push(wLow.slice(0, -1) + 'ing');
-    if (/[^aeiou]y$/.test(wLow)) forms.push(wLow.slice(0, -1) + 'ies', wLow.slice(0, -1) + 'ied');
-    if (/[^aeiou][aeiou][^aeiouwxy]$/.test(wLow)) {
-      var dbl = wLow + wLow.slice(-1);
-      forms.push(dbl + 'ed', dbl + 'ing');
-    }
-    return forms;
-  }
-  function findWordEpisode(textOrWord) {
-    var low = String(textOrWord || '').toLowerCase();
-    if (!low.trim()) return [];
-    var exact = [];
-    var inflected = [];
-    for (var i = 0; i < WORD_EPISODES.length; i++) {
-      var ep = WORD_EPISODES[i];
-      var wLow = String(ep.w || '').toLowerCase();
-      if (!wLow) continue;
-      var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
-      if (/\.$/.test(wLow)) {
-        if (new RegExp('(?:^|[^a-z])' + esc(wLow) + '(?:$|[^a-z])').test(low)) exact.push(ep);
-        continue;
-      }
-      if (new RegExp('\\b' + esc(wLow) + '\\b').test(low)) { exact.push(ep); continue; }
-      var alt = wordEpisodeForms(wLow).map(esc).join('|');
-      if (new RegExp('\\b(?:' + alt + ')(?:s|es|ed|d|ing|al)?\\b').test(low)) inflected.push(ep);
-    }
-    return exact.concat(inflected);
-  }
 
-
-  // Phase 110 (S4/S6): Preposition & 10-Verb Character instant reason quizzes (6 + 6 = 12 Qs)
   var PREP_VERB_QUIZZES = {
     prep_core: [
       { q: "「日曜日に」が on Sunday になる理由は？", opts: ["日曜日は1日という長い時間の枠だから","カレンダーの1日にピタッと接触するから","曜日の前は理由なく on と決まっているから","時計の針が指すピンポイントの1点だから"], ans: 1, why: "on の核は「接触」！壁に接触(on the wall)も、カレンダーの1日に接触(on Sunday)も全部1つの核です。" },
@@ -697,6 +630,7 @@
     ]
   };
 
+
   var CONFUSION_PAIRS = [
     { a: 'for', b: 'since', aCore: '期間の幅（〜の間）', bCore: 'スタートの起点（〜以来ずっと）', diff: '後ろが「数字の幅(5 years)」なら for、「起点(2020 / last week)」なら since！' },
     { a: 'borrow', b: 'lend', aCore: '（タダで）借りる（自分の方へ）', bCore: '貸す（相手の方へ渡す）', diff: 'borrow は「from 相手（借りる）」、lend は「to 相手（貸す）」と方向が真逆！' },
@@ -710,100 +644,16 @@
     { a: 'who', b: 'which', aCore: '直前の名詞（先行詞）が「人」', bCore: '直前の名詞（先行詞）が「モノ・動物」', diff: '直前の名詞だけを確認！人→who、モノ→which！' }
   ];
 
-  function compareWrongVsRight(wrongOpt, rightOpt, fullText) {
-    var wRaw = String(wrongOpt || '').trim();
-    var rRaw = String(rightOpt || '').trim();
-    if (!wRaw || !rRaw || wRaw.toLowerCase() === rRaw.toLowerCase()) return null;
-    var wLow = wRaw.toLowerCase();
-    var rLow = rRaw.toLowerCase();
 
-    // 1. Direct known confusion pairs
-    for (var i = 0; i < CONFUSION_PAIRS.length; i++) {
-      var cp = CONFUSION_PAIRS[i];
-      var reA = new RegExp('\\b' + cp.a + '\\b');
-      var reB = new RegExp('\\b' + cp.b + '\\b');
-      if (reA.test(wLow) && reB.test(rLow)) {
-        return { wrong: wRaw, right: rRaw, wrongCore: cp.aCore, rightCore: cp.bCore, diff: cp.diff, jumpTab: 'grammar', jumpId: null };
-      }
-      if (reB.test(wLow) && reA.test(rLow)) {
-        return { wrong: wRaw, right: rRaw, wrongCore: cp.bCore, rightCore: cp.aCore, diff: cp.diff, jumpTab: 'grammar', jumpId: null };
-      }
-    }
-
-    // 2. to V vs -ing contrast
-    var wIsTo = /\bto\s+[a-z]+/.test(wLow) || wLow === 'to';
-    var rIsTo = /\bto\s+[a-z]+/.test(rLow) || rLow === 'to';
-    var wIsIng = /\b[a-z]{2,}ing\b/.test(wLow);
-    var rIsIng = /\b[a-z]{2,}ing\b/.test(rLow);
-    if ((wIsTo && rIsIng) || (wIsIng && rIsTo)) {
-      return {
-        wrong: wRaw, right: rRaw,
-        wrongCore: wIsTo ? 'to＝これから向かう「未来の矢印」' : '-ing＝今まさにやっている「リアル・反復」',
-        rightCore: rIsTo ? 'to＝これから向かう「未来の矢印」' : '-ing＝今まさにやっている「リアル・反復」',
-        diff: 'enjoy / finish / stop はリアルな行動(-ing)、want / hope / decide は未来の矢印(to)！',
-        jumpTab: 'grammar', jumpId: 'to_vs_ing'
-      };
-    }
-
-    // 3. Preposition vs Preposition contrast
-    var pW = null, pR = null;
-    for (var pi = 0; pi < PREPOSITION_CORES.length; pi++) {
-      var pc = PREPOSITION_CORES[pi];
-      if (wLow === pc.p || new RegExp('^' + pc.p + '\\b').test(wLow)) pW = pc;
-      if (rLow === pc.p || new RegExp('^' + pc.p + '\\b').test(rLow)) pR = pc;
-    }
-    if (pW && pR && pW.p !== pR.p) {
-      return {
-        wrong: wRaw, right: rRaw,
-        wrongCore: `「${pW.p}」＝${pW.core}`,
-        rightCore: `「${pR.p}」＝${pR.core}`,
-        diff: `この文脈が求めるイメージは「${pW.core}」ではなく「${pR.core}」の ${pR.p}！`,
-        jumpTab: 'prep', jumpId: pR.p
-      };
-    }
-
-    // 4. 10-Verb Character vs Verb contrast
-    var vW = null, vR = null;
-    for (var vi = 0; vi < VERB_CHARACTERS.length; vi++) {
-      var vc = VERB_CHARACTERS[vi];
-      if (new RegExp('\\b' + vc.v + '(?:s|ed|ing)?\\b').test(wLow)) vW = vc;
-      if (new RegExp('\\b' + vc.v + '(?:s|ed|ing)?\\b').test(rLow)) vR = vc;
-    }
-    if (vW && vR && vW.v !== vR.v) {
-      return {
-        wrong: wRaw, right: rRaw,
-        wrongCore: `${vW.v}＝${vW.core}`,
-        rightCore: `${vR.v}＝${vR.core}`,
-        diff: `${vW.v} のキャラではなく、「${vR.core}」の ${vR.v} がピッタリはまる場面！`,
-        jumpTab: 'verb', jumpId: vR.v
-      };
-    }
-
-    // 5. Stock Word Episode contrast
-    var epW = findWordEpisode(wLow)[0] || null;
-    var epR = findWordEpisode(rLow)[0] || null;
-    if (epR && (!epW || epW.w !== epR.w)) {
-      return {
-        wrong: wRaw, right: rRaw,
-        wrongCore: epW ? `${epW.ja}（${epW.root}）` : `「${wRaw}」はこの文脈のイメージと不一致`,
-        rightCore: `${epR.ja}（${epR.root}）`,
-        diff: epR.memoryHook,
-        jumpTab: 'word', jumpId: epR.w
-      };
-    }
-    return null;
-  }
-
-  global.EIGO_FLOW_CORE_LOGIC = {
-    VERSION: '1.0.0',
+  const payload = {
     GRAMMAR_CORES: GRAMMAR_CORES,
     PREPOSITION_CORES: PREPOSITION_CORES,
     VERB_CHARACTERS: VERB_CHARACTERS,
     CORE_QUIZZES: CORE_QUIZZES,
     WORD_EPISODES: WORD_EPISODES,
-    findCoreByText: findCoreByText,
     PREP_VERB_QUIZZES: PREP_VERB_QUIZZES,
-    findWordEpisode: findWordEpisode,
-    compareWrongVsRight: compareWrongVsRight
+    CONFUSION_PAIRS: CONFUSION_PAIRS
   };
-})(typeof window !== 'undefined' ? window : globalThis);
+  global.EIGO_FLOW_CORE_LOGIC_DATA = payload;
+  if (typeof window !== 'undefined') window.EIGO_FLOW_CORE_LOGIC_DATA = payload;
+})(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));
