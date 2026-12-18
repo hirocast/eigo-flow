@@ -494,6 +494,12 @@
           );
           var keyHint = el('div', { class: 'p442-key-hint' }, 'キー操作: 1〜4で選択・矢印キー＋Enter');
           answerArea = el('div', null, grid, keyHint, idkRow);
+          setTimeout(function () {
+            try {
+              var firstChoice = dlg.querySelector('.p442-pic-choice');
+              if (firstChoice && typeof firstChoice.focus === 'function') firstChoice.focus();
+            } catch (_) {}
+          }, 30);
         } else {
           var inp = el('input', {
             type: 'text',
@@ -592,6 +598,14 @@
       }
 
       dlg.appendChild(el('div', { id: 'p226PlayCard' }, header, visual, promptLine, answerArea));
+      if (session.feedback) {
+        setTimeout(function () {
+          try {
+            var nb = dlg.querySelector('#btnP226Next');
+            if (nb && typeof nb.focus === 'function') nb.focus();
+          } catch (_) {}
+        }, 30);
+      }
     }
 
     render();
@@ -611,7 +625,20 @@
         if (!btns.length) return;
         if (/^[1-4]$/.test(e.key)) {
           var idx = Number(e.key) - 1;
-          if (btns[idx]) { e.preventDefault(); btns[idx].click(); }
+          if (btns[idx]) {
+            e.preventDefault();
+            if (typeof btns[idx].focus === 'function') btns[idx].focus();
+            btns[idx].click();
+          }
+          return;
+        }
+        if (e.key === 'Enter') {
+          var activeChoiceIdx = btns.indexOf(document.activeElement);
+          var targetBtn = activeChoiceIdx >= 0 ? btns[activeChoiceIdx] : btns[0];
+          if (targetBtn) {
+            e.preventDefault();
+            targetBtn.click();
+          }
           return;
         }
         if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
@@ -619,11 +646,21 @@
           var curIdx = btns.indexOf(document.activeElement);
           var dir = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : -1;
           var nextIdx = curIdx === -1 ? 0 : (curIdx + dir + btns.length) % btns.length;
-          btns[nextIdx].focus();
+          if (typeof btns[nextIdx].focus === 'function') btns[nextIdx].focus();
         }
       };
-      dlg.addEventListener('keydown', onPicKey);
-      dlg.addEventListener('close', function () { dlg.removeEventListener('keydown', onPicKey); dlg._p442KeyBound = false; }, { once: true });
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('keydown', onPicKey);
+      } else {
+        dlg.addEventListener('keydown', onPicKey);
+      }
+      dlg.addEventListener('close', function () {
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          document.removeEventListener('keydown', onPicKey);
+        }
+        dlg.removeEventListener('keydown', onPicKey);
+        dlg._p442KeyBound = false;
+      }, { once: true });
     }
     if (!dlg.open && typeof dlg.showModal === 'function') dlg.showModal();
     return dlg;
