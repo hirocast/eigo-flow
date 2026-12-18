@@ -438,8 +438,8 @@
             el('div', { style: 'font-size:0.65rem;color:#64748b;' }, '※本番出題済み率／本番クリア累計（重複除く）・ホームの復習予測込み進捗とは別指標')
           ),
           el('td', null,
-            el('div', { style: 'font-weight:800;white-space:nowrap;' }, `${kfArtDone}枚`),
-            el('div', { style: 'font-size:0.68rem;color:#64748b;white-space:nowrap;' }, `街 ${alb}/${ALL_MISSIONS.length}`)
+            el('div', { style: 'font-weight:800;white-space:nowrap;' }, 'ごほうび図鑑 ' + `${kfArtDone}枚` + ' / 144種'),
+            el('div', { style: 'font-size:0.68rem;color:#64748b;white-space:nowrap;' }, `街の図鑑 ${alb}/${ALL_MISSIONS.length}`)
           ),
           el('td', null, `${dm}文`),
           el('td', null, `🔥${p.stats.streakDays || 0}日 / ${p.stats.bestWpm || 0}`),

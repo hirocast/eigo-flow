@@ -286,9 +286,15 @@
         ? { items: customQueue.slice(), stats: (session && session.stats) || { dueCount: 0, unseenCount: 0, coveragePct: 0 } }
         : pickVocabBatchByProgress(filtered, mergedFsrs, batchSize);
 
+      var prepared = picked.items.map(function (w) {
+        var key = 'wf:' + String((w && w.en) || '').trim().toLowerCase();
+        var seenBefore = !!(mergedFsrs && mergedFsrs[key] && (Number(mergedFsrs[key].reps) || 0) > 0);
+        return Object.assign({}, w, { _isNew: !seenBefore && !(Array.isArray(customQueue) && customQueue.length), _previewed: false });
+      });
+
       session = {
         round: roundNum || 1,
-        queue: picked.items,
+        queue: prepared,
         stats: picked.stats,
         idx: 0,
         okCnt: 0,
@@ -301,12 +307,31 @@
       render();
     }
 
-    function finishAnswer(wordObj, passed, chosenJa, elapsedMs) {
+    function advanceNext() {
+      clearTimers();
+      if (!session) return;
+      session.feedback = null;
+      session.idx++;
+      if (session.idx >= session.queue.length) {
+        session.done = true;
+        if (!global.__EIGO_FLOW_READONLY__ && session.round === 1 && typeof global.__eigoFlowRecordDailyPrintDone === 'function') {
+          try { global.__eigoFlowRecordDailyPrintDone(); } catch (_) {}
+        }
+      } else {
+        session.qStartAt = Date.now();
+      }
+      render();
+    }
+
+    function finishAnswer(wordObj, passed, chosenJa, elapsedMs, isIdk) {
       clearTimers();
       if (!session || session.feedback) return;
+      var isRo = !!global.__EIGO_FLOW_READONLY__;
       var fsrsTargetMs = curPace.timeLimitMs > 0 ? curPace.timeLimitMs : 3000;
-      p104RecordFsrs('wf:' + String(wordObj.en || '').toLowerCase(), passed, elapsedMs, fsrsTargetMs, { en: wordObj.en, ja: wordObj.ja, grade: wordObj.grade });
-      recordDailyVocabTouch(kmState(), 1, saveData);
+      if (!isRo) {
+        p104RecordFsrs('wf:' + String(wordObj.en || '').toLowerCase(), passed, elapsedMs, fsrsTargetMs, { en: wordObj.en, ja: wordObj.ja, grade: wordObj.grade });
+        recordDailyVocabTouch(kmState(), 1, saveData);
+      }
       if (passed) {
         session.okCnt++;
         sfx.ok();
@@ -314,23 +339,11 @@
         session.missed.push(wordObj);
         if (sfx.ng) sfx.ng();
       }
-      session.feedback = { passed: passed, chosenJa: chosenJa, correctJa: wordObj.ja };
+      session.feedback = { passed: passed, chosenJa: chosenJa, correctJa: wordObj.ja, isIdk: !!isIdk };
       render();
-      var delay = passed ? 220 : 900;
-      nextTimerId = setTimeout(function () {
-        if (!session) return;
-        session.feedback = null;
-        session.idx++;
-        if (session.idx >= session.queue.length) {
-          session.done = true;
-          if (session.round === 1 && typeof global.__eigoFlowRecordDailyPrintDone === 'function') {
-            try { global.__eigoFlowRecordDailyPrintDone(); } catch (_) {}
-          }
-        } else {
-          session.qStartAt = Date.now();
-        }
-        render();
-      }, delay);
+      if (passed) {
+        nextTimerId = setTimeout(advanceNext, 260);
+      }
     }
 
     function render() {
@@ -395,11 +408,15 @@
       cur._p360Round = qRound;
       var st = session.stats || {};
       var limitMs = curPace.timeLimitMs;
-      var barFill = el('div', { style: 'height:100%;width:100%;background:' + (session.feedback ? (session.feedback.passed ? '#10b981' : '#ef4444') : (limitMs > 0 ? '#ea580c' : '#16a34a')) + ';transition:width 0.1s linear;border-radius:99px;' });
-      var secLbl = el('span', { style: 'font-size:0.74rem;font-weight:900;color:' + (limitMs > 0 ? '#c2410c' : '#15803d') + ';' },
+      var exEn = String(cur.ex || cur.example || '').trim();
+      var exJa = String(cur.exJa || cur.exampleJa || '').trim();
+      var isRo = !!global.__EIGO_FLOW_READONLY__;
+      var needsPreview = !!(cur._isNew && !cur._previewed && !session.feedback);
+      var barFill = el('div', { style: 'height:100%;width:100%;background:' + (session.feedback ? (session.feedback.passed ? '#10b981' : '#ef4444') : (needsPreview ? '#0ea5e9' : (limitMs > 0 ? '#ea580c' : '#16a34a'))) + ';transition:width 0.1s linear;border-radius:99px;' });
+      var secLbl = el('span', { style: 'font-size:0.74rem;font-weight:900;color:' + (needsPreview ? '#0369a1' : (limitMs > 0 ? '#c2410c' : '#15803d')) + ';' },
         session.feedback
-          ? (session.feedback.passed ? '⭕ OK' : '❌ 復習')
-          : (limitMs > 0 ? ((limitMs / 1000).toFixed(1) + '秒') : '🌱 制限なし')
+          ? (session.feedback.passed ? '⭕ OK' : (session.feedback.isIdk ? '📖 確認' : '❌ 復習'))
+          : (needsPreview ? '🌱 はじめての語' : (limitMs > 0 ? ((limitMs / 1000).toFixed(1) + '秒') : '🌱 制限なし'))
       );
 
       dlg.appendChild(
@@ -440,32 +457,81 @@
             })
           ),
           el('div', { style: 'height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:10px;' }, barFill),
-          el('div', { style: 'padding:18px 12px;border-radius:14px;background:#fff7ed;border:2px solid #fdba74;text-align:center;margin-bottom:10px;' },
+          el('div', { style: 'padding:18px 12px;border-radius:14px;background:' + (needsPreview ? '#f0f9ff' : '#fff7ed') + ';border:2px solid ' + (needsPreview ? '#7dd3fc' : '#fdba74') + ';text-align:center;margin-bottom:10px;' },
+            needsPreview ? el('div', { style: 'font-size:0.74rem;font-weight:900;color:#0369a1;margin-bottom:4px;' }, '🌱 はじめての単語：まず意味と例文を見てから4択へ！') : null,
             el('div', { style: 'font-size:1.75rem;font-weight:900;color:#0f172a;letter-spacing:0.02em;' }, cur.en),
+            needsPreview ? el('div', { style: 'font-size:1.1rem;font-weight:900;color:#0f766e;margin-top:6px;' }, cur.ja) : null,
+            (needsPreview && exEn) ? el('div', { style: 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#ffffff;border:1px solid #bae6fd;text-align:left;font-size:0.84rem;line-height:1.5;' },
+              el('div', { style: 'font-weight:800;color:#0f172a;' }, '📝 ' + exEn),
+              exJa ? el('div', { style: 'color:#475569;margin-top:2px;' }, exJa) : null
+            ) : null,
             soundAllowed()
               ? el('button', { type: 'button', class: 'btn xs soft', style: 'margin-top:6px;min-height:44px;', onclick: function () { sfx.tap(); speakNow(cur.en, 1.0); } }, '🔊 発音')
               : null
           ),
-          el('div', { style: 'display:grid;grid-template-columns:1fr;gap:8px;' },
-            qRound.options.map(function (opt) {
-              var isAns = opt === qRound.correctJa;
-              var bg = '#ffffff', bd = '#cbd5e1', col = '#0f172a';
-              if (session.feedback) {
-                if (isAns) { bg = '#dcfce7'; bd = '#16a34a'; col = '#14532d'; }
-                else if (session.feedback.chosenJa === opt) { bg = '#fee2e2'; bd = '#dc2626'; col = '#7f1d1d'; }
-              }
-              return el('button', {
+          needsPreview
+            ? el('button', {
                 type: 'button',
-                class: 'btn',
-                disabled: !!session.feedback,
-                style: 'min-height:48px;font-size:0.96rem;font-weight:800;text-align:left;padding:10px 14px;background:' + bg + ';border:2px solid ' + bd + ';color:' + col + ';',
+                class: 'btn primary p17-sprint-preview-go',
+                style: 'width:100%;min-height:50px;font-size:0.98rem;font-weight:900;justify-content:center;',
                 onclick: function () {
-                  var elapsed = Date.now() - session.qStartAt;
-                  finishAnswer(cur, isAns, opt, elapsed);
+                  sfx.tap();
+                  cur._previewed = true;
+                  session.qStartAt = Date.now();
+                  render();
                 }
-              }, opt);
-            })
-          )
+              }, '覚えた！4択で確認する →')
+            : el('div', null,
+                el('div', { style: 'display:grid;grid-template-columns:1fr;gap:8px;' },
+                  qRound.options.map(function (opt) {
+                    var isAns = opt === qRound.correctJa;
+                    var bg = '#ffffff', bd = '#cbd5e1', col = '#0f172a';
+                    if (session.feedback) {
+                      if (isAns) { bg = '#dcfce7'; bd = '#16a34a'; col = '#14532d'; }
+                      else if (session.feedback.chosenJa === opt) { bg = '#fee2e2'; bd = '#dc2626'; col = '#7f1d1d'; }
+                    }
+                    return el('button', {
+                      type: 'button',
+                      class: 'btn',
+                      disabled: !!session.feedback,
+                      style: 'min-height:48px;font-size:0.96rem;font-weight:800;text-align:left;padding:10px 14px;background:' + bg + ';border:2px solid ' + bd + ';color:' + col + ';',
+                      onclick: function () {
+                        var elapsed = Date.now() - session.qStartAt;
+                        finishAnswer(cur, isAns, opt, elapsed, false);
+                      }
+                    }, opt);
+                  })
+                ),
+                !session.feedback
+                  ? el('button', {
+                      type: 'button',
+                      class: 'btn soft p17-sprint-idk-btn',
+                      style: 'width:100%;min-height:44px;margin-top:8px;font-size:0.86rem;font-weight:800;color:#475569;border:1.5px solid #cbd5e1;justify-content:center;',
+                      onclick: function () {
+                        sfx.tap();
+                        var elapsed = Date.now() - session.qStartAt;
+                        finishAnswer(cur, false, '（分からない）', elapsed, true);
+                      }
+                    }, isRo ? '❓ 分からない（意味と例文を見る）' : '❓ 分からない（意味と例文を見る・苦手として記録）')
+                  : null,
+                (session.feedback && !session.feedback.passed)
+                  ? el('div', { class: 'p17-sprint-review-box', style: 'margin-top:10px;padding:12px;border-radius:12px;background:#fef2f2;border:1.5px solid #fca5a5;' },
+                      el('div', { style: 'font-weight:900;color:#991b1b;font-size:0.92rem;' },
+                        (session.feedback.isIdk ? '📖 大丈夫、ここで覚えよう！' : '❌ おしい！') + ' 正解：「' + cur.ja + '」'
+                      ),
+                      exEn ? el('div', { style: 'margin-top:6px;padding:8px 10px;border-radius:8px;background:#ffffff;border:1px solid #fecaca;font-size:0.84rem;line-height:1.5;' },
+                        el('div', { style: 'font-weight:800;color:#0f172a;' }, '📝 ' + exEn),
+                        exJa ? el('div', { style: 'color:#475569;margin-top:2px;' }, exJa) : null
+                      ) : null,
+                      el('button', {
+                        type: 'button',
+                        class: 'btn primary p17-sprint-next-btn',
+                        style: 'width:100%;min-height:48px;margin-top:8px;font-size:0.94rem;font-weight:900;justify-content:center;',
+                        onclick: function () { sfx.tap(); advanceNext(); }
+                      }, '次の語へ →')
+                    )
+                  : null
+              )
         )
       );
 
@@ -473,7 +539,7 @@
         if (soundAllowed()) {
           try { speakNow(cur.en, 1.05); } catch (_) {}
         }
-        if (limitMs > 0) {
+        if (!needsPreview && limitMs > 0) {
           timerId = setInterval(function () {
             if (!session || session.feedback) { clearTimers(); return; }
             var elapsed = Date.now() - session.qStartAt;
@@ -481,7 +547,7 @@
             barFill.style.width = Math.round((rem / limitMs) * 100) + '%';
             secLbl.textContent = (rem / 1000).toFixed(1) + '秒';
             if (rem <= 0) {
-              finishAnswer(cur, false, '', limitMs);
+              finishAnswer(cur, false, '', limitMs, false);
             }
           }, 80);
         }

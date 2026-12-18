@@ -298,10 +298,20 @@
     if (stEl && stEl.textContent !== msg) {
       stEl.textContent = msg;
     }
+    var toastEl = document.getElementById('p166SaveToast');
+    if (toastEl) toastEl.hidden = true;
+    var badgeEl = document.getElementById('storageBadge');
+    if (badgeEl && badgeEl.textContent !== '🔒 確認モード（保存なし）') {
+      badgeEl.textContent = '🔒 確認モード（保存なし）';
+    }
     var roots = [];
     if (typeof document.querySelectorAll === 'function') {
       var viewNodes = document.querySelectorAll('.view');
       for (var v = 0; v < viewNodes.length; v++) roots.push(viewNodes[v]);
+      var secNodes = document.querySelectorAll('section[id^="view"]');
+      for (var s = 0; s < secNodes.length; s++) {
+        if (roots.indexOf(secNodes[s]) === -1) roots.push(secNodes[s]);
+      }
     }
     var home = document.getElementById('viewHome');
     if (home && roots.indexOf(home) === -1) roots.push(home);
@@ -313,7 +323,7 @@
         var n = nodes[i];
         if (!n || n.id === 'p478ReadonlyBanner' || n.children.length > 1) continue;
         var t = String(n.textContent || '');
-        if (/自動保存されます|1問ごとに自動保存/.test(t) && t !== msg) {
+        if (/自動保存されます|1問ごとに自動保存|自動保存済み|この記録を保存しました/.test(t) && t !== msg) {
           n.textContent = msg;
         }
       }
@@ -351,6 +361,18 @@
         note.style.cssText = 'margin-left:6px;font-size:0.74rem;font-weight:800;color:#b45309;';
         note.textContent = '（確認モードのため保存されません）';
         pLabel.appendChild(note);
+      }
+    }
+    var fbBtn = typeof doc.getElementById === 'function' ? doc.getElementById('btnFbSignIn') : null;
+    if (fbBtn) {
+      fbBtn.disabled = true;
+      fbBtn.setAttribute('aria-disabled', 'true');
+      if (fbBtn.parentElement && typeof fbBtn.parentElement.querySelector === 'function' && !fbBtn.parentElement.querySelector('.p15-readonly-fb-note')) {
+        var fbNote = doc.createElement('span');
+        fbNote.className = 'p15-readonly-fb-note';
+        fbNote.style.cssText = 'margin-left:6px;font-size:0.74rem;font-weight:800;color:#b45309;';
+        fbNote.textContent = '（確認モードでは使えません）';
+        fbBtn.parentElement.appendChild(fbNote);
       }
     }
     return added;
