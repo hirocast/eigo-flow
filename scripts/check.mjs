@@ -1144,6 +1144,7 @@ if (existsSync('js/placement-diag.js')) {
 // Phase 123: AutoNavHooks, K1/K10/K14/K15/K19 wiring, Phase 121/122 UI exposure & K19 promotion tests
 {
   const promoWin = {};
+  new Function('window', 'globalThis', readFileSync('js/data/core-ui-data.js', 'utf8'))(promoWin, promoWin);
   new Function('window', 'globalThis', readFileSync('js/kumon-promotion.js', 'utf8'))(promoWin, promoWin);
   const KP = promoWin.EigoFlowKumonPromotion;
   if (!KP || typeof KP.computeGradeAheadStatus !== 'function' || typeof KP.evaluatePromotionExam !== 'function') {

@@ -5,29 +5,9 @@
 
   var LS_LEARNER_GRADE_KEY = 'eigo_flow_learner_grade_v1';
 
-  var LEARNER_GRADE_OPTIONS = [
-    { value: '', label: '未設定（先取り表記なし）', schoolYear: 0 },
-    { value: '1', label: '小1（6〜7歳）', schoolYear: 1 },
-    { value: '2', label: '小2（7〜8歳）', schoolYear: 2 },
-    { value: '3', label: '小3（8〜9歳）', schoolYear: 3 },
-    { value: '4', label: '小4（9〜10歳）', schoolYear: 4 },
-    { value: '5', label: '小5（10〜11歳）', schoolYear: 5 },
-    { value: '6', label: '小6（11〜12歳）', schoolYear: 6 },
-    { value: '7', label: '中1（12〜13歳）', schoolYear: 7 },
-    { value: '8', label: '中2（13〜14歳）', schoolYear: 8 },
-    { value: '9', label: '中3（14〜15歳）', schoolYear: 9 },
-    { value: '10', label: '高1（15〜16歳）', schoolYear: 10 },
-    { value: '11', label: '高2（16〜17歳）', schoolYear: 11 },
-    { value: '12', label: '高3（17〜18歳）', schoolYear: 12 },
-    { value: 'adult', label: '大学生・社会人・その他', schoolYear: 0 }
-  ];
-
-  var GRADE_LEVELS = [
-    { key: '5', label: '英検5級（中1修了相当）', schoolYear: 7, requiredUnits: 8, targetMinutes: 8, passRate: 0.90 },
-    { key: '4', label: '英検4級（中2修了相当）', schoolYear: 8, requiredUnits: 8, targetMinutes: 10, passRate: 0.90 },
-    { key: '3', label: '英検3級（中3修了相当）', schoolYear: 9, requiredUnits: 8, targetMinutes: 12, passRate: 0.90 },
-    { key: '2p', label: '英検準2級（高1〜2相当）', schoolYear: 11, requiredUnits: 6, targetMinutes: 15, passRate: 0.85 }
-  ];
+  var _uiData = global.EigoFlowCoreUiData || {};
+  var LEARNER_GRADE_OPTIONS = _uiData.KUMON_LEARNER_GRADE_OPTIONS || [];
+  var GRADE_LEVELS = _uiData.KUMON_GRADE_LEVELS || [];
 
   function getLocalDateKey(d) {
     var dt = d || new Date();
@@ -1077,13 +1057,7 @@
   // Phase 166 / 169: Tangible Goal Progress Roadmap & Auto-Save Reassurance
   // Unified with Phase 167 full-curriculum print budget (no premature Step 4)
   // =========================================================================
-  var P166_MILESTONES = [
-    { step: 1, name: '基礎スタート', shortName: '開始', minPct: 0 },
-    { step: 2, name: '基礎固め', shortName: '基礎', minPct: 20 },
-    { step: 3, name: '実力アップ', shortName: '実力', minPct: 40 },
-    { step: 4, name: '合格圏内', shortName: '合格圏', minPct: 65 },
-    { step: 5, name: '満点合格準備OK', shortName: '準備OK', minPct: 85 }
-  ];
+  var P166_MILESTONES = _uiData.KUMON_MILESTONES || [];
 
   function p166ReadStoreState() {
     try {
@@ -1237,11 +1211,7 @@
 
 
   // Phase 167/168: 残り枚数・逆算（新規総数 5級117/4級240/3級395枚）
-  var P167_CURRICULUM_BY_GRADE = {
-    '5': { grades: ['5'], vocabWords: 578, kumonPrints: 32, eikenItems: 185, outputPrints: 8 },
-    '4': { grades: ['5', '4'], vocabWords: 1228, kumonPrints: 64, eikenItems: 405, outputPrints: 12 },
-    '3': { grades: ['5', '4', '3'], vocabWords: 2006, kumonPrints: 96, eikenItems: 672, outputPrints: 30 }
-  };
+  var P167_CURRICULUM_BY_GRADE = _uiData.KUMON_CURRICULUM_BY_GRADE || {};
 
   function p167ParseLocalExamDate(dateStr) {
     var s = String(dateStr || '2027-01-15').trim();

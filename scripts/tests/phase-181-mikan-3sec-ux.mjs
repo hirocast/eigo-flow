@@ -12,7 +12,7 @@ import vm from 'node:vm';
 
 const repoRoot = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(repoRoot, rel), 'utf8');
-const suiteSrc = read('js/study-suite.js');
+const suiteSrc = read('js/data/core-ui-data.js') + '\n' + read('js/study-suite.js');
 const autoNavSrc = read('js/auto-nav-plugins.js');
 const studyOrderSrc = read('js/study-order.js');
 const swJs = read('sw.js');

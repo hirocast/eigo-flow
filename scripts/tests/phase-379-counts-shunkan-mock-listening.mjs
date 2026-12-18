@@ -16,7 +16,8 @@ const answerFbSrc = readFileSync('js/answer-feedback.js', 'utf8');
 // 1. #611: Home recommendation question count aligns with actual adaptive batch size
 assert.ok(focusHomeSrc.includes('p611EffPartSize'), '#611: effective part size helper missing in app-focus-home.js');
 assert.ok(focusHomeSrc.includes('const swap10 ='), '#611: plan title/cta count alignment missing');
-assert.ok(focusHomeSrc.includes('次の${nVocabG}問') && focusHomeSrc.includes('次の${nVocab3}問'), '#611: metaG & domainMeta must use computed batch size');
+const coreUiDataSrc = readFileSync('js/data/core-ui-data.js', 'utf8');
+assert.ok(focusHomeSrc.includes("_mkG('vocab', nVocabG") && focusHomeSrc.includes("_mkD('vocab', nVocab3") && coreUiDataSrc.includes('次の{n}問'), '#611: metaG & domainMeta must use computed batch size');
 
 // 2. #615: Instant speaking explains Step 1/2 reason, time, mic-free & silent alternative up front
 assert.ok(instantSpkSrc.includes('p615-step-guide'), '#615: step guide banner missing in instant-speaking.js');

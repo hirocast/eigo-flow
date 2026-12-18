@@ -136,6 +136,7 @@ sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 
 vm.runInNewContext(fsrsSrc, sandbox, { filename: 'js/fsrs.js' });
+vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'data', 'core-ui-data.js'), 'utf8'), sandbox, { filename: 'js/data/core-ui-data.js' });
 vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon-promotion.js' });
 
 const ux = sandbox.EigoFlowHomeUx;
