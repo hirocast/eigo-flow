@@ -8,7 +8,7 @@ const rehSrc = readFileSync('js/app-exam-rehearsal.js', 'utf8');
 assert.ok(runSrc.includes('文字で確認してから、もう一度音声を聞いてみよう'), 'Listening script must guide non-punitively before answering (#285)');
 assert.ok(runSrc.includes('本番制限中は解答後にスクリプトを確認できます'), 'Official exam mode must block pre-answer script');
 assert.ok(runSrc.includes('Question:') && runSrc.includes('だれ（Who）'), 'Listening preread hint must check actual Question line first');
-assert.ok(rehSrc.includes('答えのヒントが出ます・もう一度押すと表示'), 'Reading evidence highlight must warn before answering');
+assert.ok(rehSrc.includes("id: 'p37EvBtn'") && rehSrc.includes("expBox.insertBefore(wrap, expBox.firstChild);"), 'Reading evidence highlight button must be hidden before answering and placed in explain box (#34)');
 
 // #166 & #221: No duplicate p33LisBar, initial label is 音声を聞く, playing state shown, secondary controls collapsed
 assert.ok(!rehSrc.includes("id: 'p33LisBar'"), 'Duplicate p33LisBar must be removed');

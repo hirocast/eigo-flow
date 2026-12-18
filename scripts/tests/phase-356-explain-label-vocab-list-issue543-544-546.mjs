@@ -41,7 +41,7 @@ vm.runInContext(ansTr, ctx);
 // #544 translation lookup fallback for stripped 【不規則過去分詞】 / 【頻出熟語】
 const lookup = ctx.EigoFlowAnswerTranslation?.lookupAnswerTranslation;
 assert.equal(typeof lookup, 'function', 'lookupAnswerTranslation must be exported');
-const trThrown = lookup('The ball was ( ) very far by the player. (throw)');
+const trThrown = lookup('The ball was ( ) very far by the player.');
 assert.ok(trThrown && trThrown.length > 4, 'stripped 【不規則過去分詞】 question must still resolve Japanese translation');
 
 // 3. Issue #543: Meaning breakdown before form for idioms/constructions

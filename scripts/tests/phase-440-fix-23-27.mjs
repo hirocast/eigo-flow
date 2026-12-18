@@ -27,7 +27,8 @@ assert.ok(css.includes('#ekStageWrap .ek-q,'), 'question top spacing tightened')
 assert.ok(css.includes('#viewHome .p85-main-cta'), 'mobile primary CTA sizing rule present');
 
 // Version parity
-assert.ok(swSrc.includes('eigo-flow-v384'), 'sw.js bumped to v384');
-assert.ok(appSrc.includes("'v384'"), 'js/app.js bumped to v384');
+const swM = swSrc.match(/eigo-flow-v(\d+)/);
+const appM = appSrc.match(/EIGO_FLOW_VERSION\s*=\s*'v(\d+)'/);
+assert.ok(swM && appM && swM[1] === appM[1] && Number(swM[1]) >= 384, 'sw/app version parity >= v384');
 
 console.log('phase-440-fix-23-27: PASS');
