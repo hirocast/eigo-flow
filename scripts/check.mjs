@@ -104,7 +104,7 @@ const appVerMatch = appSrc.match(/window\.EIGO_FLOW_VERSION\s*=\s*['"](v\d+)['"]
 if (!swVerMatch || !appVerMatch || swVerMatch[1] !== appVerMatch[1]) {
   fail(`Version mismatch: sw.js=${swVerMatch ? swVerMatch[1] : 'missing'} vs js/app.js=${appVerMatch ? appVerMatch[1] : 'missing'}`);
 }
-const appModuleFiles = readdirSync('js').filter(n => n === 'app.js' || /^app-.*\.js$/.test(n)).sort();
+const appModuleFiles = readdirSync('js').filter(n => n === 'app.js' || /^app-.*\.js$/.test(n) || n === 'writing-spell-dojo.js' || n === 'diag-runner.js').sort();
 const appBundleSrc = appModuleFiles.map(n => readFileSync(join('js', n), 'utf8')).join('\n');
 
 // 5. Automated Unit Tests: js/grading.js (strict uppercase & contractions)
@@ -893,6 +893,7 @@ if (existsSync('js/placement-diag.js')) {
   // Phase 111: Studysapuri / Seki Masao 4-Skill Suite (S9 Read & Look Up, S10 Post-Listening Dictation, S11 1-Word/1-Sec Rapid Vocab Rotation + FSRS)
   if (!existsSync('js/study-suite.js')) fail('Phase 111 js/study-suite.js missing');
   const ssWin111 = {};
+  new Function('window', 'globalThis', readFileSync('js/study-suite-rlu-dictation.js', 'utf8'))(ssWin111, ssWin111);
   new Function('window', 'globalThis', readFileSync('js/study-suite.js', 'utf8'))(ssWin111, ssWin111);
   new Function('window', 'globalThis', readFileSync('js/study-bridge.js', 'utf8'))(ssWin111, ssWin111);
   new Function('window', 'globalThis', readFileSync('js/study-vocab.js', 'utf8'))(ssWin111, ssWin111);

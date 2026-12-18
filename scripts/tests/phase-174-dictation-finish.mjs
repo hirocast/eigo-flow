@@ -8,7 +8,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/study-suite.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/study-suite-rlu-dictation.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/study-suite.js'), 'utf8');
 const swJs = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
 
 // --- source wiring: no modulo loop, finish path present, safety invariants ---

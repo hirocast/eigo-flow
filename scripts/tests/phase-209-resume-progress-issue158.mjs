@@ -13,7 +13,7 @@ const mockStorage = {
   removeItem: (k) => { delete store[k]; },
 };
 
-const suiteSrc = read('js/study-suite.js');
+const suiteSrc = read('js/study-suite-rlu-dictation.js') + '\n' + read('js/study-suite.js');
 const sandbox = { window: {}, localStorage: mockStorage };
 sandbox.global = sandbox;
 sandbox.globalThis = sandbox;

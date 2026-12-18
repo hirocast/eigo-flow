@@ -10,7 +10,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const suiteSrc = fs.readFileSync(path.join(repoRoot, 'js/study-suite.js'), 'utf8');
+const suiteSrc = fs.readFileSync(path.join(repoRoot, 'js/study-suite-rlu-dictation.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/study-suite.js'), 'utf8');
 const storySrc = fs.readFileSync(path.join(repoRoot, 'js/story-reading-finish.js'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
 const swJs = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
