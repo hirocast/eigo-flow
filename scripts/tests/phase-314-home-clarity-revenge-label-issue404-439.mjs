@@ -6,7 +6,7 @@ const swJs = fs.readFileSync("sw.js", "utf8");
 const appJs = fs.readFileSync("js/app.js", "utf8");
 const focusHomeJs = fs.readFileSync("js/focus-home-plan.js", "utf8") + "\n" + fs.readFileSync("js/app-focus-home.js", "utf8");
 const eikenCoreJs = fs.readFileSync("js/app-eiken-core.js", "utf8");
-const growthJs = fs.readFileSync("js/app-fluency-growth.js", "utf8");
+const growthJs = (fs.readFileSync("js/app-fluency-growth.js", "utf8") + '\n' + fs.readFileSync("js/fluency-weak-box.js", "utf8"));
 const promoJs = fs.readFileSync("js/kumon-promotion.js", "utf8");
 const unifyJs = fs.readFileSync("js/numeric-display-unify.js", "utf8");
 

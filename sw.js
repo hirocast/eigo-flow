@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eigo-flow-v423';
+const CACHE_NAME = 'eigo-flow-v424';
 const ASSETS = [
   './',
   './index.html',
@@ -96,11 +96,13 @@ const ASSETS = [
   './js/focus-home-plan.js',
   './js/app-focus-home.js',
   './js/app-home-bind.js',
+  './js/fluency-weak-box.js',
   './js/app-fluency-growth.js',
   './js/diag-runner.js',
   './js/app-diag-clinic.js',
   './js/app-fluency-rally.js',
   './js/app-pinnacle-drill.js',
+  './js/data/app-world-data.js',
   './js/app.js',
   './js/data/grade-2p.js',
   './js/cloud-sync.js',

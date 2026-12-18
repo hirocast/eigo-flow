@@ -23,7 +23,7 @@ assert.ok(
   '#564: post-answer saved notice must query canonical buildWeakRevengeQueue(g217).totalWeak'
 );
 
-const growthSrc = loadSrc('js/app-fluency-growth.js');
+const growthSrc = (loadSrc('js/app-fluency-growth.js') + '\n' + loadSrc('js/fluency-weak-box.js'));
 assert.ok(
   (growthSrc.includes('別集計・内訳：間違いノート履歴') || growthSrc.includes('内訳：いま残る本番苦手')),
   '#564: Growth Hub must clearly label 間違いノート履歴 as a separate metric from active weak revenge count'
