@@ -19,7 +19,7 @@ import vm from 'node:vm';
   assert.ok(runSrc.includes('if (app.EK._p654NeedFix && oi === it.ans)'), '#654: listening wrong answer must allow clicking correct option to unlock');
   assert.ok(runSrc.includes('c.disabled = isOk ? true : (ci !== it.ans)'), '#654: listening wrong answer must keep correct choice enabled');
 
-  const studySrc = fs.readFileSync('js/app-eiken-study.js', 'utf8');
+  const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
   assert.ok(studySrc.includes("const needFix654 = !isOk && item && (item._part === 'listening' || item._part === 'order');"), '#654: listening & order wrong answers must lock btnEkNext');
   assert.ok(studySrc.includes("skipBtn.id = 'btnEkSkipFix';") && studySrc.includes('スキップして次へ（苦手に残す）'), '#654: listening & order must provide explicit secondary skip button');
   assert.ok(studySrc.includes('window._p654UnlockEkNext'), '#654: typing or selecting/reordering correct answer must unlock btnEkNext');

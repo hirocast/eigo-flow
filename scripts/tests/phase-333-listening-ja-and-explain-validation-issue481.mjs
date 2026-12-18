@@ -101,7 +101,7 @@ for (const it of allMc) {
 }
 
 // 4. Static guards in app-eiken-study.js and app-diag-clinic.js
-const studySrc = fs.readFileSync('js/app-eiken-study.js', 'utf8');
+const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
 assert.ok(studySrc.includes('p465-listening-full-ja'), 'p465-listening-full-ja full translation box must exist');
 
 const clinicSrc = fs.readFileSync('js/app-diag-clinic.js', 'utf8');

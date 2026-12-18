@@ -24,7 +24,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 // 2. #743: Readonly mode prevents in-memory mutations, removes save-assumed copy, adds top-level result readonly notice, and injects modal readonly banners into open <dialog>
 {
-  const studySrc = read('js/app-eiken-study.js');
+  const studySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
   const finishSrc = read('js/app-eiken-finish.js');
   const appSrc = read('js/app.js');
   const vocabSrc = read('js/study-vocab.js');

@@ -7,7 +7,7 @@ const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 // 1. Load js/app-core-modals.js and verify pickTodayGrammarCore
-const cmSrc = read('js/app-core-modals.js');
+const cmSrc = (read('js/app-core-modals.js') + '\n' + read('js/core-logic-modal.js'));
 const sandbox = { window: {} };
 sandbox.global = sandbox;
 sandbox.globalThis = sandbox;

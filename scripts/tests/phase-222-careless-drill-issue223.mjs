@@ -87,7 +87,7 @@ const sandbox = { window: {}, document: { getElementById: (id) => dom[id] || nul
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
-vm.runInContext(read('js/app-eiken-study.js'), sandbox);
+vm.runInContext((read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js')), sandbox);
 
 const kmStore = { targetGrade: '3', weak: {}, passed: {}, provisional: {}, scanned: {}, mistakeLogs: [], readingReadAloudDone: {}, eikenSolved: {}, slowMasterMap: {} };
 const app = {

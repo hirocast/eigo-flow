@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const coreJs = fs.readFileSync(path.join(root, 'js/app-eiken-core.js'), 'utf8');
+const coreJs = (fs.readFileSync(path.join(root, 'js/app-eiken-core.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/eiken-svg-scenes.js'), 'utf8'));
 const runJs = fs.readFileSync(path.join(root, 'js/app-eiken-run.js'), 'utf8');
-const stJs = fs.readFileSync(path.join(root, 'js/app-eiken-study.js'), 'utf8');
+const stJs = (fs.readFileSync(path.join(root, 'js/app-eiken-study.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/eiken-answer-recorder.js'), 'utf8'));
 const kcJs = fs.readFileSync(path.join(root, 'js/app-kumon-core.js'), 'utf8');
 const fhJs = fs.readFileSync(path.join(root, 'js/app-focus-home.js'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

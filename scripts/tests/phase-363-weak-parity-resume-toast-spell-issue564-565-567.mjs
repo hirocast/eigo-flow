@@ -7,7 +7,7 @@ function loadSrc(rel) {
 }
 
 // 1. #564: Weak revenge count unified onto canonical p308BuildWeakRevengeQueue across Eiken menu, home badge, post-answer notice & Growth Hub
-const coreSrc = loadSrc('js/app-eiken-core.js');
+const coreSrc = (loadSrc('js/app-eiken-core.js') + '\n' + loadSrc('js/eiken-svg-scenes.js'));
 assert.ok(coreSrc.includes('function p564CountActiveWeak(grade)'), '#564: app-eiken-core.js must define p564CountActiveWeak using p308BuildWeakRevengeQueue');
 assert.ok(coreSrc.includes('function p564CountAllGradesActiveWeak()'), '#564: app-eiken-core.js must define p564CountAllGradesActiveWeak');
 assert.ok(
@@ -16,7 +16,7 @@ assert.ok(
   '#564/#641: Eiken menu weak button must show canonical launch count and grade breakdown'
 );
 
-const studySrc = loadSrc('js/app-eiken-study.js');
+const studySrc = (loadSrc('js/app-eiken-study.js') + '\n' + loadSrc('js/eiken-answer-recorder.js'));
 assert.ok(
   studySrc.includes('window._p259.buildWeakRevengeQueue(g217)') &&
   studySrc.includes('pv217.totalWeak'),

@@ -41,7 +41,7 @@ assert.equal(clearPill.style.display, "none", "#464 redundant 今日の目安ク
 assert.equal(dupGrade.style.display, "none", "#464 duplicate 今やる級 node must be hidden");
 
 // 2. Revenge mode clears wm[item.id] immediately on correct answer
-const studySrc = fs.readFileSync("js/app-eiken-study.js", "utf8");
+const studySrc = (fs.readFileSync("js/app-eiken-study.js", "utf8") + '\n' + fs.readFileSync("js/eiken-answer-recorder.js", "utf8"));
 assert.ok(studySrc.includes("const isRev464 = !!(app.EK && (app.EK.kind === 'weak' || app.EK.reviewMode || app.EK._p97InRevenge || app.EK.partKey === 'weak'));"), "#464 revenge mode check missing");
 assert.ok(studySrc.includes("wm[item.id] = isRev464 ? 0 : Math.max(0, wm[item.id] - 1);"), "#464 revenge mode must clear wm[item.id] to 0 on correct answer");
 

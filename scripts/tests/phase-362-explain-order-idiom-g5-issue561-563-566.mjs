@@ -38,7 +38,7 @@ for (const opt of ['Who', 'Where', 'When', 'Which']) {
 }
 
 // 3. #563: How many ( ) do you have? related grammar strips unrelated 三単現
-const studySrc = loadSrc('js/app-eiken-study.js');
+const studySrc = (loadSrc('js/app-eiken-study.js') + '\n' + loadSrc('js/eiken-answer-recorder.js'));
 assert.ok(
   studySrc.includes('how\\s+many') || studySrc.includes('三単現・'),
   '#563: app-eiken-study.js must strip unrelated 三単現 from How many / plural linkedUnitTitle'

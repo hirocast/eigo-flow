@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const distSrc = fs.readFileSync(new URL('../../js/distractor-why.js', import.meta.url), 'utf8');
-const studySrc = fs.readFileSync(new URL('../../js/app-eiken-study.js', import.meta.url), 'utf8');
+const studySrc = (fs.readFileSync(new URL('../../js/app-eiken-study.js', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../../js/eiken-answer-recorder.js', import.meta.url), 'utf8'));
 const sw = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8');
 

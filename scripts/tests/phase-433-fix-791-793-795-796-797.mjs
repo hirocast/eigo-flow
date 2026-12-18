@@ -36,7 +36,7 @@ assert.ok(coreBanksSrc.includes("Sorry, I can't. I always help my mother at home
 assert.ok(!coreBanksSrc.includes('Sorry, I help my mother at home on Sundays.'), 'el5_5 must not retain unnatural Sorry, I help');
 
 // #8 (旧#797): Wrong-answer state hides disabled #btnEkNext and shows instructional banner + clear skip button
-const ekStudySrc = read('js/app-eiken-study.js');
+const ekStudySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
 assert.ok(ekStudySrc.includes("promptBanner.id = 'ekFixPromptBanner'") && ekStudySrc.includes('nb.hidden = true;'), 'wrong-answer fix state must replace giant disabled button with instructional banner');
 assert.ok(cssSrc.includes('.ek-next-sticky-bar:has(#btnEkNext[hidden]):not(:has(#btnEkSkipFix))'), 'sticky bar must stay visible when skip button is shown');
 

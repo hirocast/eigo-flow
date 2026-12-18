@@ -9,7 +9,7 @@ const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 204, `Version parity >= v204 failed: sw=${swVer} app=${appVer}`);
 
 const runJs = fs.readFileSync('js/app-eiken-run.js', 'utf8');
-const coreJs = fs.readFileSync('js/app-eiken-core.js', 'utf8');
+const coreJs = (fs.readFileSync('js/app-eiken-core.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-svg-scenes.js', 'utf8'));
 
 // #284: Pre-answer SVG spoiler masking + scarf partial-option guard + post-answer reveal + scriptJaEl
 assert.ok(runJs.includes('const maskListeningSvgSpoilers = (rawSvg) =>'), '#284: maskListeningSvgSpoilers helper missing');

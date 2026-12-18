@@ -78,7 +78,7 @@ assert.equal(ord.label.textContent, '目安 20秒（解答 5秒）');
 
 // 3) Guarded hook in app-eiken-run.js and recordEikenAnswer wrapper in app-exam-rehearsal.js
 assert.ok(runSrc.includes("typeof window.p458StartListeningGauge === 'function'"), 'app-eiken-run.js must guard p458StartListeningGauge');
-const studySrc = fs.readFileSync(new URL('../../js/app-eiken-study.js', import.meta.url), 'utf8');
+const studySrc = (fs.readFileSync(new URL('../../js/app-eiken-study.js', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../../js/eiken-answer-recorder.js', import.meta.url), 'utf8'));
 assert.ok(studySrc.includes("typeof window._p458FreezeTargetGauge === 'function'"), 'app-eiken-study.js must freeze gauge on recordEikenAnswerBase');
 
 console.log('phase-458-fix-82 PASS (listening deferred start + answer freeze verified)');

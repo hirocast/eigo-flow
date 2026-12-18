@@ -12,7 +12,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const focus = read('js/app-focus-home.js');
 const promo = read('js/kumon-roadmap.js') + '\n' + read('js/kumon-promotion.js');
 const roadmap = read('js/app-story-roadmap.js');
-const study = read('js/app-eiken-study.js');
+const study = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
 const growth = read('js/app-fluency-growth.js');
 const unify = read('js/numeric-display-unify.js');
 

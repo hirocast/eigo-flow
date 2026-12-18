@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const studyJs = fs.readFileSync('js/app-eiken-study.js', 'utf8');
+const studyJs = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
 const atJs = fs.readFileSync('js/answer-translation.js', 'utf8');
 const dwJs = fs.readFileSync('js/distractor-why.js', 'utf8');
 const coreBanks = fs.readFileSync('js/data/core-banks.js', 'utf8');

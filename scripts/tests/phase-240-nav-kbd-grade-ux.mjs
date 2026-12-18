@@ -22,7 +22,7 @@ assert.ok(eikenRun.includes('/^[1-4]$/'), '1-4 numeric key selection must exist'
 assert.ok(eikenRun.includes('ArrowDown') && eikenRun.includes('ArrowUp'), 'Arrow key choice navigation must exist');
 assert.ok(eikenRun.includes('ek-kbd-hint'), 'Keyboard hint line must be rendered');
 
-const eikenStudy = read('js/app-eiken-study.js');
+const eikenStudy = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
 assert.ok(eikenStudy.includes("nb.focus({ preventScroll: true })"), 'btnEkNext must receive focus after grading');
 
 const accent = read('js/writing-spell-dojo.js') + '\n' + read('js/app-writing-accent.js');

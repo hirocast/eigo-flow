@@ -147,8 +147,8 @@ sandbox.window.EIGO_FLOW_CORE_LOGIC = {
   compareWrongVsRight: () => null,
 };
 vm.createContext(sandbox);
-vm.runInContext(read('js/app-core-modals.js'), sandbox);
-vm.runInContext(read('js/app-eiken-study.js'), sandbox);
+vm.runInContext((read('js/app-core-modals.js') + '\n' + read('js/core-logic-modal.js')), sandbox);
+vm.runInContext((read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js')), sandbox);
 vm.runInContext(read('js/app-eiken-run.js'), sandbox);
 vm.runInContext(read('js/app-fluency-growth.js'), sandbox);
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eigo-flow-v422';
+const CACHE_NAME = 'eigo-flow-v423';
 const ASSETS = [
   './',
   './index.html',
@@ -75,11 +75,14 @@ const ASSETS = [
   './js/app-audio-speech.js',
   './js/app-typing-ui.js',
   './js/app-kumon-core.js',
+  './js/core-logic-modal.js',
   './js/app-core-modals.js',
   './js/app-kumon-run.js',
   './js/app-g5-talk.js',
   './js/app-eiken-aux.js',
+  './js/eiken-svg-scenes.js',
   './js/app-eiken-core.js',
+  './js/eiken-answer-recorder.js',
   './js/app-eiken-study.js',
   './js/app-eiken-finish.js',
   './js/app-eiken-run.js',

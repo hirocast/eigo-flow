@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const homeJs = fs.readFileSync('js/app-focus-home.js', 'utf8');
-const coreJs = fs.readFileSync('js/app-eiken-core.js', 'utf8');
+const coreJs = (fs.readFileSync('js/app-eiken-core.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-svg-scenes.js', 'utf8'));
 const runJs = fs.readFileSync('js/app-eiken-run.js', 'utf8');
 const rehJs = fs.readFileSync('js/app-exam-rehearsal.js', 'utf8');
-const studyJs = fs.readFileSync('js/app-eiken-study.js', 'utf8');
+const studyJs = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
 const html = fs.readFileSync('index.html', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');

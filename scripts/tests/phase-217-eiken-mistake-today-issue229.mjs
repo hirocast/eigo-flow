@@ -26,7 +26,7 @@ for (const f of jsFiles) {
 }
 
 // 2. Load js/app-eiken-study.js in VM and verify buildEikenMistakeLogEntry + countGradeEikenWeak + recordEikenAnswerBase
-const eikenStudySrc = read('js/app-eiken-study.js');
+const eikenStudySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
 const sandbox = { window: {}, globalThis: {} };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;

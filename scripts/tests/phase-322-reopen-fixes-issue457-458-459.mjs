@@ -14,7 +14,7 @@ assert.ok(swVer >= 268 && swVer === appVer, `sw.js/app.js version >= 268 (got sw
 
 // #459: Sticky next button includes current/total progress
 {
-  const src = read('js/app-eiken-study.js');
+  const src = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
   assert.ok(src.includes('次の問題へ（${p322Cur}/${p322Tot}問・残り${p268Rem}問） →'), '#459 sticky next button shows current/total');
   assert.ok(src.includes('結果を見る（${p322Cur}/${p322Tot}問） →'), '#459 final button shows current/total');
 }

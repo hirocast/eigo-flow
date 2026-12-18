@@ -10,9 +10,9 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 
 // 1. #395: Final question explanation always shows 結果を見る → and transitions directly to finishEikenSession
 {
-  const studySrc = fs.readFileSync(path.join(repoRoot, 'js/app-eiken-study.js'), 'utf8');
+  const studySrc = (fs.readFileSync(path.join(repoRoot, 'js/app-eiken-study.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/eiken-answer-recorder.js'), 'utf8'));
   const runSrc = fs.readFileSync(path.join(repoRoot, 'js/app-eiken-run.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/app-eiken-finish.js'), 'utf8');
-  const coreSrc = fs.readFileSync(path.join(repoRoot, 'js/app-eiken-core.js'), 'utf8');
+  const coreSrc = (fs.readFileSync(path.join(repoRoot, 'js/app-eiken-core.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/eiken-svg-scenes.js'), 'utf8'));
 
   assert.equal(studySrc.includes('問を即リベンジ（100点にする）'), false, 'Final question button must not force 即リベンジ（100点にする）');
   assert.ok(studySrc.includes("結果を見る（${p322Cur}/${p322Tot}問） →"), 'Final question button must show 結果を見る with progress');

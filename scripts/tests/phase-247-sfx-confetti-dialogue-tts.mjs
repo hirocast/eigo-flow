@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
 const audioJs = fs.readFileSync('js/app-audio-speech.js', 'utf8');
-const eikenStudyJs = fs.readFileSync('js/app-eiken-study.js', 'utf8');
+const eikenStudyJs = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
 const eikenRunJs = fs.readFileSync('js/app-eiken-run.js', 'utf8');
 
 // 1. Dynamic version parity (>= v197)

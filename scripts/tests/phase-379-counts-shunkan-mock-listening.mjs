@@ -10,7 +10,7 @@ const instantSpkSrc = readFileSync('js/instant-speaking.js', 'utf8');
 const eikenFinishSrc = readFileSync('js/app-eiken-finish.js', 'utf8');
 const rehearsalSrc = readFileSync('js/app-exam-rehearsal.js', 'utf8');
 const eikenRunSrc = readFileSync('js/app-eiken-run.js', 'utf8');
-const eikenStudySrc = readFileSync('js/app-eiken-study.js', 'utf8');
+const eikenStudySrc = (readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + readFileSync('js/eiken-answer-recorder.js', 'utf8'));
 const answerFbSrc = readFileSync('js/answer-feedback.js', 'utf8');
 
 // 1. #611: Home recommendation question count aligns with actual adaptive batch size

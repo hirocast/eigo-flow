@@ -9,7 +9,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 // 1. #12: Listening explanation renumbering (no 1 -> 3 -> 4 -> 5 gap) & deduplication
 {
-  const studySrc = read('js/app-eiken-study.js');
+  const studySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
   assert.ok(/seq439/.test(studySrc) || /\.replace\(\/\(\^\|\\s\)3\\\.\//.test(studySrc), 'p650BuildListeningPointLine must renumber sequentially after removing 2. 和訳');
   assert.ok(/seq439/.test(studySrc) || /\.replace\(\/\(\^\|\\s\)4\\\.\//.test(studySrc), 'p650BuildListeningPointLine must renumber sequentially');
   assert.ok(/seq439/.test(studySrc) || /\.replace\(\/\(\^\|\\s\)5\\\.\//.test(studySrc), 'p650BuildListeningPointLine must renumber sequentially');
@@ -46,7 +46,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 // 2. #13: Wrong-answer sticky bar has clickable scroll-to-choices button & primary-sized Skip CTA
 {
-  const studySrc = read('js/app-eiken-study.js');
+  const studySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
   assert.match(studySrc, /promptBanner\s*=\s*document\.createElement\('button'\)/, '#ekFixPromptBanner must be a real clickable button');
   assert.match(studySrc, /promptBanner\.onclick\s*=/, '#ekFixPromptBanner must have a click handler to scroll to choices/chips');
   assert.match(studySrc, /skipBtn\.className\s*=\s*'btn primary p654-skip-fix-btn'/, '#btnEkSkipFix must be promoted to primary button');

@@ -187,7 +187,7 @@ function collectText(node) {
   ctx.window.__eigoFlowRecordDailyPrintDone = () => { printDoneCount++; };
   vm.runInNewContext(fs.readFileSync('js/data/core-logic-data.js', 'utf8'), ctx, { filename: 'js/data/core-logic-data.js' });
   vm.runInNewContext(fs.readFileSync('js/core-logic.js', 'utf8'), ctx, { filename: 'js/core-logic.js' });
-  vm.runInNewContext(fs.readFileSync('js/app-core-modals.js', 'utf8'), ctx, { filename: 'js/app-core-modals.js' });
+  vm.runInNewContext((fs.readFileSync('js/app-core-modals.js', 'utf8') + '\n' + fs.readFileSync('js/core-logic-modal.js', 'utf8')), ctx, { filename: 'js/app-core-modals.js' });
   const mod = ctx.EigoFlowCoreModals.create({
     $: (id) => byId[id] || body.querySelector('#' + id),
     el: makeEl,

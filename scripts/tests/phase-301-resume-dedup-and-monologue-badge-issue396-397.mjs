@@ -10,7 +10,7 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 
 // 1. #396: Answering final question (12/12) clears resume snapshot; resuming at 11/12 skips answered IDs and is idempotent
 {
-  const coreSrc = fs.readFileSync(path.join(repoRoot, 'js/app-eiken-core.js'), 'utf8');
+  const coreSrc = (fs.readFileSync(path.join(repoRoot, 'js/app-eiken-core.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/eiken-svg-scenes.js'), 'utf8'));
   const store = {};
   const els = {};
   const sb = {
@@ -86,7 +86,7 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 
 // 2. #396 & #397: Source guards in app-eiken-study.js and app-eiken-run.js
 {
-  const studySrc = fs.readFileSync(path.join(repoRoot, 'js/app-eiken-study.js'), 'utf8');
+  const studySrc = (fs.readFileSync(path.join(repoRoot, 'js/app-eiken-study.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/eiken-answer-recorder.js'), 'utf8'));
   const runSrc = fs.readFileSync(path.join(repoRoot, 'js/app-eiken-run.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/app-eiken-finish.js'), 'utf8');
 
   assert.ok(studySrc.includes('alreadyAnswered301'), 'study.js must guard against double-counting answered items');

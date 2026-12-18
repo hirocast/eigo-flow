@@ -46,7 +46,7 @@ const read = (rel) => fs.readFileSync(new URL('../../' + rel, import.meta.url), 
   assert.ok(idkSlice.includes('app.EK._p654NeedFix = false;'), 'listening idk must not lock next button');
   assert.ok(!idkSlice.includes('app.EK._p654NeedFix = true;'), 'listening idk must clear _p654NeedFix');
 
-  const studyJs = read('js/app-eiken-study.js');
+  const studyJs = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
   assert.ok(studyJs.includes('const isIdk701 ='), 'finishEikenQ must detect idk answers');
   assert.ok(studyJs.includes('if (needFix654 && !isIdk701)'), 'needFix654 branch must exempt idk answers');
   assert.ok(studyJs.includes('if (isIdk701 && ex && !ex.hidden && typeof ex.scrollIntoView === \'function\')'), 'idk must scroll explanation into view');

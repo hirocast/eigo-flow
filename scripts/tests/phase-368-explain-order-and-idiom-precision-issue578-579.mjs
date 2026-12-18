@@ -6,10 +6,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const trSrc = fs.readFileSync('js/answer-translation.js', 'utf8');
-const studySrc = fs.readFileSync('js/app-eiken-study.js', 'utf8');
+const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
 const runSrc = fs.readFileSync('js/app-eiken-run.js', 'utf8');
 const distSrc = fs.readFileSync('js/distractor-why.js', 'utf8');
-const coreModalsSrc = fs.readFileSync('js/app-core-modals.js', 'utf8');
+const coreModalsSrc = (fs.readFileSync('js/app-core-modals.js', 'utf8') + '\n' + fs.readFileSync('js/core-logic-modal.js', 'utf8'));
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 

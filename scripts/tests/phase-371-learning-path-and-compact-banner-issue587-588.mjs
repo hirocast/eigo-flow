@@ -8,7 +8,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const appSrc = read('js/app.js');
 const homeSrc = read('js/app-focus-home.js');
 const roadmapSrc = read('js/app-story-roadmap.js');
-const studySrc = read('js/app-eiken-study.js');
+const studySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
 const writingSrc = read('js/writing-spell-dojo.js') + '\n' + read('js/app-writing-accent.js');
 const swSrc = read('sw.js');
 
