@@ -38,6 +38,9 @@
     let okChimeDataUri = '';
     let ngChimeAudio = null;
     let ngChimeDataUri = '';
+    let fanfareChimeAudio = null;
+    let fanfareChimeDataUri = '';
+    let lastFanfareAt = 0;
 
     // #506: Pre-synthesized 16-bit PCM WAV (G5 -> C6 ping-pong chime) for iOS Safari/PWA
     // where AudioContext.resume() after SpeechSynthesis + suspend() can stay silent.
@@ -270,9 +273,55 @@
         beep(1046.5, 0.18, 'sine', 0.07, 0.26);
         beep(2093.0, 0.24, 'sine', 0.10, 0.065);
       },
-      // #240: Celebratory confetti fanfare in the same bright bell family as sfx.ok
+      // #240/#86: Celebratory result fanfare (C5 -> E5 -> G5 -> C6+E6 chord) with HTMLAudio fallback for iOS/post-TTS
       fanfare: () => {
+        if (!soundAllowed()) return;
+        const now = Date.now();
+        if (now - lastFanfareAt < 450) return;
+        lastFanfareAt = now;
         markSfxSettle(650);
+        const isIOS = typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(String(navigator.userAgent || ''));
+        if (typeof Audio === 'function' && (isIOS || actxSuspendedByTts || !actx || actx.state !== 'running')) {
+          try {
+            if (!fanfareChimeDataUri && typeof Uint8Array !== 'undefined' && typeof btoa === 'function') {
+              const sr = 22050, totalSamples = Math.floor(sr * 0.62);
+              const buf = new Uint8Array(44 + totalSamples * 2);
+              const wStr = (off, s) => { for (let i = 0; i < s.length; i++) buf[off + i] = s.charCodeAt(i); };
+              const w32 = (off, v) => { buf[off] = v & 255; buf[off + 1] = (v >> 8) & 255; buf[off + 2] = (v >> 16) & 255; buf[off + 3] = (v >> 24) & 255; };
+              const w16 = (off, v) => { buf[off] = v & 255; buf[off + 1] = (v >> 8) & 255; };
+              wStr(0, 'RIFF'); w32(4, 36 + totalSamples * 2); wStr(8, 'WAVE');
+              wStr(12, 'fmt '); w32(16, 16); w16(20, 1); w16(22, 1); w32(24, sr); w32(28, sr * 2); w16(32, 2); w16(34, 16);
+              wStr(36, 'data'); w32(40, totalSamples * 2);
+              const segs = [[0.00, 0.11, [523.25], 0.22], [0.08, 0.11, [659.25], 0.23], [0.16, 0.13, [783.99], 0.24], [0.25, 0.36, [1046.5, 1318.51, 2093.0], 0.26]];
+              for (let i = 0; i < totalSamples; i++) {
+                const t = i / sr;
+                let sample = 0;
+                for (let k = 0; k < segs.length; k++) {
+                  const st = segs[k][0], dur = segs[k][1], freqs = segs[k][2], amp = segs[k][3];
+                  if (t >= st && t < st + dur) {
+                    const lt = t - st;
+                    const env = Math.min(1, lt / 0.008) * Math.exp(-lt * (k === 3 ? 6.5 : 14));
+                    let sum = 0;
+                    for (let f = 0; f < freqs.length; f++) sum += Math.sin(2 * Math.PI * freqs[f] * lt) / freqs.length;
+                    sample += env * amp * sum;
+                  }
+                }
+                const s16 = Math.max(-32767, Math.min(32767, Math.round(sample * 32767)));
+                w16(44 + i * 2, s16 < 0 ? s16 + 65536 : s16);
+              }
+              let bin = '';
+              for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+              fanfareChimeDataUri = 'data:audio/wav;base64,' + btoa(bin);
+            }
+            if (fanfareChimeDataUri) {
+              if (!fanfareChimeAudio) { fanfareChimeAudio = new Audio(fanfareChimeDataUri); fanfareChimeAudio.preload = 'auto'; }
+              fanfareChimeAudio.currentTime = 0;
+              const p = fanfareChimeAudio.play();
+              if (p && typeof p.catch === 'function') p.catch(() => {});
+              return;
+            }
+          } catch (_) {}
+        }
         const notes = [
           [523.25, 0.11, 0.00, 0.13],
           [659.25, 0.11, 0.08, 0.14],
