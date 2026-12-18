@@ -32,7 +32,7 @@ assert.ok(
   writingSrc.includes("window._p482LastFinishedKind = 'spell';"),
   '#570: Spell Dojo completion must record finished domain for Home rotation'
 );
-const homeSrc = loadSrc('js/app-focus-home.js');
+const homeSrc = loadSrc('js/focus-home-plan.js') + '\n' + loadSrc('js/app-focus-home.js');
 assert.ok(
   homeSrc.includes('const lastDom570 = String(window._p570LastFinishedDomain || window._p482LastFinishedKind ||') &&
   homeSrc.includes('candidates91.push(candidates91.shift())'),

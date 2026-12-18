@@ -170,7 +170,7 @@ function createHarness() {
 
 // 4. #435: Review (weak revenge & FSRS due review) strictly precedes study-order domain rotation in p85ComputeFocusPlan
 {
-  const focusSrc = fs.readFileSync(path.join(repoRoot, 'js', 'app-focus-home.js'), 'utf8');
+  const focusSrc = fs.readFileSync(path.join(repoRoot, 'js', 'focus-home-plan.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js', 'app-focus-home.js'), 'utf8');
   // Grade 5/4 branch
   const weak54Idx = focusSrc.indexOf('else if (bG.weakCount > 0)');
   const fsrs54Idx = focusSrc.indexOf('else if ((fsrsDueCount || 0) > 0 && actions.fsrsDueReview)', weak54Idx);

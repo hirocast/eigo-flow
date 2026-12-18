@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const focusHomeSrc = readFileSync('js/app-focus-home.js', 'utf8');
+const focusHomeSrc = readFileSync('js/focus-home-plan.js', 'utf8') + '\n' + readFileSync('js/app-focus-home.js', 'utf8');
 const homeCardsSrc = readFileSync('js/app-focus-home-cards.js', 'utf8');
 const instantSpkSrc = readFileSync('js/instant-speaking.js', 'utf8');
 const eikenFinishSrc = readFileSync('js/app-eiken-finish.js', 'utf8');

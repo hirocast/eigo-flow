@@ -12,7 +12,7 @@ const swJs = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(repoRoot, 'js/app.js'), 'utf8');
 const unifyJs = fs.readFileSync(path.join(repoRoot, 'js/numeric-display-unify.js'), 'utf8');
 const coachJs = fs.readFileSync(path.join(repoRoot, 'js/study-coach.js'), 'utf8');
-const focusHomeJs = fs.readFileSync(path.join(repoRoot, 'js/app-focus-home.js'), 'utf8');
+const focusHomeJs = fs.readFileSync(path.join(repoRoot, 'js/focus-home-plan.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/app-focus-home.js'), 'utf8');
 const eikenCoreJs = fs.readFileSync(path.join(repoRoot, 'js/app-eiken-core.js'), 'utf8');
 const coreModalsJs = fs.readFileSync(path.join(repoRoot, 'js/app-core-modals.js'), 'utf8');
 

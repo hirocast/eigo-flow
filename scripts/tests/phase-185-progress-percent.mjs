@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const promoSrc = fs.readFileSync('js/kumon-promotion.js', 'utf8');
+const promoSrc = fs.readFileSync('js/kumon-roadmap.js', 'utf8') + '\n' + fs.readFileSync('js/kumon-promotion.js', 'utf8');
 const focusSrc = fs.readFileSync('js/app-focus-home.js', 'utf8');
 const roadmapSrc = fs.readFileSync('js/app-story-roadmap.js', 'utf8');
 assert.ok(promoSrc.includes('全体の進捗 約'), 'progress % label with 約');

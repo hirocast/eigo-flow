@@ -6,7 +6,7 @@ const gradingSrc = fs.readFileSync('js/grading.js', 'utf8');
 const runSrc = fs.readFileSync('js/app-eiken-run.js', 'utf8');
 const outSrc = fs.readFileSync('js/app-eiken-output.js', 'utf8');
 const anpSrc = fs.readFileSync('js/auto-nav-plugins.js', 'utf8');
-const fhSrc = fs.readFileSync('js/app-focus-home.js', 'utf8');
+const fhSrc = fs.readFileSync('js/focus-home-plan.js', 'utf8') + '\n' + fs.readFileSync('js/app-focus-home.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 

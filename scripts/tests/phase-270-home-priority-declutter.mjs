@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const homeJs = fs.readFileSync('js/app-focus-home.js', 'utf8');
+const homeJs = fs.readFileSync('js/focus-home-plan.js', 'utf8') + '\n' + fs.readFileSync('js/app-focus-home.js', 'utf8');
 const cloudJs = fs.readFileSync('js/cloud-sync.js', 'utf8');
 const indexHtml = fs.readFileSync('index.html', 'utf8');
 
