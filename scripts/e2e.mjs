@@ -184,6 +184,7 @@ async function run() {
   try {
     const mobileOpts = { viewport: VIEWPORT, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
 
+    const SMOKE_MODE = process.env.E2E_MODE === 'smoke';
     const workerA = async () => {
       const { context, page, consoleErrors, pageErrors } = await createE2EPage(browser, url, mobileOpts);
       try {
@@ -241,6 +242,7 @@ async function run() {
     const silentAfterOff = (await silentBtn.innerText()).trim();
     assert(silentAfterOff.includes('いま：声あり'), `Silent mode did not toggle back to voice ON: "${silentAfterOff}"`);
     console.log('PASS [2/12]: Focus Home & Voice/Silent (🔊 いま：声あり ⇄ 🤫 いま：声なし) toggle verified');
+    if (SMOKE_MODE) return { consoleErrors, pageErrors };
 
     // 3. Open Drawer, verify ?dev=1 gating & zero learner jargon on Home, then launch Grade 4 Fast Scan
     await page.locator('#p50SprintCard .p85-more-toggle').click();
@@ -684,7 +686,9 @@ async function run() {
       }
     };
 
-    const results = await Promise.all([workerA(), workerB(), workerC()]);
+    const results = SMOKE_MODE
+      ? await Promise.all([workerA(), workerC()])
+      : await Promise.all([workerA(), workerB(), workerC()]);
     const consoleErrors = results.flatMap(r => r.consoleErrors);
     const pageErrors = results.flatMap(r => r.pageErrors);
 
@@ -693,7 +697,7 @@ async function run() {
     assert(pageErrors.length === 0, `Uncaught page errors detected (${pageErrors.length}):\n${pageErrors.join("\n")}`);
 
     const sec = ((Date.now() - t0) / 1000).toFixed(1);
-    console.log(`ALL E2E CHECKS PASSED in ${sec}s! (3 parallel contexts, 0 console errors, 0 uncaught exceptions, iPhone 390x844 + Desktop 1280x800 verified)`);
+    console.log(`ALL ${SMOKE_MODE ? 'SMOKE ' : ''}E2E CHECKS PASSED in ${sec}s! (${SMOKE_MODE ? 2 : 3} parallel contexts, 0 console errors, 0 uncaught exceptions, iPhone 390x844 + Desktop 1280x800 verified)`);
   } finally {
     await browser.close();
     server.close();
