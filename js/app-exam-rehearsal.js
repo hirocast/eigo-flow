@@ -718,14 +718,68 @@
       }
     }
 
+    function p441StopTargetGauge() {
+      if (typeof window !== 'undefined' && window._p441GaugeTimer) {
+        clearInterval(window._p441GaugeTimer);
+        window._p441GaugeTimer = null;
+      }
+    }
+
+    function p441MountTargetGauge(body, part) {
+      p441StopTargetGauge();
+      const prev = $('p441TargetGauge');
+      if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+      if (!body || !app.EK || app.EK.kind === 'mock' || app.EK.reviewMode || app.EK.answered) return;
+      const stdMs = (typeof app.p98GetStdTimeMs === 'function')
+        ? app.p98GetStdTimeMs(part)
+        : ((part === 'vocab' || part === 'careless') ? 12000 : (part === 'reading' ? 45000 : 20000));
+      if (!stdMs || stdMs <= 0) return;
+      const targetSec = Math.round(stdMs / 1000);
+      const startAt = app.EK._p98QStartAt || Date.now();
+      const label = el('div', { class: 'p441-tg-label' }, `目安 ${targetSec}秒（残り ${targetSec}秒）`);
+      const fill = el('div', { class: 'p441-tg-fill', style: 'width:100%' });
+      const track = el('div', { class: 'p441-tg-track' }, fill);
+      const gauge = el('div', { id: 'p441TargetGauge', class: 'p441-tg-wrap', 'data-target-sec': String(targetSec) }, label, track);
+      body.insertBefore(gauge, body.firstChild);
+
+      const tick = () => {
+        if (!gauge.isConnected || (app.EK && app.EK.answered)) {
+          p441StopTargetGauge();
+          return;
+        }
+        const elapsed = Math.max(0, Date.now() - startAt);
+        const remMs = Math.max(0, stdMs - elapsed);
+        const pct = Math.max(0, Math.min(100, (remMs / stdMs) * 100));
+        fill.style.width = pct.toFixed(1) + '%';
+        if (elapsed <= stdMs) {
+          gauge.classList.remove('is-over');
+          const remSec = Math.max(0, Math.ceil(remMs / 1000));
+          label.textContent = `目安 ${targetSec}秒（残り ${remSec}秒）`;
+        } else {
+          gauge.classList.add('is-over');
+          const elSec = Math.max(targetSec + 1, Math.round(elapsed / 1000));
+          label.textContent = `目安 ${targetSec}秒を過ぎました（経過 ${elSec}秒・ゆっくりOK）`;
+        }
+      };
+      tick();
+      if (typeof window !== 'undefined') {
+        window._p441GaugeTimer = setInterval(tick, 200);
+      }
+      body.querySelectorAll('.ek-choice').forEach(btn => {
+        btn.addEventListener('click', () => { p441StopTargetGauge(); }, { once: true });
+      });
+    }
+
     app.wrapFn('loadEikenQuestion', (_origRenderEkP37) => function() {
         _origRenderEkP37.apply(this, arguments);
         try {
           const it = app.EK && app.EK.queue && app.EK.queue[app.EK.idx];
           const part = it && (it._part || app.EK.partKey);
-          if (!it || part !== 'reading' || !it.passage) return;
           const body = $('ekPlayBody');
-          if (!body || $('p37WpmBar')) return;
+          if (!it || !body) { p441StopTargetGauge(); return; }
+          p441MountTargetGauge(body, part);
+          if (part !== 'reading' || !it.passage) return;
+          if ($('p37WpmBar')) return;
           const wc = (window.EigoFlowReadingSlashFlow && typeof window.EigoFlowReadingSlashFlow.countEnglishWords === 'function')
             ? window.EigoFlowReadingSlashFlow.countEnglishWords(it.passage)
             : it.passage.trim().split(/\s+/).filter(Boolean).length;
@@ -734,31 +788,18 @@
           p37LastPassageTitle = it.passageTitle;
           p37ReadStartMs = (app.EK && app.EK._p98QStartAt) || Date.now();
           const wpmStatus = el('span', { id: 'p37WpmStatus' }, `📖 本文 ${wc}語 ｜ 目安ペース：1分あたり約${targetWpm}語`);
-          let evArmed = false;
-          let evArmTimer = null;
           const evBtn = el('button', {
-            type: 'button', class: 'btn xs soft',
+            id: 'p37EvBtn',
+            type: 'button',
+            class: 'btn xs soft p441-ev-in-explain',
             onclick: () => {
-              if (!app.EK.answered && !evArmed) {
-                evArmed = true;
-                evBtn.textContent = '⚠️ 答えのヒントが出ます・もう一度押すと表示';
-                if (typeof app.toast === 'function') app.toast('⚠️ 解答前です。根拠文ハイライトは答えの手がかりになります（もう一度押すと表示）');
-                if (evArmTimer) clearTimeout(evArmTimer);
-                evArmTimer = setTimeout(() => {
-                  evArmed = false;
-                  evBtn.textContent = '🔍 根拠文をハイライト';
-                }, 6000);
-                return;
-              }
-              evArmed = false;
-              if (evArmTimer) { clearTimeout(evArmTimer); evArmTimer = null; }
-              evBtn.textContent = '🔍 根拠文をハイライト';
               const pEl = body.querySelector('.ek-passage');
               p37HighlightEvidence(pEl, it);
               sfx.tap();
             }
           }, '🔍 根拠文をハイライト');
-          const bar = el('div', { id: 'p37WpmBar', class: 'p37-wpm-bar' }, wpmStatus, evBtn);
+          // #34: Keep evidence highlight button hidden before answering; insert it inside #ekExplainBox after answering.
+          const bar = el('div', { id: 'p37WpmBar', class: 'p37-wpm-bar' }, wpmStatus);
           body.insertBefore(bar, body.firstChild);
 
           // Measure reading pace & auto-highlight when any choice is clicked
@@ -777,10 +818,19 @@
                 wpmStatus.textContent = `⚡ 解答時間：${secDisplay}秒（本文${wc}語・${reasonNote}）`;
               } else {
                 const cleared = rawWpm >= targetWpm;
-                wpmStatus.textContent = `⚡ この設問の読解ペース: 1分あたり約${rawWpm}語（本文${wc}語 ÷ ${secDisplay}秒 / ${cleared ? '目安クリア🔥' : `目安 約${targetWpm}語/分`}）`;
+                wpmStatus.textContent = `⚡ この設問の読解ペース: 1分あたり約${rawWpm}語（本文${wc}語 ÷ ${secDisplay}秒 / ${cleared ? '目安クリア🔥' : `目安 約${targetWpm}語/分`})`;
               }
               const pEl = body.querySelector('.ek-passage');
               p37HighlightEvidence(pEl, it);
+              setTimeout(() => {
+                const expBox = $('ekExplainBox');
+                if (expBox && !expBox.hidden && !$('p37EvBtn')) {
+                  const wrap = el('div', { class: 'p441-ev-wrap' }, evBtn);
+                  expBox.insertBefore(wrap, expBox.firstChild);
+                } else if (!$('p37EvBtn') && bar.isConnected) {
+                  bar.appendChild(evBtn);
+                }
+              }, 0);
               try {
                 if (!isUnrealisticPace649) {
                   const ks = kmState();

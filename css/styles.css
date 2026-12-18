@@ -5008,3 +5008,19 @@ body.simple-ui-mode #viewHome .p438-home-details #p360VocabTouchPill {
     min-height: 48px;
   }
 }
+
+/* === Phase 441 (#29 / #34): Calm target-time gauge & evidence button in explanation === */
+.p441-tg-wrap { margin: 0 0 8px; padding: 5px 9px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; }
+.p441-tg-label { font-size: 0.74rem; font-weight: 800; color: #475569; margin-bottom: 4px; line-height: 1.25; }
+.p441-tg-track { width: 100%; height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+.p441-tg-fill { height: 100%; border-radius: 999px; background: #38bdf8; transition: width 0.18s linear, background-color 0.25s ease; }
+.p441-tg-wrap.is-over { background: #fffbeb; border-color: #fde68a; }
+.p441-tg-wrap.is-over .p441-tg-label { color: #92400e; }
+.p441-tg-wrap.is-over .p441-tg-fill { background: #f59e0b; }
+[data-theme="dark"] .p441-tg-wrap { background: #1e293b; border-color: #334155; }
+[data-theme="dark"] .p441-tg-label { color: #cbd5e1; }
+[data-theme="dark"] .p441-tg-track { background: #334155; }
+[data-theme="dark"] .p441-tg-wrap.is-over { background: #451a03; border-color: #92400e; }
+[data-theme="dark"] .p441-tg-wrap.is-over .p441-tg-label { color: #fde68a; }
+.p441-ev-wrap { margin: 0 0 6px; display: flex; justify-content: flex-start; }
+.p441-ev-in-explain { font-size: 0.75rem; padding: 3px 9px; }
