@@ -318,6 +318,9 @@
               pEl.textContent = lineText;
               if (heroCardEl && pEl.nextSibling !== heroCardEl) host.insertBefore(pEl, heroCardEl);
             }
+            if (window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.renderForView === 'function') {
+              window.EigoFlowStageReadingGuide.renderForView('viewHome');
+            }
             // #597: Show upcoming 5-sheet mainline breakdown on Home
             const rgc597 = window.EigoFlowReadingGrammarCycle;
             if (rgc597 && typeof rgc597.buildUpcomingFiveSlots === 'function') {

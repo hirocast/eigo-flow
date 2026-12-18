@@ -620,6 +620,9 @@
       kumonTyper.rebuildKb();
       updateKumonKbVisibilityUI();
       if (showGuideFirst && app.KM.unit && app.UNIT_GUIDES[app.KM.unit.id]) {
+        if (typeof window !== 'undefined' && window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.renderForView === 'function') {
+          try { window.EigoFlowStageReadingGuide.renderForView('viewKumon', { subStage: 'kumon_explain' }); } catch (_) {}
+        }
         app.kmRenderUnitGuide(app.KM.unit, () => loadKumonItem());
       } else {
         loadKumonItem();
@@ -627,6 +630,9 @@
     }
 
     function loadKumonItem() {
+      if (typeof window !== 'undefined' && window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.renderForView === 'function') {
+        try { window.EigoFlowStageReadingGuide.renderForView('viewKumon', { subStage: 'kumon_drill' }); } catch (_) {}
+      }
       const it = app.KM.queue[app.KM.idx];
       const ks = kmState();
       app.KM.curHadMiss = false;

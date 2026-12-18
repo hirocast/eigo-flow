@@ -136,6 +136,10 @@
           style: 'margin-bottom:6px;display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;font-size:0.72rem;font-weight:800;'
         }, `出題理由：${it._pickReason}`));
       }
+      if (typeof window !== 'undefined' && window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.renderForView === 'function') {
+        const sub496 = (app.EK && app.EK.kind === 'mock') ? 'eiken_mock' : ('eiken_' + String((it && it._part) || 'reading'));
+        try { window.EigoFlowStageReadingGuide.renderForView('viewEiken', { subStage: sub496 }); } catch (_) {}
+      }
 
       if (it._part === 'vocab') {
         const qRaw544 = String(it.q || '');

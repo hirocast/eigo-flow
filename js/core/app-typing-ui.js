@@ -104,6 +104,9 @@
         _p271RenderingHome = true;
         try { app.renderHome(); } catch (_) {} finally { _p271RenderingHome = false; }
       }
+      if (typeof window !== 'undefined' && window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.renderForView === 'function') {
+        try { window.EigoFlowStageReadingGuide.renderForView(id); } catch (_) {}
+      }
       window.scrollTo(0, 0);
       try {
         if (!_popGuardBound) {

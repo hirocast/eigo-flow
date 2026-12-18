@@ -458,6 +458,10 @@
       $('kfClear').hidden = true;
       $('kfPlay').hidden = false;
       $('kfPlayLevelBadge').textContent = `🎨 絵あわせ単語｜${KF_LEVELS[level - 1].name}`;
+      if (typeof window !== 'undefined' && window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.renderForView === 'function') {
+        const sub496 = (cat && String(cat.id || '').startsWith('bridge_')) ? 'kotoba_bridge' : (Number(level) === 1 ? 'kotoba_lv1' : 'kotoba_lv2');
+        try { window.EigoFlowStageReadingGuide.renderForView('viewKotobaFlow', { subStage: sub496 }); } catch (_) {}
+      }
       kfBuildMiniKb();
       loadKotobaFlowQuestion();
     }
