@@ -94,7 +94,16 @@ kfMod.startKotobaFlowStage(cat, 1);
 assert.equal(dom.kfProgText.textContent, "習得 0 / 8 語（あと8語）", `Initial label mismatch: ${dom.kfProgText.textContent}`);
 assert.ok(!dom.kfPromptLabel.textContent.includes("🔁 もう一度"), "First-pass prompt must not show retry badge");
 
+const confirmPreviewIfShown = () => {
+  const pv = dom.kfLv1PreviewBox;
+  if (pv && !pv.hidden && Array.isArray(pv.children)) {
+    const btn = pv.children.find(c => c && c.props && c.props.id === "btnKfLv1Confirm");
+    if (btn && typeof btn.onclick === "function") btn.onclick();
+  }
+};
+
 // Click wrong choice on first word -> requeues with _isRetry: true
+confirmPreviewIfShown();
 const firstWordEn = dom.kfPromptMain.textContent;
 const firstItem = items.find(x => x.en === firstWordEn);
 const wrongBtn = dom.kfChoiceGrid.children.find(b => b.textContent !== firstItem.ja);
@@ -114,6 +123,7 @@ for (let i = 0; i < 7; i++) {
     const fn = timers.pop();
     if (fn) fn();
   }
+  confirmPreviewIfShown();
   const curEn = dom.kfPromptMain.textContent;
   const curItem = items.find(x => x.en === curEn);
   const okBtn = dom.kfChoiceGrid.children.find(b => b.textContent === curItem.ja);
