@@ -568,8 +568,14 @@
       }
       if (typeof setTimeout === 'function') {
         setTimeout(() => {
+          const isLisWrong104 = !isOk && item && item._part === 'listening';
           if (isIdk701 && ex && !ex.hidden && typeof ex.scrollIntoView === 'function') {
             try { ex.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+          } else if (isLisWrong104 && ex && !ex.hidden) {
+            const reasonTarget = typeof ex.querySelector === 'function' ? (ex.querySelector('.ek-compare-card') || ex) : ex;
+            if (reasonTarget && typeof reasonTarget.scrollIntoView === 'function') {
+              try { reasonTarget.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+            }
           }
           const nb = $('btnEkNext');
           if (nb && !nb.hidden && typeof nb.focus === 'function') {

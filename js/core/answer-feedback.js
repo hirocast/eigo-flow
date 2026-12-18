@@ -118,9 +118,12 @@
           if (chosenText) {
             var evRaw465 = lpCore.replace(/\s*\d+\.\s*[\s\S]*$/, '').split(/[。！？]/)[0].trim();
             var evClip465 = evRaw465.length > 64 ? (evRaw465.slice(0, 63) + '…') : evRaw465;
-            kids[i].textContent = evClip465
-              ? ('❌ 選んだ「' + chosenText + '」は音声の内容（' + evClip465 + '）と合いません。')
-              : ('❌ 選んだ「' + chosenText + '」は音声の根拠と合いません。上の聞き取りポイントを確認しよう。');
+            if (evClip465) {
+              kids[i].textContent = '❌ 選んだ「' + chosenText + '」は音声の内容（' + evClip465 + '）と合いません。';
+            } else {
+              kids[i].textContent = '❌ 選んだ答え：「' + chosenText + '」';
+              kids[i].hidden = true;
+            }
           } else {
             kids[i].hidden = true;
           }
