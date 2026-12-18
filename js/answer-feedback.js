@@ -204,13 +204,45 @@
     try { refineAnswerFeedback(); } catch (_) {}
   }
 
+
+  // Phase 439 (#20): Remap 0-based 【バツの理由】 entries to 1-based displayed choice numbers & strip unrelated generic templates
+  var GENERIC_TEMPLATE_RE = /単語帳では「単語→意味」だけでなく「意味→単語」も[^。]*。?|音は拾えても、意味が近い別の選択肢に引かれた可能性があります。?/g;
+
+  function stripGenericWrongTemplates(text) {
+    return String(text || '').replace(GENERIC_TEMPLATE_RE, '').replace(/\s{2,}/g, ' ').trim();
+  }
+
+  function renumberWrongReasonsForDisplay(exp, displayedOpts) {
+    var s = stripGenericWrongTemplates(exp);
+    var opts = Array.isArray(displayedOpts) ? displayedOpts.map(function (o) { return String(o || '').trim(); }) : [];
+    var idx = s.indexOf('【バツの理由】');
+    if (idx === -1) return s;
+    var head = s.slice(0, idx + '【バツの理由】'.length);
+    var tail = s.slice(idx + '【バツの理由】'.length);
+    tail = tail.replace(/(^|[\s。])([0-3])\s+([^：:\n]{1,80})([：:])/g, function (m, sep, numStr, optText, colon) {
+      var trimmed = String(optText || '').trim();
+      var found = -1;
+      for (var i = 0; i < opts.length; i++) {
+        if (opts[i] === trimmed || (trimmed.length >= 3 && opts[i].indexOf(trimmed) !== -1)) {
+          found = i;
+          break;
+        }
+      }
+      if (found >= 0) return sep + (found + 1) + '. ' + trimmed + colon;
+      return sep + trimmed + colon;
+    });
+    return (head + tail).replace(/\s{2,}/g, ' ').trim();
+  }
+
   global.EigoFlowAnswerFeedback = {
     isFsrsBadgeText: isFsrsBadgeText,
     buildAnswerFeedbackText: buildAnswerFeedbackText,
     dedupeExplanationLines: dedupeExplanationLines,
     dedupeDiagramEntries: dedupeDiagramEntries,
     dedupeListeningFeedback: dedupeListeningFeedback,
-    refineAnswerFeedback: refineAnswerFeedback
+    refineAnswerFeedback: refineAnswerFeedback,
+    stripGenericWrongTemplates: stripGenericWrongTemplates,
+    renumberWrongReasonsForDisplay: renumberWrongReasonsForDisplay
   };
 
   attachAnswerFeedbackObserver();

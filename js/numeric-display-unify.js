@@ -666,6 +666,27 @@
       body.appendChild(child);
       moved++;
     }
+    if (body && !body.querySelector('.p439-open-gallery-btn') && doc.createElement) {
+      var galBtn = doc.createElement('button');
+      galBtn.type = 'button';
+      galBtn.className = 'btn xs soft p439-open-gallery-btn';
+      galBtn.style.cssText = 'align-self:flex-start;font-weight:800;';
+      var galCnt = 0;
+      try {
+        var rArt = global.EIGO_FLOW_PIXEL_ART;
+        var st = typeof global.kmState === 'function' ? global.kmState() : (global.DATA && global.DATA.kumon);
+        var doneMap = st && st.kfArtDone;
+        if (Array.isArray(doneMap)) galCnt = doneMap.length;
+        else if (doneMap && typeof doneMap === 'object') galCnt = Object.keys(doneMap).filter(function (k) { return doneMap[k]; }).length;
+      } catch (_) {}
+      galBtn.textContent = '🎨 ごほうび図鑑を開く（' + galCnt + '/144種）';
+      galBtn.onclick = function () {
+        var openFn = doc.getElementById && doc.getElementById('btnOpenKotobaFlow');
+        if (openFn && typeof openFn.click === 'function') openFn.click();
+      };
+      body.appendChild(galBtn);
+      moved++;
+    }
     var vtPill = doc.getElementById ? doc.getElementById('p360VocabTouchPill') : null;
     if (vtPill && vtPill.parentNode !== body && card.contains && card.contains(vtPill)) {
       body.insertBefore(vtPill, body.firstChild);

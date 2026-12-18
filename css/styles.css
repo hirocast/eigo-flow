@@ -4907,3 +4907,18 @@ body.simple-ui-mode #viewHome .p67-growth-pills {
 body.simple-ui-mode #viewHome .p438-home-details #p360VocabTouchPill {
   align-self: flex-start;
 }
+
+/* Phase 439 (#21): Full-width result breakdown cards to prevent narrow left-column squeeze */
+#ekResultWrap .ek-breakdown,
+.ek-breakdown {
+  width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: 1fr;
+}
+#ekResultWrap .ek-breakdown > *,
+.ek-breakdown > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
