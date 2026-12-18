@@ -695,16 +695,22 @@
     function p37HighlightEvidence(passageEl, item) {
       if (!passageEl || !item || !item.passage) return;
       const ansText = (item.opts && item.opts[item.ans]) || '';
+      const rawExp = String(item.exp || '');
+      const mCore = rawExp.match(/【正解の理由】([^【]+)/);
+      const expCore = mCore ? mCore[1].trim() : rawExp.replace(/【バツの理由】[\s\S]*$/, '').replace(/【考え方】[\s\S]*$/, '');
       const stop = new Set(['the','and','for','that','this','with','from','have','will','are','was','were','his','her','they','she','you','not','but','can','into','about','very','more','than','some','many']);
-      const kws = (ansText + ' ' + (item.exp || ''))
+      const kws = (ansText + ' ' + expCore)
         .toLowerCase().match(/[a-z]{3,}/g) || [];
       const uniq = [...new Set(kws.filter(w => !stop.has(w)))];
       if (!uniq.length) return;
+      const expCoreLow = expCore.toLowerCase();
       const sentences = item.passage.split(/(?<=[.!?])\s+|\n+/);
       let bestIdx = -1, bestScore = 0;
       sentences.forEach((s, idx) => {
-        const low = s.toLowerCase();
-        const sc = uniq.reduce((sum, w) => sum + (low.includes(w) ? 1 : 0), 0);
+        const trimmed = s.trim();
+        const low = trimmed.toLowerCase();
+        let sc = uniq.reduce((sum, w) => sum + (low.includes(w) ? 1 : 0), 0);
+        if (trimmed.length >= 6 && expCoreLow && expCoreLow.includes(low)) sc += 100;
         if (sc > bestScore) { bestScore = sc; bestIdx = idx; }
       });
       if (bestIdx >= 0 && bestScore > 0) {
