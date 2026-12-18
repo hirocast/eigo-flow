@@ -221,7 +221,7 @@
       id: 'pat_g3_rel', grade: '3', title: '関係代名詞（who / which / that）5連変換', unitId: 'k3_4',
       steps: [
         { tag: '① 人・主格 who', jp: '英語を話す少年を知っています。', en: 'I know a boy who speaks English.', focus: 'who' },
-        { tag: '② 物・主格 which', jp: 'これは日本で作られた時計です。', en: 'This is a watch which was made in Japan.', focus: 'which' },
+        { tag: '② 物・主格 which', jp: 'これは日本で作られた時計です。（which を使って）', en: 'This is a watch which was made in Japan.', alts: ['This is a watch made in Japan.'], focus: 'which' },
         { tag: '③ 目的格（省略あり）', jp: 'これは私が昨日買った本です。', en: 'This is the book I bought yesterday.', focus: 'I bought' },
         { tag: '④ 人・主格を主語に', jp: 'あそこで走っている少女はユキです。', en: 'The girl who is running over there is Yuki.', focus: 'who is' },
         { tag: '⑤ that で言い換え', jp: 'これは私を幸せにする歌です。', en: 'This is a song that makes me happy.', focus: 'that' }
@@ -695,12 +695,16 @@
       checkBtn.onclick = () => {
         if (stepLocked) return;
         const built = formatAssembledOrderText(selectedTokens, endPunct);
-        if (built === step.en.trim()) {
+        const ansRes54 = isAcceptedStepAnswer(step, built);
+        if (ansRes54.ok) {
           lastWrongBuilt = null; lastWrongMsg = ''; wrongDiffIdx = -1;
           stepLocked = true;
           const hasAudio = typeof o.onAudio === 'function';
           if (hasAudio) o.onAudio(step.en);
-          fb.style.color = '#059669'; fb.textContent = `⭕ 正解！ ${step.en}`;
+          fb.style.color = '#059669';
+          fb.textContent = ansRes54.isAlt
+            ? `⭕ 自然な英語で正解！ ${ansRes54.matched}（今回の型「${step.focus}」なら：${step.en}）`
+            : `⭕ 正解！ ${step.en}`;
           if (stepIdx + 1 < currentSet.steps.length) {
             const MIN_CORRECT_HOLD_MS = 950;
             const correctShownAt = Date.now();
@@ -731,7 +735,7 @@
           } else {
             doneMap[currentSet.id] = { at: Date.now(), grade: currentSet.grade };
             if (o.onSetComplete) o.onSetComplete(currentSet);
-            fb.textContent = `⭕ 正解！ ${step.en} ── 💮 5連変換コンプリート！「${currentSet.title}」クリア！`;
+            fb.textContent = `${ansRes54.isAlt ? `⭕ 自然な英語で正解！ ${ansRes54.matched}（型：${step.en}）` : `⭕ 正解！ ${step.en}`} ── 💮 5連変換コンプリート！「${currentSet.title}」クリア！`;
             checkBtn.textContent = '▶ 次のプリントへ進む';
             checkBtn.onclick = () => { overlay.remove(); if (typeof global.p116RunNextPrint === 'function') global.p116RunNextPrint(); };
           }
@@ -1309,6 +1313,20 @@
       installPhase145KotobaUxFixes(document, global);
     }
   }
+
+  function isAcceptedStepAnswer(step, builtText) {
+    const built = String(builtText || '').trim();
+    const expected = String((step && step.en) || '').trim();
+    if (built && expected && built === expected) return { ok: true, isAlt: false, matched: expected };
+    const alts = (step && Array.isArray(step.alts)) ? step.alts : [];
+    const norm = (t) => String(t || '').trim().replace(/s+/g, ' ').toLowerCase();
+    const builtNorm = norm(built);
+    for (const a of alts) {
+      if (builtNorm && builtNorm === norm(a)) return { ok: true, isAlt: true, matched: String(a).trim() };
+    }
+    return { ok: false, isAlt: false, matched: '' };
+  }
+  if (typeof global !== 'undefined') global.p451IsAcceptedStepAnswer = isAcceptedStepAnswer;
 
   function buildFiveTransformWrongHint(step, builtText) {
     const expected = String((step && step.en) || '').trim();
