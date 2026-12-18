@@ -14,7 +14,7 @@ const ctx = vm.createContext({ window: {}, globalThis: {}, console });
 ctx.window = ctx;
 ctx.globalThis = ctx;
 
-loadScript(ctx, 'js/vocab-time-attack.js');
+loadScript(ctx, 'js/vocab/vocab-time-attack.js');
 const api = ctx.EigoFlowVocabTimeAttack;
 assert.ok(api && typeof api.buildBatch === 'function', 'EigoFlowVocabTimeAttack must be exported');
 assert.equal(api.BATCH_SIZE, 20);
@@ -105,8 +105,8 @@ assert.equal(api.DRILL_CLEAR_STREAK, 2);
   assert.equal(cmp.avgSecDelta, -1.2);
   assert.equal(cmp.improved, true);
 
-  const kfSrc = fs.readFileSync(new URL('../../js/app-kotoba-flow.js', import.meta.url), 'utf8');
-  const taSrc = fs.readFileSync(new URL('../../js/vocab-time-attack.js', import.meta.url), 'utf8');
+  const kfSrc = fs.readFileSync(new URL('../../js/vocab/app-kotoba-flow.js', import.meta.url), 'utf8');
+  const taSrc = fs.readFileSync(new URL('../../js/vocab/vocab-time-attack.js', import.meta.url), 'utf8');
   assert.ok(kfSrc.includes('btnOpenVocabTimeAttack'), 'app-kotoba-flow.js must mount #btnOpenVocabTimeAttack');
   assert.ok(taSrc.includes('p666-fly') && taSrc.includes('to-fast') && taSrc.includes('to-drill'), 'sorting animation classes must exist');
   assert.ok(!/\b(alert|confirm)\s*\(/.test(taSrc), 'vocab-time-attack.js must not call alert/confirm');

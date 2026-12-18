@@ -9,7 +9,7 @@
 // 2. Step thresholds align to 0% / 20% / 40% / 65% / 85% across full curriculum
 // 3. Each +1 print immediately increments completedPrints and moves near-term +1% hint
 // 4. DOM renders aligned header, next milestone, near-term +1% micro-goal, and zero jargon
-// 5. js/kumon-promotion.js stays < 80 KB
+// 5. js/kumon/kumon-promotion.js stays < 80 KB
 // ============================================================================
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,9 +17,9 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const promoPath = path.join(root, 'js', 'kumon-promotion.js');
+const promoPath = path.join(root, 'js', 'kumon/kumon-promotion.js');
 const promoSrc = fs.readFileSync(promoPath, 'utf8');
-assert.ok(Buffer.byteLength(promoSrc, 'utf8') < 80 * 1024, 'js/kumon-promotion.js must stay < 80 KB');
+assert.ok(Buffer.byteLength(promoSrc, 'utf8') < 80 * 1024, 'js/kumon/kumon-promotion.js must stay < 80 KB');
 
 function makeEl(tag) {
   const children = [];
@@ -134,8 +134,8 @@ const sandbox = {
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'data', 'core-ui-data.js'), 'utf8'), sandbox, { filename: 'js/data/core-ui-data.js' });
-vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'kumon-roadmap.js'), 'utf8'), sandbox, { filename: 'js/kumon-roadmap.js' });
-vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon-promotion.js' });
+vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'kumon/kumon-roadmap.js'), 'utf8'), sandbox, { filename: 'js/kumon/kumon-roadmap.js' });
+vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon/kumon-promotion.js' });
 
 const ux = sandbox.EigoFlowHomeUx;
 

@@ -9,9 +9,9 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 // 1. #15: readonly mode suppresses save copy, disables persist & Google Sign-In, guards ekPassedMap
 {
-  const dbgSrc = read('js/debug-tools.js');
-  const homeBindSrc = read('js/app-home-bind.js');
-  const finishSrc = read('js/app-eiken-finish.js');
+  const dbgSrc = read('js/core/debug-tools.js');
+  const homeBindSrc = read('js/home/app-home-bind.js');
+  const finishSrc = read('js/eiken/app-eiken-finish.js');
 
   assert.match(homeBindSrc, /isRo15\s*=\s*typeof window !== 'undefined' && !!window\.__EIGO_FLOW_READONLY__/, 'applySettingsUI must respect readonly flag');
   assert.match(homeBindSrc, /\$\('setPersist'\)\.disabled\s*=\s*isRo15/, 'setPersist must be disabled in readonly');
@@ -55,8 +55,8 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 // 2. #16: Reward gallery never claims 144 complete when total===0, and settings distinguishes ごほうび図鑑 vs 街の図鑑
 {
-  const kfSrc = read('js/app-kotoba-flow.js');
-  const dlgSrc = read('js/app-dialogs.js');
+  const kfSrc = read('js/vocab/app-kotoba-flow.js');
+  const dlgSrc = read('js/home/app-dialogs.js');
   const htmlSrc = read('index.html');
 
   assert.match(kfSrc, /function getKfRaster\(\)/, 'app-kotoba-flow must resolve pixel-art dynamically via getKfRaster()');
@@ -69,7 +69,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 // 3. #17: Vocab sprint has unseen preview, persistent Idk button, manual next on miss, readonly guard
 {
-  const sprintSrc = read('js/vocab-sprint.js');
+  const sprintSrc = read('js/vocab/vocab-sprint.js');
   assert.match(sprintSrc, /p17-sprint-preview-go/, 'unseen words in vocab sprint must show preview step first');
   assert.match(sprintSrc, /p17-sprint-idk-btn/, 'vocab sprint must show persistent 分からない button');
   assert.match(sprintSrc, /p17-sprint-next-btn/, 'vocab sprint must wait for manual 次の語へ on miss/idk');

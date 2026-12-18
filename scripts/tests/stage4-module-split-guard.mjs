@@ -14,9 +14,19 @@ const swJs = read('sw.js');
 const appSrc = read('js/app.js');
 
 // 1. Collect extracted app-*.js modules
-const extractedModules = fs.readdirSync(path.join(repoRoot, 'js'))
-  .filter((n) => /^app-.*\.js$/.test(n))
-  .sort();
+function walkAppMods(dir, prefix = '') {
+  const out = [];
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ent.isDirectory()) {
+      if (!prefix && ent.name === 'data') continue;
+      out.push(...walkAppMods(path.join(dir, ent.name), prefix ? prefix + '/' + ent.name : ent.name));
+    } else if (/^app-.*\.js$/.test(ent.name)) {
+      out.push(prefix ? prefix + '/' + ent.name : ent.name);
+    }
+  }
+  return out;
+}
+const extractedModules = walkAppMods(path.join(repoRoot, 'js')).sort();
 
 const expectedWaveFiles = [
   'app-tense-master.js',
@@ -47,7 +57,7 @@ const expectedWaveFiles = [
   'app-pinnacle-drill.js'
 ];
 for (const reqFile of expectedWaveFiles) {
-  assert.ok(extractedModules.includes(reqFile), `Missing extracted module: js/${reqFile}`);
+  assert.ok(extractedModules.some((m) => path.basename(m) === reqFile), `Missing extracted module: ${reqFile}`);
 }
 
 // Extract bridge property names declared inside createAppBridge()
@@ -552,7 +562,8 @@ for (const [fnName, globalKey, expectedExports] of [
   ['app-story-roadmap.js', 'EigoFlowStoryRoadmap', ['p93ComputeG54MasteryBreakdown', 'p91ComputeG3MasteryBreakdown', 'p100BuildExamRoadmapBox', 'p100OpenStoryLibraryModal', 'p95OpenLearningMethodModal']],
   ['app-focus-home.js', 'EigoFlowFocusHome', ['p85ComputeFocusPlan', 'renderGrade3SprintCard']]
 ]) {
-  vm.runInNewContext(read(`js/${fnName}`), vmWin, { filename: `js/${fnName}` });
+  const fnRel = extractedModules.find((m) => path.basename(m) === fnName) || fnName;
+  vm.runInNewContext(read(`js/${fnRel}`), vmWin, { filename: `js/${fnRel}` });
   const factory = vmWin[globalKey];
   assert.ok(factory && typeof factory.create === 'function', `${fnName} must export ${globalKey}.create`);
   const inst = factory.create(mockBridge);
@@ -572,7 +583,7 @@ assert.ok(appBytes <= 100 * 1024, `js/app.js must stay <= 100 KB in Wave 6 (got 
 // 4. Version parity & HOLD items remain intact
 const swVer = (swJs.match(/CACHE_NAME\s*=\s*['"]eigo-flow-(v\d+)['"]/) || [])[1];
 assert.ok(swVer && appSrc.includes(`window.EIGO_FLOW_VERSION = '${swVer}'`), `Version parity mismatch for ${swVer}`);
-for (const holdMarker of ['id="btnDailyFive"', 'id="btnHomeDojoSmart"', 'id="navAlbum"', 'id="btnOpenAiMcp"', 'js/data/grade-2p.js', 'js/cloud-sync.js', 'js/firebase-sync.js', 'js/ask-chatgpt.js']) {
+for (const holdMarker of ['id="btnDailyFive"', 'id="btnHomeDojoSmart"', 'id="navAlbum"', 'id="btnOpenAiMcp"', 'js/data/grade-2p.js', 'js/core/cloud-sync.js', 'js/core/firebase-sync.js', 'js/core/ask-chatgpt.js']) {
   assert.ok(indexHtml.includes(holdMarker), `HOLD item missing from index.html: ${holdMarker}`);
 }
 

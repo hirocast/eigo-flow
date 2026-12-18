@@ -10,8 +10,8 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 
 // 1. Verify buildEikenMistakeLogEntry never leaks it.exp into ja and stores exp separately (#402)
 {
-  const src = fs.readFileSync(path.join(repoRoot, 'js/app-eiken-study.js'), 'utf8');
-  const sz = fs.statSync(path.join(repoRoot, 'js/app-eiken-study.js')).size;
+  const src = fs.readFileSync(path.join(repoRoot, 'js/eiken/app-eiken-study.js'), 'utf8');
+  const sz = fs.statSync(path.join(repoRoot, 'js/eiken/app-eiken-study.js')).size;
   assert.ok(sz < 81920, `app-eiken-study.js must stay < 80KB (${sz} B)`);
   const sb = { window: null, globalThis: null };
   sb.window = sb;
@@ -47,8 +47,8 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 
 // 2. Verify app-fluency-growth.js behavioral flow for #402 (4-choice + mask legacy exp + idk) & #403 (result screen stays + dailyHistory & dailyPrintHistory increment)
 {
-  const src = (fs.readFileSync(path.join(repoRoot, 'js/app-fluency-growth.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/fluency-weak-box.js'), 'utf8'));
-  const sz = fs.statSync(path.join(repoRoot, 'js/app-fluency-growth.js')).size;
+  const src = (fs.readFileSync(path.join(repoRoot, 'js/fluency/app-fluency-growth.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/fluency/fluency-weak-box.js'), 'utf8'));
+  const sz = fs.statSync(path.join(repoRoot, 'js/fluency/app-fluency-growth.js')).size;
   assert.ok(sz < 81920, `app-fluency-growth.js must stay < 80KB (${sz} B)`);
 
   // Static safety checks

@@ -177,11 +177,11 @@ function createHarness() {
 }
 
 
-// 5. End-to-End Integration with js/auto-nav-plugins.js + js/kumon-promotion.js:
+// 5. End-to-End Integration with js/home/auto-nav-plugins.js + js/kumon/kumon-promotion.js:
 //    Verifies priority 68 Role-Fixed 5-Print pipeline cleanly overrides colliding 55-64 legacy plugins,
 //    while still yielding to K1 (95) and K19 (85).
 {
-  const pluginsSrc = fs.readFileSync(path.join(repoRoot, 'js', 'auto-nav-plugins.js'), 'utf8');
+  const pluginsSrc = fs.readFileSync(path.join(repoRoot, 'js', 'home/auto-nav-plugins.js'), 'utf8');
   const store = {};
   const ls = {
     getItem: (k) => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null),

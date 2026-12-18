@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const homeSrc = fs.readFileSync('js/app-focus-home.js', 'utf8');
-const growthSrc = fs.readFileSync('js/app-fluency-growth.js', 'utf8');
-const unifySrc = fs.readFileSync('js/numeric-display-unify.js', 'utf8');
-const speakSrc = fs.readFileSync('js/instant-speaking.js', 'utf8');
-const eikenCoreSrc = fs.readFileSync('js/app-eiken-core.js', 'utf8');
+const homeSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
+const growthSrc = fs.readFileSync('js/fluency/app-fluency-growth.js', 'utf8');
+const unifySrc = fs.readFileSync('js/home/numeric-display-unify.js', 'utf8');
+const speakSrc = fs.readFileSync('js/fluency/instant-speaking.js', 'utf8');
+const eikenCoreSrc = fs.readFileSync('js/eiken/app-eiken-core.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 

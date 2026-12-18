@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
-const story = fs.readFileSync(path.join(root, 'js/app-story-roadmap.js'), 'utf8');
-const typingUi = fs.readFileSync(path.join(root, 'js/app-typing-ui.js'), 'utf8');
+const story = fs.readFileSync(path.join(root, 'js/kumon/app-story-roadmap.js'), 'utf8');
+const typingUi = fs.readFileSync(path.join(root, 'js/core/app-typing-ui.js'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
 

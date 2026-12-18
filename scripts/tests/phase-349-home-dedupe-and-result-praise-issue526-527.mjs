@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const spSrc = fs.readFileSync("js/instant-speaking.js", "utf8");
-const coreSrc = fs.readFileSync("js/app-eiken-core.js", "utf8");
-const finSrc = fs.readFileSync("js/app-eiken-finish.js", "utf8");
-const vocabSrc = fs.readFileSync("js/study-vocab.js", "utf8");
-const unifySrc = fs.readFileSync("js/numeric-display-unify.js", "utf8");
+const spSrc = fs.readFileSync("js/fluency/instant-speaking.js", "utf8");
+const coreSrc = fs.readFileSync("js/eiken/app-eiken-core.js", "utf8");
+const finSrc = fs.readFileSync("js/eiken/app-eiken-finish.js", "utf8");
+const vocabSrc = fs.readFileSync("js/vocab/study-vocab.js", "utf8");
+const unifySrc = fs.readFileSync("js/home/numeric-display-unify.js", "utf8");
 const swSrc = fs.readFileSync("sw.js", "utf8");
 const appSrc = fs.readFileSync("js/app.js", "utf8");
 

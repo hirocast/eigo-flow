@@ -49,8 +49,8 @@ sandbox.globalThis = sandbox;
 sandbox.self = sandbox;
 vm.createContext(sandbox);
 
-const code = fs.readFileSync(path.join(rootDir, 'js/auto-nav-plugins.js'), 'utf8');
-vm.runInContext(code, sandbox, { filename: 'js/auto-nav-plugins.js' });
+const code = fs.readFileSync(path.join(rootDir, 'js/home/auto-nav-plugins.js'), 'utf8');
+vm.runInContext(code, sandbox, { filename: 'js/home/auto-nav-plugins.js' });
 
 assert.equal(sandbox.__eigoFlowDomNullGuardInstalled, true, 'DOM null guard must be installed');
 

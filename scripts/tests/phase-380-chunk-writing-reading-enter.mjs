@@ -7,16 +7,16 @@ import vm from 'node:vm';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const instantJs = fs.readFileSync('js/instant-speaking.js', 'utf8');
-const gradingJs = fs.readFileSync('js/grading.js', 'utf8');
-const outputJs = fs.readFileSync('js/app-eiken-output.js', 'utf8');
-const autoNavJs = fs.readFileSync('js/auto-nav-plugins.js', 'utf8');
+const instantJs = fs.readFileSync('js/fluency/instant-speaking.js', 'utf8');
+const gradingJs = fs.readFileSync('js/core/grading.js', 'utf8');
+const outputJs = fs.readFileSync('js/eiken/app-eiken-output.js', 'utf8');
+const autoNavJs = fs.readFileSync('js/home/auto-nav-plugins.js', 'utf8');
 const readingJaJs = fs.readFileSync('js/data/reading-passage-ja.js', 'utf8');
-const studyJs = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
-const rehJs = fs.readFileSync('js/app-exam-rehearsal.js', 'utf8');
-const ansFbJs = fs.readFileSync('js/answer-feedback.js', 'utf8');
-const runJs = fs.readFileSync('js/app-eiken-run.js', 'utf8');
-const finishJs = fs.readFileSync('js/app-eiken-finish.js', 'utf8');
+const studyJs = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
+const rehJs = fs.readFileSync('js/eiken/app-exam-rehearsal.js', 'utf8');
+const ansFbJs = fs.readFileSync('js/core/answer-feedback.js', 'utf8');
+const runJs = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
+const finishJs = fs.readFileSync('js/eiken/app-eiken-finish.js', 'utf8');
 
 // 0. Version parity >= v326
 const swVer = (swJs.match(/eigo-flow-v(\d+)/) || [])[1];

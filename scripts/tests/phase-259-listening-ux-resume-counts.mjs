@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const coreJs = fs.readFileSync(path.join(root, 'js/app-eiken-core.js'), 'utf8');
-const runJs = fs.readFileSync(path.join(root, 'js/app-eiken-run.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/app-eiken-finish.js'), 'utf8');
-const runBytes = fs.statSync(path.join(root, 'js/app-eiken-run.js')).size;
+const coreJs = fs.readFileSync(path.join(root, 'js/eiken/app-eiken-core.js'), 'utf8');
+const runJs = fs.readFileSync(path.join(root, 'js/eiken/app-eiken-run.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/eiken/app-eiken-finish.js'), 'utf8');
+const runBytes = fs.statSync(path.join(root, 'js/eiken/app-eiken-run.js')).size;
 
 assert.ok(runBytes < 81920, `app-eiken-run.js must stay < 80KB (got ${runBytes})`);
 assert.ok(coreJs.includes('練習${menuLis.length}問（約${estMin}分）'), 'listening menu must show playable count and estimated minutes');

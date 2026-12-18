@@ -9,11 +9,11 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 const sw = read('sw.js');
 const app = read('js/app.js');
-const eikenRun = read('js/app-eiken-run.js');
-const ansTr = read('js/data/answer-translation-data.js') + '\n' + read('js/answer-translation.js');
+const eikenRun = read('js/eiken/app-eiken-run.js');
+const ansTr = read('js/data/answer-translation-data.js') + '\n' + read('js/core/answer-translation.js');
 const coreBanks = read('js/data/core-banks.js');
-const studyVocab = read('js/study-vocab.js');
-const studySuite = read('js/study-suite.js');
+const studyVocab = read('js/vocab/study-vocab.js');
+const studySuite = read('js/fluency/study-suite.js');
 
 // 1. Version parity
 const swVer = sw.match(/CACHE_NAME\s*=\s*'eigo-flow-(v\d+)'/)?.[1];
@@ -95,9 +95,9 @@ assert.ok(
 );
 
 // 5. File size guard (< 80 KiB for study-suite.js, < 300 KiB for data JS, < 100 KiB for logic JS)
-assert.ok(fs.statSync(path.join(root, 'js/study-suite.js')).size < 81920, 'js/study-suite.js must stay < 80 KiB');
+assert.ok(fs.statSync(path.join(root, 'js/fluency/study-suite.js')).size < 81920, 'js/fluency/study-suite.js must stay < 80 KiB');
 assert.ok(fs.statSync(path.join(root, 'js/data/core-banks.js')).size < 512000, 'js/data/core-banks.js exceeds 300 KiB');
-for (const rel of ['js/study-vocab.js', 'js/app-eiken-run.js', 'js/answer-translation.js']) {
+for (const rel of ['js/vocab/study-vocab.js', 'js/eiken/app-eiken-run.js', 'js/core/answer-translation.js']) {
   const bytes = fs.statSync(path.join(root, rel)).size;
   assert.ok(bytes < 102400, `${rel} exceeds 100 KiB (${bytes} bytes)`);
 }

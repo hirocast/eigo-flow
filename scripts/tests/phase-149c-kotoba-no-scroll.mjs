@@ -9,7 +9,7 @@ const repoRoot = path.resolve(path.dirname(__filename), '..', '..');
 
 const css = fs.readFileSync(path.join(repoRoot, 'css', 'ux-polish.css'), 'utf8');
 const swJs = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-const vocabJs = fs.readFileSync(path.join(repoRoot, 'js', 'study-vocab.js'), 'utf8');
+const vocabJs = fs.readFileSync(path.join(repoRoot, 'js', 'vocab/study-vocab.js'), 'utf8');
 
 // 1. Mobile Kotoba Flow play view must use 2x2 grid & compact horizontal art bar
 assert.ok(

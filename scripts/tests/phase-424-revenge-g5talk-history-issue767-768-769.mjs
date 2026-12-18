@@ -6,15 +6,15 @@ import vm from 'node:vm';
 const root = process.cwd();
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
-const instantSpeakingJs = fs.readFileSync(path.join(root, 'js/instant-speaking.js'), 'utf8');
-const numericUnifyJs = fs.readFileSync(path.join(root, 'js/numeric-display-unify.js'), 'utf8');
-const eikenFinishJs = fs.readFileSync(path.join(root, 'js/app-eiken-finish.js'), 'utf8');
-const eikenCoreJs = fs.readFileSync(path.join(root, 'js/app-eiken-core.js'), 'utf8');
-const g5TalkJs = fs.readFileSync(path.join(root, 'js/app-g5-talk.js'), 'utf8');
-const entryHubsJs = fs.readFileSync(path.join(root, 'js/entry-hubs.js'), 'utf8');
-const debugToolsJs = fs.readFileSync(path.join(root, 'js/debug-tools.js'), 'utf8');
-const kumonCoreJs = fs.readFileSync(path.join(root, 'js/app-kumon-core.js'), 'utf8');
-const dialogsJs = fs.readFileSync(path.join(root, 'js/app-dialogs.js'), 'utf8');
+const instantSpeakingJs = fs.readFileSync(path.join(root, 'js/fluency/instant-speaking.js'), 'utf8');
+const numericUnifyJs = fs.readFileSync(path.join(root, 'js/home/numeric-display-unify.js'), 'utf8');
+const eikenFinishJs = fs.readFileSync(path.join(root, 'js/eiken/app-eiken-finish.js'), 'utf8');
+const eikenCoreJs = fs.readFileSync(path.join(root, 'js/eiken/app-eiken-core.js'), 'utf8');
+const g5TalkJs = fs.readFileSync(path.join(root, 'js/fluency/app-g5-talk.js'), 'utf8');
+const entryHubsJs = fs.readFileSync(path.join(root, 'js/home/entry-hubs.js'), 'utf8');
+const debugToolsJs = fs.readFileSync(path.join(root, 'js/core/debug-tools.js'), 'utf8');
+const kumonCoreJs = fs.readFileSync(path.join(root, 'js/kumon/app-kumon-core.js'), 'utf8');
+const dialogsJs = fs.readFileSync(path.join(root, 'js/home/app-dialogs.js'), 'utf8');
 
 // =========================================================================
 // #767: Instant revenge 100% result hang fix + readonly grade wording

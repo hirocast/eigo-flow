@@ -7,27 +7,27 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * Phase 418 regression test (#226):
- * - Picture-to-English vocabulary game (js/picture-vocab-game.js):
+ * - Picture-to-English vocabulary game (js/vocab/picture-vocab-game.js):
  *   1. Copyright-free visual deck (60 items, 0 duplicate IDs, 36+ reusing EIGO_FLOW_PIXEL_ART, 0 ZWJ tofu emojis, 0 trademarks).
  *   2. Auto-selects today's 10 words without asking learner to pick categories (missed > unseen target grade > older).
  *   3. Adaptive 4-choice (ok < 2) -> typing/voice (ok >= 2) progression + exact/alias grading.
  *   4. Readonly mode blocks localStorage writes.
- *   5. Wired into index.html, sw.js ASSETS, js/entry-hubs.js vocab hub, and css/ux-polish.css fullscreen sheet.
+ *   5. Wired into index.html, sw.js ASSETS, js/home/entry-hubs.js vocab hub, and css/ux-polish.css fullscreen sheet.
  */
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
 
-const picSrc = fs.readFileSync(path.join(ROOT, 'js', 'picture-vocab-game.js'), 'utf8');
+const picSrc = fs.readFileSync(path.join(ROOT, 'js', 'vocab/picture-vocab-game.js'), 'utf8');
 const pixelArtSrc = fs.readFileSync(path.join(ROOT, 'js', 'data', 'pixel-art.js'), 'utf8');
-const hubsSrc = fs.readFileSync(path.join(ROOT, 'js', 'entry-hubs.js'), 'utf8');
+const hubsSrc = fs.readFileSync(path.join(ROOT, 'js', 'home/entry-hubs.js'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const uxCss = fs.readFileSync(path.join(ROOT, 'css', 'ux-polish.css'), 'utf8');
 
 // Size, header, and safety constraints
-const picBytes = fs.statSync(path.join(ROOT, 'js', 'picture-vocab-game.js')).size;
-assert.ok(picBytes < 80 * 1024, `js/picture-vocab-game.js must stay < 80KiB (got ${picBytes}B)`);
+const picBytes = fs.statSync(path.join(ROOT, 'js', 'vocab/picture-vocab-game.js')).size;
+assert.ok(picBytes < 80 * 1024, `js/vocab/picture-vocab-game.js must stay < 80KiB (got ${picBytes}B)`);
 const first3 = picSrc.split('\n').slice(0, 3).join('\n');
 assert.ok(first3.includes('役割:') && first3.includes('公開する関数:') && first3.includes('依存先:'), '3-line header required');
 assert.equal(/\b(?:confirm|alert)\s*\(/.test(picSrc), false, 'confirm/alert forbidden');
@@ -35,8 +35,8 @@ assert.equal(/toISOString\(\)\.slice\(\s*0\s*,\s*10\s*\)/.test(picSrc), false, '
 assert.equal(/👨‍👩‍👧‍👦|[▸✕↺]/.test(picSrc), false, 'no tofu-prone glyphs');
 
 // Wiring checks
-assert.ok(indexHtml.includes('./js/picture-vocab-game.js'), 'index.html must load picture-vocab-game.js');
-assert.ok(swJs.includes("'./js/picture-vocab-game.js'"), 'sw.js must precache picture-vocab-game.js');
+assert.ok(indexHtml.includes('./js/vocab/picture-vocab-game.js'), 'index.html must load picture-vocab-game.js');
+assert.ok(swJs.includes("'./js/vocab/picture-vocab-game.js'"), 'sw.js must precache picture-vocab-game.js');
 assert.ok(hubsSrc.includes("mode: 'picture'") && hubsSrc.includes('EigoFlowPictureVocab.open'), 'entry-hubs.js must wire picture vocab game');
 assert.ok(uxCss.includes('#p226PictureVocabDlg[open]'), 'ux-polish.css must style #p226PictureVocabDlg fullscreen');
 
@@ -56,7 +56,7 @@ const sandbox = {
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.runInNewContext(pixelArtSrc, sandbox, { filename: 'js/data/pixel-art.js' });
-vm.runInNewContext(picSrc, sandbox, { filename: 'js/picture-vocab-game.js' });
+vm.runInNewContext(picSrc, sandbox, { filename: 'js/vocab/picture-vocab-game.js' });
 
 const api = sandbox.EigoFlowPictureVocab;
 assert.ok(api && Array.isArray(api.DECK), 'EigoFlowPictureVocab.DECK must exist');

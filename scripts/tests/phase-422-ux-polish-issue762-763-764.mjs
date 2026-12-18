@@ -4,10 +4,10 @@ import vm from 'node:vm';
 
 const css = fs.readFileSync('css/styles.css', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
-const eikenCore = fs.readFileSync('js/app-eiken-core.js', 'utf8');
-const dialogs = fs.readFileSync('js/app-dialogs.js', 'utf8');
-const growthSrc = (fs.readFileSync('js/app-fluency-growth.js', 'utf8') + '\n' + fs.readFileSync('js/fluency-weak-box.js', 'utf8'));
-const entrySrc = fs.readFileSync('js/entry-hubs.js', 'utf8');
+const eikenCore = fs.readFileSync('js/eiken/app-eiken-core.js', 'utf8');
+const dialogs = fs.readFileSync('js/home/app-dialogs.js', 'utf8');
+const growthSrc = (fs.readFileSync('js/fluency/app-fluency-growth.js', 'utf8') + '\n' + fs.readFileSync('js/fluency/fluency-weak-box.js', 'utf8'));
+const entrySrc = fs.readFileSync('js/home/entry-hubs.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 

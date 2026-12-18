@@ -4,8 +4,8 @@ import vm from 'node:vm';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const studyJs = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
-const runJs = fs.readFileSync('js/app-eiken-run.js', 'utf8');
+const studyJs = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
+const runJs = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
 
 // 1. Version parity >= v237
 const swVer = swJs.match(/eigo-flow-v(\d+)/);
@@ -14,11 +14,11 @@ assert.ok(swVer && appVer, 'Version markers must exist');
 assert.equal(swVer[1], appVer[1], 'sw.js and js/app.js versions must match');
 assert.ok(Number(swVer[1]) >= 237, 'Version must be >= v237');
 
-// 2. #369: No meaningless "内容と合わない" / "根拠を確認しよう" template in js/app-eiken-study.js
+// 2. #369: No meaningless "内容と合わない" / "根拠を確認しよう" template in js/eiken/app-eiken-study.js
 assert.ok(!studyJs.includes('内容と合わないよ'), '#369: template "内容と合わないよ" must be removed');
 assert.ok(!studyJs.includes('根拠を確認しよう'), '#369: template "根拠を確認しよう" must be removed');
 
-// 3. #372: No non-clickable jargon badge "読み上げ対象" in js/app-eiken-run.js
+// 3. #372: No non-clickable jargon badge "読み上げ対象" in js/eiken/app-eiken-run.js
 assert.ok(!runJs.includes('読み上げ対象'), '#372: non-clickable "読み上げ対象" badge must be removed');
 
 // 4. Runtime check: dialogue vocab item on wrong, correct, and IDK

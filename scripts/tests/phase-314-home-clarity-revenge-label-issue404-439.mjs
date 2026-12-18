@@ -4,11 +4,11 @@ import vm from "node:vm";
 
 const swJs = fs.readFileSync("sw.js", "utf8");
 const appJs = fs.readFileSync("js/app.js", "utf8");
-const focusHomeJs = fs.readFileSync("js/focus-home-plan.js", "utf8") + "\n" + fs.readFileSync("js/app-focus-home.js", "utf8");
-const eikenCoreJs = fs.readFileSync("js/app-eiken-core.js", "utf8");
-const growthJs = (fs.readFileSync("js/app-fluency-growth.js", "utf8") + '\n' + fs.readFileSync("js/fluency-weak-box.js", "utf8"));
-const promoJs = fs.readFileSync("js/kumon-promotion.js", "utf8");
-const unifyJs = fs.readFileSync("js/numeric-display-unify.js", "utf8");
+const focusHomeJs = fs.readFileSync("js/home/focus-home-plan.js", "utf8") + "\n" + fs.readFileSync("js/home/app-focus-home.js", "utf8");
+const eikenCoreJs = fs.readFileSync("js/eiken/app-eiken-core.js", "utf8");
+const growthJs = (fs.readFileSync("js/fluency/app-fluency-growth.js", "utf8") + '\n' + fs.readFileSync("js/fluency/fluency-weak-box.js", "utf8"));
+const promoJs = fs.readFileSync("js/kumon/kumon-promotion.js", "utf8");
+const unifyJs = fs.readFileSync("js/home/numeric-display-unify.js", "utf8");
 
 // 1. Version parity >= v260
 const swMatch = swJs.match(/eigo-flow-v(\d+)/);
@@ -41,7 +41,7 @@ const mockDoc = {
 const sandbox = { console, window: null, globalThis: null };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
-vm.runInNewContext(unifyJs, sandbox, { filename: "js/numeric-display-unify.js" });
+vm.runInNewContext(unifyJs, sandbox, { filename: "js/home/numeric-display-unify.js" });
 const unify = sandbox.EigoFlowNumericDisplayUnify;
 assert.equal(typeof unify.dedupeHomeProgressAndGoal, "function", "dedupeHomeProgressAndGoal must be exported");
 unify.dedupeHomeProgressAndGoal(mockDoc, { mode: "recovery", dailyGoal: 3 });

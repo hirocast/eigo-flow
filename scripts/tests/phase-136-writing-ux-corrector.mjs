@@ -52,12 +52,12 @@ function loadAutoNav(sharedStorage, extraGlobals = {}) {
   sandbox.globalThis = sandbox;
   sandbox.self = sandbox;
   vm.createContext(sandbox);
-  const code = fs.readFileSync(path.join(rootDir, 'js/auto-nav-plugins.js'), 'utf8');
-  const coachCode = fs.readFileSync(path.join(rootDir, 'js/writing-coach.js'), 'utf8');
+  const code = fs.readFileSync(path.join(rootDir, 'js/home/auto-nav-plugins.js'), 'utf8');
+  const coachCode = fs.readFileSync(path.join(rootDir, 'js/eiken/writing-coach.js'), 'utf8');
   assert.equal(/\b(?:confirm|alert)\s*\(/.test(code + '\n' + coachCode), false, 'Must not contain confirm() or alert()');
   assert.equal(/toISOString\(\)\.slice\(0\s*,\s*10\)/.test(code + '\n' + coachCode), false, 'Must not contain UTC toISOString().slice(0,10)');
-  vm.runInContext(code, sandbox, { filename: 'js/auto-nav-plugins.js' });
-  vm.runInContext(coachCode, sandbox, { filename: 'js/writing-coach.js' });
+  vm.runInContext(code, sandbox, { filename: 'js/home/auto-nav-plugins.js' });
+  vm.runInContext(coachCode, sandbox, { filename: 'js/eiken/writing-coach.js' });
   return { sandbox, storage };
 }
 

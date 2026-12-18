@@ -15,19 +15,19 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const promoPath = path.join(root, 'js', 'kumon-promotion.js');
+const promoPath = path.join(root, 'js', 'kumon/kumon-promotion.js');
 const promoSrc = fs.readFileSync(promoPath, 'utf8');
 
 // 1. Size & static jargon purity checks
 const promoKB = Buffer.byteLength(promoSrc, 'utf8') / 1024;
-assert.ok(promoKB < 80, `js/kumon-promotion.js must stay < 80 KB (got ${promoKB.toFixed(1)} KB)`);
+assert.ok(promoKB < 80, `js/kumon/kumon-promotion.js must stay < 80 KB (got ${promoKB.toFixed(1)} KB)`);
 assert.ok(
   promoSrc.includes('くわしい学習データ・個別メニューを見る（復習・多読・図鑑・ペース）'),
   'Home details summary must use learner-friendly 「復習・多読・図鑑・ペース」'
 );
 assert.ok(
   !promoSrc.includes('（FSRS・'),
-  'js/kumon-promotion.js must not expose 「（FSRS・」 in user-facing summary text'
+  'js/kumon/kumon-promotion.js must not expose 「（FSRS・」 in user-facing summary text'
 );
 
 const BANNED_UI_JARGON = [
@@ -37,18 +37,18 @@ const BANNED_UI_JARGON = [
   '（FSRS・'
 ];
 const TARGET_MODULES = [
-  'js/kumon-promotion.js',
-  'js/study-bridge.js',
-  'js/writing-coach.js',
-  'js/study-vocab.js',
-  'js/instant-speaking.js'
+  'js/kumon/kumon-promotion.js',
+  'js/core/study-bridge.js',
+  'js/eiken/writing-coach.js',
+  'js/vocab/study-vocab.js',
+  'js/fluency/instant-speaking.js'
 ];
 for (const rel of TARGET_MODULES) {
   const src = fs.readFileSync(path.join(root, rel), 'utf8');
   const kb = Buffer.byteLength(src, 'utf8') / 1024;
   assert.ok(kb < 80, `${rel} must stay under 80 KB warning cap (got ${kb.toFixed(1)} KB)`);
   for (const banned of BANNED_UI_JARGON) {
-    if (rel === 'js/writing-coach.js' && src.includes('EigoFlowUiClarity')) continue;
+    if (rel === 'js/eiken/writing-coach.js' && src.includes('EigoFlowUiClarity')) continue;
     assert.ok(!src.includes(banned), `${rel} leaked banned engineering jargon: ${banned}`);
   }
 }
@@ -155,7 +155,7 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
-vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon-promotion.js' });
+vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon/kumon-promotion.js' });
 
 const ux = sandbox.EigoFlowHomeUx;
 assert.equal(typeof ux.sanitizeVisibleJargon, 'function', 'EigoFlowHomeUx.sanitizeVisibleJargon must be exported');
@@ -173,7 +173,7 @@ const secondPassReplaced = ux.sanitizeVisibleJargon(growthCard);
 assert.equal(secondPassReplaced, 0, 'Second sanitizeVisibleJargon pass must perform 0 mutations');
 
 // 3. Grade 3 Secondary Interview 5-question rehearsal live check
-const bridgeSrc = fs.readFileSync(path.join(root, 'js', 'study-bridge.js'), 'utf8');
+const bridgeSrc = fs.readFileSync(path.join(root, 'js', 'core/study-bridge.js'), 'utf8');
 const bridgeSandbox = {
   window: null,
   globalThis: null,
@@ -182,7 +182,7 @@ const bridgeSandbox = {
 };
 bridgeSandbox.window = bridgeSandbox;
 bridgeSandbox.globalThis = bridgeSandbox;
-vm.runInNewContext(bridgeSrc, bridgeSandbox, { filename: 'js/study-bridge.js' });
+vm.runInNewContext(bridgeSrc, bridgeSandbox, { filename: 'js/core/study-bridge.js' });
 const bridge = bridgeSandbox.EigoFlowStudySuite;
 assert.ok(bridge && typeof bridge.pickInterviewBridgeSet === 'function', 'EigoFlowStudySuite.pickInterviewBridgeSet must be exported');
 const rehearsal = bridge.pickInterviewBridgeSet('rehearsal', 5);

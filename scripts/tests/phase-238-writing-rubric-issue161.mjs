@@ -17,7 +17,7 @@ assert.ok(Number(swM[1]) >= 190, 'version must be >= 190');
 const ctx = { window: {}, document: {}, localStorage: { getItem: () => null, setItem: () => {} }, console };
 ctx.window = ctx;
 vm.runInNewContext(read('js/data/writing-coach-data.js'), ctx);
-vm.runInNewContext(read('js/writing-coach.js'), ctx);
+vm.runInNewContext(read('js/eiken/writing-coach.js'), ctx);
 const wc = ctx.EigoFlowWritingCoach;
 
 const reproA = 'Yes, I like to travel to foreign countries. First, I can learn about different cultures and meet many people. Second, traveling is fun and gives me good memories.';
@@ -32,19 +32,19 @@ assert.ok(!/\bBecause fun\b/.test(resB.correctedText), 'Repro B correctedText mu
 assert.ok(/like to travel/i.test(resB.correctedText), 'Repro B must suggest "like to travel"');
 assert.ok(/it is fun/i.test(resB.correctedText), 'Repro B must fix "because fun" fragment with subject+verb');
 
-// 3. Verify js/app-audio-speech.js inflection matching (gives -> give must NOT flag)
-const audioSrc = read('js/app-audio-speech.js');
+// 3. Verify js/core/app-audio-speech.js inflection matching (gives -> give must NOT flag)
+const audioSrc = read('js/core/app-audio-speech.js');
 assert.ok(audioSrc.includes('inDictWithInflection'), 'runLocalPrecisionCheck must use inDictWithInflection');
 assert.ok(audioSrc.includes("word.endsWith('s')"), 'inflection matcher must strip trailing -s before -es');
 
-// 4. Verify js/app-writing-accent.js rubric structure & non-contradictory advice
-const accentSrc = read('js/app-writing-accent.js');
+// 4. Verify js/eiken/app-writing-accent.js rubric structure & non-contradictory advice
+const accentSrc = read('js/eiken/app-writing-accent.js');
 assert.ok(accentSrc.includes('hasFirstMarker && hasSecondMarker && sents.length >= 3'), 'First+Second+3 sents must earn structure 4/4');
 assert.ok(accentSrc.includes('!hasFirstMarker || !hasSecondMarker'), 'First/Second advice must only trigger when missing');
 assert.ok(accentSrc.includes('hasCapOrPunctErr'), 'Capitalization/period advice must only trigger when actually broken');
 
-// 5. Verify js/app-eiken-output.js score hierarchy label
-const outSrc = read('js/app-eiken-output.js');
+// 5. Verify js/eiken/app-eiken-output.js score hierarchy label
+const outSrc = read('js/eiken/app-eiken-output.js');
 assert.ok(outSrc.includes('基本チェック達成度'), 'Instant check must clarify hierarchy vs official 16-point score');
 
 console.log('PASS: phase-238-writing-rubric-issue161.mjs');

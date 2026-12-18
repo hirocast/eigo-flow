@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const navSrc = fs.readFileSync(new URL('../../js/auto-nav-plugins.js', import.meta.url), 'utf8');
-const coachPath = new URL('../../js/writing-coach.js', import.meta.url);
+const navSrc = fs.readFileSync(new URL('../../js/home/auto-nav-plugins.js', import.meta.url), 'utf8');
+const coachPath = new URL('../../js/eiken/writing-coach.js', import.meta.url);
 const coachSrc = fs.readFileSync(coachPath, 'utf8');
 const sw = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8');
@@ -11,7 +11,7 @@ const app = fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8')
 const swVer = Number((sw.match(/eigo-flow-v(\d+)/) || [])[1]);
 const appVer = Number((app.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1]);
 assert.ok(swVer === appVer && swVer >= 406, `version mismatch: sw=${swVer} app=${appVer}`);
-assert.ok(fs.statSync(coachPath).size < 78 * 1024, 'js/writing-coach.js must stay below 78KB dev-lint cap');
+assert.ok(fs.statSync(coachPath).size < 78 * 1024, 'js/eiken/writing-coach.js must stay below 78KB dev-lint cap');
 
 function makeSandbox(readonly = false, seedLog = []) {
   const store = new Map();

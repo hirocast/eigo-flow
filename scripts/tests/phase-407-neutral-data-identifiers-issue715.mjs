@@ -9,8 +9,8 @@ import vm from 'node:vm';
 const coreSrc = fs.readFileSync(new URL('../../js/data/core-banks.js', import.meta.url), 'utf8');
 const vocabSrc = fs.readFileSync(new URL('../../js/data/vocab-banks.js', import.meta.url), 'utf8');
 const appSrc = fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8');
-const kmCoreSrc = fs.readFileSync(new URL('../../js/app-kumon-core.js', import.meta.url), 'utf8');
-const kmRunSrc = fs.readFileSync(new URL('../../js/app-kumon-run.js', import.meta.url), 'utf8');
+const kmCoreSrc = fs.readFileSync(new URL('../../js/kumon/app-kumon-core.js', import.meta.url), 'utf8');
+const kmRunSrc = fs.readFileSync(new URL('../../js/kumon/app-kumon-run.js', import.meta.url), 'utf8');
 
 // 1. Source hygiene: no legacy brand or KM_ identifiers in core-banks.js / vocab-banks.js
 assert.ok(!/EIGO_FLOW_KUMON_UNITS|KUMON_UNITS/i.test(coreSrc), 'core-banks.js must not contain legacy unit array/global names');

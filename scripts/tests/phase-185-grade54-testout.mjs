@@ -8,9 +8,9 @@ import vm from 'node:vm';
 
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
-const src = read('js/grade54-testout.js');
-assert.ok(read('index.html').includes('js/grade54-testout.js'), 'index loads plugin');
-assert.ok(read('sw.js').includes('./js/grade54-testout.js'), 'sw precaches plugin');
+const src = read('js/eiken/grade54-testout.js');
+assert.ok(read('index.html').includes('js/eiken/grade54-testout.js'), 'index loads plugin');
+assert.ok(read('sw.js').includes('./js/eiken/grade54-testout.js'), 'sw precaches plugin');
 assert.ok(!src.includes('confirm(') && !src.includes('alert('), 'no confirm/alert');
 
 const store = {};

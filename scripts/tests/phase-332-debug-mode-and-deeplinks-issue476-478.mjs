@@ -6,17 +6,17 @@ import vm from 'node:vm';
 const root = process.cwd();
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
-const dbgSrc = read('js/debug-tools.js');
+const dbgSrc = read('js/core/debug-tools.js');
 const appSrc = read('js/app.js');
 const idxHtml = read('index.html');
 const swSrc = read('sw.js');
 
 // 1. Registration and safety guards
-assert.ok(idxHtml.includes('./js/debug-tools.js'), 'index.html must load js/debug-tools.js');
-assert.ok(swSrc.includes("'./js/debug-tools.js'"), 'sw.js ASSETS must precache ./js/debug-tools.js');
-assert.ok(!dbgSrc.includes('confirm(') && !dbgSrc.includes('alert('), 'no confirm/alert in js/debug-tools.js');
-assert.ok(!dbgSrc.includes('toISOString().slice(0, 10)'), 'no UTC date slice in js/debug-tools.js');
-assert.ok(Buffer.byteLength(dbgSrc, 'utf8') < 100 * 1024, 'js/debug-tools.js < 100 KiB');
+assert.ok(idxHtml.includes('./js/core/debug-tools.js'), 'index.html must load js/core/debug-tools.js');
+assert.ok(swSrc.includes("'./js/core/debug-tools.js'"), 'sw.js ASSETS must precache ./js/core/debug-tools.js');
+assert.ok(!dbgSrc.includes('confirm(') && !dbgSrc.includes('alert('), 'no confirm/alert in js/core/debug-tools.js');
+assert.ok(!dbgSrc.includes('toISOString().slice(0, 10)'), 'no UTC date slice in js/core/debug-tools.js');
+assert.ok(Buffer.byteLength(dbgSrc, 'utf8') < 100 * 1024, 'js/core/debug-tools.js < 100 KiB');
 assert.ok(appSrc.includes('window.__EIGO_FLOW_READONLY__'), 'app.js saveData must respect __EIGO_FLOW_READONLY__');
 assert.ok(appSrc.includes('window.EigoFlowDebugTools.init('), 'app.js must initialize EigoFlowDebugTools');
 
@@ -24,7 +24,7 @@ assert.ok(appSrc.includes('window.EigoFlowDebugTools.init('), 'app.js must initi
 const sb = { window: { location: { origin: 'https://hirocast.github.io', pathname: '/eigo-flow/', search: '' } }, URLSearchParams, Date, setTimeout };
 sb.globalThis = sb.window;
 vm.createContext(sb);
-vm.runInContext(dbgSrc, sb, { filename: 'js/debug-tools.js' });
+vm.runInContext(dbgSrc, sb, { filename: 'js/core/debug-tools.js' });
 
 const DT = sb.window.EigoFlowDebugTools;
 assert.ok(DT.SUPPORTED_SCREENS.includes('unit-step') && DT.SUPPORTED_SCREENS.includes('writing') && DT.SUPPORTED_SCREENS.includes('interview'));

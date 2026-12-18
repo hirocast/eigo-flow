@@ -3,9 +3,9 @@ import fs from 'node:fs';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const eikenRunJs = fs.readFileSync('js/app-eiken-run.js', 'utf8');
-const shunkanJs = fs.readFileSync('js/app-shunkan.js', 'utf8');
-const g5TalkJs = fs.readFileSync('js/app-g5-talk.js', 'utf8');
+const eikenRunJs = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
+const shunkanJs = fs.readFileSync('js/fluency/app-shunkan.js', 'utf8');
+const g5TalkJs = fs.readFileSync('js/fluency/app-g5-talk.js', 'utf8');
 const indexHtml = fs.readFileSync('index.html', 'utf8');
 const stylesCss = fs.readFileSync('css/styles.css', 'utf8');
 
@@ -18,7 +18,7 @@ assert.ok(Number(swMatch[1]) >= 196, 'Version must be >= v196');
 
 // 2. #237: Word Order chip tap speaks word when soundAllowed(), silent on undo/deselect
 const orderStart = eikenRunJs.indexOf("else if (it._part === 'order')");
-assert.ok(orderStart > -1, 'order branch must exist in js/app-eiken-run.js');
+assert.ok(orderStart > -1, 'order branch must exist in js/eiken/app-eiken-run.js');
 const orderSlice = eikenRunJs.slice(orderStart, orderStart + 2600);
 assert.ok(orderSlice.includes('if (soundAllowed()) speakNow(obj.t);') || (orderSlice.includes('if (soundAllowed())') && orderSlice.includes('speakNow(') && orderSlice.includes('formatChipForTts(obj.t, it.ans)')), '#237: pool chip tap must speak obj.t (or formatted chip TTS) when soundAllowed()');
 assert.ok(orderSlice.includes('if (picked.some(p => p.i === obj.i)) return;'), '#237: prevent duplicate selection/speech on already-used chip');

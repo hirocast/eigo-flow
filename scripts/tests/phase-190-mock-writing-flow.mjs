@@ -34,9 +34,9 @@ sandbox.globalThis = sandbox;
 sandbox.self = sandbox;
 vm.createContext(sandbox);
 
-vm.runInContext(readText('js/grading.js'), sandbox, { filename: 'js/grading.js' });
+vm.runInContext(readText('js/core/grading.js'), sandbox, { filename: 'js/core/grading.js' });
 vm.runInContext(readText('js/data/g3-master-pack.js'), sandbox, { filename: 'js/data/g3-master-pack.js' });
-vm.runInContext(readText('js/mock-writing-flow.js'), sandbox, { filename: 'js/mock-writing-flow.js' });
+vm.runInContext(readText('js/eiken/mock-writing-flow.js'), sandbox, { filename: 'js/eiken/mock-writing-flow.js' });
 
 const api = sandbox.EigoFlowMockWritingFlow;
 assert.ok(api, 'EigoFlowMockWritingFlow must be exported');
@@ -226,17 +226,17 @@ assert.equal(miniCount, 2);
 const swText = readText('sw.js');
 const appText = readText('js/app.js');
 const indexText = readText('index.html');
-const pluginText = readText('js/mock-writing-flow.js');
+const pluginText = readText('js/eiken/mock-writing-flow.js');
 
 const swVer = /const\s+CACHE_NAME\s*=\s*['"]eigo-flow-(v\d+)['"]/.exec(swText);
 const appVer = /window\.EIGO_FLOW_VERSION\s*=\s*['"](v\d+)['"]/.exec(appText);
 assert.ok(swVer && appVer, 'Version declarations required in sw.js and js/app.js');
 assert.equal(swVer[1], appVer[1], `sw.js (${swVer[1]}) and js/app.js (${appVer[1]}) versions must match`);
-assert.ok(indexText.includes('./js/mock-writing-flow.js'), 'index.html must load ./js/mock-writing-flow.js');
-assert.ok(swText.includes('./js/mock-writing-flow.js'), 'sw.js ASSETS must include ./js/mock-writing-flow.js');
+assert.ok(indexText.includes('./js/eiken/mock-writing-flow.js'), 'index.html must load ./js/eiken/mock-writing-flow.js');
+assert.ok(swText.includes('./js/eiken/mock-writing-flow.js'), 'sw.js ASSETS must include ./js/eiken/mock-writing-flow.js');
 assert.ok(!/\b(?:confirm|alert)\s*\(/.test(pluginText), 'confirm()/alert() forbidden');
 assert.ok(!/toISOString\(\)\.slice\(0,\s*10\)/.test(pluginText), 'UTC date slice forbidden');
 assert.ok(!/canvas|handwriting|手書き/i.test(pluginText.replace(/手書き機能は追加しない/g, '')), 'Handwriting UI must not be added');
-assert.ok(Buffer.byteLength(pluginText, 'utf8') < 100 * 1024, 'js/mock-writing-flow.js must stay < 100KB');
+assert.ok(Buffer.byteLength(pluginText, 'utf8') < 100 * 1024, 'js/eiken/mock-writing-flow.js must stay < 100KB');
 
 console.log(`[phase-190-mock-writing-flow] PASS — reserve, mock-day, daily writing, pcQueue dedup, pre-submit, careless 2/day, ${swVer[1]} parity ok`);

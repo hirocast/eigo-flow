@@ -4,8 +4,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const drillSrc = fs.readFileSync(path.join(repoRoot, 'js', 'kumon-drill-suite.js'), 'utf8');
-const kumonSrc = fs.readFileSync(path.join(repoRoot, 'js', 'kumon-promotion.js'), 'utf8');
+const drillSrc = fs.readFileSync(path.join(repoRoot, 'js', 'kumon/kumon-drill-suite.js'), 'utf8');
+const kumonSrc = fs.readFileSync(path.join(repoRoot, 'js', 'kumon/kumon-promotion.js'), 'utf8');
 
 class MiniElement {
   constructor(tagName, id = '', className = '', text = '') {

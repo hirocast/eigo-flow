@@ -4,10 +4,10 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
 const css = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
-const typingUi = fs.readFileSync(path.join(root, 'js/app-typing-ui.js'), 'utf8');
-const pic = fs.readFileSync(path.join(root, 'js/picture-vocab-game.js'), 'utf8');
-const cards = fs.readFileSync(path.join(root, 'js/app-focus-home-cards.js'), 'utf8');
-const fb = fs.readFileSync(path.join(root, 'js/firebase-sync.js'), 'utf8');
+const typingUi = fs.readFileSync(path.join(root, 'js/core/app-typing-ui.js'), 'utf8');
+const pic = fs.readFileSync(path.join(root, 'js/vocab/picture-vocab-game.js'), 'utf8');
+const cards = fs.readFileSync(path.join(root, 'js/home/app-focus-home-cards.js'), 'utf8');
+const fb = fs.readFileSync(path.join(root, 'js/core/firebase-sync.js'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
 

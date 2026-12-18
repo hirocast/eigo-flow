@@ -3,15 +3,15 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const rehearsalSrc = fs.readFileSync(`${root}/js/app-exam-rehearsal.js`, 'utf8');
-const slashSrc = fs.readFileSync(`${root}/js/reading-slash-flow.js`, 'utf8');
-const runSrc = fs.readFileSync(`${root}/js/app-eiken-run.js`, 'utf8');
-const coreSrc = fs.readFileSync(`${root}/js/app-eiken-core.js`, 'utf8');
-const finishSrc = fs.readFileSync(`${root}/js/app-eiken-finish.js`, 'utf8');
-const outSrc = fs.readFileSync(`${root}/js/app-eiken-output.js`, 'utf8');
-const kfSrc = fs.readFileSync(`${root}/js/app-kotoba-flow.js`, 'utf8');
-const studySrc = fs.readFileSync(`${root}/js/app-eiken-study.js`, 'utf8');
-const gradingSrc = fs.readFileSync(`${root}/js/grading.js`, 'utf8');
+const rehearsalSrc = fs.readFileSync(`${root}/js/eiken/app-exam-rehearsal.js`, 'utf8');
+const slashSrc = fs.readFileSync(`${root}/js/vocab/reading-slash-flow.js`, 'utf8');
+const runSrc = fs.readFileSync(`${root}/js/eiken/app-eiken-run.js`, 'utf8');
+const coreSrc = fs.readFileSync(`${root}/js/eiken/app-eiken-core.js`, 'utf8');
+const finishSrc = fs.readFileSync(`${root}/js/eiken/app-eiken-finish.js`, 'utf8');
+const outSrc = fs.readFileSync(`${root}/js/eiken/app-eiken-output.js`, 'utf8');
+const kfSrc = fs.readFileSync(`${root}/js/vocab/app-kotoba-flow.js`, 'utf8');
+const studySrc = fs.readFileSync(`${root}/js/eiken/app-eiken-study.js`, 'utf8');
+const gradingSrc = fs.readFileSync(`${root}/js/core/grading.js`, 'utf8');
 
 // 1. #778: Reading question count & word count parity
 {

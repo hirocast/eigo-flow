@@ -10,12 +10,12 @@ import vm from 'node:vm';
 
 const repoRoot = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(repoRoot, rel), 'utf8');
-const pluginSrc = read('js/numeric-display-unify.js');
+const pluginSrc = read('js/home/numeric-display-unify.js');
 const indexHtml = read('index.html');
 const swJs = read('sw.js');
 const appBundleSrc = [
   read('js/app.js'),
-  ...fs.readdirSync(path.join(repoRoot, 'js')).filter((n) => /^app-.*\.js$/.test(n)).sort().map((n) => read(`js/${n}`))
+  ...(function walkJsNonData(d, p = '') { const r = []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) { if (!p && e.name === 'data') continue; r.push(...walkJsNonData(path.join(d, e.name), p ? p + '/' + e.name : e.name)); } else if (e.name.endsWith('.js')) r.push(p ? p + '/' + e.name : e.name); } return r; })(path.join(repoRoot, 'js')).filter((n) => /^app-.*\.js$/.test(path.basename(n))).sort().map((n) => read(`js/${n}`))
 ].join('\n');
 
 // --- wiring + safety invariants ---
@@ -25,8 +25,8 @@ for (const sym of ['unifyHeaderStreak', 'todayPrintPillText', 'unifyNextPrintTex
 assert.ok(!/\bconfirm\s*\(|\balert\s*\(/.test(pluginSrc), 'no confirm()/alert()');
 assert.ok(!/toISOString\(\)\.slice\(\s*0\s*,\s*10\s*\)/.test(pluginSrc), 'no UTC date slice');
 assert.ok(Buffer.byteLength(pluginSrc, 'utf8') < 100 * 1024, 'split JS under 100KB');
-assert.ok(indexHtml.includes('./js/numeric-display-unify.js'), 'index.html loads plugin');
-assert.ok(swJs.includes("'./js/numeric-display-unify.js'"), 'sw.js precaches plugin');
+assert.ok(indexHtml.includes('./js/home/numeric-display-unify.js'), 'index.html loads plugin');
+assert.ok(swJs.includes("'./js/home/numeric-display-unify.js'"), 'sw.js precaches plugin');
 const swVer = (swJs.match(/eigo-flow-(v\d+)/) || [])[1];
 assert.ok(swVer, 'sw.js cache version present');
 assert.ok(read('js/app.js').includes(`EIGO_FLOW_VERSION = '${swVer}'`), 'app.js version matches sw.js');

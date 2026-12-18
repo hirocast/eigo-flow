@@ -11,9 +11,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const autoNavSrc = fs.readFileSync('js/auto-nav-plugins.js', 'utf8');
-const coachSrc = fs.readFileSync('js/writing-coach.js', 'utf8');
-const outputSrc = fs.readFileSync('js/app-eiken-output.js', 'utf8');
+const autoNavSrc = fs.readFileSync('js/home/auto-nav-plugins.js', 'utf8');
+const coachSrc = fs.readFileSync('js/eiken/writing-coach.js', 'utf8');
+const outputSrc = fs.readFileSync('js/eiken/app-eiken-output.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 
@@ -21,7 +21,7 @@ const appSrc = fs.readFileSync('js/app.js', 'utf8');
 const swVer = Number((swSrc.match(/eigo-flow-v(\d+)/) || [])[1] || 0);
 const appVer = Number((appSrc.match(/EIGO_FLOW_VERSION\s*=\s*['"]v(\d+)['"]/) || [])[1] || 0);
 assert.ok(swVer >= 410 && swVer === appVer, `version sync >= 410 required (sw=${swVer}, app=${appVer})`);
-assert.ok(Buffer.byteLength(coachSrc, 'utf8') < 78 * 1024, 'js/writing-coach.js must remain under 78KiB');
+assert.ok(Buffer.byteLength(coachSrc, 'utf8') < 78 * 1024, 'js/eiken/writing-coach.js must remain under 78KiB');
 
 // 2. Load auto-nav-plugins + writing-coach in VM
 const sandbox = {

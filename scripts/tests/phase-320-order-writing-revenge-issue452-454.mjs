@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const gradingSrc = fs.readFileSync('js/grading.js', 'utf8');
-const runSrc = fs.readFileSync('js/app-eiken-run.js', 'utf8');
-const outSrc = fs.readFileSync('js/app-eiken-output.js', 'utf8');
-const anpSrc = fs.readFileSync('js/auto-nav-plugins.js', 'utf8');
-const fhSrc = fs.readFileSync('js/focus-home-plan.js', 'utf8') + '\n' + fs.readFileSync('js/app-focus-home.js', 'utf8');
+const gradingSrc = fs.readFileSync('js/core/grading.js', 'utf8');
+const runSrc = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
+const outSrc = fs.readFileSync('js/eiken/app-eiken-output.js', 'utf8');
+const anpSrc = fs.readFileSync('js/home/auto-nav-plugins.js', 'utf8');
+const fhSrc = fs.readFileSync('js/home/focus-home-plan.js', 'utf8') + '\n' + fs.readFileSync('js/home/app-focus-home.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 

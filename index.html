@@ -44,15 +44,15 @@ EVOLVED UX & ARCHITECTURE RULES (Gemini Single-File Friendly + Pinnacle Ready):
 AI SECTION INDEX (Modular PWA Layout — Phase 58):
 - index.html:                 HTML Views (viewHome / viewKumon / viewEiken / viewFluencyDojo / viewGrowthHub / viewTenseMaster / viewKotobaFlow) + PWA Registration
 - css/styles.css:             Theme Tokens & Responsive Styles (Mobile Portrait + iPad Landscape + kb-xl-mode + phys-kb-compact)
-- js/grading.js:              Pure Strict-Case & Contraction English Grading Engine
-- js/keyboard.js:             Mobile Keyboard Controller (#kmFlowKb, Shift uppercase, XL keys, Native OS KB toggle, Phys-KB Auto-Collapse)
+- js/core/grading.js:              Pure Strict-Case & Contraction English Grading Engine
+- js/core/keyboard.js:             Mobile Keyboard Controller (#kmFlowKb, Shift uppercase, XL keys, Native OS KB toggle, Phys-KB Auto-Collapse)
 - js/data/core-banks.js:      Grade 5-3 Core Kumon Units (24) & Base Eiken Exam Banks
 - js/data/pixel-art.js:       144 Vector-to-Pixel Art Coordinates & Rasterizer (EIGO_FLOW_PIXEL_ART)
 - js/data/vocab-banks.js:     Grade 5/4/3 Full Vocab Banks, Collocations, Syllables, Units & Shunkan/G5 Decks
 - js/data/eiken-extra.js:     Phase 11-45 Eiken Listening, Reading, Vocab, Order, Writing, Emails & Interview Cards
 - js/data/fluency-lessons.js: Visual Grammar SVG Lessons, Tense Master, Roleplays, Fluency Flash/Shadow/Linking & 15-Min Marathon Data
 - js/data/grade-2p.js:        Eiken Grade Pre-2 (CEFR A2+〜B1) Expansion Pack via window.registerRelayTownGradeData('2p', ...)
-- js/cloud-sync.js:           Opt-in Private GitHub Repo Auto-Sync (Token isolated in localStorage)
+- js/core/cloud-sync.js:           Opt-in Private GitHub Repo Auto-Sync (Token isolated in localStorage)
 - js/app.js:                  Core Engines, State/Store, Routing, Home/Kumon/Eiken/Fluency/AI UI Controllers
 - sw.js / manifest.json:      Network-First Offline-Fallback PWA Cache (v59, 100% standalone)
 - scripts/check.mjs:          Zero-Dependency Node Stdlib CI Checks (lightweight, <2s)
@@ -2382,10 +2382,10 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
 
   <div id="toast" role="status" hidden></div>
   <div id="srLive" class="sr" role="status" aria-live="polite"></div>
-  <script src="./js/grading.js"></script>
-  <script src="./js/fsrs.js"></script>
-  <script src="./js/keyboard.js"></script>
-  <script src="./js/placement-diag.js"></script>
+  <script src="./js/core/grading.js"></script>
+  <script src="./js/kumon/fsrs.js"></script>
+  <script src="./js/core/keyboard.js"></script>
+  <script src="./js/kumon/placement-diag.js"></script>
   <script src="./js/data/core-banks.js"></script>
   <script src="./js/data/core-ui-data.js"></script>
   <script src="./js/data/pixel-art.js"></script>
@@ -2399,94 +2399,94 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
   <script src="./js/data/story-readers.js"></script>
   <script src="./js/data/fluency-lessons.js"></script>
   <script src="./js/data/core-logic-data.js"></script>
-  <script src="./js/core-logic.js"></script>
+  <script src="./js/vocab/core-logic.js"></script>
   <script src="./js/data/word-episodes-ext.js"></script>
   <script src="./js/data/word-episodes-g5-a.js"></script>
   <script src="./js/data/word-episodes-g5-b.js"></script>
   <script src="./js/data/word-episodes-g4.js"></script>
   <script src="./js/data/word-episodes-g3-a.js"></script>
   <script src="./js/data/word-episodes-g3-b.js"></script>
-  <script src="./js/study-suite-rlu-dictation.js"></script>
-  <script src="./js/study-suite.js"></script>
-  <script src="./js/vocab-sprint.js"></script>
-  <script src="./js/vocab-time-attack.js"></script>
-  <script src="./js/reading-grammar-cycle.js"></script>
-  <script src="./js/reading-slash-flow.js"></script>
-  <script src="./js/study-bridge.js"></script>
-  <script src="./js/study-vocab.js"></script>
+  <script src="./js/fluency/study-suite-rlu-dictation.js"></script>
+  <script src="./js/fluency/study-suite.js"></script>
+  <script src="./js/vocab/vocab-sprint.js"></script>
+  <script src="./js/vocab/vocab-time-attack.js"></script>
+  <script src="./js/vocab/reading-grammar-cycle.js"></script>
+  <script src="./js/vocab/reading-slash-flow.js"></script>
+  <script src="./js/core/study-bridge.js"></script>
+  <script src="./js/vocab/study-vocab.js"></script>
   <script src="./js/data/kumon-drill-data.js"></script>
-  <script src="./js/kumon-drill-suite.js"></script>
-  <script src="./js/kumon-roadmap.js"></script>
-  <script src="./js/kumon-promotion.js"></script>
-  <script src="./js/study-order.js"></script>
-  <script src="./js/study-coach.js"></script>
-  <script src="./js/instant-speaking.js"></script>
-  <script src="./js/auto-nav-plugins.js"></script>
-  <script src="./js/mastery-ledger.js"></script>
-  <script src="./js/grade54-testout.js"></script>
-  <script src="./js/mock-writing-flow.js"></script>
-  <script src="./js/exam-phase-controller.js"></script>
-  <script src="./js/wrong-reason-fix.js"></script>
-  <script src="./js/g3-speaking-finish.js"></script>
+  <script src="./js/kumon/kumon-drill-suite.js"></script>
+  <script src="./js/kumon/kumon-roadmap.js"></script>
+  <script src="./js/kumon/kumon-promotion.js"></script>
+  <script src="./js/vocab/study-order.js"></script>
+  <script src="./js/core/study-coach.js"></script>
+  <script src="./js/fluency/instant-speaking.js"></script>
+  <script src="./js/home/auto-nav-plugins.js"></script>
+  <script src="./js/kumon/mastery-ledger.js"></script>
+  <script src="./js/eiken/grade54-testout.js"></script>
+  <script src="./js/eiken/mock-writing-flow.js"></script>
+  <script src="./js/eiken/exam-phase-controller.js"></script>
+  <script src="./js/core/wrong-reason-fix.js"></script>
+  <script src="./js/eiken/g3-speaking-finish.js"></script>
   <script src="./js/data/writing-coach-data.js"></script>
-  <script src="./js/writing-coach.js"></script>
-  <script src="./js/pron-lab-finish.js"></script>
-  <script src="./js/story-reading-finish.js"></script>
-  <script src="./js/numeric-display-unify.js"></script>
-  <script src="./js/answer-feedback.js"></script>
+  <script src="./js/eiken/writing-coach.js"></script>
+  <script src="./js/fluency/pron-lab-finish.js"></script>
+  <script src="./js/kumon/story-reading-finish.js"></script>
+  <script src="./js/home/numeric-display-unify.js"></script>
+  <script src="./js/core/answer-feedback.js"></script>
   <script src="./js/data/answer-translation-data.js"></script>
-  <script src="./js/answer-translation.js"></script>
-  <script src="./js/distractor-why.js"></script>
-  <script src="./js/ask-chatgpt.js"></script>
-  <script src="./js/tts-head-guard.js"></script>
-  <script src="./js/picture-vocab-game.js"></script>
-  <script src="./js/entry-hubs.js"></script>
-  <script src="./js/app-tense-master.js"></script>
-  <script src="./js/app-ai-coach.js"></script>
-  <script src="./js/app-play-dojo.js"></script>
-  <script src="./js/vocab-revenge-stages.js"></script>
-  <script src="./js/debug-tools.js"></script>
-  <script src="./js/app-kotoba-flow.js"></script>
-  <script src="./js/app-shunkan.js"></script>
-  <script src="./js/app-score-typing.js"></script>
-  <script src="./js/app-dialogs.js"></script>
-  <script src="./js/app-audio-speech.js"></script>
-  <script src="./js/app-typing-ui.js"></script>
-  <script src="./js/app-kumon-core.js"></script>
-  <script src="./js/core-logic-modal.js"></script>
-  <script src="./js/app-core-modals.js"></script>
-  <script src="./js/app-kumon-run.js"></script>
-  <script src="./js/app-g5-talk.js"></script>
-  <script src="./js/app-eiken-aux.js"></script>
-  <script src="./js/eiken-svg-scenes.js"></script>
-  <script src="./js/app-eiken-core.js"></script>
-  <script src="./js/eiken-answer-recorder.js"></script>
-  <script src="./js/app-eiken-study.js"></script>
-  <script src="./js/app-eiken-finish.js"></script>
-  <script src="./js/app-eiken-run.js"></script>
-  <script src="./js/app-eiken-output.js"></script>
-  <script src="./js/app-exam-rehearsal.js"></script>
-  <script src="./js/writing-spell-dojo.js"></script>
-  <script src="./js/app-writing-accent.js"></script>
-  <script src="./js/app-story-roadmap.js"></script>
-  <script src="./js/exam-date-ui.js"></script>
-  <script src="./js/app-focus-home-cards.js"></script>
-  <script src="./js/focus-home-plan.js"></script>
-  <script src="./js/app-focus-home.js"></script>
-  <script src="./js/app-home-bind.js"></script>
-  <script src="./js/fluency-weak-box.js"></script>
-  <script src="./js/app-fluency-growth.js"></script>
-  <script src="./js/diag-runner.js"></script>
-  <script src="./js/app-diag-clinic.js"></script>
-  <script src="./js/app-fluency-rally.js"></script>
-  <script src="./js/app-pinnacle-drill.js"></script>
+  <script src="./js/core/answer-translation.js"></script>
+  <script src="./js/core/distractor-why.js"></script>
+  <script src="./js/core/ask-chatgpt.js"></script>
+  <script src="./js/core/tts-head-guard.js"></script>
+  <script src="./js/vocab/picture-vocab-game.js"></script>
+  <script src="./js/home/entry-hubs.js"></script>
+  <script src="./js/vocab/app-tense-master.js"></script>
+  <script src="./js/core/app-ai-coach.js"></script>
+  <script src="./js/fluency/app-play-dojo.js"></script>
+  <script src="./js/vocab/vocab-revenge-stages.js"></script>
+  <script src="./js/core/debug-tools.js"></script>
+  <script src="./js/vocab/app-kotoba-flow.js"></script>
+  <script src="./js/fluency/app-shunkan.js"></script>
+  <script src="./js/fluency/app-score-typing.js"></script>
+  <script src="./js/home/app-dialogs.js"></script>
+  <script src="./js/core/app-audio-speech.js"></script>
+  <script src="./js/core/app-typing-ui.js"></script>
+  <script src="./js/kumon/app-kumon-core.js"></script>
+  <script src="./js/home/core-logic-modal.js"></script>
+  <script src="./js/home/app-core-modals.js"></script>
+  <script src="./js/kumon/app-kumon-run.js"></script>
+  <script src="./js/fluency/app-g5-talk.js"></script>
+  <script src="./js/eiken/app-eiken-aux.js"></script>
+  <script src="./js/eiken/eiken-svg-scenes.js"></script>
+  <script src="./js/eiken/app-eiken-core.js"></script>
+  <script src="./js/eiken/eiken-answer-recorder.js"></script>
+  <script src="./js/eiken/app-eiken-study.js"></script>
+  <script src="./js/eiken/app-eiken-finish.js"></script>
+  <script src="./js/eiken/app-eiken-run.js"></script>
+  <script src="./js/eiken/app-eiken-output.js"></script>
+  <script src="./js/eiken/app-exam-rehearsal.js"></script>
+  <script src="./js/eiken/writing-spell-dojo.js"></script>
+  <script src="./js/eiken/app-writing-accent.js"></script>
+  <script src="./js/kumon/app-story-roadmap.js"></script>
+  <script src="./js/eiken/exam-date-ui.js"></script>
+  <script src="./js/home/app-focus-home-cards.js"></script>
+  <script src="./js/home/focus-home-plan.js"></script>
+  <script src="./js/home/app-focus-home.js"></script>
+  <script src="./js/home/app-home-bind.js"></script>
+  <script src="./js/fluency/fluency-weak-box.js"></script>
+  <script src="./js/fluency/app-fluency-growth.js"></script>
+  <script src="./js/kumon/diag-runner.js"></script>
+  <script src="./js/kumon/app-diag-clinic.js"></script>
+  <script src="./js/fluency/app-fluency-rally.js"></script>
+  <script src="./js/fluency/app-pinnacle-drill.js"></script>
   <script src="./js/data/app-world-data.js"></script>
   <script src="./js/app.js"></script>
   <script src="./js/data/grade-2p.js"></script>
-  <script src="./js/cloud-sync.js"></script>
-  <script src="./js/firebase-sync.js"></script>
-  <script src="./js/feedback-report.js"></script>
-  <script src="./js/relaytown-bridge.js"></script>
+  <script src="./js/core/cloud-sync.js"></script>
+  <script src="./js/core/firebase-sync.js"></script>
+  <script src="./js/core/feedback-report.js"></script>
+  <script src="./js/core/relaytown-bridge.js"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', () => {

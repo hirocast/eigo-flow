@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const stylesCss = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
-const unifyJs = fs.readFileSync(path.join(root, 'js/numeric-display-unify.js'), 'utf8');
+const unifyJs = fs.readFileSync(path.join(root, 'js/home/numeric-display-unify.js'), 'utf8');
 
 // 1. #757: Phrase-aware wrapping must cover vocab role guide (.p639-vocab-role-guide), vocab bank cards (.g5-vocab-card / .p30-vocab-ex / .p266-vocab-ex-ja), and Eiken explanations (#ekExplainBox)
 assert.ok(

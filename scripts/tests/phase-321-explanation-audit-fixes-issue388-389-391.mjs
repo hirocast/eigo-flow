@@ -27,7 +27,7 @@ for (const f of [
   'js/data/g3-ultimate-pack.js',
   'js/data/fluency-lessons.js',
   'js/data/grade-2p.js',
-  'js/distractor-why.js',
+  'js/core/distractor-why.js',
 ]) {
   vm.runInContext(read(f), sandbox);
 }
@@ -104,7 +104,7 @@ const getItem = (id) => {
 
   const ev4_6 = getItem('ev4_6');
   assert.ok(ev4_6.q.includes('last year') && ev4_6.full.includes('last year'), 'ev4_6 pins past tense with last year');
-  assert.ok((read('js/data/answer-translation-data.js') + '\n' + read('js/answer-translation.js')).includes('My father () me a new watch for my birthday last year.'), 'answer-translation synced for ev4_6');
+  assert.ok((read('js/data/answer-translation-data.js') + '\n' + read('js/core/answer-translation.js')).includes('My father () me a new watch for my birthday last year.'), 'answer-translation synced for ev4_6');
 
   const el3_45 = getItem('el3_45');
   assert.ok(el3_45.exp.includes('ふさがっていない'), 'el3_45 explains No = not taken');
@@ -137,7 +137,7 @@ const getItem = (id) => {
 
 // --- Issue #391 checks ---
 {
-  const diagSrc = read('js/app-diag-clinic.js');
+  const diagSrc = read('js/kumon/app-diag-clinic.js');
   assert.ok(!diagSrc.includes('この文の文法ルール・文脈には'), 'hollow fallback template removed from app-diag-clinic.js');
   assert.ok(diagSrc.includes('p13SpecificWrongReason(chosen, correct, item)'), 'recordEikenAnswer passes item to p13SpecificWrongReason');
   assert.ok(diagSrc.includes('on foot'), 'handles by vs on foot');

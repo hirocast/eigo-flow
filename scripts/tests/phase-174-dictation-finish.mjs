@@ -8,7 +8,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/study-suite-rlu-dictation.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/study-suite.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/fluency/study-suite-rlu-dictation.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/fluency/study-suite.js'), 'utf8');
 const swJs = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
 
 // --- source wiring: no modulo loop, finish path present, safety invariants ---
@@ -19,7 +19,7 @@ for (const sym of ['結果を見る', '間違えた文', '正答率', 'summarize
 assert.ok(!/\bconfirm\s*\(|\balert\s*\(/.test(src), 'no confirm()/alert()');
 assert.ok(!/toISOString\(\)\.slice\(\s*0\s*,\s*10\s*\)/.test(src), 'no UTC date slice');
 assert.ok(/eigo-flow-v\d+/.test(swJs), 'sw.js cache version present');
-assert.ok(swJs.includes("'./js/study-suite.js'"), 'sw.js precaches study-suite.js');
+assert.ok(swJs.includes("'./js/fluency/study-suite.js'"), 'sw.js precaches study-suite.js');
 
 // --- load module in a fake window ---
 const sandbox = { console };

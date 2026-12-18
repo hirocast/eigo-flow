@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const suiteJs = fs.readFileSync('js/study-suite.js', 'utf8');
+const suiteJs = fs.readFileSync('js/fluency/study-suite.js', 'utf8');
 
 // 1. Dynamic version parity (>= v224)
 const swMatch = swJs.match(/eigo-flow-v(\d+)/);

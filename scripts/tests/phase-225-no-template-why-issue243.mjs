@@ -12,9 +12,9 @@ assert.ok(swVer >= 179, `Expected sw.js version >= 179, got ${swVer}`);
 assert.equal(swVer, appVer, `sw.js (v${swVer}) and js/app.js (v${appVer}) must match`);
 
 // 2. Source-level guard: no generic 「なぜ◯◯はNG？」 templates in rally/pinnacle/kumon-core
-const rallySrc = read('js/app-fluency-rally.js');
-const pinnacleSrc = read('js/app-pinnacle-drill.js');
-const kumonCoreSrc = read('js/app-kumon-core.js');
+const rallySrc = read('js/fluency/app-fluency-rally.js');
+const pinnacleSrc = read('js/fluency/app-pinnacle-drill.js');
+const kumonCoreSrc = read('js/kumon/app-kumon-core.js');
 assert.ok(!rallySrc.includes('語形変化のひっかけ'), 'app-fluency-rally.js must not contain 語形変化のひっかけ template');
 assert.ok(!rallySrc.includes('なぜ「'), 'app-fluency-rally.js must not generate なぜ「...」はNG template');
 assert.ok(!pinnacleSrc.includes('なぜ「'), 'app-pinnacle-drill.js must not generate なぜ「...」はNG template');
@@ -30,8 +30,8 @@ const sb = {
 sb.window = sb;
 sb.globalThis = sb;
 vm.createContext(sb);
-vm.runInContext(read('js/app-fluency-rally.js'), sb);
-vm.runInContext(read('js/wrong-reason-fix.js'), sb);
+vm.runInContext(read('js/fluency/app-fluency-rally.js'), sb);
+vm.runInContext(read('js/core/wrong-reason-fix.js'), sb);
 
 const mockApp = {
   DATA: { kumon: {}, settings: {} },

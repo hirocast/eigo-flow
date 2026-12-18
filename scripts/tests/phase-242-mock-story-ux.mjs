@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const coreJs = fs.readFileSync('js/app-eiken-core.js', 'utf8');
-const rehJs = fs.readFileSync('js/app-exam-rehearsal.js', 'utf8');
-const runJs = fs.readFileSync('js/app-eiken-run.js', 'utf8') + '\n' + fs.readFileSync('js/app-eiken-finish.js', 'utf8');
-const homeJs = fs.readFileSync('js/app-focus-home.js', 'utf8') + '\n' + fs.readFileSync('js/app-focus-home-cards.js', 'utf8');
-const storyJs = fs.readFileSync('js/app-story-roadmap.js', 'utf8');
+const coreJs = fs.readFileSync('js/eiken/app-eiken-core.js', 'utf8');
+const rehJs = fs.readFileSync('js/eiken/app-exam-rehearsal.js', 'utf8');
+const runJs = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/app-eiken-finish.js', 'utf8');
+const homeJs = fs.readFileSync('js/home/app-focus-home.js', 'utf8') + '\n' + fs.readFileSync('js/home/app-focus-home-cards.js', 'utf8');
+const storyJs = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
 const css = fs.readFileSync('css/styles.css', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');

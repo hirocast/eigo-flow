@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/instant-speaking.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/fluency/instant-speaking.js'), 'utf8');
 
 // --- source wiring + safety invariants ---
 for (const sym of [

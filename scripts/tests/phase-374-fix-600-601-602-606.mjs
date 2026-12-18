@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, '..', '..');
 
 // --- #600: No duplicate answer-time line when p98SpeedMsg is present ---
 {
-  const src = fs.readFileSync(path.join(root, 'js/answer-feedback.js'), 'utf8');
+  const src = fs.readFileSync(path.join(root, 'js/core/answer-feedback.js'), 'utf8');
   const makeNode = (text) => ({ textContent: text, hidden: false, dataset: {}, className: '' });
   const cases = [
     '⏱ 13秒・初見クリア！',
@@ -42,7 +42,7 @@ const root = path.resolve(import.meta.dirname, '..', '..');
 
 // --- #601: readonly mode removes contradictory auto-save copy & offsets sticky topbar ---
 {
-  const src = fs.readFileSync(path.join(root, 'js/debug-tools.js'), 'utf8');
+  const src = fs.readFileSync(path.join(root, 'js/core/debug-tools.js'), 'utf8');
   const styleProps = {};
   const bodyClasses = new Set();
   const docClasses = new Set();
@@ -114,7 +114,7 @@ const root = path.resolve(import.meta.dirname, '..', '..');
 
 // --- #602: Spell dojo has single check button, disabled/hidden after solved, next CTA shown ---
 {
-  const src = fs.readFileSync(path.join(root, 'js/writing-spell-dojo.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/app-writing-accent.js'), 'utf8');
+  const src = fs.readFileSync(path.join(root, 'js/eiken/writing-spell-dojo.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/eiken/app-writing-accent.js'), 'utf8');
   assert.ok(!src.includes('p582-key-enter'), '#602 duplicate keyboard check button must be removed');
   assert.ok(src.includes('p602-spell-check-btn'), '#602 single spell check button must exist');
   assert.ok(src.includes('p602-spell-next-btn'), '#602 dedicated next-word button must exist');

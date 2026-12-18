@@ -4,9 +4,9 @@ import vm from 'node:vm';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const studyJs = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
-const atJs = fs.readFileSync('js/answer-translation.js', 'utf8');
-const dwJs = fs.readFileSync('js/distractor-why.js', 'utf8');
+const studyJs = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
+const atJs = fs.readFileSync('js/core/answer-translation.js', 'utf8');
+const dwJs = fs.readFileSync('js/core/distractor-why.js', 'utf8');
 const coreBanks = fs.readFileSync('js/data/core-banks.js', 'utf8');
 const eikenExtra = fs.readFileSync('js/data/eiken-extra.js', 'utf8');
 const g54Pack = fs.readFileSync('js/data/g54-foundation-pack.js', 'utf8');

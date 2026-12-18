@@ -3,9 +3,9 @@ import fs from "node:fs";
 
 const swJs = fs.readFileSync("sw.js", "utf8");
 const appJs = fs.readFileSync("js/app.js", "utf8");
-const studyJs = (fs.readFileSync("js/app-eiken-study.js", "utf8") + '\n' + fs.readFileSync("js/eiken-answer-recorder.js", "utf8"));
-const modalsJs = (fs.readFileSync("js/app-core-modals.js", "utf8") + '\n' + fs.readFileSync("js/core-logic-modal.js", "utf8"));
-const runJs = fs.readFileSync("js/app-eiken-run.js", "utf8");
+const studyJs = (fs.readFileSync("js/eiken/app-eiken-study.js", "utf8") + '\n' + fs.readFileSync("js/eiken/eiken-answer-recorder.js", "utf8"));
+const modalsJs = (fs.readFileSync("js/home/app-core-modals.js", "utf8") + '\n' + fs.readFileSync("js/home/core-logic-modal.js", "utf8"));
+const runJs = fs.readFileSync("js/eiken/app-eiken-run.js", "utf8");
 const css = fs.readFileSync("css/styles.css", "utf8");
 
 // 1. Version parity >= v261

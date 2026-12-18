@@ -13,8 +13,8 @@ const appJs = fs.readFileSync(path.join(repoRoot, 'js/app.js'), 'utf8');
 const html = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
 const stylesCss = fs.readFileSync(path.join(repoRoot, 'css/styles.css'), 'utf8');
 const polishCss = fs.readFileSync(path.join(repoRoot, 'css/ux-polish.css'), 'utf8');
-const studySrc = fs.readFileSync(path.join(repoRoot, 'js/app-eiken-study.js'), 'utf8');
-const kfSrc = fs.readFileSync(path.join(repoRoot, 'js/app-kotoba-flow.js'), 'utf8');
+const studySrc = fs.readFileSync(path.join(repoRoot, 'js/eiken/app-eiken-study.js'), 'utf8');
+const kfSrc = fs.readFileSync(path.join(repoRoot, 'js/vocab/app-kotoba-flow.js'), 'utf8');
 
 // 1. Version parity >= v290
 const swVer = (swJs.match(/eigo-flow-(v\d+)/) || [])[1];

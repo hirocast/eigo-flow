@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const suiteJs = fs.readFileSync('js/study-suite.js', 'utf8');
-const vocabJs = fs.readFileSync('js/study-vocab.js', 'utf8');
-const hubsJs = fs.readFileSync('js/entry-hubs.js', 'utf8');
-const rehJs = fs.readFileSync('js/app-exam-rehearsal.js', 'utf8');
-const studyJs = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
+const suiteJs = fs.readFileSync('js/fluency/study-suite.js', 'utf8');
+const vocabJs = fs.readFileSync('js/vocab/study-vocab.js', 'utf8');
+const hubsJs = fs.readFileSync('js/home/entry-hubs.js', 'utf8');
+const rehJs = fs.readFileSync('js/eiken/app-exam-rehearsal.js', 'utf8');
+const studyJs = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
 const css = fs.readFileSync('css/styles.css', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');

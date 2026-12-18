@@ -6,12 +6,12 @@ import vm from 'node:vm';
 const root = process.cwd();
 const readText = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-// 1. Load js/kumon-drill-suite.js in an isolated VM and test buildFiveTransformWrongHint
-const suiteSrc = readText('js/kumon-drill-suite.js');
+// 1. Load js/kumon/kumon-drill-suite.js in an isolated VM and test buildFiveTransformWrongHint
+const suiteSrc = readText('js/kumon/kumon-drill-suite.js');
 const sandbox = { window: {}, globalThis: {}, console, setTimeout, clearTimeout };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
-vm.runInNewContext(suiteSrc, sandbox, { filename: 'js/kumon-drill-suite.js' });
+vm.runInNewContext(suiteSrc, sandbox, { filename: 'js/kumon/kumon-drill-suite.js' });
 
 const buildHint = sandbox.EigoFlowKumonSuite && sandbox.EigoFlowKumonSuite.buildFiveTransformWrongHint;
 assert.equal(typeof buildHint, 'function', 'EigoFlowKumonSuite.buildFiveTransformWrongHint must be exported');
@@ -52,11 +52,11 @@ assert.ok(swMatch && Number(swMatch[1]) >= 165, 'sw.js must be >= v165');
 assert.ok(appText.includes(`v${swMatch[1]}`), `js/app.js must match sw.js v${swMatch[1]}`);
 
 const jsDir = path.join(root, 'js');
-assert.ok(fs.existsSync(path.join(jsDir, 'study-order.js')), 'js/study-order.js must remain intact');
-for (const f of fs.readdirSync(jsDir).filter((x) => x.endsWith('.js'))) {
+assert.ok(fs.existsSync(path.join(jsDir, 'vocab/study-order.js')), 'js/vocab/study-order.js must remain intact');
+for (const f of (function walkJsNonData(d, p = '') { const r = []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) { if (!p && e.name === 'data') continue; r.push(...walkJsNonData(path.join(d, e.name), p ? p + '/' + e.name : e.name)); } else if (e.name.endsWith('.js')) r.push(p ? p + '/' + e.name : e.name); } return r; })(jsDir)) {
   const sz = fs.statSync(path.join(jsDir, f)).size;
   assert.ok(sz < 100 * 1024, `js/${f} exceeds 100 KiB (${sz} bytes)`);
 }
-assert.ok(fs.statSync(path.join(jsDir, 'kumon-promotion.js')).size <= 82 * 1024, 'js/kumon-promotion.js exceeds 82 KiB');
+assert.ok(fs.statSync(path.join(jsDir, 'kumon/kumon-promotion.js')).size <= 82 * 1024, 'js/kumon/kumon-promotion.js exceeds 82 KiB');
 
 console.log(`phase-202-five-transform-issue152: PASS (v${swMatch[1]}, 5 wrong-hint patterns + 950ms hold verified)`);

@@ -9,7 +9,7 @@ const swVer = (sw.match(/eigo-flow-v(\d+)/) || [])[1];
 const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 241, `Version parity >= v241 failed: sw=${swVer} app=${appVer}`);
 
-const kfJs = fs.readFileSync("js/app-kotoba-flow.js", "utf8");
+const kfJs = fs.readFileSync("js/vocab/app-kotoba-flow.js", "utf8");
 assert.ok(!kfJs.includes("/ ${KF.totalOrig} 問"), "#371: ambiguous n / 8 問 label must be replaced with mastery-based wording");
 
 const dom = {};

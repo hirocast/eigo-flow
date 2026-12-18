@@ -91,7 +91,7 @@ function collectText(node) {
   const sb = { window: null, console };
   sb.window = sb;
   vm.runInNewContext(fs.readFileSync('js/data/core-logic-data.js', 'utf8'), sb, { filename: 'js/data/core-logic-data.js' });
-  vm.runInNewContext(fs.readFileSync('js/core-logic.js', 'utf8'), sb, { filename: 'js/core-logic.js' });
+  vm.runInNewContext(fs.readFileSync('js/vocab/core-logic.js', 'utf8'), sb, { filename: 'js/vocab/core-logic.js' });
   const CL = sb.EIGO_FLOW_CORE_LOGIC;
   const comp = CL.GRAMMAR_CORES.find(x => x.id === 'comparison');
   assert.ok(comp, '#635: comparison entry must exist');
@@ -124,7 +124,7 @@ function collectText(node) {
     console
   });
   ctx.window = ctx;
-  vm.runInNewContext(fs.readFileSync('js/study-bridge.js', 'utf8'), ctx, { filename: 'js/study-bridge.js' });
+  vm.runInNewContext(fs.readFileSync('js/core/study-bridge.js', 'utf8'), ctx, { filename: 'js/core/study-bridge.js' });
   const WB = ctx.EigoFlowStudySuite;
   WB.openWritingBridgeModal({
     $: (id) => byId[id] || body.querySelector('#' + id),
@@ -186,8 +186,8 @@ function collectText(node) {
   ctx.window = ctx;
   ctx.window.__eigoFlowRecordDailyPrintDone = () => { printDoneCount++; };
   vm.runInNewContext(fs.readFileSync('js/data/core-logic-data.js', 'utf8'), ctx, { filename: 'js/data/core-logic-data.js' });
-  vm.runInNewContext(fs.readFileSync('js/core-logic.js', 'utf8'), ctx, { filename: 'js/core-logic.js' });
-  vm.runInNewContext((fs.readFileSync('js/app-core-modals.js', 'utf8') + '\n' + fs.readFileSync('js/core-logic-modal.js', 'utf8')), ctx, { filename: 'js/app-core-modals.js' });
+  vm.runInNewContext(fs.readFileSync('js/vocab/core-logic.js', 'utf8'), ctx, { filename: 'js/vocab/core-logic.js' });
+  vm.runInNewContext((fs.readFileSync('js/home/app-core-modals.js', 'utf8') + '\n' + fs.readFileSync('js/home/core-logic-modal.js', 'utf8')), ctx, { filename: 'js/home/app-core-modals.js' });
   const mod = ctx.EigoFlowCoreModals.create({
     $: (id) => byId[id] || body.querySelector('#' + id),
     el: makeEl,

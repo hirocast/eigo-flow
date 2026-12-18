@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const cloudSrc = fs.readFileSync('js/cloud-sync.js', 'utf8');
+const cloudSrc = fs.readFileSync('js/core/cloud-sync.js', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 

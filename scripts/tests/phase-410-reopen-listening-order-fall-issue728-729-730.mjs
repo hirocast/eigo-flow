@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const runJs = fs.readFileSync('js/app-eiken-run.js', 'utf8');
-const feedbackJs = fs.readFileSync('js/answer-feedback.js', 'utf8');
-const vocabJs = fs.readFileSync('js/study-vocab.js', 'utf8');
-const hubsJs = fs.readFileSync('js/entry-hubs.js', 'utf8');
-const autoNavJs = fs.readFileSync('js/auto-nav-plugins.js', 'utf8');
+const runJs = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
+const feedbackJs = fs.readFileSync('js/core/answer-feedback.js', 'utf8');
+const vocabJs = fs.readFileSync('js/vocab/study-vocab.js', 'utf8');
+const hubsJs = fs.readFileSync('js/home/entry-hubs.js', 'utf8');
+const autoNavJs = fs.readFileSync('js/home/auto-nav-plugins.js', 'utf8');
 const stylesCss = fs.readFileSync('css/styles.css', 'utf8');
 
 function makeEl(tag, rawAttrs, ...children) {

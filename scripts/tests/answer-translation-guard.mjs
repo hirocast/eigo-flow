@@ -2,7 +2,7 @@
 // Japanese translation of the sentence must be shown in the explain box
 // (user request 2026-12-15). The question banks have no translation field
 // (225 vocab items measured, all with `full`, none with ja/trans), so
-// js/answer-translation.js carries the translations keyed by normalized
+// js/core/answer-translation.js carries the translations keyed by normalized
 // question text. This test pins the wiring, the coverage count, and the
 // insertion position (right after the one-line explanation).
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/data/answer-translation-data.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/answer-translation.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/data/answer-translation-data.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/core/answer-translation.js'), 'utf8');
 const guardSrc = fs.readFileSync(path.join(repoRoot, 'scripts/audit-guard.mjs'), 'utf8');
 const checkSrc = fs.readFileSync(path.join(repoRoot, 'scripts/check.mjs'), 'utf8');
 const indexSrc = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
@@ -28,8 +28,8 @@ for (const sym of [
 ]) {
   assert.ok(src.includes(sym), `answer-translation.js contains ${sym}`);
 }
-assert.ok(indexSrc.includes('./js/answer-translation.js'), 'index.html loads answer-translation.js');
-assert.ok(swSrc.includes('./js/answer-translation.js'), 'sw.js precaches answer-translation.js');
+assert.ok(indexSrc.includes('./js/core/answer-translation.js'), 'index.html loads answer-translation.js');
+assert.ok(swSrc.includes('./js/core/answer-translation.js'), 'sw.js precaches answer-translation.js');
 assert.ok(guardSrc.includes('[ANSWER-TRANSLATION]'), 'audit-guard has answer-translation guard');
 assert.ok(
   checkSrc.includes('answer-translation-guard|badge-print-num-guard'),

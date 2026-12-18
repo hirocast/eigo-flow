@@ -1,7 +1,7 @@
 // Regression test: auto-played English TTS after answering must not
 // start in the same tick as speechSynthesis.cancel() (iOS head
 // clipping/noise), and must not overlap the correct-answer chime head.
-// js/tts-head-guard.js wraps speak/cancel: a short settle delay after
+// js/core/tts-head-guard.js wraps speak/cancel: a short settle delay after
 // cancel, single-flight (cancel drops still-waiting utterances), and
 // empty/symbol-only utterances dropped. Audio quality itself cannot be
 // verified in CI; this pins the wiring and call ordering only.
@@ -11,7 +11,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/tts-head-guard.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/core/tts-head-guard.js'), 'utf8');
 const guardSrc = fs.readFileSync(path.join(repoRoot, 'scripts/audit-guard.mjs'), 'utf8');
 const checkSrc = fs.readFileSync(path.join(repoRoot, 'scripts/check.mjs'), 'utf8');
 const indexSrc = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
@@ -23,12 +23,12 @@ for (const sym of ['CANCEL_SETTLE_MS', 'createTtsHeadGuard', 'installTtsHeadGuar
 assert.ok(guardSrc.includes('[TTS-HEAD-NOISE]'), 'audit-guard has tts-head-noise guard');
 assert.ok(checkSrc.includes('tts-head-noise-guard'), 'check.mjs runner executes this guard test');
 assert.ok(guardSrc.includes('tts-head-noise-guard'), 'audit-guard runner rule in sync with check.mjs');
-assert.ok(indexSrc.includes('./js/tts-head-guard.js'), 'index.html loads tts-head-guard.js');
+assert.ok(indexSrc.includes('./js/core/tts-head-guard.js'), 'index.html loads tts-head-guard.js');
 assert.ok(
-  indexSrc.indexOf('./js/tts-head-guard.js') < indexSrc.indexOf('./js/app.js'),
+  indexSrc.indexOf('./js/core/tts-head-guard.js') < indexSrc.indexOf('./js/app.js'),
   'tts-head-guard.js loads before app.js so the wrap is in place first'
 );
-assert.ok(swSrc.includes('./js/tts-head-guard.js'), 'sw.js precaches tts-head-guard.js');
+assert.ok(swSrc.includes('./js/core/tts-head-guard.js'), 'sw.js precaches tts-head-guard.js');
 assert.ok(!/\bconfirm\s*\(|\balert\s*\(/.test(src), 'no confirm()/alert()');
 assert.ok(Buffer.byteLength(src, 'utf8') < 100 * 1024, 'tts-head-guard.js under 100KB');
 

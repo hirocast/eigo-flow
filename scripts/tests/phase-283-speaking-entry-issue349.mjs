@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const shJs = fs.readFileSync('js/app-shunkan.js', 'utf8');
-const ehJs = fs.readFileSync('js/entry-hubs.js', 'utf8');
+const shJs = fs.readFileSync('js/fluency/app-shunkan.js', 'utf8');
+const ehJs = fs.readFileSync('js/home/entry-hubs.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
@@ -64,7 +64,7 @@ assert.equal(rAll.isMix, true);
 assert.ok(shJs.includes("startShunkanDrill('instant', SH.unitId)"), 'Step 0 completion must launch instant drill with the exact same SH.unitId');
 
 // 4. Size cap & version parity (>= v229)
-assert.ok(Buffer.byteLength(shJs, 'utf8') < 81920, 'js/app-shunkan.js must stay < 80KB');
+assert.ok(Buffer.byteLength(shJs, 'utf8') < 81920, 'js/fluency/app-shunkan.js must stay < 80KB');
 const swVer = (sw.match(/eigo-flow-v(\d+)/) || [])[1];
 const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 229, `Version mismatch or < v229: sw=${swVer} app=${appVer}`);

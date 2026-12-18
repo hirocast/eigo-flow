@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const promoPath = path.join(root, 'js', 'kumon-promotion.js');
+const promoPath = path.join(root, 'js', 'kumon/kumon-promotion.js');
 
 const promoSrc = fs.readFileSync(promoPath, 'utf8');
 
@@ -150,7 +150,7 @@ const sandbox = {
   Date, Math, JSON, Object, Array, String, Number, Boolean, RegExp, Error, console, setTimeout, clearTimeout
 };
 
-vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon-promotion.js' });
+vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon/kumon-promotion.js' });
 
 const KP = mockWindow.EigoFlowKumonPromotion;
 assert.ok(KP, 'EigoFlowKumonPromotion must be loaded');

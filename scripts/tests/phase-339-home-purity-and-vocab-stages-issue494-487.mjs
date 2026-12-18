@@ -5,19 +5,19 @@ import fs from "node:fs";
 
 const swJs = fs.readFileSync("sw.js", "utf8");
 const appJs = fs.readFileSync("js/app.js", "utf8");
-const pluginsJs = fs.readFileSync("js/auto-nav-plugins.js", "utf8");
-const coreJs = fs.readFileSync("js/app-eiken-core.js", "utf8");
-const mwfJs = fs.readFileSync("js/mock-writing-flow.js", "utf8");
-const homeJs = fs.readFileSync("js/app-focus-home.js", "utf8");
+const pluginsJs = fs.readFileSync("js/home/auto-nav-plugins.js", "utf8");
+const coreJs = fs.readFileSync("js/eiken/app-eiken-core.js", "utf8");
+const mwfJs = fs.readFileSync("js/eiken/mock-writing-flow.js", "utf8");
+const homeJs = fs.readFileSync("js/home/app-focus-home.js", "utf8");
 const extraJs = fs.readFileSync("js/data/eiken-extra.js", "utf8");
-const kfJs = fs.readFileSync("js/app-kotoba-flow.js", "utf8");
+const kfJs = fs.readFileSync("js/vocab/app-kotoba-flow.js", "utf8");
 
 // 1. Version parity >= v284 & PDCA headroom guard for app-eiken-core.js (< 81,700 B)
 const swVer = (swJs.match(/eigo-flow-v(\d+)/) || [])[1];
 const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 284, `Version mismatch or < v284: sw=${swVer} app=${appVer}`);
-const coreSize = fs.statSync("js/app-eiken-core.js").size;
-assert.ok(coreSize < 81700, `js/app-eiken-core.js should stay well below 80KiB after refactor (${coreSize} B)`);
+const coreSize = fs.statSync("js/eiken/app-eiken-core.js").size;
+assert.ok(coreSize < 81700, `js/eiken/app-eiken-core.js should stay well below 80KiB after refactor (${coreSize} B)`);
 
 // 2. #494: Home resume card collapsed in <details> with 2-step discard confirmation
 assert.ok(pluginsJs.includes("EigoFlowHomeResumeFold"), "#494: EigoFlowHomeResumeFold helper must exist");

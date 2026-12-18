@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const kfJs = fs.readFileSync('js/app-kotoba-flow.js', 'utf8');
+const kfJs = fs.readFileSync('js/vocab/app-kotoba-flow.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');

@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const pinnacleSrc = fs.readFileSync('js/app-pinnacle-drill.js', 'utf8');
-const diagSrc = fs.readFileSync('js/app-diag-clinic.js', 'utf8');
+const pinnacleSrc = fs.readFileSync('js/fluency/app-pinnacle-drill.js', 'utf8');
+const diagSrc = fs.readFileSync('js/kumon/app-diag-clinic.js', 'utf8');
 const vocabBanksSrc = fs.readFileSync('js/data/vocab-banks.js', 'utf8');
-const fluencySrc = fs.readFileSync('js/app-fluency-rally.js', 'utf8');
-const eikenRunSrc = fs.readFileSync('js/app-eiken-run.js', 'utf8');
+const fluencySrc = fs.readFileSync('js/fluency/app-fluency-rally.js', 'utf8');
+const eikenRunSrc = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
 
 // --- #660: Vocab examples quality & card detail modal ---
 const sandbox = {
@@ -126,7 +126,7 @@ assert.ok(fluencySrc.includes('p661-measure-btn'),
 
 // --- #662: Word order no duplicate visible chips + consistent audio indicator ---
 const redrawIdx = eikenRunSrc.indexOf('const redrawOrder = () =>');
-assert.ok(redrawIdx > 0, '#662: redrawOrder should exist in js/app-eiken-run.js');
+assert.ok(redrawIdx > 0, '#662: redrawOrder should exist in js/eiken/app-eiken-run.js');
 const redrawBlock = eikenRunSrc.slice(redrawIdx, redrawIdx + 2400);
 assert.ok(redrawBlock.includes('b.hidden = used'),
   '#662: redrawOrder should hide picked pool chips (b.hidden = used) so duplicates do not appear');

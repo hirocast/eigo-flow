@@ -2,16 +2,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const uiSrc = fs.readFileSync('js/exam-date-ui.js', 'utf8');
-const focusSrc = fs.readFileSync('js/app-focus-home.js', 'utf8');
+const uiSrc = fs.readFileSync('js/eiken/exam-date-ui.js', 'utf8');
+const focusSrc = fs.readFileSync('js/home/app-focus-home.js', 'utf8');
 const htmlSrc = fs.readFileSync('index.html', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 const appSrc = fs.readFileSync('js/app.js', 'utf8');
 
 // 1. No native confirm()/alert()
 assert.ok(!/\b(?:confirm|alert)\s*\(/.test(uiSrc), 'exam-date-ui.js must not use confirm()/alert()');
-assert.ok(htmlSrc.includes('./js/exam-date-ui.js'), 'index.html must load js/exam-date-ui.js');
-assert.ok(swSrc.includes('./js/exam-date-ui.js'), 'sw.js must precache js/exam-date-ui.js');
+assert.ok(htmlSrc.includes('./js/eiken/exam-date-ui.js'), 'index.html must load js/eiken/exam-date-ui.js');
+assert.ok(swSrc.includes('./js/eiken/exam-date-ui.js'), 'sw.js must precache js/eiken/exam-date-ui.js');
 assert.ok(focusSrc.includes('EigoFlowExamDateUi.buildControl'), 'app-focus-home.js must delegate exam date UI to EigoFlowExamDateUi');
 
 // 2. Load both EigoFlowExamDate and EigoFlowExamDateUi in VM

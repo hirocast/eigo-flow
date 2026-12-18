@@ -4,14 +4,14 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const cloudSyncPath = path.join(root, 'js', 'cloud-sync.js');
+const cloudSyncPath = path.join(root, 'js', 'core/cloud-sync.js');
 const guidePath = path.join(root, 'docs', 'AI_TUTOR_GUIDE.md');
 
 const cloudSrc = fs.readFileSync(cloudSyncPath, 'utf8');
 assert.ok(!/\b(confirm|alert)\s*\(/.test(cloudSrc), 'cloud-sync.js must not call confirm() or alert()');
 assert.ok(!/toISOString\(\)\.slice\(\s*0\s*,\s*10\s*\)/.test(cloudSrc), 'cloud-sync.js must not use UTC date slices');
 
-// Evaluate js/cloud-sync.js in an isolated mock browser context
+// Evaluate js/core/cloud-sync.js in an isolated mock browser context
 const storage = new Map();
 storage.set('eigo_flow_weakness_log_v1', JSON.stringify([
   {
@@ -79,7 +79,7 @@ const sandbox = {
   console
 };
 
-vm.runInNewContext(cloudSrc, sandbox, { filename: 'js/cloud-sync.js' });
+vm.runInNewContext(cloudSrc, sandbox, { filename: 'js/core/cloud-sync.js' });
 
 assert.equal(typeof mockWindow.eigoFlowBuildTutorBrief, 'function', 'eigoFlowBuildTutorBrief must be exported');
 assert.equal(typeof mockWindow.eigoFlowBuildSyncPayload, 'function', 'eigoFlowBuildSyncPayload must be exported');

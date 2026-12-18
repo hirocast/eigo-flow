@@ -2,12 +2,12 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const coachSrc = fs.readFileSync("js/writing-coach.js", "utf8");
-const accentSrc = fs.readFileSync("js/app-writing-accent.js", "utf8");
-const outputSrc = fs.readFileSync("js/app-eiken-output.js", "utf8");
-const coreSrc = fs.readFileSync("js/app-eiken-core.js", "utf8");
-const suiteSrc = fs.readFileSync("js/study-suite.js", "utf8");
-const homeSrc = fs.readFileSync("js/app-focus-home.js", "utf8");
+const coachSrc = fs.readFileSync("js/eiken/writing-coach.js", "utf8");
+const accentSrc = fs.readFileSync("js/eiken/app-writing-accent.js", "utf8");
+const outputSrc = fs.readFileSync("js/eiken/app-eiken-output.js", "utf8");
+const coreSrc = fs.readFileSync("js/eiken/app-eiken-core.js", "utf8");
+const suiteSrc = fs.readFileSync("js/fluency/study-suite.js", "utf8");
+const homeSrc = fs.readFileSync("js/home/app-focus-home.js", "utf8");
 const swSrc = fs.readFileSync("sw.js", "utf8");
 const appSrc = fs.readFileSync("js/app.js", "utf8");
 

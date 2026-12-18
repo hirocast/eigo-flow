@@ -8,27 +8,27 @@ import vm from 'node:vm';
 const repoRoot = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(repoRoot, rel), 'utf8');
 
-const entryHubsSrc = read('js/entry-hubs.js');
+const entryHubsSrc = read('js/home/entry-hubs.js');
 const indexHtml = read('index.html');
 const appSrc = read('js/app.js');
 const stylesCss = read('css/styles.css');
 const swJs = read('sw.js');
 
 // 1. Module metadata, size limit & coding-rule compliance
-const entryHubsBytes = fs.statSync(path.join(repoRoot, 'js/entry-hubs.js')).size;
-assert.ok(entryHubsBytes < 80 * 1024, `js/entry-hubs.js must stay < 80KB (got ${entryHubsBytes}B)`);
+const entryHubsBytes = fs.statSync(path.join(repoRoot, 'js/home/entry-hubs.js')).size;
+assert.ok(entryHubsBytes < 80 * 1024, `js/home/entry-hubs.js must stay < 80KB (got ${entryHubsBytes}B)`);
 
 const firstThreeLines = entryHubsSrc.split(/\r?\n/).slice(0, 3).join('\n');
-assert.ok(firstThreeLines.includes('役割:'), 'js/entry-hubs.js 3-line header must include 役割:');
-assert.ok(firstThreeLines.includes('公開する関数:'), 'js/entry-hubs.js 3-line header must include 公開する関数:');
-assert.ok(firstThreeLines.includes('依存先:'), 'js/entry-hubs.js 3-line header must include 依存先:');
+assert.ok(firstThreeLines.includes('役割:'), 'js/home/entry-hubs.js 3-line header must include 役割:');
+assert.ok(firstThreeLines.includes('公開する関数:'), 'js/home/entry-hubs.js 3-line header must include 公開する関数:');
+assert.ok(firstThreeLines.includes('依存先:'), 'js/home/entry-hubs.js 3-line header must include 依存先:');
 
-assert.equal(/\b(?:confirm|alert)\s*\(/.test(entryHubsSrc), false, 'js/entry-hubs.js must not use confirm()/alert()');
-assert.equal(/toISOString\(\)\.slice\(\s*0\s*,\s*10\s*\)/.test(entryHubsSrc), false, 'js/entry-hubs.js must not use UTC slice(0,10)');
+assert.equal(/\b(?:confirm|alert)\s*\(/.test(entryHubsSrc), false, 'js/home/entry-hubs.js must not use confirm()/alert()');
+assert.equal(/toISOString\(\)\.slice\(\s*0\s*,\s*10\s*\)/.test(entryHubsSrc), false, 'js/home/entry-hubs.js must not use UTC slice(0,10)');
 assert.equal(
   /忘却曲線|FSRS|コアイメージ|プリント束|A4\s*Anki|リーチ救済|難敵[（(]Leech[）)]|SRS記憶UP|mikan式/.test(entryHubsSrc),
   false,
-  'js/entry-hubs.js must not expose Stage 1 banned internal jargon'
+  'js/home/entry-hubs.js must not expose Stage 1 banned internal jargon'
 );
 
 // 2. Runtime behavior in sandboxed VM (legacy hash redirect + hub dispatch + zero storage mutation)
@@ -55,7 +55,7 @@ const sandboxWindow = {
 };
 sandboxWindow.window = sandboxWindow;
 sandboxWindow.globalThis = sandboxWindow;
-vm.runInNewContext(entryHubsSrc, sandboxWindow, { filename: 'js/entry-hubs.js' });
+vm.runInNewContext(entryHubsSrc, sandboxWindow, { filename: 'js/home/entry-hubs.js' });
 
 const hubs = sandboxWindow.EigoFlowEntryHubs;
 assert.ok(hubs, 'window.EigoFlowEntryHubs must be exported');
@@ -165,7 +165,7 @@ const swVer = swVerMatch[1];
 assert.ok(appSrc.includes(`window.EIGO_FLOW_VERSION = '${swVer}'`), `app.js EIGO_FLOW_VERSION must match sw.js (${swVer})`);
 const appBundleSrc = [
   appSrc,
-  ...fs.readdirSync(path.join(repoRoot, 'js')).filter((n) => /^app-.*\.js$/.test(n)).sort().map((n) => read(`js/${n}`))
+  ...(function walkJsNonData(d, p = '') { const r = []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) { if (!p && e.name === 'data') continue; r.push(...walkJsNonData(path.join(d, e.name), p ? p + '/' + e.name : e.name)); } else if (e.name.endsWith('.js')) r.push(p ? p + '/' + e.name : e.name); } return r; })(path.join(repoRoot, 'js')).filter((n) => /^app-.*\.js$/.test(path.basename(n))).sort().map((n) => read(`js/${n}`))
 ].join('\n');
 for (const marker of [
   '📚 単語トレーニング',
@@ -185,13 +185,13 @@ for (const marker of [
 assert.equal(appBundleSrc.includes('📚 3級単語814語'), false, 'Duplicate Grade 3 vocab sub-tool must remain removed');
 
 // 4. index.html / sw.js parity & order
-const htmlEntryIdx = indexHtml.indexOf('./js/entry-hubs.js');
+const htmlEntryIdx = indexHtml.indexOf('./js/home/entry-hubs.js');
 const htmlAppIdx = indexHtml.indexOf('./js/app.js');
-assert.ok(htmlEntryIdx > 0 && htmlAppIdx > htmlEntryIdx, 'index.html must load ./js/entry-hubs.js before ./js/app.js');
+assert.ok(htmlEntryIdx > 0 && htmlAppIdx > htmlEntryIdx, 'index.html must load ./js/home/entry-hubs.js before ./js/app.js');
 
-const swEntryIdx = swJs.indexOf('./js/entry-hubs.js');
+const swEntryIdx = swJs.indexOf('./js/home/entry-hubs.js');
 const swAppIdx = swJs.indexOf('./js/app.js');
-assert.ok(swEntryIdx > 0 && swAppIdx > swEntryIdx, 'sw.js must precache ./js/entry-hubs.js before ./js/app.js');
+assert.ok(swEntryIdx > 0 && swAppIdx > swEntryIdx, 'sw.js must precache ./js/home/entry-hubs.js before ./js/app.js');
 
 // 5. CSS hub-bar styles and 44px touch-target rules
 for (const cssMarker of [
@@ -217,16 +217,16 @@ for (const holdMarker of [
   'id="navAlbum"',
   'id="btnOpenAiMcp"',
   'js/data/grade-2p.js',
-  'js/cloud-sync.js',
-  'js/firebase-sync.js',
-  'js/ask-chatgpt.js'
+  'js/core/cloud-sync.js',
+  'js/core/firebase-sync.js',
+  'js/core/ask-chatgpt.js'
 ]) {
   assert.ok(indexHtml.includes(holdMarker), `HOLD item missing from index.html: ${holdMarker}`);
 }
 
 assert.ok(
   entryHubsSrc.includes('vocab-bank') && entryHubsSrc.includes('g5TabVocab'),
-  'js/entry-hubs.js must mount vocab-bank hub bar in #g5TabVocab'
+  'js/home/entry-hubs.js must mount vocab-bank hub bar in #g5TabVocab'
 );
 
 console.log('Stage 3 entry consolidation guard test passed.');

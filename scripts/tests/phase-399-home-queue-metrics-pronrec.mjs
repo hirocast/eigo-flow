@@ -17,7 +17,7 @@ function loadSrc(rel) {
   sandbox.window.EIGO_FLOW_STORY_READERS = {
     getStoriesByGrade: () => [{ id: 'st1', title: 'Sunny Park', titleJa: '晴れた公園' }]
   };
-  vm.runInNewContext(loadSrc('js/reading-grammar-cycle.js'), sandbox);
+  vm.runInNewContext(loadSrc('js/vocab/reading-grammar-cycle.js'), sandbox);
   const api = sandbox.EigoFlowReadingGrammarCycle;
   assert.ok(api && typeof api.buildMainlineSlotCard === 'function', '#597: buildMainlineSlotCard exported');
   assert.ok(hooks.length === 1, '#597: mainline slot hook registered to EigoFlowAutoNavHooks');
@@ -50,7 +50,7 @@ function loadSrc(rel) {
   assert.ok(upcoming.some((x) => x.label === '単語'), '#597: upcoming 5 includes 単語');
   assert.ok(upcoming.some((x) => x.label === '多読・長文'), '#597: upcoming 5 includes 多読・長文');
 
-  const cardsSrc = loadSrc('js/app-focus-home-cards.js');
+  const cardsSrc = loadSrc('js/home/app-focus-home-cards.js');
   assert.ok(cardsSrc.includes('#viewHome .p85-focus-shell') && cardsSrc.includes('p597UpcomingQueue') && cardsSrc.includes('buildUpcomingFiveSlots'), '#597: Home mounts upcoming 5-sheet breakdown inside #viewHome .p85-focus-shell');
   console.log('PASS #597: Mainline 5-sheet vocab & reading/story slots + Home preview verified');
 }
@@ -113,7 +113,7 @@ function loadSrc(rel) {
 
   const sandbox = { window: {} };
   sandbox.window = sandbox;
-  vm.runInNewContext(loadSrc('js/numeric-display-unify.js'), sandbox);
+  vm.runInNewContext(loadSrc('js/home/numeric-display-unify.js'), sandbox);
   const unify = sandbox.EigoFlowNumericDisplayUnify;
 
   const root = makeNode('div', '', { id: 'viewHome' });
@@ -149,9 +149,9 @@ function loadSrc(rel) {
   unify.collapseResultSecondaryMetrics(fakeDoc);
   assert.equal(pill.parentNode, detBody, '#598: secondary roadmap pill moved into collapsible result details');
 
-  const modalsSrc = loadSrc('js/app-core-modals.js');
+  const modalsSrc = loadSrc('js/home/app-core-modals.js');
   assert.ok(modalsSrc.includes('🩹 記憶カードの要復習(${sum.leechCount}件)'), '#598: leech review button includes explicit subject name');
-  const finishSrc = loadSrc('js/app-eiken-finish.js');
+  const finishSrc = loadSrc('js/eiken/app-eiken-finish.js');
   assert.ok(finishSrc.includes("? '100点！' : `${app.EK.ok} / ${total} 問正解`"), '#598: non-perfect result hero shows single primary metric (correct count)');
   assert.ok(finishSrc.includes('今回の結果：${app.EK.ok} / ${total}問（正答率 ${score}%）'), '#598/#772: detail card states explicit denominator for accuracy without internal jargon');
   console.log('PASS #598: Home numeric dedupe, review target name & single result metric verified');
@@ -159,7 +159,7 @@ function loadSrc(rel) {
 
 // 3. #633: Pronunciation diagnosis auto-records voice and shows playback button
 {
-  const auxSrc = loadSrc('js/app-eiken-aux.js');
+  const auxSrc = loadSrc('js/eiken/app-eiken-aux.js');
   assert.ok(auxSrc.includes('const startAutoRec = async () =>') && auxSrc.includes('startAutoRec();'), '#633: mic diagnosis starts auto-recording by default');
   assert.ok(auxSrc.includes('stopAutoRec();'), '#633: stops auto-recording when recognition ends or errors');
   assert.ok(auxSrc.includes("id: 'p633PlayMyVoiceBtn'") && auxSrc.includes('🔊 自分の録音を再生'), '#633: playback button rendered for recorded voice');

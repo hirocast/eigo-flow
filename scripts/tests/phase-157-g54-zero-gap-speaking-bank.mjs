@@ -12,7 +12,7 @@
 // 5. getGradeSpeakingProgress / getAllGradesSpeakingSummary / buildFactBasedGrowthLine
 //    reflect 25/25/30 (80 total) and zero-gap completion transition accurately
 // 6. Live scripts/audit-guard.mjs passes with 0 errors, 0 warnings, 0 duplicate IDs,
-//    js/instant-speaking.js < 80KB, and instantSpeakingCounts >= 80 (G5:25/G4:25/G3:30)
+//    js/fluency/instant-speaking.js < 80KB, and instantSpeakingCounts >= 80 (G5:25/G4:25/G3:30)
 // ============================================================================
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,12 +23,12 @@ import { runAuditGuard } from '../audit-guard.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const repoRoot = path.resolve(path.dirname(__filename), '..', '..');
-const instantPath = path.join(repoRoot, 'js', 'instant-speaking.js');
+const instantPath = path.join(repoRoot, 'js', 'fluency/instant-speaking.js');
 const instantSrc = fs.readFileSync(instantPath, 'utf8');
 
 // 1. Strict size guard (< 80KB early warning floor)
 const bytes = Buffer.byteLength(instantSrc, 'utf8');
-assert.ok(bytes < 80 * 1024, `js/instant-speaking.js must stay under 80KB (got ${(bytes / 1024).toFixed(1)}KB)`);
+assert.ok(bytes < 80 * 1024, `js/fluency/instant-speaking.js must stay under 80KB (got ${(bytes / 1024).toFixed(1)}KB)`);
 
 function loadModule(initialState = null) {
   const store = new Map();
@@ -45,7 +45,7 @@ function loadModule(initialState = null) {
   };
   sb.window = sb;
   sb.globalThis = sb;
-  vm.runInNewContext(instantSrc, sb, { filename: 'js/instant-speaking.js' });
+  vm.runInNewContext(instantSrc, sb, { filename: 'js/fluency/instant-speaking.js' });
   return sb.EigoFlowPhase148;
 }
 

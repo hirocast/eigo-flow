@@ -49,8 +49,8 @@ function loadScripts(relPaths) {
 const sb = loadScripts([
   'js/data/vocab-banks.js',
   'js/data/core-logic-data.js',
-  'js/core-logic.js',
-  'js/study-suite.js'
+  'js/vocab/core-logic.js',
+  'js/fluency/study-suite.js'
 ]);
 
 const suite = sb.EigoFlowStudySuite;

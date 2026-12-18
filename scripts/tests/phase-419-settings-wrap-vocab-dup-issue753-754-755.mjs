@@ -7,7 +7,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const uxCss = fs.readFileSync(path.join(root, 'css/ux-polish.css'), 'utf8');
 const stylesCss = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
-const pinnacleJs = fs.readFileSync(path.join(root, 'js/app-pinnacle-drill.js'), 'utf8');
+const pinnacleJs = fs.readFileSync(path.join(root, 'js/fluency/app-pinnacle-drill.js'), 'utf8');
 
 // 1. #753: Readonly banner min-height rule in ux-polish.css must NOT match generic dialog[open] (which stretched #dlgSettings .dlg-head to 100dvh)
 assert.ok(

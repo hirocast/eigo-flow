@@ -10,7 +10,7 @@ const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 240, `Version parity >= v240 failed: sw=${swVer} app=${appVer}`);
 
 // --- Part A: #378 Pre-answer listening scene anti-spoiler ---
-const coreJs = (fs.readFileSync("js/app-eiken-core.js", "utf8") + '\n' + fs.readFileSync("js/eiken-svg-scenes.js", "utf8"));
+const coreJs = (fs.readFileSync("js/eiken/app-eiken-core.js", "utf8") + '\n' + fs.readFileSync("js/eiken/eiken-svg-scenes.js", "utf8"));
 const sbCore = { window: {}, Date, Math, Set, Object, Array, String, Number, RegExp };
 sbCore.window = sbCore;
 vm.createContext(sbCore);
@@ -51,7 +51,7 @@ for (const key of ["scarf", "clock7", "clock2", "map_left", "tree_boy", "rain_um
 }
 
 // --- Part B: #380 moving/moved wrong-reason, focused explanation, no unrelated everyone chip, k3_5 unit ---
-const diagJs = fs.readFileSync("js/app-diag-clinic.js", "utf8");
+const diagJs = fs.readFileSync("js/kumon/app-diag-clinic.js", "utf8");
 assert.ok(!diagJs.includes("進行形（be＋ing）または動名詞（〜ing）"), "#380: blind progressive/gerund template must be removed");
 assert.ok(diagJs.includes("moving: 'moved'"), "#380: emotion participle pair contrast must exist");
 
@@ -59,7 +59,7 @@ const extraJs = fs.readFileSync("js/data/eiken-extra.js", "utf8");
 assert.ok(extraJs.includes("moving＝「感動させる」（主語がモノ）／moved＝「感動した」（主語が人）"), "#380: ev3_43 exp must lead with moving/moved contrast");
 
 // Verify p108BuildHiddenCoreBox does NOT attach unrelated "everyone" chip when missing ev3_43
-const modalsJs = (fs.readFileSync("js/app-core-modals.js", "utf8") + '\n' + fs.readFileSync("js/core-logic-modal.js", "utf8"));
+const modalsJs = (fs.readFileSync("js/home/app-core-modals.js", "utf8") + '\n' + fs.readFileSync("js/home/core-logic-modal.js", "utf8"));
 function makeEl(tag, props, ...children) {
   const node = { tag, props: props || {}, children: [], textContent: "" };
   for (const ch of children.flat()) {
@@ -102,7 +102,7 @@ const hiddenOnMiss = modalsMod.p108BuildHiddenCoreBox(ev3_43, false, "moved");
 assert.ok(!hiddenOnMiss || !String(hiddenOnMiss.textContent || "").includes("everyone"), "#380: miss on ev3_43 must not show unrelated everyone episode");
 
 // Verify ekFindRelatedUnit maps ev3_43 to k3_5 (so~that), NOT k3_4 (関係代名詞・分詞)
-const studyJs = (fs.readFileSync("js/app-eiken-study.js", "utf8") + '\n' + fs.readFileSync("js/eiken-answer-recorder.js", "utf8"));
+const studyJs = (fs.readFileSync("js/eiken/app-eiken-study.js", "utf8") + '\n' + fs.readFileSync("js/eiken/eiken-answer-recorder.js", "utf8"));
 const sbStudy = { window: {}, Date, Math, Set, Object, Array, String, Number, RegExp };
 sbStudy.window = sbStudy;
 vm.createContext(sbStudy);

@@ -9,7 +9,7 @@ const swVer = (sw.match(/eigo-flow-v(\d+)/) || [])[1];
 const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 243, `Version parity >= v243 failed: sw=${swVer} app=${appVer}`);
 
-const svJs = fs.readFileSync("js/study-vocab.js", "utf8");
+const svJs = fs.readFileSync("js/vocab/study-vocab.js", "utf8");
 const fallMatch = svJs.match(/var FALL_MS = (\d+);/);
 assert.ok(fallMatch && Number(fallMatch[1]) >= 8000, `#385: FALL_MS must be >= 8000ms (got ${fallMatch && fallMatch[1]})`);
 assert.ok(svJs.includes("p297-vocab-preview") && svJs.includes("⏳ 初見・時間制限なし"), "#385: unseen word must show mini-preview and untimed first 4-choice");
@@ -76,7 +76,7 @@ const sb = {
 };
 sb.window.window = sb.window;
 vm.createContext(sb);
-vm.runInContext(fs.readFileSync("js/study-suite.js", "utf8"), sb);
+vm.runInContext(fs.readFileSync("js/fluency/study-suite.js", "utf8"), sb);
 vm.runInContext(svJs, sb);
 
 const vocabPool = Array.from({ length: 12 }, (_, i) => ({

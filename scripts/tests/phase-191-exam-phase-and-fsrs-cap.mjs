@@ -33,9 +33,9 @@ sandbox.globalThis = sandbox;
 sandbox.self = sandbox;
 vm.createContext(sandbox);
 
-vm.runInContext(readText('js/fsrs.js'), sandbox, { filename: 'js/fsrs.js' });
-vm.runInContext(readText('js/mastery-ledger.js'), sandbox, { filename: 'js/mastery-ledger.js' });
-vm.runInContext(readText('js/exam-phase-controller.js'), sandbox, { filename: 'js/exam-phase-controller.js' });
+vm.runInContext(readText('js/kumon/fsrs.js'), sandbox, { filename: 'js/kumon/fsrs.js' });
+vm.runInContext(readText('js/kumon/mastery-ledger.js'), sandbox, { filename: 'js/kumon/mastery-ledger.js' });
+vm.runInContext(readText('js/eiken/exam-phase-controller.js'), sandbox, { filename: 'js/eiken/exam-phase-controller.js' });
 
 const epc = sandbox.EigoFlowExamPhase;
 const fsrs = sandbox.EigoFlowFSRS;
@@ -141,16 +141,16 @@ assert.ok(resCapped.intervalDays <= 10.01, `Interval (${resCapped.intervalDays}d
 const swText = readText('sw.js');
 const appText = readText('js/app.js');
 const indexText = readText('index.html');
-const epcText = readText('js/exam-phase-controller.js');
+const epcText = readText('js/eiken/exam-phase-controller.js');
 
 const swVer = /const\s+CACHE_NAME\s*=\s*['"]eigo-flow-(v\d+)['"]/.exec(swText);
 const appVer = /window\.EIGO_FLOW_VERSION\s*=\s*['"](v\d+)['"]/.exec(appText);
 assert.ok(swVer && appVer, 'Version declarations required in sw.js and js/app.js');
 assert.equal(swVer[1], appVer[1], `sw.js (${swVer[1]}) and js/app.js (${appVer[1]}) versions must match`);
-assert.ok(indexText.includes('./js/exam-phase-controller.js'), 'index.html must load ./js/exam-phase-controller.js');
-assert.ok(swText.includes('./js/exam-phase-controller.js'), 'sw.js ASSETS must cache ./js/exam-phase-controller.js');
+assert.ok(indexText.includes('./js/eiken/exam-phase-controller.js'), 'index.html must load ./js/eiken/exam-phase-controller.js');
+assert.ok(swText.includes('./js/eiken/exam-phase-controller.js'), 'sw.js ASSETS must cache ./js/eiken/exam-phase-controller.js');
 assert.ok(!/\b(?:confirm|alert)\s*\(/.test(epcText), 'confirm()/alert() forbidden');
 assert.ok(!/toISOString\(\)\.slice\(0,\s*10\)/.test(epcText), 'UTC date slice forbidden');
-assert.ok(Buffer.byteLength(epcText, 'utf8') < 100 * 1024, 'js/exam-phase-controller.js must stay < 100KB');
+assert.ok(Buffer.byteLength(epcText, 'utf8') < 100 * 1024, 'js/eiken/exam-phase-controller.js must stay < 100KB');
 
 console.log(`[phase-191-exam-phase] PASS — phases, interview filter, adaptive 30m, 20/25/55->100, FSRS half-cap=${resCapped.intervalDays}d, ${swVer[1]} parity ok`);

@@ -12,11 +12,11 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const instantPath = path.join(repoRoot, 'js', 'instant-speaking.js');
+const instantPath = path.join(repoRoot, 'js', 'fluency/instant-speaking.js');
 const instantSrc = fs.readFileSync(instantPath, 'utf8');
 
 // Size guard (< 100KB)
-assert.ok(Buffer.byteLength(instantSrc, 'utf8') < 100 * 1024, 'js/instant-speaking.js must stay under 100KB');
+assert.ok(Buffer.byteLength(instantSrc, 'utf8') < 100 * 1024, 'js/fluency/instant-speaking.js must stay under 100KB');
 
 const store = new Map();
 const sb = {
@@ -29,7 +29,7 @@ const sb = {
 };
 sb.window = sb;
 sb.globalThis = sb;
-vm.runInNewContext(instantSrc, sb, { filename: 'js/instant-speaking.js' });
+vm.runInNewContext(instantSrc, sb, { filename: 'js/fluency/instant-speaking.js' });
 
 const p148 = sb.EigoFlowPhase148;
 assert.ok(p148 && p148.INSTANT_SPEAKING_BANK, 'EigoFlowPhase148.INSTANT_SPEAKING_BANK must be exported');

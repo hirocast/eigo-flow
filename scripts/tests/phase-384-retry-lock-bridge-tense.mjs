@@ -6,20 +6,20 @@ import vm from 'node:vm';
 // 1. #654: 間違えたまま次へ進めず、その場で直し直しを必須化（単語4択・リスニング・語順整序）
 // =========================================================================
 {
-  const kfSrc = fs.readFileSync('js/app-kotoba-flow.js', 'utf8');
+  const kfSrc = fs.readFileSync('js/vocab/app-kotoba-flow.js', 'utf8');
   assert.ok(kfSrc.includes('KF.needFixChoice = true;'), '#654: vocab 4-choice wrong answer must lock next until fixed');
   assert.ok(kfSrc.includes("$('btnKfNext').disabled = true;"), '#654: btnKfNext must be disabled on wrong 4-choice');
   assert.ok(kfSrc.includes('スキップして次へ（苦手に残す）'), '#654: vocab 4-choice must offer explicit secondary skip button');
   assert.ok(kfSrc.includes('if (KF.needFixChoice && opt.en === q.en)'), '#654: clicking correct choice must unlock btnKfNext');
 
-  const runSrc = fs.readFileSync('js/app-eiken-run.js', 'utf8');
+  const runSrc = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
   assert.ok(runSrc.includes('let p654OrderFixMode = false;'), '#654: order questions must support in-place retry mode on wrong answer');
   assert.ok(runSrc.includes("btnReset.textContent = '↩️ 最初から並べ直す'"), '#654: order wrong answer must keep reset enabled for retry');
   assert.ok(runSrc.includes("btnCheck.textContent = '✔ 直しを確認'"), '#654/#779: order wrong answer must keep check button enabled for retry');
   assert.ok(runSrc.includes('if (app.EK._p654NeedFix && oi === it.ans)'), '#654: listening wrong answer must allow clicking correct option to unlock');
   assert.ok(runSrc.includes('c.disabled = isOk ? true : (ci !== it.ans)'), '#654: listening wrong answer must keep correct choice enabled');
 
-  const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
+  const studySrc = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
   assert.ok(studySrc.includes("const needFix654 = !isOk && item && (item._part === 'listening' || item._part === 'order');"), '#654: listening & order wrong answers must lock btnEkNext');
   assert.ok(studySrc.includes("skipBtn.id = 'btnEkSkipFix';") && studySrc.includes('スキップして次へ（苦手に残す）'), '#654: listening & order must provide explicit secondary skip button');
   assert.ok(studySrc.includes('window._p654UnlockEkNext'), '#654: typing or selecting/reordering correct answer must unlock btnEkNext');
@@ -29,7 +29,7 @@ import vm from 'node:vm';
 // 2. #655: 連動長文Step1完了画面でStep 2が唯一の主ボタンになる
 // =========================================================================
 {
-  const svSrc = fs.readFileSync('js/study-vocab.js', 'utf8');
+  const svSrc = fs.readFileSync('js/vocab/study-vocab.js', 'utf8');
   assert.ok(svSrc.includes('var hasBridge655 = !!(bridgeBtn && !bridgeBtn.hidden);'), '#655: syncKfClearPanel must detect Step 2 bridge button');
   assert.ok(svSrc.includes("btnNextPrint.className = 'btn soft';"), '#655: mainline button must be demoted to secondary btn soft when Step 2 bridge is active');
   assert.ok(svSrc.includes('おすすめ本線へ（連動長文を終えてからでもOK）'), '#655: demoted mainline button must explain linked reading priority');
@@ -111,7 +111,7 @@ import vm from 'node:vm';
   });
   ctx.window = ctx;
   ctx.globalThis = ctx;
-  vm.runInContext(fs.readFileSync('js/app-tense-master.js', 'utf8'), ctx, { filename: 'js/app-tense-master.js' });
+  vm.runInContext(fs.readFileSync('js/vocab/app-tense-master.js', 'utf8'), ctx, { filename: 'js/vocab/app-tense-master.js' });
 
   let curGrade = '5';
   const mod = ctx.EigoFlowTenseMaster.create({

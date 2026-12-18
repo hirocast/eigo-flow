@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const kumonSrc = fs.readFileSync(path.join(repoRoot, 'js', 'kumon-promotion.js'), 'utf8');
+const kumonSrc = fs.readFileSync(path.join(repoRoot, 'js', 'kumon/kumon-promotion.js'), 'utf8');
 
 function createMiniDom() {
   class MiniElement {

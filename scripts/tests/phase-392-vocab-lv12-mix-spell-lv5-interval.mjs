@@ -7,14 +7,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const vrSrc = fs.readFileSync('js/vocab-revenge-stages.js', 'utf8');
-const kfSrc = fs.readFileSync('js/app-kotoba-flow.js', 'utf8');
-const waSrc = fs.readFileSync('js/writing-spell-dojo.js', 'utf8') + '\n' + fs.readFileSync('js/app-writing-accent.js', 'utf8');
+const vrSrc = fs.readFileSync('js/vocab/vocab-revenge-stages.js', 'utf8');
+const kfSrc = fs.readFileSync('js/vocab/app-kotoba-flow.js', 'utf8');
+const waSrc = fs.readFileSync('js/eiken/writing-spell-dojo.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/app-writing-accent.js', 'utf8');
 
 const sb = { console, Date, Math, Array, Object, String, Number, Boolean, RegExp };
 sb.window = sb;
 sb.globalThis = sb;
-vm.runInNewContext(vrSrc, sb, { filename: 'js/vocab-revenge-stages.js' });
+vm.runInNewContext(vrSrc, sb, { filename: 'js/vocab/vocab-revenge-stages.js' });
 const vr = sb.EigoFlowVocabRevenge;
 
 // #638: SPELL_DOJO_STAGE === 5 + Spell Dojo records hit/miss into VocabRevenge

@@ -101,7 +101,7 @@ function loadScript(ctx, path) {
   ctx.window.EIGO_FLOW_READING_VOCAB_BRIDGE = {
     getBridgeGrammar: () => ({ unitId: 'u1', label: '過去形', passageTitle: 'A Museum Visit' })
   };
-  loadScript(ctx, 'js/app-eiken-aux.js');
+  loadScript(ctx, 'js/eiken/app-eiken-aux.js');
   const aux = ctx.EigoFlowEikenAux.create({
     $: (id) => byId[id] || body.querySelector('#' + id),
     el: makeEl,
@@ -133,7 +133,7 @@ function loadScript(ctx, path) {
   assert.equal(shownView, 'viewHome', '#640: when #kfClear is empty, closing Step 2 returns to viewHome');
 
   // Also verify app-kotoba-flow.js no longer hides #kfClear when clicking Step 2 button
-  const kfSrc = fs.readFileSync('js/app-kotoba-flow.js', 'utf8');
+  const kfSrc = fs.readFileSync('js/vocab/app-kotoba-flow.js', 'utf8');
   assert.doesNotMatch(kfSrc, /consumeBridgeChain\(KF\.cat\.id\);\s*\$\('kfClear'\)\.hidden\s*=\s*true/, '#640: app-kotoba-flow.js must keep #kfClear intact when opening Step 2');
 }
 
@@ -177,8 +177,8 @@ function loadScript(ctx, path) {
     console
   });
   ctx.window = ctx;
-  loadScript(ctx, 'js/app-eiken-core.js');
-  loadScript(ctx, 'js/app-eiken-finish.js');
+  loadScript(ctx, 'js/eiken/app-eiken-core.js');
+  loadScript(ctx, 'js/eiken/app-eiken-finish.js');
   const app = {
     ekGrade: '5',
     EIKEN_EXAM_DATA: examData,
@@ -250,7 +250,7 @@ function loadScript(ctx, path) {
     console
   });
   ctx.window = ctx;
-  loadScript(ctx, 'js/app-eiken-run.js');
+  loadScript(ctx, 'js/eiken/app-eiken-run.js');
   const q1 = { id: 'l1', _part: 'listening', part: '第2部：会話', script: 'A: Hello.\nB: Hi.', audio: ['Hello', 'Hi'], opts: ['A', 'B', 'C', 'D'], ans: 0, exp: 'exp1' };
   const q2 = { id: 'l2', _part: 'listening', part: '第2部：会話', script: 'A: Good morning.\nB: Morning!', audio: ['Good morning', 'Morning'], opts: ['A', 'B', 'C', 'D'], ans: 1, exp: 'exp2' };
   const app = {
@@ -321,7 +321,7 @@ function loadScript(ctx, path) {
     console
   });
   ctx.window = ctx;
-  loadScript(ctx, 'js/app-audio-speech.js');
+  loadScript(ctx, 'js/core/app-audio-speech.js');
   const audioMod = ctx.EigoFlowAudioSpeech.create({
     HAS_TTS: true,
     SpeechRecAPI: null,

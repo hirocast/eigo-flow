@@ -7,8 +7,8 @@ const swVer = Number((sw.match(/eigo-flow-v(\d+)/) || [])[1] || 0);
 const appVer = Number((app.match(/EIGO_FLOW_VERSION\s*=\s*'v(\d+)'/) || [])[1] || 0);
 assert.ok(swVer === appVer && swVer >= 392, `version mismatch or too old: sw=${swVer} app=${appVer}`);
 
-const wa = fs.readFileSync('js/app-writing-accent.js', 'utf8');
-const eo = fs.readFileSync('js/app-eiken-output.js', 'utf8');
+const wa = fs.readFileSync('js/eiken/app-writing-accent.js', 'utf8');
+const eo = fs.readFileSync('js/eiken/app-eiken-output.js', 'utf8');
 
 assert.ok(wa.includes('const isTooShort309 = effW309 < minW309;'), 'writing-accent must mark under-minimum essays as too short');
 assert.ok(!wa.includes('Math.floor(minW309 / 2)'), 'writing-accent must not use half-minimum threshold');

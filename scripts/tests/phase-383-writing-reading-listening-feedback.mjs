@@ -21,7 +21,7 @@ function loadInCtx(files, extra = {}) {
 // 1. #648: 3級英作文 — 型挿入語数・beautifull/diffrent一致・案内方向・模範解答語数・次へボタン1つ
 // =========================================================================
 {
-  const ctx = loadInCtx(['js/grading.js', 'js/writing-coach.js']);
+  const ctx = loadInCtx(['js/core/grading.js', 'js/eiken/writing-coach.js']);
   const G = ctx.EigoFlowGrading;
   const WC = ctx.EigoFlowWritingCoach;
 
@@ -32,7 +32,7 @@ function loadInCtx(files, extra = {}) {
   assert.ok(meter.text.includes('13語') && !meter.text.includes('0語'), '#648: meter text must display 13語');
 
   // 1b. Template insert button in app-eiken-output.js must dispatch input event
-  const outSrc = fs.readFileSync('js/app-eiken-output.js', 'utf8');
+  const outSrc = fs.readFileSync('js/eiken/app-eiken-output.js', 'utf8');
   assert.ok(outSrc.includes("ta.dispatchEvent(new Event('input', { bubbles: true }))"), '#648: template insert must dispatch input event');
   assert.ok(outSrc.includes('下の公式4観点・16点満点スコアを確認'), '#648: official score pointer must say 下の公式4観点');
   assert.ok(!outSrc.includes('上の公式4観点・16点満点スコアを確認'), '#648: stale 上の公式4観点 pointer must be removed');
@@ -50,7 +50,7 @@ function loadInCtx(files, extra = {}) {
   assert.ok(merged.correctedText.includes('beautiful') && merged.correctedText.includes('different'), '#648: correctedText must fix both beautifull and diffrent');
 
   // 1d. Pending online check must not prematurely claim "文法・スペルミスなし！"
-  const coachSrc = fs.readFileSync('js/writing-coach.js', 'utf8');
+  const coachSrc = fs.readFileSync('js/eiken/writing-coach.js', 'utf8');
   assert.ok(coachSrc.includes('オンライン精密チェック確認中'), '#648: pending online check must show confirming label instead of ミスなし');
 
   // 1e. All Grade 3 opinion model answers must fit within 25-35 words
@@ -71,7 +71,7 @@ function loadInCtx(files, extra = {}) {
   assert.deepEqual(outOfRange, [], `#648: Grade 3 opinion models must be 25-35 words, found out-of-range: ${JSON.stringify(outOfRange)}`);
 
   // 1f. auto-nav-plugins.js hides topNextBtn when adding bottom next CTA so only 1 is visible
-  const navSrc = fs.readFileSync('js/auto-nav-plugins.js', 'utf8');
+  const navSrc = fs.readFileSync('js/home/auto-nav-plugins.js', 'utf8');
   assert.ok(navSrc.includes('topNextBtn.hidden = true;'), '#648: bottom CTA must hide duplicate top next button');
 }
 
@@ -83,13 +83,13 @@ function loadInCtx(files, extra = {}) {
   assert.ok(jaSrc.includes("❓ 設問の和訳："), '#649: reading-passage-ja must use canonical ❓ 設問の和訳 label');
   assert.ok(!jaSrc.includes("❓ 設問の意味："), '#649: duplicate ❓ 設問の意味 label must be removed');
 
-  const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
+  const studySrc = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
   assert.ok(studySrc.includes('const hasReadJaBox649 ='), '#649: app-eiken-study must suppress duplicate question translation when reading-passage-ja box is present');
 
-  const fgSrc = fs.readFileSync('js/app-fluency-growth.js', 'utf8');
+  const fgSrc = fs.readFileSync('js/fluency/app-fluency-growth.js', 'utf8');
   assert.ok(fgSrc.includes("item._part !== 'reading'"), '#649: fluency-growth must not append English-quote .ek-compare-card on reading items');
 
-  const rehSrc = fs.readFileSync('js/app-exam-rehearsal.js', 'utf8');
+  const rehSrc = fs.readFileSync('js/eiken/app-exam-rehearsal.js', 'utf8');
   assert.ok(rehSrc.includes('短時間解答のため読解速度は測定対象外'), '#649: unrealistic >300 WPM must not praise fake speed-reading');
   assert.ok(rehSrc.includes('本文${wc}語 ÷ ${secDisplay}秒'), '#649: valid reading pace must show transparent division basis');
 }
@@ -98,12 +98,12 @@ function loadInCtx(files, extra = {}) {
 // 3. #650: リスニング解説 — 汎用テンプレート除去＋問題固有の聞き取りポイント
 // =========================================================================
 {
-  const studySrc = (fs.readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken-answer-recorder.js', 'utf8'));
+  const studySrc = (fs.readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + fs.readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
   assert.ok(studySrc.includes('p650BuildListeningPointLine'), '#650: listening explanation must build problem-specific listening point');
   assert.ok(studySrc.includes('🎧 聞き取りポイント'), '#650: listening explanation must display 🎧 聞き取りポイント');
   assert.ok(studySrc.includes('逆接・変更に注意') && studySrc.includes('数字・日時'), '#650: listening point must surface script-specific cue tags');
 
-  const fixCtx = loadInCtx(['js/wrong-reason-fix.js']);
+  const fixCtx = loadInCtx(['js/core/wrong-reason-fix.js']);
   assert.equal(
     fixCtx.EigoFlowWrongReasonFix.isTemplateWrongReasonText('本番でも同じくらい聞き取れるよう、選択肢を絞る練習を続けましょう。'),
     true,

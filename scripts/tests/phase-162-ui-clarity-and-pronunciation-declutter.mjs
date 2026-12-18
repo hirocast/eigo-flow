@@ -9,7 +9,7 @@
 // 2. EigoFlowUiClarity.auditElementClutter detects cluttered modals (>4 visible buttons / jargon)
 //    and passes cleanly (ok: true) after decluttering
 // 3. Static All-Screen UI Purity Scanner across all 16 split JS modules (zero leaked jargon literals)
-// 4. Size & Audit Guard: js/writing-coach.js < 80KB, runAuditGuard 0 errors / 0 warnings, >= 38 tests
+// 4. Size & Audit Guard: js/eiken/writing-coach.js < 80KB, runAuditGuard 0 errors / 0 warnings, >= 38 tests
 // ============================================================================
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -128,8 +128,8 @@ function loadWithMiniDom() {
   sb.window = sb;
   sb.globalThis = sb;
   sb.self = sb;
-  const src = fs.readFileSync(path.join(jsDir, 'writing-coach.js'), 'utf8');
-  vm.runInNewContext(src, sb, { filename: 'js/writing-coach.js' });
+  const src = fs.readFileSync(path.join(jsDir, 'eiken/writing-coach.js'), 'utf8');
+  vm.runInNewContext(src, sb, { filename: 'js/eiken/writing-coach.js' });
   return { sb, document, body };
 }
 
@@ -230,7 +230,7 @@ function loadWithMiniDom() {
 
 // 2. Static All-Screen UI Purity Scanner across all split JS modules (excl. app.js)
 {
-  const splitJsFiles = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js') && f !== 'app.js');
+  const splitJsFiles = (function walkJsNonData(d, p = '') { const r = []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) { if (!p && e.name === 'data') continue; r.push(...walkJsNonData(path.join(d, e.name), p ? p + '/' + e.name : e.name)); } else if (e.name.endsWith('.js')) r.push(p ? p + '/' + e.name : e.name); } return r; })(jsDir).filter((n) => path.basename(n) !== 'app.js');
   const forbiddenUiLiterals = [
     /'[^']*上位5候補照合[^']*'|"[^"]*上位5候補照合[^"]*"/,
     /'[^']*Google音声認識と同じ仕組み[^']*'|"[^"]*Google音声認識と同じ仕組み[^"]*"/,
@@ -248,8 +248,8 @@ function loadWithMiniDom() {
 
 // 3. Size budget (<80KB for writing-coach.js) & Audit Guard (0 errors, 0 warnings, >=38 tests)
 {
-  const wcBytes = fs.statSync(path.join(jsDir, 'writing-coach.js')).size;
-  assert.ok(wcBytes < 80 * 1024, `js/writing-coach.js (${(wcBytes / 1024).toFixed(1)} KB) must stay below 80KB (grew to 75.5KB by Phase 175; aligned with audit-guard warn line, Phase 176)`);
+  const wcBytes = fs.statSync(path.join(jsDir, 'eiken/writing-coach.js')).size;
+  assert.ok(wcBytes < 80 * 1024, `js/eiken/writing-coach.js (${(wcBytes / 1024).toFixed(1)} KB) must stay below 80KB (grew to 75.5KB by Phase 175; aligned with audit-guard warn line, Phase 176)`);
 
   const report = runAuditGuard(repoRoot);
   assert.equal(report.ok, true, `Audit Guard failed: ${report.errors.join('; ')}`);

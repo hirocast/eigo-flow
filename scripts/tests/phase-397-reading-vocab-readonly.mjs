@@ -19,7 +19,7 @@ function loadScript(ctx, relPath) {
   const ctx = vm.createContext({ window: {}, globalThis: {}, console });
   ctx.window = ctx;
   ctx.globalThis = ctx;
-  loadScript(ctx, 'js/distractor-why.js');
+  loadScript(ctx, 'js/core/distractor-why.js');
   loadScript(ctx, 'js/data/core-banks.js');
   loadScript(ctx, 'js/data/eiken-extra.js');
   loadScript(ctx, 'js/data/g3-master-pack.js');
@@ -87,12 +87,12 @@ function loadScript(ctx, relPath) {
   ctx.window = ctx;
   ctx.globalThis = ctx;
   loadScript(ctx, 'js/data/core-logic-data.js');
-  loadScript(ctx, 'js/core-logic.js');
+  loadScript(ctx, 'js/vocab/core-logic.js');
   loadScript(ctx, 'js/data/vocab-banks.js');
   loadScript(ctx, 'js/data/word-episodes-g5-a.js');
   loadScript(ctx, 'js/data/word-episodes-g5-b.js');
   loadScript(ctx, 'js/data/word-episodes-ext.js');
-  loadScript(ctx, 'js/app-pinnacle-drill.js');
+  loadScript(ctx, 'js/fluency/app-pinnacle-drill.js');
 
   ctx.EigoFlowPinnacleDrill.create({
     EIKEN_EXAM_DATA: {},
@@ -164,7 +164,7 @@ function loadScript(ctx, relPath) {
   const g5Ctx = vm.createContext({ window: {}, globalThis: {}, console });
   g5Ctx.window = g5Ctx;
   g5Ctx.globalThis = g5Ctx;
-  loadScript(g5Ctx, 'js/app-g5-talk.js');
+  loadScript(g5Ctx, 'js/fluency/app-g5-talk.js');
   const g5Mod = g5Ctx.EigoFlowG5Talk.create({
     EIKEN5_FULL_VOCAB: ctx.EIGO_FLOW_VOCAB_BANKS.EIKEN5_FULL_VOCAB,
     G5_RAPID_QA: [{ id: 'q1', en: 'Hi', ja: 'やあ', helpers: [], keys: ['hi'] }],
@@ -225,7 +225,7 @@ function loadScript(ctx, relPath) {
   });
   ctx.window = ctx;
   ctx.globalThis = ctx;
-  loadScript(ctx, 'js/debug-tools.js');
+  loadScript(ctx, 'js/core/debug-tools.js');
 
   const dt = ctx.EigoFlowDebugTools;
   assert.equal(ctx.__EIGO_FLOW_READONLY__, true, 'readonly flag must activate at script load');

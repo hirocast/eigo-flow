@@ -49,7 +49,7 @@ function makeStorage() {
   };
   sb.window = sb;
   sb.globalThis = sb;
-  vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon-promotion.js' });
+  vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon/kumon-promotion.js' });
 
   const order = sb.EigoFlowStudyOrder;
   assert.ok(order && order.VERSION === 'phase147', 'EigoFlowStudyOrder.VERSION must be phase147');
@@ -126,11 +126,11 @@ for (const orderMode of ['kumon-first', 'study-first']) {
   sb.globalThis = sb;
 
   if (orderMode === 'kumon-first') {
-    vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon-promotion.js' });
-    vm.runInNewContext(studySrc, sb, { filename: 'js/study-suite.js' });
+    vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon/kumon-promotion.js' });
+    vm.runInNewContext(studySrc, sb, { filename: 'js/fluency/study-suite.js' });
   } else {
-    vm.runInNewContext(studySrc, sb, { filename: 'js/study-suite.js' });
-    vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon-promotion.js' });
+    vm.runInNewContext(studySrc, sb, { filename: 'js/fluency/study-suite.js' });
+    vm.runInNewContext(kumonSrc, sb, { filename: 'js/kumon/kumon-promotion.js' });
   }
 
   const suite = sb.EigoFlowStudySuite;

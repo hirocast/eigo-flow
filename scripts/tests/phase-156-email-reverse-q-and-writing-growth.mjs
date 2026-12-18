@@ -126,7 +126,7 @@ function loadWritingPipeline() {
   assert.equal(report.ok, true, `Audit Guard failed: ${report.errors.join('; ')}`);
   assert.equal(report.warnings.length, 0, `Expected 0 audit warnings: ${report.warnings.join('; ')}`);
   const wcBytes = fs.statSync(path.join(jsDir, 'writing-coach.js')).size;
-  assert.ok(wcBytes < 80 * 1024, `js/writing-coach.js (${(wcBytes / 1024).toFixed(1)} KB) must stay below 80KB`);
+  assert.ok(wcBytes < 80 * 1024, `js/eiken/writing-coach.js (${(wcBytes / 1024).toFixed(1)} KB) must stay below 80KB`);
 }
 
 console.log('PASS phase-156-email-reverse-q-and-writing-growth.mjs');

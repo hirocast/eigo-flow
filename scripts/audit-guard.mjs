@@ -230,7 +230,7 @@ export function checkBankDataIntegrity(fileEntries) {
         const id = m[1];
         if (seen.has(id)) {
           duplicateIds.push(id);
-          errors.push(`[BANK-INTEGRITY] Duplicate Instant Speaking ID "${id}" in js/instant-speaking.js.`);
+          errors.push(`[BANK-INTEGRITY] Duplicate Instant Speaking ID "${id}" in js/fluency/instant-speaking.js.`);
         }
         seen.add(id);
       }
@@ -241,7 +241,7 @@ export function checkBankDataIntegrity(fileEntries) {
         const id = m[1];
         if (seen.has(id)) {
           duplicateIds.push(id);
-          errors.push(`[BANK-INTEGRITY] Duplicate Bridge template ID "${id}" in js/study-bridge.js.`);
+          errors.push(`[BANK-INTEGRITY] Duplicate Bridge template ID "${id}" in js/core/study-bridge.js.`);
         }
         seen.add(id);
         if (id.startsWith('wb_email_')) bridgeCounts.writingEmail++;
@@ -252,7 +252,7 @@ export function checkBankDataIntegrity(fileEntries) {
       }
       for (const tm of content.matchAll(/template\s*:\s*['"]([^'"]+)['"]/g)) {
         if (!/\{\{[^}]+\}\}/.test(tm[1])) {
-          errors.push(`[BANK-INTEGRITY] Bridge template without {{blank}} placeholder in js/study-bridge.js: "${tm[1].slice(0, 40)}"`);
+          errors.push(`[BANK-INTEGRITY] Bridge template without {{blank}} placeholder in js/core/study-bridge.js: "${tm[1].slice(0, 40)}"`);
         }
       }
     }
@@ -387,13 +387,13 @@ export function checkTestRunnerWiring(checkMjsText, testFileNames) {
 // The S10 dictation modal used `(lineIdx + 1) % lines.length`, so after the
 // last sentence it wrapped to sentence 1 with no result screen and no print
 // count advance. Hard-fail if that pattern (or a missing finish wiring)
-// ever returns to js/study-suite.js.
+// ever returns to js/fluency/study-suite.js.
 export function checkDictationFinishWiring(jsEntries) {
   const errors = [];
   const _sEntries = (jsEntries || []).filter((e) => e.name === 'study-suite-rlu-dictation.js' || e.name === 'study-suite.js');
   const entry = _sEntries.length ? { name: 'study-suite.js', content: _sEntries.map((e) => e.content).join('\n') } : null;
   if (!entry) {
-    errors.push('[DICTATION-FINISH] js/study-suite.js not found; cannot verify dictation finish wiring.');
+    errors.push('[DICTATION-FINISH] js/fluency/study-suite.js not found; cannot verify dictation finish wiring.');
     return { errors, wired: false };
   }
   const code = stripJsComments(entry.content);
@@ -411,13 +411,13 @@ export function checkDictationFinishWiring(jsEntries) {
 // Phase 175 PDCA/CI improvement: the pronunciation lab must stay finishable
 // without a microphone. The modal in js/app.js had no completion state, so
 // mic-less learners could never advance the cooldown print. The finish route
-// lives in the split plugin js/pron-lab-finish.js; hard-fail if that wiring
+// lives in the split plugin js/fluency/pron-lab-finish.js; hard-fail if that wiring
 // (modal watch, silent steps, print recording) ever disappears.
 export function checkPronLabFinishWiring(jsEntries) {
   const errors = [];
   const entry = (jsEntries || []).find((e) => e.name === 'pron-lab-finish.js');
   if (!entry) {
-    errors.push('[PRON-LAB-FINISH] js/pron-lab-finish.js not found; pron lab would have no mic-less completion route.');
+    errors.push('[PRON-LAB-FINISH] js/fluency/pron-lab-finish.js not found; pron lab would have no mic-less completion route.');
     return { errors, wired: false };
   }
   const code = stripJsComments(entry.content);
@@ -452,12 +452,12 @@ export function checkWordEpisodeInflectionWiring(coreLogicText) {
 // Its result screen showed cleared/mastered counts but never advanced
 // today's print count, so the auto-nav bundle looked unchanged after
 // completion (Phase 176 strict audit). Hard-fail if the once-only print
-// recording wiring disappears from js/instant-speaking.js.
+// recording wiring disappears from js/fluency/instant-speaking.js.
 export function checkInstantSpeakingFinishWiring(jsEntries) {
   const errors = [];
   const entry = (jsEntries || []).find((e) => e.name === 'instant-speaking.js');
   if (!entry) {
-    errors.push('[INSTANT-SPEAKING-FINISH] js/instant-speaking.js not found; cannot verify instant speaking finish wiring.');
+    errors.push('[INSTANT-SPEAKING-FINISH] js/fluency/instant-speaking.js not found; cannot verify instant speaking finish wiring.');
     return { errors, wired: false };
   }
   const code = stripJsComments(entry.content);
@@ -479,7 +479,7 @@ export function checkReadLookUpFinishWiring(jsEntries) {
   const _rEntries = (jsEntries || []).filter((e) => e.name === 'study-suite-rlu-dictation.js' || e.name === 'study-suite.js');
   const entry = _rEntries.length ? { name: 'study-suite.js', content: _rEntries.map((e) => e.content).join('\n') } : null;
   if (!entry) {
-    errors.push('[READ-LOOK-UP-FINISH] js/study-suite.js not found; cannot verify Read & Look Up finish wiring.');
+    errors.push('[READ-LOOK-UP-FINISH] js/fluency/study-suite.js not found; cannot verify Read & Look Up finish wiring.');
     return { errors, wired: false };
   }
   const code = stripJsComments(entry.content);
@@ -495,7 +495,7 @@ export function checkStoryReadingFinishWiring(jsEntries) {
   const errors = [];
   const entry = (jsEntries || []).find((e) => e.name === 'story-reading-finish.js');
   if (!entry) {
-    errors.push('[STORY-READING-FINISH] js/story-reading-finish.js not found; story 読了 would not advance the print count or refresh home.');
+    errors.push('[STORY-READING-FINISH] js/kumon/story-reading-finish.js not found; story 読了 would not advance the print count or refresh home.');
     return { errors, wired: false };
   }
   const code = stripJsComments(entry.content);
@@ -513,12 +513,12 @@ export function checkStoryReadingFinishWiring(jsEntries) {
 // wrong answers alike. The old refineExplainBox folded every child from the
 // third onward into <details>, hiding the real explanation behind the
 // template card. Hard-fail if that folding pattern returns or if the
-// strip/supplement-only wiring in js/kumon-promotion.js disappears.
+// strip/supplement-only wiring in js/kumon/kumon-promotion.js disappears.
 export function checkWrongReasonTemplateWiring(jsEntries) {
   const errors = [];
   const entry = (jsEntries || []).find((e) => e.name === 'kumon-promotion.js');
   if (!entry) {
-    errors.push('[WRONG-REASON-TEMPLATE] js/kumon-promotion.js not found; cannot verify wrong-reason template removal.');
+    errors.push('[WRONG-REASON-TEMPLATE] js/kumon/kumon-promotion.js not found; cannot verify wrong-reason template removal.');
     return { errors, wired: false };
   }
   const code = stripJsComments(entry.content);
@@ -536,13 +536,13 @@ export function checkWrongReasonTemplateWiring(jsEntries) {
 // User-request fix PDCA/CI improvement: the explain-box front must stay
 // simple (heading + one short answer-time line + one-line explanation).
 // The internal FSRS badge (次回◯日後 / 安定度◯日 / 即答マスター) is
-// rewritten by js/answer-feedback.js; hard-fail if that wiring disappears
+// rewritten by js/core/answer-feedback.js; hard-fail if that wiring disappears
 // or the replacement line grows internal metrics again.
 export function checkFsrsDisplayWiring(jsEntries) {
   const errors = [];
   const entry = (jsEntries || []).find((e) => e.name === 'answer-feedback.js');
   if (!entry) {
-    errors.push('[FSRS-DISPLAY] js/answer-feedback.js not found; internal FSRS badge would return to the explain-box front.');
+    errors.push('[FSRS-DISPLAY] js/core/answer-feedback.js not found; internal FSRS badge would return to the explain-box front.');
     return { errors, wired: false };
   }
   const code = stripJsComments(entry.content);
@@ -561,14 +561,14 @@ export function checkFsrsDisplayWiring(jsEntries) {
 // User-request fix PDCA/CI improvement: after answering a 短文・会話4択
 // question the full Japanese translation must show in the explain box.
 // The banks carry no translation field (225 vocab items measured
-// 2026-12-15, none with ja/trans), so js/answer-translation.js holds all
+// 2026-12-15, none with ja/trans), so js/core/answer-translation.js holds all
 // 219 unique-question translations; hard-fail if the wiring disappears
 // or coverage shrinks below the measured count.
 export function checkAnswerTranslationWiring(jsEntries, indexHtml) {
   const errors = [];
   const entry = (jsEntries || []).find((e) => e.name === 'answer-translation.js');
   if (!entry) {
-    errors.push('[ANSWER-TRANSLATION] js/answer-translation.js not found; the Japanese translation would disappear from the explain box.');
+    errors.push('[ANSWER-TRANSLATION] js/core/answer-translation.js not found; the Japanese translation would disappear from the explain box.');
     return { errors, wired: false, translationCount: 0 };
   }
   const code = stripJsComments(entry.content);
@@ -583,8 +583,8 @@ export function checkAnswerTranslationWiring(jsEntries, indexHtml) {
   if (translationCount < 219) {
     errors.push(`[ANSWER-TRANSLATION] only ${translationCount} translations (measured coverage 219 unique questions / 225 items); do not drop coverage.`);
   }
-  if (!String(indexHtml || '').includes('./js/answer-translation.js')) {
-    errors.push('[ANSWER-TRANSLATION] index.html does not load js/answer-translation.js.');
+  if (!String(indexHtml || '').includes('./js/core/answer-translation.js')) {
+    errors.push('[ANSWER-TRANSLATION] index.html does not load js/core/answer-translation.js.');
   }
   return { errors, wired: errors.length === 0, translationCount };
 }
@@ -594,7 +594,7 @@ export function checkAnswerTranslationWiring(jsEntries, indexHtml) {
 // other choices do not fit ("everyを選んだらなぜダメなのか伝わりにくい").
 // Question data carries no per-distractor notes (measured 0 across the
 // data packs 2026-12-15; exp only justifies the correct answer), so
-// js/distractor-why.js adds short factual usage notes for frequent
+// js/core/distractor-why.js adds short factual usage notes for frequent
 // closed-class distractors and nothing for unknown choices. Hard-fail if
 // that wiring disappears, coverage shrinks, or a meaningless template
 // returns as the "reason".
@@ -602,7 +602,7 @@ export function checkDistractorWhyWiring(jsEntries, indexHtml) {
   const errors = [];
   const entry = (jsEntries || []).find((e) => e.name === 'distractor-why.js');
   if (!entry) {
-    errors.push('[DISTRACTOR-WHY] js/distractor-why.js not found; why the other choices are wrong would disappear from the explain box.');
+    errors.push('[DISTRACTOR-WHY] js/core/distractor-why.js not found; why the other choices are wrong would disappear from the explain box.');
     return { errors, wired: false, noteCount: 0 };
   }
   const code = stripJsComments(entry.content);
@@ -620,8 +620,8 @@ export function checkDistractorWhyWiring(jsEntries, indexHtml) {
       errors.push(`[DISTRACTOR-WHY] distractor-why.js carries a meaningless template again: ${template}`);
     }
   }
-  if (!String(indexHtml || '').includes('./js/distractor-why.js')) {
-    errors.push('[DISTRACTOR-WHY] index.html does not load js/distractor-why.js.');
+  if (!String(indexHtml || '').includes('./js/core/distractor-why.js')) {
+    errors.push('[DISTRACTOR-WHY] index.html does not load js/core/distractor-why.js.');
   }
   return { errors, wired: errors.length === 0, noteCount };
 }
@@ -629,14 +629,14 @@ export function checkDistractorWhyWiring(jsEntries, indexHtml) {
 // User-request fix PDCA/CI improvement: auto-played TTS after answering
 // must not start in the same tick as speechSynthesis.cancel() (iOS head
 // clipping/noise, plus the correct-answer chime overlapping the head).
-// js/tts-head-guard.js wraps speak/cancel with a short settle delay and
+// js/core/tts-head-guard.js wraps speak/cancel with a short settle delay and
 // single-flight dropping of still-waiting utterances; hard-fail if that
 // wiring disappears or the settle delay is removed.
 export function checkTtsHeadNoiseWiring(jsEntries) {
   const errors = [];
   const entry = (jsEntries || []).find((e) => e.name === 'tts-head-guard.js');
   if (!entry) {
-    errors.push('[TTS-HEAD-NOISE] js/tts-head-guard.js not found; cancel()+speak() same-tick head noise would return.');
+    errors.push('[TTS-HEAD-NOISE] js/core/tts-head-guard.js not found; cancel()+speak() same-tick head noise would return.');
     return { errors, wired: false };
   }
   const code = stripJsComments(entry.content);
@@ -654,7 +654,7 @@ export function checkTtsHeadNoiseWiring(jsEntries) {
 
 // User-request feature PDCA/CI improvement: the explain box must keep its
 // one small "ChatGPTに解説を聞く" button for short 4-choice questions.
-// js/ask-chatgpt.js builds the prompt (question/choices/correct/chosen/
+// js/core/ask-chatgpt.js builds the prompt (question/choices/correct/chosen/
 // one-line explanation, no personal data) plus a deep return link to the
 // same question, and opens chatgpt.com/?q= in a new tab; hard-fail if
 // the wiring, URL shape, or deep-link restore disappears.
@@ -662,7 +662,7 @@ export function checkAskChatGptWiring(jsEntries, indexHtml) {
   const errors = [];
   const entry = (jsEntries || []).find((e) => e.name === 'ask-chatgpt.js');
   if (!entry) {
-    errors.push('[ASK-CHATGPT] js/ask-chatgpt.js not found; the ChatGPT explain button would disappear.');
+    errors.push('[ASK-CHATGPT] js/core/ask-chatgpt.js not found; the ChatGPT explain button would disappear.');
     return { errors, wired: false };
   }
   const code = stripJsComments(entry.content);
@@ -674,8 +674,8 @@ export function checkAskChatGptWiring(jsEntries, indexHtml) {
   if (!code.includes('https://chatgpt.com/?q=')) {
     errors.push('[ASK-CHATGPT] ask-chatgpt.js must open https://chatgpt.com/?q=<encoded prompt>.');
   }
-  if (!String(indexHtml || '').includes('./js/ask-chatgpt.js')) {
-    errors.push('[ASK-CHATGPT] index.html does not load js/ask-chatgpt.js.');
+  if (!String(indexHtml || '').includes('./js/core/ask-chatgpt.js')) {
+    errors.push('[ASK-CHATGPT] index.html does not load js/core/ask-chatgpt.js.');
   }
   return { errors, wired: errors.length === 0 };
 }
@@ -720,7 +720,7 @@ export function checkMikan3SecUxWiring(jsEntries) {
   const errors = [];
   const suite = (jsEntries || []).find((e) => e.name === 'study-suite.js');
   if (!suite) {
-    errors.push('[MIKAN-3SEC-UX] js/study-suite.js not found; cannot verify 3-second 4-choice UX.');
+    errors.push('[MIKAN-3SEC-UX] js/fluency/study-suite.js not found; cannot verify 3-second 4-choice UX.');
     return { errors, wired: false };
   }
   const code = stripJsComments(suite.content);
@@ -752,7 +752,19 @@ export function runAuditGuard(repoRoot) {
   const testsDir = path.join(repoRoot, 'scripts', 'tests');
   const auditsDir = path.join(repoRoot, 'docs', 'audits');
 
-  const jsFileNames = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js')).sort();
+  const walkNonDataJs = (dir, prefix = '') => {
+    const out = [];
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (ent.isDirectory()) {
+        if (!prefix && ent.name === 'data') continue;
+        out.push(...walkNonDataJs(path.join(dir, ent.name), prefix ? prefix + '/' + ent.name : ent.name));
+      } else if (ent.name.endsWith('.js')) {
+        out.push(prefix ? prefix + '/' + ent.name : ent.name);
+      }
+    }
+    return out;
+  };
+  const jsFileNames = walkNonDataJs(jsDir).sort();
   const dataFileNames = fs.existsSync(dataDir)
     ? fs.readdirSync(dataDir).filter((f) => f.endsWith('.js')).sort()
     : [];
@@ -780,8 +792,9 @@ export function runAuditGuard(repoRoot) {
     const full = path.join(jsDir, name);
     const stat = fs.statSync(full);
     const content = fs.readFileSync(full, 'utf8');
-    jsFiles.push({ name, size: stat.size });
-    jsEntries.push({ name, content });
+    const base = path.basename(name);
+    jsFiles.push({ name: base, rel: name, size: stat.size });
+    jsEntries.push({ name: base, rel: name, content });
     combinedJsText += '\n' + content;
   }
 
@@ -810,7 +823,7 @@ export function runAuditGuard(repoRoot) {
   const instantSpeakingResult = checkInstantSpeakingFinishWiring(jsEntries);
   const readLookUpResult = checkReadLookUpFinishWiring(jsEntries);
   const storyReadingResult = checkStoryReadingFinishWiring(jsEntries);
-  const coreLogicPath = path.join(jsDir, 'core-logic.js');
+  const coreLogicPath = path.join(jsDir, 'vocab/core-logic.js');
   const coreLogicText = fs.existsSync(coreLogicPath) ? fs.readFileSync(coreLogicPath, 'utf8') : '';
   const wordEpisodeResult = checkWordEpisodeInflectionWiring(coreLogicText);
   const wrongReasonResult = checkWrongReasonTemplateWiring(jsEntries);

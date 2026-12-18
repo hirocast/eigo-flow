@@ -9,11 +9,11 @@ assert.ok(/eigo-flow-v(27[4-9]|2[89]\d|[3-9]\d\d)/.test(read('sw.js')), 'sw.js c
 assert.ok(/v(27[4-9]|2[89]\d|[3-9]\d\d)/.test(read('js/app.js')), 'js/app.js version should be >= v274');
 
 // 2. app-eiken-core.js spreads equal-weight weak items across _part buckets
-const coreSrc = read('js/app-eiken-core.js');
+const coreSrc = read('js/eiken/app-eiken-core.js');
 assert.ok(coreSrc.includes('const p468Spread = (arr) =>'), '#468: p308BuildWeakRevengeQueue must spread equal-weight items by _part');
 
 // 3. app-focus-home.js caps weak revenge to max 2 per 5-sheet cycle & prioritizes FSRS due on slot 0
-const homeSrc = read('js/focus-home-plan.js') + '\n' + read('js/app-focus-home.js');
+const homeSrc = read('js/home/focus-home-plan.js') + '\n' + read('js/home/app-focus-home.js');
 assert.ok(homeSrc.includes('p468Slot') && homeSrc.includes('p468AllowWeak') && homeSrc.includes('p468FsrsFirst'),
   '#468: p85ComputeFocusPlan must apply 5-sheet cycle balance');
 
@@ -34,7 +34,7 @@ const sandbox = {
 sandbox.global = sandbox;
 sandbox.window.window = sandbox.window;
 vm.createContext(sandbox);
-vm.runInContext(homeSrc, sandbox, { filename: 'js/app-focus-home.js' });
+vm.runInContext(homeSrc, sandbox, { filename: 'js/home/app-focus-home.js' });
 
 const api = sandbox.window.EigoFlowFocusHome && sandbox.window.EigoFlowFocusHome.create({ ekGrade: '3', DATA: { settings: {} }, p116GetDailyPrintStats: () => ({ done: 0, goal: 5 }) });
 assert.ok(api && typeof api.p85ComputeFocusPlan === 'function', 'p85ComputeFocusPlan exported');

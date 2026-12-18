@@ -18,7 +18,7 @@ ctx.globalThis = ctx;
 
 loadScript(ctx, 'js/data/core-banks.js');
 loadScript(ctx, 'js/data/reading-vocab-bridge.js');
-loadScript(ctx, 'js/reading-slash-flow.js');
+loadScript(ctx, 'js/vocab/reading-slash-flow.js');
 
 const api = ctx.EigoFlowReadingSlashFlow;
 const bridge = ctx.EIGO_FLOW_READING_VOCAB_BRIDGE;
@@ -128,7 +128,7 @@ console.log(`PASS #664: ${totalPassages} passages verified as strictly 1-passage
   assert.ok(saved >= 1, 'saveData must be called on speed reading finish');
 
   // Verify app-eiken-core.js wires buildSinglePassageFiveStepQueue
-  const coreSrc = fs.readFileSync(new URL('../../js/app-eiken-core.js', import.meta.url), 'utf8');
+  const coreSrc = fs.readFileSync(new URL('../../js/eiken/app-eiken-core.js', import.meta.url), 'utf8');
   assert.ok(coreSrc.includes('buildSinglePassageFiveStepQueue'), 'app-eiken-core.js must call buildSinglePassageFiveStepQueue');
   console.log('PASS #653: 3-step short slash sentences & interactive toggle/WPM persistence verified');
 }

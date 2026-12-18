@@ -9,7 +9,7 @@
 //    [passage, picture, picture, personal, personal] with unique items
 // 4. Live modal 5-question rehearsal flow works in both voice and silent modes,
 //    exposes [data-model-en], renders growth 1-line, and hides internal FSRS jargon
-// 5. js/study-bridge.js stays < 80 KB and live runAuditGuard() passes with 0 errors/0 warnings
+// 5. js/core/study-bridge.js stays < 80 KB and live runAuditGuard() passes with 0 errors/0 warnings
 // ============================================================================
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,8 +20,8 @@ import { runAuditGuard } from '../audit-guard.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const repoRoot = path.resolve(path.dirname(__filename), '..', '..');
-const suiteSrc = fs.readFileSync(path.join(repoRoot, 'js', 'study-suite.js'), 'utf8');
-const bridgePath = path.join(repoRoot, 'js', 'study-bridge.js');
+const suiteSrc = fs.readFileSync(path.join(repoRoot, 'js', 'fluency/study-suite.js'), 'utf8');
+const bridgePath = path.join(repoRoot, 'js', 'core/study-bridge.js');
 const bridgeSrc = fs.readFileSync(bridgePath, 'utf8');
 
 function createMockDom() {
@@ -128,8 +128,8 @@ function loadEnv() {
   };
   sb.window = sb;
   sb.globalThis = sb;
-  vm.runInNewContext(suiteSrc, sb, { filename: 'js/study-suite.js' });
-  vm.runInNewContext(bridgeSrc, sb, { filename: 'js/study-bridge.js' });
+  vm.runInNewContext(suiteSrc, sb, { filename: 'js/fluency/study-suite.js' });
+  vm.runInNewContext(bridgeSrc, sb, { filename: 'js/core/study-bridge.js' });
   return { sb, dom };
 }
 
@@ -230,7 +230,7 @@ for (const voiceOn of [true, false]) {
 // 4. Size budget (< 80 KB) & live CI audit guard pass
 {
   const sizeBytes = fs.statSync(bridgePath).size;
-  assert.ok(sizeBytes < 81920, `js/study-bridge.js must stay < 80 KB (got ${sizeBytes} bytes)`);
+  assert.ok(sizeBytes < 81920, `js/core/study-bridge.js must stay < 80 KB (got ${sizeBytes} bytes)`);
 
   const report = runAuditGuard(repoRoot);
   assert.equal(report.ok, true, `Live audit guard must pass: ${report.errors.join('; ')}`);

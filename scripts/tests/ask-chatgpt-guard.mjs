@@ -11,7 +11,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const repoRoot = process.cwd();
-const src = fs.readFileSync(path.join(repoRoot, 'js/ask-chatgpt.js'), 'utf8');
+const src = fs.readFileSync(path.join(repoRoot, 'js/core/ask-chatgpt.js'), 'utf8');
 const guardSrc = fs.readFileSync(path.join(repoRoot, 'scripts/audit-guard.mjs'), 'utf8');
 const checkSrc = fs.readFileSync(path.join(repoRoot, 'scripts/check.mjs'), 'utf8');
 const indexSrc = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
@@ -34,8 +34,8 @@ for (const sym of [
 ]) {
   assert.ok(src.includes(sym), `ask-chatgpt.js contains ${sym}`);
 }
-assert.ok(indexSrc.includes('./js/ask-chatgpt.js'), 'index.html loads ask-chatgpt.js');
-assert.ok(swSrc.includes('./js/ask-chatgpt.js'), 'sw.js precaches ask-chatgpt.js');
+assert.ok(indexSrc.includes('./js/core/ask-chatgpt.js'), 'index.html loads ask-chatgpt.js');
+assert.ok(swSrc.includes('./js/core/ask-chatgpt.js'), 'sw.js precaches ask-chatgpt.js');
 assert.ok(guardSrc.includes('[ASK-CHATGPT]'), 'audit-guard has ask-chatgpt guard');
 assert.ok(
   checkSrc.includes('ask-chatgpt-guard|answer-translation-guard'),
@@ -122,7 +122,7 @@ assert.equal(api.buildEkDeepLink({ grade: '3', id: 'ev3_7', idx: 10, total: 10, 
 
 // Launch restore wiring: app bundle hook exists and records nothing.
 const jsDirPath = path.join(repoRoot, 'js');
-const appBundleFiles = fs.readdirSync(jsDirPath).filter(n => n === 'app.js' || /^app-.*\.js$/.test(n)).sort();
+const appBundleFiles = (function walkJsNonData(d, p = '') { const r = []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) { if (!p && e.name === 'data') continue; r.push(...walkJsNonData(path.join(d, e.name), p ? p + '/' + e.name : e.name)); } else if (e.name.endsWith('.js')) r.push(p ? p + '/' + e.name : e.name); } return r; })(jsDirPath).filter((n) => path.basename(n) === 'app.js' || /^app-.*\.js$/.test(path.basename(n))).sort();
 const appSrc = appBundleFiles.map(n => fs.readFileSync(path.join(jsDirPath, n), 'utf8')).join('\n');
 const hookAt = appSrc.indexOf('window.EigoFlowEkDeepLink');
 assert.ok(hookAt >= 0, 'app.js/app-*.js exposes EigoFlowEkDeepLink restore hook');

@@ -4,12 +4,12 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const fsrsSrc = fs.readFileSync(path.join(root, 'js', 'fsrs.js'), 'utf8');
-const promoSrc = fs.readFileSync(path.join(root, 'js', 'kumon-promotion.js'), 'utf8');
+const fsrsSrc = fs.readFileSync(path.join(root, 'js', 'kumon/fsrs.js'), 'utf8');
+const promoSrc = fs.readFileSync(path.join(root, 'js', 'kumon/kumon-promotion.js'), 'utf8');
 
 // 1. Size & source invariants
 const sizeKB = Buffer.byteLength(promoSrc, 'utf8') / 1024;
-assert.ok(sizeKB < 80, `js/kumon-promotion.js must stay under 80 KB (got ${sizeKB.toFixed(1)} KB)`);
+assert.ok(sizeKB < 80, `js/kumon/kumon-promotion.js must stay under 80 KB (got ${sizeKB.toFixed(1)} KB)`);
 assert.ok(promoSrc.includes('computePerfectMasteryPrintPlan'), 'Must define computePerfectMasteryPrintPlan');
 
 // 2. Minimal DOM mock
@@ -135,10 +135,10 @@ const sandbox = {
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 
-vm.runInNewContext(fsrsSrc, sandbox, { filename: 'js/fsrs.js' });
+vm.runInNewContext(fsrsSrc, sandbox, { filename: 'js/kumon/fsrs.js' });
 vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'data', 'core-ui-data.js'), 'utf8'), sandbox, { filename: 'js/data/core-ui-data.js' });
-vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'kumon-roadmap.js'), 'utf8'), sandbox, { filename: 'js/kumon-roadmap.js' });
-vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon-promotion.js' });
+vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'kumon/kumon-roadmap.js'), 'utf8'), sandbox, { filename: 'js/kumon/kumon-roadmap.js' });
+vm.runInNewContext(promoSrc, sandbox, { filename: 'js/kumon/kumon-promotion.js' });
 
 const ux = sandbox.EigoFlowHomeUx;
 assert.ok(ux && typeof ux.computePerfectMasteryPrintPlan === 'function', 'computePerfectMasteryPrintPlan must be exported');

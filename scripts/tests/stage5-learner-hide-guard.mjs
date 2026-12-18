@@ -8,9 +8,9 @@ import path from 'node:path';
 const repoRoot = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(repoRoot, rel), 'utf8');
 const indexHtml = read('index.html');
-const cloudSyncSrc = read('js/cloud-sync.js');
-const focusHomeSrc = read('js/app-focus-home.js') + '\n' + read('js/app-focus-home-cards.js');
-const growthSrc = read('js/app-fluency-growth.js');
+const cloudSyncSrc = read('js/core/cloud-sync.js');
+const focusHomeSrc = read('js/home/app-focus-home.js') + '\n' + read('js/home/app-focus-home-cards.js');
+const growthSrc = read('js/fluency/app-fluency-growth.js');
 
 // 1. Static learner-hidden entries carry data-dev-only="1" and start hidden
 for (const marker of [

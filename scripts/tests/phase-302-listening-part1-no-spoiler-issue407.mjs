@@ -43,8 +43,8 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 
 // 3. Verify app-eiken-run.js trims Part 1 pre-answer playback to [it.audio[0]] and hides B in scriptBox
 {
-  const runSrc = fs.readFileSync(path.join(repoRoot, 'js/app-eiken-run.js'), 'utf8');
-  const runSz = fs.statSync(path.join(repoRoot, 'js/app-eiken-run.js')).size;
+  const runSrc = fs.readFileSync(path.join(repoRoot, 'js/eiken/app-eiken-run.js'), 'utf8');
+  const runSz = fs.statSync(path.join(repoRoot, 'js/eiken/app-eiken-run.js')).size;
   assert.ok(runSz < 81920, `app-eiken-run.js must stay < 80KB (${runSz} B)`);
   assert.ok(runSrc.includes('const playSrc = (isPart1 && !app.EK.answered && Array.isArray(it.audio) && it.audio.length >= 2) ? [it.audio[0]] : it.audio;'), 'playOfficialAudio must play A only before answer on Part 1');
   assert.ok(runSrc.includes('const slowArr = (isPart1 && !app.EK.answered && Array.isArray(it.audio) && it.audio.length >= 2) ? [it.audio[0]] : it.audio;'), 'btnSlow must play A only before answer on Part 1');

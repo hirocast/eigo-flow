@@ -10,11 +10,11 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 
 const swJs = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(repoRoot, 'js/app.js'), 'utf8');
-const unifyJs = fs.readFileSync(path.join(repoRoot, 'js/numeric-display-unify.js'), 'utf8');
-const coachJs = fs.readFileSync(path.join(repoRoot, 'js/study-coach.js'), 'utf8');
-const focusHomeJs = fs.readFileSync(path.join(repoRoot, 'js/focus-home-plan.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/app-focus-home.js'), 'utf8');
-const eikenCoreJs = (fs.readFileSync(path.join(repoRoot, 'js/app-eiken-core.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/eiken-svg-scenes.js'), 'utf8'));
-const coreModalsJs = (fs.readFileSync(path.join(repoRoot, 'js/app-core-modals.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/core-logic-modal.js'), 'utf8'));
+const unifyJs = fs.readFileSync(path.join(repoRoot, 'js/home/numeric-display-unify.js'), 'utf8');
+const coachJs = fs.readFileSync(path.join(repoRoot, 'js/core/study-coach.js'), 'utf8');
+const focusHomeJs = fs.readFileSync(path.join(repoRoot, 'js/home/focus-home-plan.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/home/app-focus-home.js'), 'utf8');
+const eikenCoreJs = (fs.readFileSync(path.join(repoRoot, 'js/eiken/app-eiken-core.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/eiken/eiken-svg-scenes.js'), 'utf8'));
+const coreModalsJs = (fs.readFileSync(path.join(repoRoot, 'js/home/app-core-modals.js'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'js/home/core-logic-modal.js'), 'utf8'));
 
 // 1. Version parity >= v292
 const swVer = (swJs.match(/eigo-flow-(v\d+)/) || [])[1];

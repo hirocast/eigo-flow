@@ -6,17 +6,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const dwSrc = fs.readFileSync('js/distractor-why.js', 'utf8');
+const dwSrc = fs.readFileSync('js/core/distractor-why.js', 'utf8');
 const cssSrc = fs.readFileSync('css/styles.css', 'utf8');
 const vbSrc = fs.readFileSync('js/data/vocab-banks.js', 'utf8');
-const pdSrc = fs.readFileSync('js/app-pinnacle-drill.js', 'utf8');
-const dcSrc = fs.readFileSync('js/diag-runner.js', 'utf8') + '\n' + fs.readFileSync('js/app-diag-clinic.js', 'utf8');
+const pdSrc = fs.readFileSync('js/fluency/app-pinnacle-drill.js', 'utf8');
+const dcSrc = fs.readFileSync('js/kumon/diag-runner.js', 'utf8') + '\n' + fs.readFileSync('js/kumon/app-diag-clinic.js', 'utf8');
 
 // --- #679: cleanupEmptyExplainMore behavior ---
 const sbDw = { console, Array, Object, String, Number, Boolean, RegExp };
 sbDw.window = sbDw;
 sbDw.globalThis = sbDw;
-vm.runInNewContext(dwSrc, sbDw, { filename: 'js/distractor-why.js' });
+vm.runInNewContext(dwSrc, sbDw, { filename: 'js/core/distractor-why.js' });
 const dwApi = sbDw.EigoFlowDistractorWhy;
 
 function makeNode(tag, cls, text) {

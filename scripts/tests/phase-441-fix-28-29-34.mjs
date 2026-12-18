@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
 const pack = fs.readFileSync(path.join(root, 'js/data/g3-master-pack.js'), 'utf8');
-const reh = fs.readFileSync(path.join(root, 'js/app-exam-rehearsal.js'), 'utf8');
+const reh = fs.readFileSync(path.join(root, 'js/eiken/app-exam-rehearsal.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
 
 // #28: Irregular past participle drill items (cd3_1..cd3_15) must not leak trailing (base verb) hints

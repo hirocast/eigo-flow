@@ -4,12 +4,12 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const fbSrc = fs.readFileSync(path.join(root, 'js/answer-feedback.js'), 'utf8');
-const studySrc = (fs.readFileSync(path.join(root, 'js/app-eiken-study.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/eiken-answer-recorder.js'), 'utf8'));
-const finishSrc = fs.readFileSync(path.join(root, 'js/app-eiken-finish.js'), 'utf8');
-const dialogsSrc = fs.readFileSync(path.join(root, 'js/app-dialogs.js'), 'utf8');
+const fbSrc = fs.readFileSync(path.join(root, 'js/core/answer-feedback.js'), 'utf8');
+const studySrc = (fs.readFileSync(path.join(root, 'js/eiken/app-eiken-study.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'js/eiken/eiken-answer-recorder.js'), 'utf8'));
+const finishSrc = fs.readFileSync(path.join(root, 'js/eiken/app-eiken-finish.js'), 'utf8');
+const dialogsSrc = fs.readFileSync(path.join(root, 'js/home/app-dialogs.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
-const unifySrc = fs.readFileSync(path.join(root, 'js/numeric-display-unify.js'), 'utf8');
+const unifySrc = fs.readFileSync(path.join(root, 'js/home/numeric-display-unify.js'), 'utf8');
 
 // 1. Test #20: renumberWrongReasonsForDisplay & stripGenericWrongTemplates
 const sandbox = { window: {}, globalThis: {}, console };

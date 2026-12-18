@@ -4,12 +4,12 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const vocabPath = path.join(root, 'js', 'study-vocab.js');
+const vocabPath = path.join(root, 'js', 'vocab/study-vocab.js');
 const vocabSrc = fs.readFileSync(vocabPath, 'utf8');
 
 // 1. File size & source invariants
 const sizeKB = Buffer.byteLength(vocabSrc, 'utf8') / 1024;
-assert.ok(sizeKB < 80, `js/study-vocab.js should stay under 80 KB (got ${sizeKB.toFixed(1)} KB)`);
+assert.ok(sizeKB < 80, `js/vocab/study-vocab.js should stay under 80 KB (got ${sizeKB.toFixed(1)} KB)`);
 assert.ok(vocabSrc.includes('alignKfClearMessageToMainline'), 'study-vocab.js must define alignKfClearMessageToMainline');
 
 // 2. Behavioral mock DOM reproducing app.js finishKotobaFlowStage()
@@ -95,7 +95,7 @@ const sandbox = {
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 
-vm.runInNewContext(vocabSrc, sandbox, { filename: 'js/study-vocab.js' });
+vm.runInNewContext(vocabSrc, sandbox, { filename: 'js/vocab/study-vocab.js' });
 
 // Simulate finishKotobaFlowStage(): show #kfClear
 kfPlay.hidden = true;

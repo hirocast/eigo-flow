@@ -132,7 +132,7 @@ assert.equal(typeof coach.getWritingMasterySummary, 'function', 'getWritingMaste
   assert.ok(!/\bwindow\.(alert|confirm)\s*\(/.test(wcSrc), 'writing-coach.js must not use window.alert/confirm');
 
   const wcBytes = fs.statSync(path.join(jsDir, 'writing-coach.js')).size;
-  assert.ok(wcBytes < 80 * 1024, `js/writing-coach.js (${(wcBytes / 1024).toFixed(1)} KB) must stay below 80KB`);
+  assert.ok(wcBytes < 80 * 1024, `js/eiken/writing-coach.js (${(wcBytes / 1024).toFixed(1)} KB) must stay below 80KB`);
 
   const report = runAuditGuard(repoRoot);
   assert.equal(report.ok, true, `Audit Guard failed: ${report.errors.join('; ')}`);

@@ -4,12 +4,12 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = process.cwd();
-const suitePath = path.join(root, 'js', 'kumon-drill-suite.js');
+const suitePath = path.join(root, 'js', 'kumon/kumon-drill-suite.js');
 const suiteSrc = fs.readFileSync(suitePath, 'utf8');
 
 // 1. File size & source invariants
 const sizeKB = Buffer.byteLength(suiteSrc, 'utf8') / 1024;
-assert.ok(sizeKB < 80, `js/kumon-drill-suite.js should stay under 80 KB (got ${sizeKB.toFixed(1)} KB)`);
+assert.ok(sizeKB < 80, `js/kumon/kumon-drill-suite.js should stay under 80 KB (got ${sizeKB.toFixed(1)} KB)`);
 assert.ok(suiteSrc.includes('clearFanfare: function'), 'createPhase145TactileAudio must define clearFanfare');
 assert.ok(suiteSrc.includes("doc.getElementById('kfClear')"), 'installPhase145KotobaUxFixes must observe #kfClear');
 
@@ -82,7 +82,7 @@ function makeSandbox(silent) {
   };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
-  vm.runInNewContext(suiteSrc, sandbox, { filename: 'js/kumon-drill-suite.js' });
+  vm.runInNewContext(suiteSrc, sandbox, { filename: 'js/kumon/kumon-drill-suite.js' });
   return { sandbox, mockDoc, elements, observers, scheduledOscs };
 }
 

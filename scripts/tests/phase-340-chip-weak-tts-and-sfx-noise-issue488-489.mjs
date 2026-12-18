@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..', '..');
 
-const speechSrc = fs.readFileSync(path.join(repoRoot, 'js/app-audio-speech.js'), 'utf8');
+const speechSrc = fs.readFileSync(path.join(repoRoot, 'js/core/app-audio-speech.js'), 'utf8');
 const swJs = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(repoRoot, 'js/app.js'), 'utf8');
 

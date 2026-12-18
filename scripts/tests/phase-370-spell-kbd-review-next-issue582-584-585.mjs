@@ -5,13 +5,13 @@ import path from 'node:path';
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-const writingSrc = read('js/writing-spell-dojo.js') + '\n' + read('js/app-writing-accent.js');
+const writingSrc = read('js/eiken/writing-spell-dojo.js') + '\n' + read('js/eiken/app-writing-accent.js');
 const swSrc = read('sw.js');
 const appSrc = read('js/app.js');
 
 // Size guard
 const writingBytes = Buffer.byteLength(writingSrc, 'utf8');
-assert.ok(writingBytes < 80 * 1024, `js/app-writing-accent.js must be < 80KiB, got ${writingBytes}`);
+assert.ok(writingBytes < 80 * 1024, `js/eiken/app-writing-accent.js must be < 80KiB, got ${writingBytes}`);
 
 // 1. #582: Dedicated in-app QWERTY keyboard + iOS soft keyboard suppression + PC physical keyboard support
 assert.match(writingSrc, /inputmode:\s*'none'/, '#582: spell input must set inputmode="none"');

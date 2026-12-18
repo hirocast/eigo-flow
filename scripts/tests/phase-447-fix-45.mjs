@@ -8,7 +8,7 @@ const swVer = Number((sw.match(/eigo-flow-v(\d+)/) || [])[1] || 0);
 const appVer = Number((app.match(/EIGO_FLOW_VERSION\s*=\s*'v(\d+)'/) || [])[1] || 0);
 assert.ok(swVer === appVer && swVer >= 391, `version mismatch or too old: sw=${swVer} app=${appVer}`);
 
-const src = fs.readFileSync('js/picture-vocab-game.js', 'utf8');
+const src = fs.readFileSync('js/vocab/picture-vocab-game.js', 'utf8');
 assert.ok(src.includes("document.addEventListener('keydown', onPicKey)"), 'should bind keydown on document so keys work even before focusing dialog');
 assert.ok(src.includes("document.removeEventListener('keydown', onPicKey)"), 'should clean up document keydown on close');
 assert.ok(src.includes("var activeChoiceIdx = btns.indexOf(document.activeElement);"), 'Enter should click active choice');

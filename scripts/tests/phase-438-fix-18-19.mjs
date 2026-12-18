@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const root = process.cwd();
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
-const unifySrc = fs.readFileSync(path.join(root, 'js/numeric-display-unify.js'), 'utf8');
+const unifySrc = fs.readFileSync(path.join(root, 'js/home/numeric-display-unify.js'), 'utf8');
 
 // 1. Static markup & style assertions
 assert.ok(html.includes('id="globalPosBar"'), 'index.html must include #globalPosBar');

@@ -7,12 +7,12 @@ const swVer = Number((sw.match(/eigo-flow-v(\d+)/) || [])[1] || 0);
 const appVer = Number((app.match(/EIGO_FLOW_VERSION\s*=\s*'v(\d+)'/) || [])[1] || 0);
 assert.ok(swVer === appVer && swVer >= 389, `version mismatch or too old: sw=${swVer} app=${appVer}`);
 
-const numSrc = fs.readFileSync('js/numeric-display-unify.js', 'utf8');
+const numSrc = fs.readFileSync('js/home/numeric-display-unify.js', 'utf8');
 assert.ok(numSrc.includes("viewKotobaFlow: '📚 単語トレーニング'"), 'viewKotobaFlow label should match heading');
 assert.ok(numSrc.includes('今日の分クリア'), 'dedupe should handle 今日の分クリア');
 assert.ok(numSrc.includes('今日の目安クリア'), 'dedupe should handle 今日の目安クリア');
 
-const storySrc = fs.readFileSync('js/app-story-roadmap.js', 'utf8');
+const storySrc = fs.readFileSync('js/kumon/app-story-roadmap.js', 'utf8');
 assert.ok(storySrc.includes('p445BuildModalPosBar'), 'story modal should build 1-line position bar');
 assert.ok(storySrc.includes('p445-modal-posbar'), 'story modal should attach .p445-modal-posbar');
 assert.ok(storySrc.includes('閲覧モードのため記録されません'), 'readonly mode should replace save wording');

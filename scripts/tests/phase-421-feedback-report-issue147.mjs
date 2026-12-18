@@ -6,12 +6,12 @@ import vm from 'node:vm';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-const jsSrc = fs.readFileSync(path.join(root, 'js/feedback-report.js'), 'utf8');
+const jsSrc = fs.readFileSync(path.join(root, 'js/core/feedback-report.js'), 'utf8');
 
 // 1. Entry point lives inside #dlgSettings (not home), script wired in index.html & sw.js
 assert.ok(html.includes('id="btnOpenFeedbackReport"'), 'index.html must include #btnOpenFeedbackReport inside #dlgSettings');
-assert.ok(html.includes('<script src="./js/feedback-report.js"></script>'), 'index.html must load js/feedback-report.js');
-assert.ok(sw.includes("'./js/feedback-report.js'"), 'sw.js ASSETS must cache js/feedback-report.js');
+assert.ok(html.includes('<script src="./js/core/feedback-report.js"></script>'), 'index.html must load js/core/feedback-report.js');
+assert.ok(sw.includes("'./js/core/feedback-report.js'"), 'sw.js ASSETS must cache js/core/feedback-report.js');
 
 // 2. Zero client-embedded GitHub tokens or confirm()/alert()
 assert.ok(!/ghp_|github_pat_/i.test(jsSrc), 'Client feedback module must never embed any GitHub token');

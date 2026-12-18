@@ -8,8 +8,8 @@ const swVer = (sw.match(/eigo-flow-v(\d+)/) || [])[1];
 const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 201, `Version parity >= v201 failed: sw=${swVer} app=${appVer}`);
 
-const outJs = fs.readFileSync('js/app-eiken-output.js', 'utf8');
-const rehJs = fs.readFileSync('js/app-exam-rehearsal.js', 'utf8');
+const outJs = fs.readFileSync('js/eiken/app-eiken-output.js', 'utf8');
+const rehJs = fs.readFileSync('js/eiken/app-exam-rehearsal.js', 'utf8');
 
 // #253: Interview start screen with time, mic/silent guidance, mode distinction, primary/secondary CTAs
 assert.ok(outJs.includes("let ivMode = 'start';"), '#253: ivMode default start missing');

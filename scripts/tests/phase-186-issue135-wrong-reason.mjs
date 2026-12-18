@@ -7,14 +7,14 @@ import vm from 'node:vm';
 
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
-assert.ok(read('index.html').includes('js/wrong-reason-fix.js'), 'index loads plugin');
-assert.ok(read('sw.js').includes('./js/wrong-reason-fix.js'), 'sw precaches plugin');
+assert.ok(read('index.html').includes('js/core/wrong-reason-fix.js'), 'index loads plugin');
+assert.ok(read('sw.js').includes('./js/core/wrong-reason-fix.js'), 'sw precaches plugin');
 
 const sandbox = { console };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
-vm.runInContext(read('js/wrong-reason-fix.js'), sandbox);
+vm.runInContext(read('js/core/wrong-reason-fix.js'), sandbox);
 const api = sandbox.EigoFlowWrongReasonFix;
 assert.ok(api, 'api exported');
 
@@ -35,7 +35,7 @@ assert.equal(api.buildWordOrderExplanation('is happy', 'was happy'), '');
 assert.ok(!api.isTemplateWrongReasonText('疑問詞の後ろは主語＋動詞の語順です。'));
 
 // answer-feedback: 不正解見出し＋比較カードの⭕で正解扱いしない
-const fb = read('js/answer-feedback.js');
+const fb = read('js/core/answer-feedback.js');
 assert.ok(fb.includes('Issue #135'), 'feedback fix present');
 assert.ok(!fb.includes("if (/⭕/.test(text)) isOk = true;"), 'old loose ⭕判定 removed');
 const fbSandbox = { console };

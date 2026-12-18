@@ -4,14 +4,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const focusHomeSrc = readFileSync('js/focus-home-plan.js', 'utf8') + '\n' + readFileSync('js/app-focus-home.js', 'utf8');
-const homeCardsSrc = readFileSync('js/app-focus-home-cards.js', 'utf8');
-const instantSpkSrc = readFileSync('js/instant-speaking.js', 'utf8');
-const eikenFinishSrc = readFileSync('js/app-eiken-finish.js', 'utf8');
-const rehearsalSrc = readFileSync('js/app-exam-rehearsal.js', 'utf8');
-const eikenRunSrc = readFileSync('js/app-eiken-run.js', 'utf8');
-const eikenStudySrc = (readFileSync('js/app-eiken-study.js', 'utf8') + '\n' + readFileSync('js/eiken-answer-recorder.js', 'utf8'));
-const answerFbSrc = readFileSync('js/answer-feedback.js', 'utf8');
+const focusHomeSrc = readFileSync('js/home/focus-home-plan.js', 'utf8') + '\n' + readFileSync('js/home/app-focus-home.js', 'utf8');
+const homeCardsSrc = readFileSync('js/home/app-focus-home-cards.js', 'utf8');
+const instantSpkSrc = readFileSync('js/fluency/instant-speaking.js', 'utf8');
+const eikenFinishSrc = readFileSync('js/eiken/app-eiken-finish.js', 'utf8');
+const rehearsalSrc = readFileSync('js/eiken/app-exam-rehearsal.js', 'utf8');
+const eikenRunSrc = readFileSync('js/eiken/app-eiken-run.js', 'utf8');
+const eikenStudySrc = (readFileSync('js/eiken/app-eiken-study.js', 'utf8') + '\n' + readFileSync('js/eiken/eiken-answer-recorder.js', 'utf8'));
+const answerFbSrc = readFileSync('js/core/answer-feedback.js', 'utf8');
 
 // 1. #611: Home recommendation question count aligns with actual adaptive batch size
 assert.ok(focusHomeSrc.includes('p611EffPartSize'), '#611: effective part size helper missing in app-focus-home.js');

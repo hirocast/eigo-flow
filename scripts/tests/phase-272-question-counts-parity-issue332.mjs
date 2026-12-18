@@ -4,9 +4,9 @@ import vm from 'node:vm';
 
 const swJs = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
-const diagJs = fs.readFileSync('js/app-diag-clinic.js', 'utf8');
-const growthJs = fs.readFileSync('js/app-fluency-growth.js', 'utf8');
-const homeBindJs = fs.readFileSync('js/app-home-bind.js', 'utf8');
+const diagJs = fs.readFileSync('js/kumon/app-diag-clinic.js', 'utf8');
+const growthJs = fs.readFileSync('js/fluency/app-fluency-growth.js', 'utf8');
+const homeBindJs = fs.readFileSync('js/home/app-home-bind.js', 'utf8');
 
 // 1. Version parity >= v218
 const swVer = swJs.match(/CACHE_NAME\s*=\s*'eigo-flow-v(\d+)'/)?.[1];

@@ -7,7 +7,7 @@ function loadSrc(rel) {
 }
 
 // 1. #561: Explanation order puts 正解 (answer reason) BEFORE バツの理由 across all formats
-const fluencySrc = loadSrc('js/app-fluency-growth.js');
+const fluencySrc = loadSrc('js/fluency/app-fluency-growth.js');
 const cmpInsertIdx = fluencySrc.indexOf('.p222-review-link-notice, .p141-explain-more, .ek-explain-audio-row');
 assert.ok(cmpInsertIdx > 0, '#561: app-fluency-growth.js must insert .ek-compare-card after explanation/translation/reasoning and before review-link/audio');
 assert.ok(!fluencySrc.includes('ex.children[1]'), '#561: app-fluency-growth.js must no longer prepend .ek-compare-card at ex.children[1]');
@@ -15,12 +15,12 @@ const cmpOkIdx = fluencySrc.indexOf('⭕ 正解：');
 const cmpNgIdx = fluencySrc.indexOf('❌ 選んだ答え：');
 assert.ok(cmpOkIdx > 0 && cmpNgIdx > 0 && cmpOkIdx < cmpNgIdx, '#561: .ek-compare-card must render ⭕ 正解 before ❌ 選んだ答え');
 
-const diagSrc = loadSrc('js/app-diag-clinic.js');
+const diagSrc = loadSrc('js/kumon/app-diag-clinic.js');
 const diagBlockStart = diagSrc.indexOf('cmp.replaceChildren(');
 const diagSlice = diagSrc.slice(diagBlockStart, diagBlockStart + 400);
 assert.ok(diagBlockStart > 0 && diagSlice.indexOf('⭕ 正解：') >= 0 && diagSlice.indexOf('⭕ 正解：') < diagSlice.indexOf('が間違いの理由'), '#561: app-diag-clinic.js must show ⭕ 正解 before ❌ wrong reason');
 
-const tenseSrc = loadSrc('js/app-tense-master.js');
+const tenseSrc = loadSrc('js/vocab/app-tense-master.js');
 const tenseStart = tenseSrc.indexOf('が間違いの理由');
 const tenseSlice = tenseSrc.slice(Math.max(0, tenseStart - 600), tenseStart + 200);
 assert.ok(tenseSlice.indexOf('⭕ 正解は') >= 0 && tenseSlice.indexOf('⭕ 正解は') < tenseSlice.indexOf('が間違いの理由'), '#561: app-tense-master.js must show ⭕ 正解 before ❌ wrong reason');
@@ -28,7 +28,7 @@ assert.ok(tenseSlice.indexOf('⭕ 正解は') >= 0 && tenseSlice.indexOf('⭕ �
 // 2. #563: Grade 5 interrogatives never leak 関係代名詞 / 関係副詞
 const distractorCtx = {};
 vm.createContext(distractorCtx);
-vm.runInContext(loadSrc('js/distractor-why.js'), distractorCtx);
+vm.runInContext(loadSrc('js/core/distractor-why.js'), distractorCtx);
 const dw = distractorCtx.EigoFlowDistractorWhy;
 for (const opt of ['Who', 'Where', 'When', 'Which']) {
   const entry = dw.distractorNote(opt);
@@ -38,7 +38,7 @@ for (const opt of ['Who', 'Where', 'When', 'Which']) {
 }
 
 // 3. #563: How many ( ) do you have? related grammar strips unrelated 三単現
-const studySrc = (loadSrc('js/app-eiken-study.js') + '\n' + loadSrc('js/eiken-answer-recorder.js'));
+const studySrc = (loadSrc('js/eiken/app-eiken-study.js') + '\n' + loadSrc('js/eiken/eiken-answer-recorder.js'));
 assert.ok(
   studySrc.includes('how\\s+many') || studySrc.includes('三単現・'),
   '#563: app-eiken-study.js must strip unrelated 三単現 from How many / plural linkedUnitTitle'
@@ -48,7 +48,7 @@ assert.ok(
 const atCtx = {};
 vm.createContext(atCtx);
 vm.runInContext(loadSrc('js/data/answer-translation-data.js'), atCtx);
-vm.runInContext(loadSrc('js/answer-translation.js'), atCtx);
+vm.runInContext(loadSrc('js/core/answer-translation.js'), atCtx);
 const AT = atCtx.EigoFlowAnswerTranslation;
 assert.equal(typeof AT.lookupIdiomChunkCard, 'function', '#566: lookupIdiomChunkCard must be exported');
 

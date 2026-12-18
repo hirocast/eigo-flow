@@ -10,7 +10,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 // 1. Unseen-miss revenge mini-hint (behavior test, zero spoilers, hidden once solved)
 {
-  const runSrc = read('js/app-eiken-run.js');
+  const runSrc = read('js/eiken/app-eiken-run.js');
   const sb = { window: {}, globalThis: {}, console };
   sb.window = sb;
   sb.globalThis = sb;
@@ -31,17 +31,17 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
   }
 }
 
-// 2. First-time writing 3-step template guide anchor in js/app-writing-accent.js (non-blocking, output-first)
+// 2. First-time writing 3-step template guide anchor in js/eiken/app-writing-accent.js (non-blocking, output-first)
 {
-  const waSrc = read('js/app-writing-accent.js');
+  const waSrc = read('js/eiken/app-writing-accent.js');
   assert.ok(waSrc.includes('p168FirstWritingGuide'), '#168 Step 3: first-time writing guide card must exist');
   assert.ok(waSrc.includes('はじめての英作文（3ステップの型）') && waSrc.includes('はじめてのEメール（3ステップの型）'), '#168 Step 3: opinion & email 3-step guides must be present');
 }
 
 // 3. Zero-start 1-week (7-day) end-to-end simulation: fresh learner with 0 progress & all-wrong initial answers
 {
-  const clSrc = read('js/data/core-logic-data.js') + '\n' + read('js/core-logic.js');
-  const cmSrc = read('js/app-core-modals.js');
+  const clSrc = read('js/data/core-logic-data.js') + '\n' + read('js/vocab/core-logic.js');
+  const cmSrc = read('js/home/app-core-modals.js');
   const sb = { window: {}, globalThis: {}, console };
   sb.window = sb;
   sb.globalThis = sb;
@@ -63,7 +63,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
   assert.equal(weekPlan[6], 'five_patterns', 'Day 7 reaches Grade 3 foundation (five_patterns) only after Grade 5 & 4 prerequisites');
 
   // Verify Step 1 unseen vocab untimed preview anchor remains intact
-  const vocabSrc = read('js/study-vocab.js');
+  const vocabSrc = read('js/vocab/study-vocab.js');
   assert.ok(vocabSrc.includes('初見の単語は時間制限なし'), '#168 Step 1: unseen vocab untimed first pass remains intact');
 }
 

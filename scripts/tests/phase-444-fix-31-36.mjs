@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
-const num = fs.readFileSync(path.join(root, 'js/numeric-display-unify.js'), 'utf8');
+const num = fs.readFileSync(path.join(root, 'js/home/numeric-display-unify.js'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
 

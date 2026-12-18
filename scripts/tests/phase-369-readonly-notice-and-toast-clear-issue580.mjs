@@ -5,11 +5,11 @@ import path from 'node:path';
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-const studySrc = (read('js/app-eiken-study.js') + '\n' + read('js/eiken-answer-recorder.js'));
-const finishSrc = read('js/app-eiken-finish.js');
-const coreSrc = (read('js/app-eiken-core.js') + '\n' + read('js/eiken-svg-scenes.js'));
-const runSrc = read('js/app-eiken-run.js');
-const typingUiSrc = read('js/app-typing-ui.js');
+const studySrc = (read('js/eiken/app-eiken-study.js') + '\n' + read('js/eiken/eiken-answer-recorder.js'));
+const finishSrc = read('js/eiken/app-eiken-finish.js');
+const coreSrc = (read('js/eiken/app-eiken-core.js') + '\n' + read('js/eiken/eiken-svg-scenes.js'));
+const runSrc = read('js/eiken/app-eiken-run.js');
+const typingUiSrc = read('js/core/app-typing-ui.js');
 const swSrc = read('sw.js');
 const appSrc = read('js/app.js');
 

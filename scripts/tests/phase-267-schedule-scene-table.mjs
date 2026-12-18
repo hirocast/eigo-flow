@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const coreJs = fs.readFileSync('js/app-eiken-core.js', 'utf8');
-const runJs = fs.readFileSync('js/app-eiken-run.js', 'utf8');
+const coreJs = fs.readFileSync('js/eiken/app-eiken-core.js', 'utf8');
+const runJs = fs.readFileSync('js/eiken/app-eiken-run.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const appJs = fs.readFileSync('js/app.js', 'utf8');
 
@@ -12,7 +12,7 @@ const swVer = (sw.match(/eigo-flow-v(\d+)/) || [])[1];
 const appVer = (appJs.match(/EIGO_FLOW_VERSION = 'v(\d+)'/) || [])[1];
 assert.ok(swVer && swVer === appVer && Number(swVer) >= 214, `Version mismatch or < v214: sw=${swVer} app=${appVer}`);
 assert.ok(runJs.includes('EigoFlowEikenScene'), 'app-eiken-run.js must delegate listening scene rendering to EigoFlowEikenScene');
-assert.ok(fs.statSync('js/app-eiken-run.js').size < 81920, 'js/app-eiken-run.js must stay < 80 KB (81,920 B)');
+assert.ok(fs.statSync('js/eiken/app-eiken-run.js').size < 81920, 'js/eiken/app-eiken-run.js must stay < 80 KB (81,920 B)');
 
 const sandbox = { window: {}, Date, Math, Set, Object, Array, String, Number, RegExp };
 sandbox.window = sandbox;

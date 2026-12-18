@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const bridgeSrc = fs.readFileSync('js/relaytown-bridge.js', 'utf8');
-const fbSrc = fs.readFileSync('js/firebase-sync.js', 'utf8');
+const bridgeSrc = fs.readFileSync('js/core/relaytown-bridge.js', 'utf8');
+const fbSrc = fs.readFileSync('js/core/firebase-sync.js', 'utf8');
 const htmlSrc = fs.readFileSync('index.html', 'utf8');
 const swSrc = fs.readFileSync('sw.js', 'utf8');
 
 // 1. Wiring, size cap, zero admin keys, zero alert/confirm
-assert.ok(Buffer.byteLength(bridgeSrc, 'utf8') < 81920, 'js/relaytown-bridge.js must stay < 80KiB');
-assert.ok(htmlSrc.includes('./js/relaytown-bridge.js') && swSrc.includes('./js/relaytown-bridge.js'), 'index.html & sw.js register relaytown-bridge.js');
+assert.ok(Buffer.byteLength(bridgeSrc, 'utf8') < 81920, 'js/core/relaytown-bridge.js must stay < 80KiB');
+assert.ok(htmlSrc.includes('./js/core/relaytown-bridge.js') && swSrc.includes('./js/core/relaytown-bridge.js'), 'index.html & sw.js register relaytown-bridge.js');
 assert.ok(fbSrc.includes('getIdToken:'), 'firebase-sync.js exposes read-only getIdToken');
 assert.ok(!/\b(alert|confirm)\s*\(/.test(bridgeSrc), 'relaytown-bridge.js must not use alert/confirm');
 assert.ok(!/service_account|private_key|firebase-admin/i.test(bridgeSrc), 'relaytown-bridge.js must never contain admin credentials');
