@@ -208,13 +208,32 @@
           close();
         }
       };
-      const close = () => {
+      let p443Closed = false;
+      const onStoryPop = () => {
+        if (p443Closed) return;
+        close(true);
+      };
+      const close = (fromPop) => {
+        if (p443Closed) return;
+        p443Closed = true;
         if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
           document.removeEventListener('keydown', onStoryEsc);
         }
+        if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+          window.removeEventListener('popstate', onStoryPop);
+        }
         p101StopOverlap();
         backdrop.remove();
+        if (!fromPop && typeof history !== 'undefined' && history.state && history.state.eigoModal === 'p100StoryModal' && typeof history.back === 'function') {
+          try { history.back(); } catch (_) {}
+        }
       };
+      if (typeof history !== 'undefined' && typeof history.pushState === 'function') {
+        try { history.pushState({ eigoModal: 'p100StoryModal' }, ''); } catch (_) {}
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('popstate', onStoryPop);
+      }
       if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
         document.addEventListener('keydown', onStoryEsc);
       }
