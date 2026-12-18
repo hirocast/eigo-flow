@@ -465,9 +465,9 @@
                   el('div', { class: 'p41-rubric-cell' }, el('span', null, '語彙'), el('strong', null, `${sc.vocab}/4`)),
                   el('div', { class: 'p41-rubric-cell' }, el('span', null, '文法'), el('strong', null, `${sc.grammar}/4`))
                 ),
-                el('div', { style: 'font-size:0.78rem;color:#334155;word-break:break-word;' }, '💡 満点アドバイス：' + (isTooShort309 ? sc.advice.filter(a => !/語数|語以上|語まで|語未満|あと\d+語/.test(String(a || ''))) : sc.advice).join(' ／ ')),
-                zkai ? el('div', { style: 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;word-break:break-word;' },
-                  el('div', { style: 'font-size:0.76rem;font-weight:900;color:#1e293b;margin-bottom:4px;' },
+                el('div', { style: 'font-size:0.78rem;color:#334155;word-break:break-word;' }, '💡 満点アドバイス：' + (isTooShort309 ? sc.advice.filter(a => !/語数|語以上|語まで|語未満|あと\d+語/.test(String(a || ''))) : sc.advice).filter(a => !($('p136CoachBox') && /スペル|綴り|typo/i.test(String(a || '')))).join(' ／ ')),
+                zkai ? el((isTooShort309 || (zkai.traps && zkai.traps.trapCount > 0)) ? 'details' : 'div', { class: 'p121-zkai-details', style: 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;word-break:break-word;' },
+                  el((isTooShort309 || (zkai.traps && zkai.traps.trapCount > 0)) ? 'summary' : 'div', { style: 'font-size:0.76rem;font-weight:900;color:#1e293b;margin-bottom:4px;cursor:pointer;' },
                     `📋 減点ゼロ5項目チェック（${zkai.passedCount}/${zkai.totalChecks}）`
                   ),
                   el('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;' },
