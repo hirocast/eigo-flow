@@ -526,9 +526,17 @@
     };
   }
 
+  function applyRuleTemplate(tpl, m) {
+    if (!tpl) return '';
+    return String(tpl).replace(/\$2L/g, (m[2] || '').toLowerCase()).replace(/\$(\d)/g, (_, d) => (m[Number(d)] || ''));
+  }
+
   function analyzeOfflineEiken3Rules(text, isEmail) {
     const src = String(text || '');
     if (!src.trim()) return [];
+    const data = global.EigoFlowWritingCoachData || {};
+    const rules = Array.isArray(data.SIMPLE_REGEX_RULES) ? data.SIMPLE_REGEX_RULES : [];
+    const msg = data.RULE_MESSAGES || {};
     const issues = [];
     const addRegexIssues = (re, builder) => {
       re.lastIndex = 0;
@@ -539,364 +547,107 @@
         if (m.index === re.lastIndex) re.lastIndex++;
       }
     };
+    const runSimpleRules = (scope) => {
+      for (const r of rules) {
+        if ((r.scope || 'all') !== scope) continue;
+        addRegexIssues(new RegExp(r.pattern, r.flags), (m) => {
+          const bad = m[r.badGroup || 0];
+          const off = r.offsetAfterGroup ? m.index + (m[r.offsetAfterGroup] ? m[r.offsetAfterGroup].length : 0)
+            : (r.offsetInMatchOfGroup ? m.index + m[0].indexOf(bad) : m.index);
+          return {
+            id: r.idPrefix + m.index,
+            category: r.category,
+            bad,
+            replacement: applyRuleTemplate(r.replacement, m),
+            alternatives: Array.isArray(r.alternatives) ? r.alternatives.map((a) => applyRuleTemplate(a, m)) : [],
+            reasonJa: applyRuleTemplate(r.reasonJa, m),
+            offset: off,
+            length: r.lengthFixed || bad.length,
+            source: 'eiken3_rule'
+          };
+        });
+      }
+    };
+    const pushMsg = (id, category, bad, reasonJa) => issues.push({ id, category, bad, replacement: '', alternatives: [], reasonJa, offset: 0, length: 0, source: 'eiken3_rule' });
 
-    addRegexIssues(/\btravel\s+(foreign|many|other|different|new|beautiful|famous|some|Japan|America|Tokyo|Kyoto)\b/gi, (m) => ({
-      id: 'rule_travel_to_' + m.index,
-      category: '前置詞抜け',
-      bad: m[0],
-      replacement: 'travel to ' + m[1],
-      alternatives: ['travel to ' + m[1]],
-      reasonJa: '「〜へ旅行する」は travel to 〜（前置詞 to が必要）',
-      offset: m.index,
-      length: m[0].length,
-      source: 'eiken3_rule'
-    }));
-
-    addRegexIssues(/\bgo\s+(school|the\s+park|the\s+library|the\s+station|Japan|America|Tokyo|Kyoto)\b/gi, (m) => ({
-      id: 'rule_go_to_' + m.index,
-      category: '前置詞抜け',
-      bad: m[0],
-      replacement: 'go to ' + m[1],
-      alternatives: ['go to ' + m[1]],
-      reasonJa: '「〜へ行く」は go to 〜（前置詞 to が必要）',
-      offset: m.index,
-      length: m[0].length,
-      source: 'eiken3_rule'
-    }));
-
-    addRegexIssues(/\blisten\s+(music|the\s+radio|songs?|English)\b/gi, (m) => ({
-      id: 'rule_listen_to_' + m.index,
-      category: '前置詞抜け',
-      bad: m[0],
-      replacement: 'listen to ' + m[1],
-      alternatives: ['listen to ' + m[1]],
-      reasonJa: '「〜を聞く」は listen to 〜（前置詞 to が必要）',
-      offset: m.index,
-      length: m[0].length,
-      source: 'eiken3_rule'
-    }));
+    runSimpleRules('all');
 
     addRegexIssues(/\bfeel\s+(many|may|a\s+lot\s+of|new|different|various)\s+things\b/gi, (m) => {
       const qty = m[1].toLowerCase() === 'may' ? 'many' : m[1];
-      return {
-        id: 'rule_feel_things_' + m.index,
-        category: '語彙・自然さ',
-        bad: m[0],
-        replacement: 'experience ' + qty + ' things',
-        alternatives: ['experience ' + qty + ' things', 'learn ' + qty + ' things'],
-        reasonJa: '「いろいろなことを体験する」は feel より experience（または learn）が自然です',
-        offset: m.index,
-        length: m[0].length,
-        source: 'eiken3_rule'
-      };
+      return { id: 'rule_feel_things_' + m.index, category: msg.feelThingsCat, bad: m[0], replacement: 'experience ' + qty + ' things', alternatives: ['experience ' + qty + ' things', 'learn ' + qty + ' things'], reasonJa: msg.feelThingsJa, offset: m.index, length: m[0].length, source: 'eiken3_rule' };
     });
-
-    addRegexIssues(/\b(can|will|must|should|could|would)\s+to\s+([a-z]{2,})\b/gi, (m) => ({
-      id: 'rule_modal_to_' + m.index,
-      category: '助動詞の後ろ（基本文法）',
-      bad: m[0],
-      replacement: m[1] + ' ' + m[2],
-      alternatives: [m[1] + ' ' + m[2]],
-      reasonJa: '助動詞（' + m[1] + '）の後ろに to は不要です。「' + m[1] + ' + 動詞の原形」にしよう',
-      offset: m.index,
-      length: m[0].length,
-      source: 'eiken3_rule'
-    }));
 
     addRegexIssues(/\b(he|she|it)\s+(don't|do\s+not)\b/gi, (m) => {
       const neg = /not/i.test(m[2]) ? 'does not' : "doesn't";
-      return {
-        id: 'rule_3sg_dont_' + m.index,
-        category: '三単現（基本文法）',
-        bad: m[0],
-        replacement: m[1] + ' ' + neg,
-        alternatives: [m[1] + " doesn't", m[1] + ' does not'],
-        reasonJa: '主語が ' + m[1] + '（三人称単数）のときは don\'t ではなく doesn\'t（does not）を使います',
-        offset: m.index,
-        length: m[0].length,
-        source: 'eiken3_rule'
-      };
+      return { id: 'rule_3sg_dont_' + m.index, category: msg.threeSgDontCat, bad: m[0], replacement: m[1] + ' ' + neg, alternatives: [m[1] + " doesn't", m[1] + ' does not'], reasonJa: (msg.threeSgDontJa || '').replace('$1', m[1]), offset: m.index, length: m[0].length, source: 'eiken3_rule' };
     });
-
-    addRegexIssues(/\bI\s+(is|are)\b/g, (m) => ({
-      id: 'rule_be_i_' + m.index,
-      category: 'be動詞の一致（基本文法）',
-      bad: m[0],
-      replacement: 'I am',
-      alternatives: ['I am'],
-      reasonJa: '主語が I のときのbe動詞は am を使います（I am 〜）',
-      offset: m.index,
-      length: m[0].length,
-      source: 'eiken3_rule'
-    }));
-
-    addRegexIssues(/\b(he|she|it)\s+are\b/gi, (m) => ({
-      id: 'rule_be_3sg_' + m.index,
-      category: 'be動詞の一致（基本文法）',
-      bad: m[0],
-      replacement: m[1] + ' is',
-      alternatives: [m[1] + ' is'],
-      reasonJa: '主語が ' + m[1] + '（単数）のときのbe動詞は is を使います',
-      offset: m.index,
-      length: m[0].length,
-      source: 'eiken3_rule'
-    }));
-
-    addRegexIssues(/\b(we|they|you)\s+is\b/gi, (m) => ({
-      id: 'rule_be_plural_' + m.index,
-      category: 'be動詞の一致（基本文法）',
-      bad: m[0],
-      replacement: m[1] + ' are',
-      alternatives: [m[1] + ' are'],
-      reasonJa: '主語が ' + m[1] + ' のときのbe動詞は are を使います',
-      offset: m.index,
-      length: m[0].length,
-      source: 'eiken3_rule'
-    }));
-
-    addRegexIssues(/\b(want|like|hope|need|plan|try|decide)\s+to\s+(go|play|study|visit|eat|watch|read|speak|talk|walk|cook|help|learn|travel|meet|buy|see|enjoy)ing\b/gi, (m) => ({
-      id: 'rule_to_ing_' + m.index,
-      category: '不定詞（基本文法）',
-      bad: m[0],
-      replacement: m[1] + ' to ' + m[2],
-      alternatives: [m[1] + ' to ' + m[2]],
-      reasonJa: '「' + m[1] + ' to + 動詞の原形」の形にします（to の後ろに -ing はつけません）',
-      offset: m.index,
-      length: m[0].length,
-      source: 'eiken3_rule'
-    }));
 
     addRegexIssues(/(^|[.!?]\s+)(?:because\s*,?\s*)(fun|exciting|interesting|good|great|useful|easy|happy|important|nice|cool|hard|difficult)\b/gi, (m) => {
       const prefix = m[1] || '';
       const fullBad = m[0].slice(prefix.length);
       const adj = m[2].toLowerCase();
       const lead = !isEmail ? 'First, it is ' : 'It is ';
-      return {
-        id: 'rule_because_frag_' + m.index,
-        category: '主語＋動詞（文の形）',
-        bad: fullBad,
-        replacement: lead + adj,
-        alternatives: [lead + adj, 'It is ' + adj],
-        reasonJa: '「because + 形容詞」だけでは文になりません。主語とbe動詞（it is など）を補って完全な文にしよう',
-        offset: m.index + prefix.length,
-        length: fullBad.length,
-        source: 'eiken3_rule'
-      };
+      return { id: 'rule_because_frag_' + m.index, category: msg.becauseFragCat, bad: fullBad, replacement: lead + adj, alternatives: [lead + adj, 'It is ' + adj], reasonJa: msg.becauseFragJa, offset: m.index + prefix.length, length: fullBad.length, source: 'eiken3_rule' };
     });
 
     if (!isEmail) {
-      const hasFirst = /\bfirst\b/i.test(src);
-      const hasSecond = /\bsecond\b/i.test(src);
-      let usedFirst = hasFirst;
-      let usedSecond = hasSecond;
-
+      let usedFirst = /\bfirst\b/i.test(src);
+      let usedSecond = /\bsecond\b/i.test(src);
       addRegexIssues(/(^|[.!?]\s+)(Because\s*,?\s*)/gi, (m) => {
         const prefix = m[1] || '';
         const token = m[2];
         const rep = !usedFirst ? 'First, ' : (!usedSecond ? 'Second, ' : 'Also, ');
         if (rep.startsWith('First')) usedFirst = true;
         else if (rep.startsWith('Second')) usedSecond = true;
-        return {
-          id: 'rule_sent_because_' + m.index,
-          category: '構成・つなぎ表現',
-          bad: token.trim(),
-          replacement: rep,
-          alternatives: ['First, ', 'Second, ', 'Also, '],
-          reasonJa: '英検3級では Because で単独の文を始めず、「First, / Second,」にすると構成点が満点になります',
-          offset: m.index + prefix.length,
-          length: token.length,
-          source: 'eiken3_rule'
-        };
+        return { id: 'rule_sent_because_' + m.index, category: msg.sentBecauseCat, bad: token.trim(), replacement: rep, alternatives: ['First, ', 'Second, ', 'Also, '], reasonJa: msg.sentBecauseJa, offset: m.index + prefix.length, length: token.length, source: 'eiken3_rule' };
       });
-
       addRegexIssues(/(^|[.!?]\s+)(And\s*,?\s*)/gi, (m) => {
         const prefix = m[1] || '';
         const token = m[2];
         const rep = !usedSecond ? 'Second, ' : 'Also, ';
         if (rep.startsWith('Second')) usedSecond = true;
-        return {
-          id: 'rule_sent_and_' + m.index,
-          category: '構成・つなぎ表現',
-          bad: token.trim(),
-          replacement: rep,
-          alternatives: ['Second, ', 'Also, '],
-          reasonJa: '文頭の「And,」を「Second,」や「Also,」に変えると英検3級の構成点がアップします',
-          offset: m.index + prefix.length,
-          length: token.length,
-          source: 'eiken3_rule'
-        };
+        return { id: 'rule_sent_and_' + m.index, category: msg.sentAndCat, bad: token.trim(), replacement: rep, alternatives: ['Second, ', 'Also, '], reasonJa: msg.sentAndJa, offset: m.index + prefix.length, length: token.length, source: 'eiken3_rule' };
       });
     }
 
-    addRegexIssues(/\b(like|love|want|hope)\s+(travel|play|study|read|eat|go|visit|see|watch|swim|cook|sing|dance|write|learn|help|make|use|live|work)\b/gi, (m) => ({
-      id: 'rule_verb_to_' + m.index,
-      category: '不定詞（基本文法）',
-      bad: m[0],
-      replacement: m[1] + ' to ' + m[2].toLowerCase(),
-      alternatives: [m[1] + ' to ' + m[2].toLowerCase()],
-      reasonJa: 'like / love / want / hope の後ろに動詞を置くときは「to + 動詞の原形」にします（例: like to travel）',
-      offset: m.index,
-      length: m[0].length,
-      source: 'eiken3_rule'
-    }));
     const ext462 = typeof window !== 'undefined' && window.EigoFlowWritingCoachExt;
     if (ext462 && typeof ext462.extraRules === 'function') issues.push(...ext462.extraRules(src));
 
-    addRegexIssues(/,([A-Za-z])/g, (m) => ({
-      id: 'rule_comma_space_' + m.index,
-      category: '句読点・スペース',
-      bad: m[0],
-      replacement: ', ' + m[1],
-      alternatives: [', ' + m[1]],
-      reasonJa: 'カンマの後ろには半角スペースを1つ入れよう',
-      offset: m.index,
-      length: m[0].length,
-      source: 'eiken3_rule'
-    }));
-
-    addRegexIssues(/(^|[\s"'(])(i)(?=$|[\s,.!?)"']|'(?:m|ve|ll|d))/g, (m) => ({
-      id: 'rule_lower_i_' + m.index,
-      category: '大文字・小文字',
-      bad: m[2],
-      replacement: 'I',
-      alternatives: ['I'],
-      reasonJa: '一人称の I は文の途中でも必ず大文字にします',
-      offset: m.index + (m[1] ? m[1].length : 0),
-      length: 1,
-      source: 'eiken3_rule'
-    }));
-
-    addRegexIssues(/(^|[.!?]\s+)([a-z])/g, (m) => ({
-      id: 'rule_sent_cap_' + m.index,
-      category: '大文字・小文字',
-      bad: m[2],
-      replacement: m[2].toUpperCase(),
-      alternatives: [m[2].toUpperCase()],
-      reasonJa: '文の最初の文字は大文字にします',
-      offset: m.index + (m[1] ? m[1].length : 0),
-      length: 1,
-      source: 'eiken3_rule'
-    }));
+    addRegexIssues(/(^|[.!?]\s+)([a-z])/g, (m) => ({ id: 'rule_sent_cap_' + m.index, category: msg.sentCapCat, bad: m[2], replacement: m[2].toUpperCase(), alternatives: [m[2].toUpperCase()], reasonJa: msg.sentCapJa, offset: m.index + (m[1] ? m[1].length : 0), length: 1, source: 'eiken3_rule' }));
 
     if (isEmail) {
-      const emailStats = getOpinionStructureStats(src);
-      if (emailStats.wordCount > 0 && emailStats.wordCount < 15) {
-        issues.push({
-          id: 'rule_email_word_count_short',
-          category: 'Eメール 語数（15〜25語）',
-          bad: emailStats.wordCount + '語（目安15〜25語より不足）',
-          replacement: '',
-          alternatives: [],
-          reasonJa: '英検3級Eメールは15〜25語が目安です（あと' + (15 - emailStats.wordCount) + '語ほど足そう）。2つの質問文と短い感想を入れるとちょうど15〜25語になります',
-          offset: 0,
-          length: 0,
-          source: 'eiken3_rule'
-        });
-      } else if (emailStats.wordCount > 35) {
-        issues.push({
-          id: 'rule_email_word_count_long',
-          category: 'Eメール 語数（15〜25語）',
-          bad: emailStats.wordCount + '語（目安15〜25語より長すぎ）',
-          replacement: '',
-          alternatives: [],
-          reasonJa: '目安の15〜25語より大幅に長くなっています。文が長いほど文法ミスの減点リスクが上がるため、25語以内にスッキリまとめよう',
-          offset: 0,
-          length: 0,
-          source: 'eiken3_rule'
-        });
+      const es = getOpinionStructureStats(src);
+      if (es.wordCount > 0 && es.wordCount < 15) {
+        pushMsg('rule_email_word_count_short', msg.emailShortCat, (msg.emailShortBad || '').replace('$1', es.wordCount), (msg.emailShortJa || '').replace('$1', 15 - es.wordCount));
+      } else if (es.wordCount > 35) {
+        pushMsg('rule_email_word_count_long', msg.emailShortCat, (msg.emailLongBad || '').replace('$1', es.wordCount), msg.emailLongJa);
       }
-
       const qMarks = (src.match(/\?/g) || []).length;
       if (qMarks < 2) {
-        issues.push({
-          id: 'rule_email_reverse_q',
-          category: 'Eメール逆質問（2024新形式）',
-          bad: qMarks === 0 ? '質問文（?）が0個' : '質問文（?）が1個のみ',
-          replacement: '',
-          alternatives: [],
-          reasonJa: qMarks === 0
-            ? '2024新形式Eメールでは下線部について2つの質問（?）が必要です。How long 〜? / When 〜? / What kind of 〜? などを2文入れよう'
-            : '質問文（?）が1つだけです。下線部についてもう1つ具体的な質問（When 〜? / Who 〜 with? 等）を足そう',
-          offset: 0,
-          length: 0,
-          source: 'eiken3_rule'
-        });
+        pushMsg('rule_email_reverse_q', msg.emailRevQCat, qMarks === 0 ? msg.emailRevQ0Bad : msg.emailRevQ1Bad, qMarks === 0 ? msg.emailRevQ0Ja : msg.emailRevQ1Ja);
       }
-      addRegexIssues(/(?:^|\n)\s*(Dear\s+[A-Za-z]+,?|Best\s+wishes,?|Sincerely,?|Yours\s+truly,?)/gi, (m) => ({
-        id: 'rule_email_extra_salutation_' + m.index,
-        category: 'Eメール不要署名',
-        bad: m[1],
-        replacement: '',
-        alternatives: [],
-        reasonJa: '英検3級Eメールの解答欄には挨拶・結び（Hi / Best wishes）が最初から印刷されているため、本文に書くと15〜25語の語数枠を浪費してしまいます',
-        offset: m.index + m[0].indexOf(m[1]),
-        length: m[1].length,
-        source: 'eiken3_rule'
-      }));
-    }
-
-    if (!isEmail) {
+      runSimpleRules('email');
+    } else {
       const stats = getOpinionStructureStats(src);
       if (stats.wordCount > 0 && stats.wordCount < 25) {
-        issues.push({
-          id: 'rule_opinion_word_count_short',
-          category: '意見論述 語数（25〜35語）',
-          bad: stats.wordCount + '語（目安25〜35語より不足）',
-          replacement: '',
-          alternatives: [],
-          reasonJa: '英検3級の意見論述は25〜35語が目安です（あと' + (25 - stats.wordCount) + '語ほど足そう）。理由を2文に分けて具体例を1つ足すと安定して満点になります',
-          offset: 0,
-          length: 0,
-          source: 'eiken3_rule'
-        });
+        pushMsg('rule_opinion_word_count_short', msg.opinionWordCat, (msg.opinionShortBad || '').replace('$1', stats.wordCount), (msg.opinionShortJa || '').replace('$1', 25 - stats.wordCount));
       } else if (stats.wordCount > 45) {
-        issues.push({
-          id: 'rule_opinion_word_count_long',
-          category: '意見論述 語数（25〜35語）',
-          bad: stats.wordCount + '語（目安25〜35語より長すぎ）',
-          replacement: '',
-          alternatives: [],
-          reasonJa: '目安の25〜35語より大幅に長くなっています。文が長いほど文法・スペルミスの減点リスクが上がるため、35語前後にスッキリまとめよう',
-          offset: 0,
-          length: 0,
-          source: 'eiken3_rule'
-        });
+        pushMsg('rule_opinion_word_count_long', msg.opinionWordCat, (msg.opinionLongBad || '').replace('$1', stats.wordCount), msg.opinionLongJa);
       }
-
       if (stats.wordCount >= 5 && !stats.hasClaim) {
-        issues.push({
-          id: 'rule_opinion_claim',
-          category: '意見論述 主張（構成）',
-          bad: '自分の意見（主張）が不明確',
-          replacement: '',
-          alternatives: [],
-          reasonJa: '最初に自分の立場をはっきり書こう（例：I think (that) 〜. / I do not think (that) 〜. / I like 〜 better.）',
-          offset: 0,
-          length: 0,
-          source: 'eiken3_rule'
-        });
+        pushMsg('rule_opinion_claim', msg.opinionClaimCat, msg.opinionClaimBad, msg.opinionClaimJa);
       }
-
-      const alreadyFlaggedConnector = issues.some((x) =>
-        x && typeof x.id === 'string' && (x.id.startsWith('rule_sent_because_') || x.id.startsWith('rule_sent_and_'))
-      );
+      const alreadyFlaggedConnector = issues.some((x) => x && typeof x.id === 'string' && (x.id.startsWith('rule_sent_because_') || x.id.startsWith('rule_sent_and_')));
       if (stats.wordCount >= 8 && !alreadyFlaggedConnector) {
         if (!stats.hasFirstReason && !stats.hasSecondReason) {
-          issues.push({
-            id: 'rule_opinion_two_reasons',
-            category: '意見論述 理由2つ（構成）',
-            bad: '理由の目印（First, / Second,）が不足',
-            replacement: '',
-            alternatives: [],
-            reasonJa: '英検3級の意見論述は理由を2つ書くのが鉄則です。「First, 〜. Second, 〜.」を使うと構成点が満点になります', offset: 0, length: 0, source: 'eiken3_rule'
-          });
+          pushMsg('rule_opinion_two_reasons', msg.opinionReasonsCat, msg.opinionTwoReasonsBad, msg.opinionTwoReasonsJa);
         } else if (stats.hasFirstReason && !stats.hasSecondReason) {
-          issues.push({ id: 'rule_opinion_second_reason', category: '意見論述 理由2つ（構成）', bad: '2つ目の理由（Second,）が不足', replacement: '', alternatives: [], reasonJa: '1つ目の理由は書けています！もう1つ「Second, 〜.」で別の理由を足すと内容・構成ともに満点になります', offset: 0, length: 0, source: 'eiken3_rule' });
+          pushMsg('rule_opinion_second_reason', msg.opinionReasonsCat, msg.opinionSecondReasonBad, msg.opinionSecondReasonJa);
         }
       }
-      addRegexIssues(/\b([A-Za-z]+)\s+\1\b/gi, (m) => ({ id: 'rule_opinion_dup_word_' + m.index, category: '重複・水増し表現', bad: m[0], replacement: m[1], alternatives: [m[1]], reasonJa: '同じ単語「' + m[1] + '」が連続しています。語数稼ぎとみなされたり減点対象になるため1つにしよう', offset: m.index, length: m[0].length, source: 'eiken3_rule' }));
+      runSimpleRules('opinion');
       if (stats.intensifierCount >= 3) {
-        issues.push({ id: 'rule_opinion_overuse_intensifier', category: '重複・水増し表現', bad: 'very / really の使いすぎ（' + stats.intensifierCount + '回）', replacement: '', alternatives: [], reasonJa: 'very や really を3回以上繰り返すと語彙点が伸びにくくなります。important / useful / fun / exciting など具体的な形容詞に変えよう', offset: 0, length: 0, source: 'eiken3_rule' });
+        pushMsg('rule_opinion_overuse_intensifier', msg.opinionIntensifierCat, (msg.opinionIntensifierBad || '').replace('$1', stats.intensifierCount), msg.opinionIntensifierJa);
       }
     }
     const g = global.EigoFlowGrading;

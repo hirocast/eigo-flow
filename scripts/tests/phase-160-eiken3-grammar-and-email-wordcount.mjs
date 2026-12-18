@@ -26,6 +26,7 @@ const modules = [
   'study-coach.js',
   'instant-speaking.js',
   'auto-nav-plugins.js',
+  'data/writing-coach-data.js',
   'writing-coach.js',
 ];
 
