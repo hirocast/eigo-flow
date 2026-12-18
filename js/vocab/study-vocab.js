@@ -419,7 +419,7 @@
           : '★ おすすめ本線 ▶ 次のプリントへ進む';
         var missedIds546 = (session.missed || []).filter(Boolean).map(function (mw) { return mw.id || mw.en; });
         var reviewList546 = typeof global.p546BuildVocabReviewList === 'function'
-          ? global.p546BuildVocabReviewList(session.queue, missedIds546, { el: el, className: 'p546-vocab-review-list', speakNow: speakNow, soundAllowed: typeof soundAllowed === 'function' ? soundAllowed : null })
+          ? global.p546BuildVocabReviewList(session.queue, missedIds546, { el: el, className: 'p546-vocab-review-list', speakNow: speakNow, soundAllowed: typeof soundAllowed === 'function' ? soundAllowed : null, onReviewStart: function (rw) { startBatch(rw && rw.length ? rw : session.missed); } })
           : null;
         dlg.appendChild(
           el('div', { class: 'p149-vocab-result', 'data-p149-band': resCopy.band, style: 'text-align:center;padding:12px 4px;' },
@@ -1203,16 +1203,79 @@
     var canSpeak = typeof o.soundAllowed === 'function' ? !!o.soundAllowed() : true;
     var speakFn = typeof o.speakNow === 'function' ? o.speakNow : (typeof global.speakNow === 'function' ? global.speakNow : null);
     var sfxTap = function () { try { if (global.sfx && typeof global.sfx.tap === 'function') global.sfx.tap(); } catch (_) {} };
+    var reviewSet116 = Object.assign({}, missedSet);
+    var collectReviewWords116 = function () {
+      var seen = {};
+      return words.filter(function (w) {
+        var wid = w && (w.id || w.en);
+        if (!wid || !reviewSet116[wid] || seen[wid]) return false;
+        seen[wid] = true;
+        return true;
+      });
+    };
     var openReviewList591 = function () {
       sfxTap();
+      var reviewWords = collectReviewWords116();
+      var closePanel = function () {
+        try {
+          var ex = typeof document !== 'undefined' && document.getElementById ? document.getElementById('p116VocabReviewPanel') : null;
+          if (ex && typeof ex.remove === 'function') ex.remove();
+        } catch (_) {}
+      };
+      closePanel();
+      var rows = reviewWords.length
+        ? reviewWords.map(function (rw) {
+            var wid = rw.id || rw.en;
+            var isMiss = !!missedSet[wid];
+            var rawEx = rw && rw.ex;
+            var exTxt = typeof rawEx === 'string' ? rawEx.trim()
+              : (rawEx && typeof rawEx === 'object' ? (String(rawEx.en || rawEx.phrase || rawEx.text || '').trim() + (rawEx.ja ? '（' + String(rawEx.ja).trim() + '）' : '')) : '');
+            if (exTxt.indexOf('[object Object]') !== -1) exTxt = '';
+            return createEl('div', { class: 'p116-review-word-row', style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #e2e8f0;' },
+              createEl('div', { style: 'min-width:0;flex:1;' },
+                createEl('div', { style: 'font-size:0.94rem;font-weight:900;color:#0f172a;word-break:break-word;' }, (isMiss ? '❌ ' : '📌 ') + rw.en + ' ＝ ' + rw.ja),
+                exTxt ? createEl('div', { style: 'font-size:0.76rem;color:#475569;margin-top:2px;word-break:break-word;' }, '例: ' + exTxt) : null
+              ),
+              canSpeak ? createEl('button', {
+                type: 'button', class: 'btn xs soft p116-speak-btn',
+                style: 'min-height:44px;min-width:44px;font-weight:800;flex-shrink:0;',
+                'aria-label': rw.en + 'の発音を聞く',
+                onclick: function () { sfxTap(); if (speakFn) speakFn(rw.en, 0.95); }
+              }, '🔊') : null
+            );
+          })
+        : [createEl('div', { class: 'p116-review-empty', style: 'padding:14px 4px;font-size:0.86rem;color:#0f766e;font-weight:800;text-align:center;' }, '✨ 今回のミス・追加単語はありません（全問クリア！）')];
+      var panel = createEl('div', {
+        id: 'p116VocabReviewPanel',
+        class: 'p116-vocab-review-panel',
+        role: 'dialog',
+        'aria-label': '復習リスト',
+        style: 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;'
+      },
+        createEl('div', { style: 'background:#ffffff;border-radius:16px;width:min(540px,100%);max-height:86vh;display:flex;flex-direction:column;padding:14px 16px;box-shadow:0 12px 32px rgba(15,23,42,0.28);text-align:left;' },
+          createEl('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;' },
+            createEl('div', { class: 'p116-review-title', style: 'font-size:1rem;font-weight:900;color:#0f172a;' }, '📋 復習リスト（' + reviewWords.length + '語）'),
+            createEl('button', { type: 'button', class: 'btn xs soft p116-close-btn', style: 'min-height:44px;font-weight:800;', onclick: function () { sfxTap(); closePanel(); } }, '← 結果にもどる')
+          ),
+          createEl('div', { class: 'p116-review-words-body', style: 'overflow-y:auto;flex:1;padding-right:2px;' }, ...rows),
+          reviewWords.length && typeof o.onReviewStart === 'function'
+            ? createEl('button', {
+                type: 'button', class: 'btn primary p116-start-review-btn',
+                style: 'width:100%;min-height:46px;font-weight:900;margin-top:12px;',
+                onclick: function () { sfxTap(); closePanel(); o.onReviewStart(reviewWords); }
+              }, '🔁 この' + reviewWords.length + '語を復習する')
+            : null
+        )
+      );
+      global.__p116LastReviewPanel = panel;
       try {
-        document.querySelectorAll('dialog[open]').forEach(function (d) { try { d.close(); } catch (_) {} });
-        document.querySelectorAll('.p35-modal-backdrop').forEach(function (b) { try { b.remove(); } catch (_) {} });
+        var openDlgs = typeof document !== 'undefined' && document.querySelectorAll ? document.querySelectorAll('dialog[open]') : [];
+        var mountTarget = (openDlgs && openDlgs.length && typeof openDlgs[openDlgs.length - 1].appendChild === 'function')
+          ? openDlgs[openDlgs.length - 1]
+          : (typeof document !== 'undefined' && document.body && typeof document.body.appendChild === 'function' ? document.body : null);
+        if (mountTarget) mountTarget.appendChild(panel);
       } catch (_) {}
-      if (typeof global.openGrowthHubView === 'function') global.openGrowthHubView();
-      else if (typeof global.openGrowthHub === 'function') global.openGrowthHub();
-      else if (typeof document !== 'undefined' && document.getElementById && document.getElementById('btnOpenGrowthHub')) document.getElementById('btnOpenGrowthHub').click();
-      else if (typeof global.showView === 'function') global.showView('viewGrowthHub');
+      return panel;
     };
     return createEl('div', { class: o.className || 'p546-vocab-review-list', style: 'text-align:left;margin-top:12px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;max-height:280px;overflow-y:auto;' },
       createEl('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;' },
@@ -1240,6 +1303,7 @@
             if (typeof global.p104RecordFsrs === 'function') {
               global.p104RecordFsrs(w.id || ('vocab:' + w.en), false, 0, 0, { domain: 'vocab', label: w.en + '（' + w.ja + '）' });
             }
+            reviewSet116[wid] = true;
             markBtn.disabled = true;
             markBtn.textContent = '✅ 追加済';
             if (typeof global.toast === 'function') global.toast('📌 「' + w.en + '」を復習リストに入れました');
