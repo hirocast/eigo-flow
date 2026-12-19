@@ -841,7 +841,12 @@
         const rawId = String(ent.key).replace(/^(ek:|eiken:)/, '');
         if (!rawId || seen[rawId] || !poolById[rawId]) return;
         seen[rawId] = true;
-        out.push({ ...poolById[rawId], _leechLapses: ent.lapses || 0 });
+        const item136 = poolById[rawId];
+        if (item136._grade && kmGradeRank(item136._grade) > kmGradeRank(g)) return;
+        const reason136 = (item136._grade && String(item136._grade) !== g)
+          ? `🩹 ${item136._grade}級の基礎復習（何度もつまずいた問題）`
+          : '🩹 要復習（何度もつまずいた問題）';
+        out.push({ ...item136, _leechLapses: ent.lapses || 0, _pickReason: reason136 });
       });
       return out;
     }
@@ -867,22 +872,38 @@
         limit: maxN,
         examDateStr
       });
-      if (!picked.length) {
-        // #604: Fall back across all grades (5/4/3) if target grade has 0 due ek: cards
-        picked = F.selectDueCardKeys(map, {
+      const poolById = p604BuildEikenPoolById(g);
+      const maxRank = kmGradeRank(g);
+      const mapPicked = (arr) => {
+        const res = [];
+        const seen = {};
+        (arr || []).forEach(ent => {
+          if (res.length >= maxN || !ent || !ent.key) return;
+          const rawId = ent.key.slice(3);
+          if (!rawId || seen[rawId]) return;
+          const it = poolById[rawId];
+          if (!it) return;
+          // #136: Never leak higher-grade (out-of-scope) items into lower-grade review (e.g. G3 into G5)
+          if (it._grade && kmGradeRank(it._grade) > maxRank) return;
+          seen[rawId] = true;
+          const reason = (it._grade && String(it._grade) !== g)
+            ? `🔁 ${it._grade}級の基礎復習（忘れかけ）`
+            : '🔁 忘れかけ復習（記憶定着タイミング）';
+          res.push({ ...it, _fsrsR: Math.round(ent.r * 100), _pickReason: reason });
+        });
+        return res;
+      };
+      let out = mapPicked(picked);
+      if (!out.length && maxRank > 1) {
+        // #604 + #136: Only fall back to lower/foundation grades (rank <= target grade), never higher grades
+        const fallbackPicked = F.selectDueCardKeys(map, {
           nowMs: Date.now(),
           prefix: 'ek:',
-          limit: maxN,
+          limit: maxN * 3,
           examDateStr
         });
+        out = mapPicked(fallbackPicked);
       }
-      if (!picked.length) return [];
-      const poolById = p604BuildEikenPoolById(g);
-      const out = [];
-      picked.forEach(ent => {
-        const rawId = ent.key.slice(3);
-        if (poolById[rawId]) out.push({ ...poolById[rawId], _fsrsR: Math.round(ent.r * 100) });
-      });
       return out;
     }
 
