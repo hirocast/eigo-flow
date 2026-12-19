@@ -809,3 +809,29 @@ button.is-speaking,
     white-space: nowrap;
   }
 }
+
+/* Phase 569 (#164): Keep #hdrSilentBtn compact on the same single topbar row on narrow mobile */
+@media (max-width: 480px) {
+  .topbar-inner {
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+    padding: 4px 8px !important;
+    min-height: 40px !important;
+  }
+  .topbar .nav {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    min-width: 0;
+  }
+  #hdrSilentBtn {
+    font-size: 0.66rem !important;
+    padding: 2px 6px !important;
+    min-height: 28px !important;
+    height: 28px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0;
+  }
+}
