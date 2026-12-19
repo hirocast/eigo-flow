@@ -5352,3 +5352,13 @@ body.theme-dark .p445-modal-posbar {
 .p531-box-trap { padding: 6px 9px; border-radius: 8px; background: #fff1f2; color: #9f1239; }
 .p531-box-why { padding: 6px 9px; border-radius: 8px; background: #ecfdf5; color: #065f46; }
 .p531-box-exam { padding: 6px 9px; border-radius: 8px; background: #fffbeb; color: #92400e; font-weight: 700; }
+
+/* Phase 532: Keep listening script strictly hidden before play/answer and ensure full-width IDK button */
+#ekStageWrap[data-part="listening"] .p728-script-box[hidden] {
+  display: none !important;
+}
+#ekStageWrap[data-part="listening"] .p89-lis-idk-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+}
