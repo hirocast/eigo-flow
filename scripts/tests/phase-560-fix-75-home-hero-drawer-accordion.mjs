@@ -155,19 +155,16 @@ assert.equal(quickDet.open, false, '#p75HomeQuickSettings must start closed');
 assert.ok(quickDet.querySelector('#p280ExamDateChip'), '#p280ExamDateChip must remain accessible inside #p75HomeQuickSettings');
 assert.equal(host.children[0], heroCard, 'Hero card must sit at top of host without pre-CTA setting strip above it');
 
-// Verify 2: drawer sections converted to 3 closed details folds preserving #p280DrawerPartTitle
+// Verify 2: drawer sections converted to 3 details folds with only section 1 open by default (preserving #p280DrawerPartTitle)
 const folds = drawer.querySelectorAll('details.p75-drawer-sec-fold');
 assert.equal(folds.length, 3, 'All 3 drawer sections must become collapsible details folds');
-assert.ok(folds.every(f => f.open === false), 'All drawer sections must start collapsed');
+assert.equal(folds.filter(f => f.open).length, 1, 'At most 1 drawer section is open initially');
+assert.equal(folds[0].open, true, 'First drawer section (current grade parts) opens by default');
+assert.equal(folds[1].open, false, 'Second drawer section starts collapsed');
+assert.equal(folds[2].open, false, 'Third drawer section starts collapsed');
 assert.ok(drawer.querySelector('#p280DrawerPartTitle'), '#p280DrawerPartTitle ID must be preserved');
 
 // Verify 3: Exclusive accordion — opening section 2 closes section 1
-folds[0].open = true;
-folds[0].dispatchEvent('toggle');
-assert.equal(folds[0].open, true);
-assert.equal(folds[1].open, false);
-assert.equal(folds[2].open, false);
-
 folds[1].open = true;
 folds[1].dispatchEvent('toggle');
 assert.equal(folds[0].open, false, 'Opening section 2 must automatically close section 1');

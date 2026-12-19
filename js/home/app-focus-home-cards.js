@@ -448,6 +448,7 @@
         const det = document.createElement('details');
         det.className = 'p75-drawer-sec-fold';
         det.dataset.p75SecIdx = String(idx);
+        if (idx === 0) det.open = true;
         det.style.cssText = 'margin:6px 0;padding:8px 10px;border-radius:12px;background:var(--surface,#fff);border:1px solid var(--border,#cbd5e1);';
         const sum = document.createElement('summary');
         sum.className = 'p75-drawer-sec-summary';
