@@ -217,6 +217,32 @@
 
       const grid = $('ekPartGrid');
       grid.replaceChildren();
+      const oldPartRes539 = $('ekPartResumeBanner');
+      if (oldPartRes539) oldPartRes539.remove();
+      const partSnap539 = (typeof window !== 'undefined' && window.__EIGO_FLOW_READONLY__) ? null : p261GetPartResumeSnapshot(app.ekGrade);
+      if (partSnap539 && grid && grid.parentNode) {
+        const resBanner539 = el('div', {
+          id: 'ekPartResumeBanner',
+          class: 'p242-mock-resume-banner p539-part-resume-banner',
+          style: 'margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#ecfeff;border:1.5px solid #22d3ee;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;'
+        },
+          el('div', null,
+            el('strong', { style: 'color:#0e7490;font-size:0.9rem;' }, `⏸ 途中保存中のセット（${partSnap539.title || '練習'}・${partSnap539.idx}/${partSnap539.queueIds.length}問済み）`),
+            el('div', { class: 'sub', style: 'font-size:0.76rem;color:#334155;' }, `次回は ${partSnap539.idx + 1}問目からそのまま再開できます。`)
+          ),
+          el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;' },
+            el('button', {
+              type: 'button', id: 'btnEkPartResume', class: 'btn primary sm',
+              onclick: () => { sfx.tap(); p261ResumePartFromSnapshot(app.ekGrade); }
+            }, `▶ 続きから（${partSnap539.idx}/${partSnap539.queueIds.length}問）`),
+            el('button', {
+              type: 'button', class: 'btn soft sm',
+              onclick: () => { sfx.tap(); p259ClearPartResume(true); app.renderEikenMenu(); }
+            }, '最初からやり直す')
+          )
+        );
+        grid.parentNode.insertBefore(resBanner539, grid);
+      }
       parts.forEach(p => {
         const passed = !!pm[`${app.ekGrade}_${p.key}`];
         const unitTokens = String(p.desc || '').split(/([（(][^）)]*[）)]|約?\d+(?:問|題|分|枚|語))/).filter(Boolean);
@@ -1026,8 +1052,8 @@
       } catch (_) {}
       return null;
     }
-    function p261ResumePartFromSnapshot() {
-      const snap = p261GetPartResumeSnapshot();
+    function p261ResumePartFromSnapshot(targetGrade) {
+      const snap = p261GetPartResumeSnapshot(targetGrade);
       if (!snap) return false;
       const g = String(snap.grade || '3');
       const d = app.EIKEN_EXAM_DATA[g] || {};
