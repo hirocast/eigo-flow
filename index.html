@@ -1874,30 +1874,25 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
           <span class="badge ok" id="tmProgBadge">⏱️ 時制マスター 0/24</span>
         </div>
 
-        <div class="tm-tabs" role="tablist" aria-label="時制マスターメニュー">
-          <button type="button" class="tm-tab active" data-tm-tab="timeline" role="tab" aria-selected="true">📈 時間軸で見る</button>
-          <button type="button" class="tm-tab" data-tm-tab="quiz" role="tab" aria-selected="false">🎯 使い分けクイズ</button>
-          <button type="button" class="tm-tab" data-tm-tab="pp" role="tab" aria-selected="false">⌨️ 過去分詞ドリル</button>
+        <div class="p551-tm-steps" id="tmWizardSteps" aria-label="時制マスター進行ステップ">
+          <span class="p551-tm-step active" data-tm-step="timeline">1. 時間軸で見る</span>
+          <span class="p551-tm-arrow">→</span>
+          <span class="p551-tm-step" data-tm-step="quiz">2. 使い分けクイズ</span>
+          <span class="p551-tm-arrow">→</span>
+          <span class="p551-tm-step" data-tm-step="pp">3. 過去分詞ドリル</span>
         </div>
+
+        <details class="p551-tm-jump" id="tmFreeJumpDetails">
+          <summary class="p551-tm-summary">🔀 ほかの工程へ直接ジャンプ</summary>
+          <div class="tm-tabs" role="tablist" aria-label="時制マスターメニュー">
+            <button type="button" class="tm-tab active" data-tm-tab="timeline" role="tab" aria-selected="true">📈 時間軸で見る</button>
+            <button type="button" class="tm-tab" data-tm-tab="quiz" role="tab" aria-selected="false">🎯 使い分けクイズ</button>
+            <button type="button" class="tm-tab" data-tm-tab="pp" role="tab" aria-selected="false">⌨️ 過去分詞ドリル</button>
+          </div>
+        </details>
 
         <!-- TAB 1: INTERACTIVE TIMELINE -->
         <div id="tmTabTimeline" class="card">
-          <div class="tm-scene-bar" id="tmSceneBar">
-            <button type="button" class="tm-scene-btn active" data-tm-scene="key">🔑 カギをなくす</button>
-            <button type="button" class="tm-scene-btn" data-tm-scene="tokyo">🏙️ 東京に住む</button>
-            <button type="button" class="tm-scene-btn" data-tm-scene="hw">📚 宿題を終える</button>
-          </div>
-
-          <div class="tm-tense-pills" id="tmTensePills">
-            <button type="button" class="tm-pill" data-tm-tense="pres">現在形</button>
-            <button type="button" class="tm-pill" data-tm-tense="pres_prog">現在進行形</button>
-            <button type="button" class="tm-pill" data-tm-tense="past">過去形</button>
-            <button type="button" class="tm-pill" data-tm-tense="future">未来</button>
-            <button type="button" class="tm-pill perfect-pill active" data-tm-tense="pres_perf">✨ 現在完了</button>
-            <button type="button" class="tm-pill perfect-pill" data-tm-tense="pres_perf_prog">現在完了進行形</button>
-            <button type="button" class="tm-pill pastperf-pill" data-tm-tense="past_perf">⏳ 過去完了</button>
-          </div>
-
           <div class="tm-timeline-box">
             <svg class="tm-svg" id="tmTimelineSvg" viewBox="0 0 640 120" aria-label="時制のタイムライン図"></svg>
           </div>
@@ -1912,32 +1907,50 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
             <div class="tm-point-box" id="tmPointBox"></div>
           </div>
 
-          <div class="tm-cmp-grid">
-            <div class="tm-cmp-card">
-              <strong style="color:#0369a1;">🔵 過去形（過去の1点）</strong>
-              今とは切れている。<br><code>yesterday / ago</code> とセット。
-              <div class="tm-cmp-ex">例: I <b>lost</b> my key yesterday.</div>
+          <button type="button" class="btn primary p551-wizard-next" id="btnTmWizardNext">分かった！使い分けクイズへ進む →</button>
+
+          <details class="p551-tm-free-select" id="tmFreeSelectDetails">
+            <summary class="p551-tm-summary">⚙️ 場面・ほかの時制を自由に選ぶ・比較を見る</summary>
+            <div class="tm-scene-bar" id="tmSceneBar">
+              <button type="button" class="tm-scene-btn active" data-tm-scene="key">🔑 カギをなくす</button>
+              <button type="button" class="tm-scene-btn" data-tm-scene="tokyo">🏙️ 東京に住む</button>
+              <button type="button" class="tm-scene-btn" data-tm-scene="hw">📚 宿題を終える</button>
             </div>
-            <div class="tm-cmp-card" style="border-color:#c4b5fd;">
-              <strong style="color:#6d28d9;">🟣 現在完了（過去 → 今）</strong>
-              過去から<b>今</b>につながる矢印！<br><code>for / since / already / yet</code>
-              <div class="tm-cmp-ex">例: I <b>have lost</b> my key.（今も無い）</div>
+
+            <div class="tm-tense-pills" id="tmTensePills">
+              <button type="button" class="tm-pill" data-tm-tense="pres">現在形</button>
+              <button type="button" class="tm-pill" data-tm-tense="pres_prog">現在進行形</button>
+              <button type="button" class="tm-pill" data-tm-tense="past">過去形</button>
+              <button type="button" class="tm-pill" data-tm-tense="future">未来</button>
+              <button type="button" class="tm-pill perfect-pill active" data-tm-tense="pres_perf">✨ 現在完了</button>
+              <button type="button" class="tm-pill perfect-pill" data-tm-tense="pres_perf_prog">現在完了進行形</button>
+              <button type="button" class="tm-pill pastperf-pill" data-tm-tense="past_perf">⏳ 過去完了</button>
             </div>
-            <div class="tm-cmp-card" style="border-color:#fcd34d;">
-              <strong style="color:#b45309;">🟠 過去完了（大過去 → 過去）</strong>
-              過去のある時点より<b>さらに前</b>！<br><code>had + 過去分詞</code>
-              <div class="tm-cmp-ex">例: I <b>had lost</b> my key before I got home.</div>
+
+            <div class="tm-cmp-grid">
+              <div class="tm-cmp-card">
+                <strong style="color:#0369a1;">🔵 過去形（過去の1点）</strong>
+                今とは切れている。<br><code>yesterday / ago</code> とセット。
+                <div class="tm-cmp-ex">例: I <b>lost</b> my key yesterday.</div>
+              </div>
+              <div class="tm-cmp-card" style="border-color:#c4b5fd;">
+                <strong style="color:#6d28d9;">🟣 現在完了（過去 → 今）</strong>
+                過去から<b>今</b>につながる矢印！<br><code>for / since / already / yet</code>
+                <div class="tm-cmp-ex">例: I <b>have lost</b> my key.（今も無い）</div>
+              </div>
+              <div class="tm-cmp-card" style="border-color:#fcd34d;">
+                <strong style="color:#b45309;">🟠 過去完了（大過去 → 過去）</strong>
+                過去のある時点より<b>さらに前</b>！<br><code>had + 過去分詞</code>
+                <div class="tm-cmp-ex">例: I <b>had lost</b> my key before I got home.</div>
+              </div>
             </div>
-          </div>
+          </details>
         </div>
 
         <!-- TAB 2: TENSE DISTINCTION QUIZ -->
         <div id="tmTabQuiz" class="card" hidden>
           <div class="between" style="margin-bottom:8px;">
-            <div class="row" style="gap:6px;">
-              <button type="button" class="btn sm primary" id="btnTmFilterPerf">🔥 過去・現在完了・過去完了</button>
-              <button type="button" class="btn sm" id="btnTmFilterAll">🌈 全時制ミックス</button>
-            </div>
+            <span class="badge ok">ステップ 2/3：使い分けクイズ</span>
             <span class="badge muted" id="tmQuizCount">1 / 12</span>
           </div>
 
@@ -1953,6 +1966,15 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
           <div class="tm-quiz-opts" id="tmQuizOpts"></div>
           <div class="tm-exp-box" id="tmQuizExp" hidden></div>
           <button type="button" class="btn primary" id="btnTmQuizNext" hidden style="width:100%;margin-top:10px;min-height:46px;">次の問題へ →</button>
+          <button type="button" class="btn soft p551-quiz-to-pp" id="btnTmQuizToPp" style="width:100%;margin-top:8px;min-height:44px;">⌨️ ステップ 3：過去分詞ドリルへ進む →</button>
+
+          <details class="p551-tm-quiz-filter" id="tmQuizFilterDetails">
+            <summary class="p551-tm-summary">⚙️ 出題範囲を切り替える</summary>
+            <div class="row" style="gap:6px;margin-top:6px;">
+              <button type="button" class="btn sm primary" id="btnTmFilterPerf">🔥 過去・現在完了・過去完了</button>
+              <button type="button" class="btn sm" id="btnTmFilterAll">🌈 全時制ミックス</button>
+            </div>
+          </details>
         </div>
 
         <!-- TAB 3: PAST PARTICIPLE (p.p.) DRILL WITH KOTOBA-FLOW QWERTY PAD -->

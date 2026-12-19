@@ -5544,3 +5544,51 @@ body.theme-dark .p445-modal-posbar {
   font-weight: 800;
   justify-content: center;
 }
+
+/* Phase 551 (#71): Tense Master grade-scoped 1-way wizard */
+.p551-tm-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #64748b;
+}
+.p551-tm-step.active {
+  color: #fff;
+  background: #4f46e5;
+  padding: 2px 9px;
+  border-radius: 99px;
+}
+.p551-tm-arrow {
+  color: #94a3b8;
+}
+.p551-wizard-next {
+  width: 100%;
+  margin-top: 10px;
+  min-height: 48px;
+  font-weight: 800;
+  justify-content: center;
+}
+.p551-tm-jump,
+.p551-tm-free-select,
+.p551-tm-quiz-filter {
+  margin-top: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  padding: 6px 10px;
+}
+.p551-tm-summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #475569;
+  padding: 4px 2px;
+}
