@@ -529,7 +529,16 @@
   // Phase 94: Key Grammar Point mapped to every reading passage (all 49 passages)
   const READING_GRAMMAR_BRIDGE = {
     // ===== Grade 5 (15 passages) =====
-    er5_1: { unitId: 'k5_5', label: 'can（〜できる）と禁止の命令文', example: 'Students can borrow five books', tip: '1. can＋動詞の原形で「〜できる」（疑問は Can＋主語＋原形?、否定は cannot＋原形）。2. 禁止の命令文は「Don\'t＋動詞の原形」で「〜してはいけません」（丁寧な掲示では Please do not＋原形＝「〜しないでください」も使います）。' },
+    er5_1: {
+      unitId: 'k5_5',
+      label: 'can（〜できる）と禁止の命令文',
+      example: 'Students can borrow five books',
+      tip: '1. can＋動詞の原形で「〜できる」（疑問は Can＋主語＋原形?、否定は cannot＋原形）。2. 禁止の命令文は「Don\'t＋動詞の原形」で「〜してはいけません」（丁寧な掲示では Please do not＋原形＝「〜しないでください」も使います）。',
+      points: [
+        { label: 'can（〜できる）', example: 'Students can borrow five books', tip: 'can＋動詞の原形で「〜できる」（疑問は Can＋主語＋原形?、否定は cannot＋原形）。' },
+        { label: '禁止の命令文（Don\'t / Please do not）', example: 'Please do not eat or drink in the library.', tip: 'Don\'t＋動詞の原形で「〜してはいけません」（丁寧な掲示では Please do not＋原形）。' }
+      ]
+    },
     er5_2: { unitId: 'k5_6', label: '現在形（習慣）と want to（〜したい）', example: 'We visit a big farm every morning', tip: '毎日の習慣は現在形（visit / drink）、〜したいは want to＋原形で表します。' },
     er5_3: { unitId: 'k5_3', label: '三単現のs（He plays / likes）', example: 'He plays the guitar in the school club', tip: '主語が he / she / 1人の人のとき、今の習慣を表す動詞に s をつけます。' },
     er5_4: { unitId: 'k5_5', label: '命令文（Come to〜）と can', example: 'You can listen to five school bands', tip: '動詞から始まる文は「〜に来てね！」という案内、can で「〜できる」を表します。' },
