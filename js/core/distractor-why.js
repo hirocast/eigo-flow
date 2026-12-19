@@ -297,11 +297,17 @@
     if (node.dataset) node.dataset.distractorWhySig = signature;
     var lockBox459 = typeof box.querySelector === 'function' ? box.querySelector('.ek-lockin-box') : null;
     var more = typeof box.querySelector === 'function' ? box.querySelector('.p141-explain-more') : null;
-    var anchor459 = (lockBox459 && lockBox459.parentNode === box) ? lockBox459 : ((more && more.parentNode === box) ? more : null);
-    if (anchor459 && typeof box.insertBefore === 'function') {
-      box.insertBefore(node, anchor459);
+    if (typeof isWrong !== 'undefined' && !isWrong && more) {
+      var moreBody609 = typeof more.querySelector === 'function' ? (more.querySelector('.p141-explain-more-body') || more) : more;
+      if (typeof moreBody609.appendChild === 'function') moreBody609.appendChild(node);
+      else box.appendChild(node);
     } else {
-      box.appendChild(node);
+      var anchor459 = (lockBox459 && lockBox459.parentNode === box) ? lockBox459 : ((more && more.parentNode === box) ? more : null);
+      if (anchor459 && typeof box.insertBefore === 'function') {
+        box.insertBefore(node, anchor459);
+      } else {
+        box.appendChild(node);
+      }
     }
     var cmpCard465 = typeof box.querySelector === 'function' ? box.querySelector('.ek-compare-card') : null;
     if (cmpCard465 && cmpCard465.parentNode === box && typeof box.insertBefore === 'function') {
