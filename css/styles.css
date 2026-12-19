@@ -5254,3 +5254,77 @@ body.theme-dark .p445-modal-posbar {
 .ek-order-actions[hidden] {
   display: none !important;
 }
+
+
+/* Phase 530: Fit all listening response choices + post-answer Next CTA in 1365x647 and 390px viewports without scroll */
+#viewEiken:has(#ekStageWrap[data-part="listening"]:not([hidden])) .p496-reading-guide {
+  display: none;
+}
+#ekStageWrap[data-part="listening"] {
+  padding: 10px 16px 14px;
+}
+#ekStageWrap[data-part="listening"] #ekStageStickyHdr {
+  margin-bottom: 4px !important;
+  padding: 2px 0;
+}
+#ekStageWrap[data-part="listening"] .p530-lis-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+#ekStageWrap[data-part="listening"] .p530-lis-tips-fold {
+  display: inline-block;
+  margin: 0;
+}
+#ekStageWrap[data-part="listening"] .p530-lis-tips-summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  min-height: 26px;
+}
+#ekStageWrap[data-part="listening"] .p530-lis-tips-body {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#ekStageWrap[data-part="listening"] .ek-q-box {
+  padding: 6px 10px;
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+#ekStageWrap[data-part="listening"] #ekLisModeBadge,
+#ekStageWrap[data-part="listening"] #ekSpkLive {
+  font-size: 0.72rem;
+  padding: 2px 7px;
+}
+#ekStageWrap[data-part="listening"] .ek-choices {
+  gap: 6px;
+  margin-top: 2px;
+}
+#ekStageWrap[data-part="listening"] .ek-choice {
+  min-height: 44px;
+  padding: 7px 12px;
+  font-size: 0.94rem;
+  line-height: 1.3;
+}
+@media (max-width: 640px) {
+  #ekStageWrap[data-part="listening"] {
+    padding: 8px 10px 12px;
+  }
+  #ekStageWrap[data-part="listening"] .p530-lis-meta-row {
+    gap: 4px;
+  }
+  #ekStageWrap[data-part="listening"] .ek-q-box {
+    padding: 5px 8px;
+    font-size: 0.84rem;
+  }
+  #ekStageWrap[data-part="listening"] .ek-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+}
