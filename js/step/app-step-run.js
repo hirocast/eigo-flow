@@ -129,8 +129,8 @@
           { key: 'reading', label: '長文読解', run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenPart('reading'); } },
           { key: 'listening', label: '🎧 リスニングQ&A（男女2役・SVG付）', run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenPart('listening'); } },
           tg === '3'
-            ? { key: 'writing_interview', label: '⑤ 3級 英作文＆二次面接', run: () => { app.ekGrade = '3'; showView('viewEiken'); startEikenWritingInterview('3'); } }
-            : { key: 'speaking', label: `⑤ ${tg}級 英語即答トレーニング`, run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenSpeaking(tg); } }
+            ? { key: 'writing_interview', label: '3級 英作文＆二次面接', run: () => { app.ekGrade = '3'; showView('viewEiken'); startEikenWritingInterview('3'); } }
+            : { key: 'speaking', label: `${tg}級 英語即答トレーニング`, run: () => { app.ekGrade = tg; showView('viewEiken'); startEikenSpeaking(tg); } }
         ];
         const nextEk = ekParts.find(p => !pm[`${tg}_${p.key}`]);
         if (nextEk) {
