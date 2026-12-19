@@ -302,7 +302,7 @@
           placeholder: '下のキーボードまたはPCキーで入力',
           autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false'
         });
-        const fb = el('div', { style: 'font-size:0.84rem;font-weight:800;min-height:22px;margin-top:8px;' });
+        const fb = el('div', { class: 'p608-spell-fb', style: 'font-size:0.84rem;font-weight:800;min-height:44px;margin-top:8px;' });
         const diffHost = el('div', { class: 'p243-spell-diff', hidden: true });
         const btnAction = el('button', { type: 'button', class: 'btn primary p602-spell-check-btn', style: 'width:100%;min-height:44px;margin-top:8px;' }, '✅ スペル判定する');
         const btnNextWord = el('button', {
@@ -355,10 +355,11 @@
         }
         const hasRealExample693 = Boolean(cur.hint && cur.hasExample !== false && !/を表す英単語を入力しよう/.test(cur.hint));
         const fullSentence = String(cur.hint || '').replace(/___+/, cur.w).trim() || cur.w;
+        let lastTap608 = 0;
         const doCheck = () => {
           if (solved) { idx++; sfx.tap(); render(); return; }
           const val = inp.value.trim().toLowerCase();
-          if (!val) { fb.style.color = '#b45309'; fb.textContent = '⚠️ スペルを入力してから判定してね'; return; }
+          if (!val) { if (Date.now() - lastTap608 < 350) return; fb.style.color = '#b45309'; fb.textContent = '⚠️ スペルを入力してから判定してね'; return; }
           if (val === cur.w) {
             // #568: Play chime & queue full-sentence TTS immediately before synchronous storage writes
             sfx.ok();
@@ -466,7 +467,7 @@
                 class: 'btn soft p582-key',
                 'data-spell-key': ch,
                 style: 'flex:1;min-width:0;min-height:44px;padding:0;font-size:0.95rem;font-weight:800;text-transform:lowercase;',
-                onclick: () => { sfx.tap(); appendSpellChar(ch); }
+                onpointerdown: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); }, onclick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); lastTap608 = Date.now(); sfx.tap(); appendSpellChar(ch); }
               }, ch);
               kbdLetterBtns.push(b);
               return b;
@@ -478,7 +479,7 @@
                 'data-spell-key': 'backspace',
                 'aria-label': '1文字削除',
                 style: 'flex:1.45;min-width:0;min-height:44px;padding:0;font-size:0.95rem;font-weight:900;',
-                onclick: () => { sfx.tap(); deleteSpellChar(); }
+                onpointerdown: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); }, onclick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); lastTap608 = Date.now(); sfx.tap(); deleteSpellChar(); }
               }, '⌫');
               kbdLetterBtns.push(delBtn);
               rowKids.push(delBtn);
