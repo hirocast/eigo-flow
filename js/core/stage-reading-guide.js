@@ -201,6 +201,46 @@
     }).join('');
   }
 
+  var SEEN_STORAGE_KEY581 = 'p581_seen_stage_guides';
+  var seenStageSteps581 = Object.create(null);
+
+  function loadSeenSteps581() {
+    try {
+      if (typeof sessionStorage !== 'undefined' && typeof sessionStorage.getItem === 'function') {
+        var raw = sessionStorage.getItem(SEEN_STORAGE_KEY581);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(parsed).forEach(function (k) { if (parsed[k]) seenStageSteps581[k] = true; });
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  function hasSeenStep581(stepKey) {
+    loadSeenSteps581();
+    return Boolean(seenStageSteps581[stepKey]);
+  }
+
+  function markStepSeen581(stepKey) {
+    seenStageSteps581[stepKey] = true;
+    try {
+      if (typeof sessionStorage !== 'undefined' && typeof sessionStorage.setItem === 'function') {
+        sessionStorage.setItem(SEEN_STORAGE_KEY581, JSON.stringify(seenStageSteps581));
+      }
+    } catch (_) {}
+  }
+
+  function resetSeenGuides() {
+    seenStageSteps581 = Object.create(null);
+    try {
+      if (typeof sessionStorage !== 'undefined' && typeof sessionStorage.removeItem === 'function') {
+        sessionStorage.removeItem(SEEN_STORAGE_KEY581);
+      }
+    } catch (_) {}
+  }
+
   function renderForView(viewId, opts) {
     if (typeof document === 'undefined' || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') {
       return null;
@@ -221,23 +261,48 @@
     }
     var isHome = vid === 'viewHome';
     var displayStep542 = isHome ? inferHomeActiveStep(opts) : info.step;
+    var shouldExpand581 = true;
+    if (!isHome && info.step >= 1) {
+      var seenKey581 = 'step_' + info.step;
+      if (hasSeenStep581(seenKey581)) {
+        shouldExpand581 = false;
+      } else {
+        shouldExpand581 = true;
+        markStepSeen581(seenKey581);
+      }
+    }
     if (typeof box.setAttribute === 'function') {
       box.setAttribute('data-p496-view', vid);
       box.setAttribute('data-p496-stage', info.key);
       box.setAttribute('data-p496-step', String(isHome ? displayStep542 : info.step));
+      box.setAttribute('data-p581-expanded', shouldExpand581 ? '1' : '0');
       box.setAttribute('role', 'note');
     }
 
     box.style.cssText = isHome
       ? 'margin:0 0 6px;padding:5px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;border-left:3px solid #0284c7;font-size:0.72rem;line-height:1.45;color:#334155;'
-      : 'margin:0 0 8px;padding:6px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;border-left:3px solid #0284c7;font-size:0.74rem;line-height:1.45;color:#334155;';
+      : 'margin:0 0 6px;padding:5px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;border-left:3px solid #0284c7;font-size:0.74rem;line-height:1.4;color:#334155;';
 
-    box.innerHTML =
-      '<div class="p496-guide-steps" style="display:flex;align-items:center;flex-wrap:wrap;gap:3px;font-size:0.68rem;margin-bottom:3px;">' +
-        '<span style="font-weight:800;color:#0369a1;margin-right:3px;">📖 ' + info.badge + '</span>' +
-        buildStepTrailHtml(displayStep542) +
-      '</div>' +
-      '<div class="p496-guide-text" style="color:#334155;font-weight:600;">' + info.text + '</div>';
+    if (isHome) {
+      box.innerHTML =
+        '<div class="p496-guide-steps" style="display:flex;align-items:center;flex-wrap:wrap;gap:3px;font-size:0.68rem;margin-bottom:3px;">' +
+          '<span style="font-weight:800;color:#0369a1;margin-right:3px;">📖 ' + info.badge + '</span>' +
+          buildStepTrailHtml(displayStep542) +
+        '</div>' +
+        '<div class="p496-guide-text" style="color:#334155;font-weight:600;">' + info.text + '</div>';
+    } else {
+      box.innerHTML =
+        '<details class="p496-guide-fold"' + (shouldExpand581 ? ' open' : '') + '>' +
+          '<summary class="p496-guide-summary" style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:800;color:#0369a1;">' +
+            '<span>📖 ' + info.badge + '</span>' +
+            '<span class="p496-guide-toggle-hint" style="font-size:0.66rem;font-weight:700;color:#64748b;">▸ 工程ガイド</span>' +
+          '</summary>' +
+          '<div class="p496-guide-steps" style="display:flex;align-items:center;flex-wrap:wrap;gap:3px;font-size:0.68rem;margin:4px 0 3px;">' +
+            buildStepTrailHtml(displayStep542) +
+          '</div>' +
+          '<div class="p496-guide-text" style="color:#334155;font-weight:600;">' + info.text + '</div>' +
+        '</details>';
+    }
 
     if (isHome) {
       var homeHost = (typeof document.querySelector === 'function' && document.querySelector('#viewHome .p85-focus-shell'))
@@ -265,6 +330,7 @@
     sanitizeBulletCircledNumbers: sanitizeBulletCircledNumbers,
     inferHomeActiveStep: inferHomeActiveStep,
     getStageGuide: getStageGuide,
-    renderForView: renderForView
+    renderForView: renderForView,
+    resetSeenGuides: resetSeenGuides
   };
 })(typeof window !== 'undefined' ? window : globalThis);
