@@ -384,7 +384,7 @@
           el('div', { id: 'p244FallStartScreen', style: 'text-align:center;padding:12px 4px;' },
             el('div', { style: 'font-size:1.12rem;font-weight:900;color:#4338ca;' }, '⚡ 落下4択（段階ステップ）'),
             el('div', { style: 'font-size:0.84rem;color:#334155;margin-top:10px;line-height:1.6;text-align:left;' },
-              '全10語。1語ごとの定着段階に合わせて出題形式が自動で変わります（Lv.1〜2：落下4択8.5秒・初見は制限なし／Lv.3：文字タイル制限なし／Lv.4〜5：キーボード入力制限なし）。形式が切り替わるときは画面上部に一言表示します。'),
+              '全10語。定着に合わせて形式が自動で変わります。'),
             el('div', { style: 'display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:16px;' },
               el('button', {
                 type: 'button', id: 'btnFallStart', class: 'btn primary',
@@ -451,7 +451,7 @@
               el('summary', { style: 'cursor:pointer;font-size:0.74rem;font-weight:800;color:#475569;list-style:none;' }, '⚙️ 対象レベル・仕分けルールを見る'),
               el('div', { style: 'margin-top:8px;' },
                 el('div', { style: 'font-size:0.72rem;color:#475569;margin-bottom:6px;line-height:1.45;' },
-                  '読めればOKな単語は Lv.2（4択）でマスター完了、5・4級基礎と3級英作文の必須単語だけが Lv.3〜5（タイル→入力）へ進みます。'
+                  '必須単語のみタイル→入力へ進みます。'
                 ),
                 el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' },
                   ['all', '5', '4', '3'].map(function (g) {

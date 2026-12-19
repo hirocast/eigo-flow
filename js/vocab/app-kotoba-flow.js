@@ -169,7 +169,7 @@
         if (totalArts <= 0) {
           $('kfNextUnlockHint').textContent = '🎨 図鑑データを読み込み中です（再読み込みすると144種が表示されます）';
         } else if (rem > 0) {
-          $('kfNextUnlockHint').textContent = `🎁 次の1枚まで：単語ステージをあと1つクリアで新しい絵が解放されます（コンプリートまで残り ${rem} 種）`;
+          $('kfNextUnlockHint').textContent = `🎁 あと1ステージで解放（残り ${rem} 種）`;
         } else {
           $('kfNextUnlockHint').textContent = `👑 全${totalArts}種コンプリート達成！すごい！`;
         }
