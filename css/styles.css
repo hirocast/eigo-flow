@@ -5592,3 +5592,26 @@ body.theme-dark .p445-modal-posbar {
   color: #475569;
   padding: 4px 2px;
 }
+
+/* Phase 552 (#74): Read-only Growth Dashboard with single primary return CTA */
+.p552-growth-return-wrap {
+  margin: 10px 0 12px;
+}
+.p552-growth-return-cta {
+  width: 100%;
+  min-height: 48px;
+  font-weight: 800;
+  justify-content: center;
+  background: var(--primary, #146357);
+  color: #fff;
+  border-color: var(--primary, #146357);
+}
+.p552-diag-auto-note {
+  margin-top: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #f5f3ff;
+  color: #5b21b6;
+  font-size: 0.74rem;
+  font-weight: 800;
+}

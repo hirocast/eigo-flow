@@ -1025,8 +1025,7 @@
             el('div', { style: 'font-weight:900;color:#1e1b4b;' }, `${idx + 1}位：${c.name}（${c.count}件）`),
             c.tip ? el('div', { class: 'sub', style: 'font-size:0.74rem;margin:2px 0 4px;' }, c.tip) : null,
             el('div', { class: 'p8-bar-track' }, el('div', { class: 'p8-bar-fill', style: `width:${pct}%;` }))
-          ),
-          el('button', { type: 'button', class: 'btn xs soft', onclick: () => { sfx.tap(); c.fn(); } }, c.action)
+          )
         ));
       });
       const topSum = ranked.reduce((s, c) => s + c.count, 0);
@@ -1034,6 +1033,7 @@
       if (otherCnt > 0) {
         card.appendChild(el('div', { class: 'sub', style: 'font-size:0.74rem;margin-top:6px;color:#475569;' }, `その他：${otherCnt}件（全${total}件中）`));
       }
+      card.appendChild(el('div', { class: 'p552-diag-auto-note' }, '💡 これらの対策はホームの「今日の学習」に自動で組み込まれます。'));
       wrap.appendChild(card);
     }
 

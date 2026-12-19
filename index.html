@@ -2073,14 +2073,17 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
     <section id="viewGrowthHub" hidden>
       <div class="card">
         <div class="between" style="margin-bottom:8px;">
-          <button type="button" class="btn sm" id="btnGrowthHome">← ホーム</button>
+          <button type="button" class="btn sm" id="btnGrowthHome" hidden>← ホーム</button>
+          <div style="font-size:1.1rem;font-weight:900;color:#0f172a;">📊 成長ダッシュボード</div>
           <span class="badge ok" id="p5CefrNowBadge">現在：英検5級に挑戦中</span>
         </div>
-        <div style="font-size:1.1rem;font-weight:900;color:#0f172a;">📊 成長ダッシュボード</div>
-        <div class="sub" style="font-size:0.8rem;margin-top:2px;">英検5級〜3級の進み具合と、次にやると一番伸びるポイントがわかります。</div>
+        <div class="sub" style="font-size:0.8rem;margin-top:2px;">英検5級〜3級の進み具合と弱点を確認する閲覧専用画面です。苦手対策はホームの「今日の学習」に自動で組み込まれます。</div>
+        <div id="p230GrowthBottomBar" class="p552-growth-return-wrap">
+          <button type="button" class="btn p552-growth-return-cta" id="btnGrowthBackBottom">▶ 今日の学習に戻る</button>
+        </div>
 
         <div class="p5-grid" id="p5StatGrid"></div>
-        <div id="p6CustomWrap"></div>
+        <div id="p6CustomWrap" hidden></div>
         <div id="p8DiagWrap"></div>
 
         <div style="margin-top:12px;font-weight:900;font-size:0.9rem;color:#0f172a;">📈 直近7日間の学習ペース（単位：問）</div>
@@ -2105,9 +2108,6 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
             </div>
           </div>
         </details>
-        <div id="p230GrowthBottomBar" style="margin-top:14px;padding-top:10px;border-top:1px solid #e2e8f0;">
-          <button type="button" class="btn sm soft" id="btnGrowthBackBottom" style="width:100%;min-height:44px;font-weight:800;">← 今日の学習に戻る</button>
-        </div>
       </div>
     </section>
 
