@@ -386,7 +386,7 @@
         const raStatus = el('div', { id: 'p282StoryStatus', style: 'font-size:0.78rem;color:#0369a1;margin-top:6px;font-weight:800;' },
           rec && rec.done
             ? `✅ 読了ずみ（全${st.sentences.length}文・${wc}語）`
-            : `⏱️ 目安：約${Math.max(15, Math.round(wc * 0.45))}秒（全${st.sentences.length}文・${wc}語）`
+            : `⏱️ 本文を読む目安：ゆったり約${Math.max(25, Math.round(wc * 0.9))}秒 ／ 本番約${Math.max(15, Math.round(wc * 0.45))}秒（全${st.sentences.length}文・${wc}語）`
         );
 
         let hearPlaying518 = false;

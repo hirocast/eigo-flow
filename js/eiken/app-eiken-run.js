@@ -659,18 +659,21 @@
               onPrepToggle: (isOpen) => syncPrepVisibility527(isOpen)
             })
           : { flowBar: null, slashBar: null };
-        const left = el('div', null,
+        const readingPassageStage583 = el('div', { class: 'p583-reading-passage-stage' },
           readingIntro,
+          audioDetails,
+          flowPanels402.slashBar,
+          passageBoxEl,
+          epPanel
+        );
+        const left = el('div', null,
           el('div', { class: 'between', style: 'margin-bottom:6px;gap:6px;flex-wrap:wrap;' },
           el('strong', { style: 'font-size:0.9rem;' }, it.passageTitle),
           isMockReview ? el('button', { type: 'button', class: 'btn sm', onclick: () => speakNow(it.passage.split('\n')) }, '🔊 本文を聞く') : null
           ),
-          audioDetails,
           flowPanels402.flowBar,
           bridgePanel,
-          flowPanels402.slashBar,
-          passageBoxEl,
-          epPanel
+          readingPassageStage583
         );
         const right = el('div', null, el('div', { class: 'ek-q-box' }, it.q));
         const grid = el('div', { class: 'ek-choices', style: 'grid-template-columns:1fr;' });
@@ -717,8 +720,8 @@
           class: 'p527-prep-hold-card',
           style: 'padding:14px;border-radius:12px;background:#f0f9ff;border:1px dashed #7dd3fc;color:#0c4a6e;font-size:0.84rem;line-height:1.6;'
         },
-          el('div', { style: 'font-weight:900;margin-bottom:6px;' }, '📚 予習のあいだ設問とタイマーを待機中です'),
-          el('div', { class: 'sub', style: 'font-size:0.78rem;margin-bottom:10px;' }, '予習を閉じると設問が表示され、本文を読む目安タイマーがスタートします。'),
+          el('div', { style: 'font-weight:900;margin-bottom:6px;' }, '📚 いまは予習ステップ（短文スラッシュ）中'),
+          el('div', { class: 'sub', style: 'font-size:0.78rem;margin-bottom:10px;' }, '予習を終えると長文本文と設問が表示され、本文を読む目安タイマーがスタートします。'),
           el('button', {
             type: 'button',
             class: 'btn sm primary p527-reveal-q-btn',
@@ -736,11 +739,12 @@
               if (flowPanels402.flowBar) flowPanels402.flowBar.open = false;
               syncPrepVisibility527(false);
             }
-          }, '📖 予習を終えて設問を見る →')
+          }, '📖 予習を終えて長文と設問を見る →')
         ) : null;
         syncPrepVisibility527 = (isOpen) => {
           const hold = Boolean(isOpen && !isMockReview && !app.EK.answered && prepHoldCard527);
           if (!hold && it.passageId) prepDoneMap535[it.passageId] = true;
+          readingPassageStage583.hidden = hold;
           right.hidden = hold;
           if (prepHoldCard527) prepHoldCard527.hidden = !hold;
           if (!hold && typeof window !== 'undefined' && typeof window.p527StartReadingGauge === 'function') {
