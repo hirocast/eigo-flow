@@ -765,3 +765,47 @@ button.is-speaking,
   display: flex;
   align-items: center;
 }
+
+/* Phase 568 (#163): Compact #ekStageStickyHdr to 1-2 lines on mobile */
+@media (max-width: 640px) {
+  #ekStageStickyHdr {
+    padding: 4px 6px !important;
+    margin-bottom: 4px !important;
+    gap: 2px 6px !important;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  #ekStageStickyHdr > .row {
+    gap: 4px !important;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  #ekStageStickyHdr #btnEkBackMenu {
+    min-height: 32px !important;
+    padding: 3px 8px !important;
+    font-size: 0.72rem !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #ekStageStickyHdr #ekPartBadge {
+    font-size: 0.7rem !important;
+    padding: 2px 6px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 145px;
+  }
+  #ekStageStickyHdr #ekProgBadge,
+  #ekStageStickyHdr #ekPrintNumBadge,
+  #ekStageStickyHdr #ekTimerBadge {
+    font-size: 0.7rem !important;
+    padding: 2px 6px !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #ekStageStickyHdr > .row:last-child {
+    font-size: 0.7rem !important;
+    gap: 6px !important;
+    white-space: nowrap;
+  }
+}
