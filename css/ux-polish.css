@@ -747,3 +747,21 @@ button.is-speaking,
   color: #1e3a8a !important;
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
 }
+
+/* Phase 565 (#151): Ensure >=44px tap targets and safe gap on home resume cards */
+.p261-home-resume-card .btn.xs,
+.p262-home-mock-resume .btn.xs,
+.p514-mikan-resume-fold .btn.xs {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+.p261-home-resume-card .row,
+.p262-home-mock-resume .row,
+.p514-mikan-resume-fold .row {
+  gap: 10px;
+}
+.p514-mikan-resume-fold > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
