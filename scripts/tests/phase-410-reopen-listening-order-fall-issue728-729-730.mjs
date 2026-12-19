@@ -118,8 +118,8 @@ function makeEl(tag, rawAttrs, ...children) {
 
   const optsDetails = dom.ekPlayBody.querySelector('.ek-lis-opts');
   assert.ok(optsDetails, '#728: secondary controls must be folded inside .ek-lis-opts');
-  const helpBtn = optsDetails.querySelectorAll('button').find(b => b.textContent.includes('聞き取れないとき'));
-  assert.ok(helpBtn, '#728: help button must live inside folded .ek-lis-opts');
+  const helpBtn = dom.ekPlayBody.querySelectorAll('button').find(b => b.textContent.includes('聞き取れないとき'));
+  assert.ok(helpBtn, '#78: help button must be directly visible in listening stage');
 
   // Bypass 650ms accidental-tap guard and trigger 2-step disclosure
   app.EK._p249QuestionShownAt = Date.now() - 2000;
