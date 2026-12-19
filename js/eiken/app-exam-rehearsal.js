@@ -691,6 +691,7 @@
     let p37ReadStartMs = 0;
     let p37LastPassageTitle = '';
     const P37_TARGET_WPM = { '5': 60, '4': 80, '3': 100 };
+    const P583_RELAXED_WPM = { '5': 40, '4': 55, '3': 65 };
 
     function p37HighlightEvidence(passageEl, item) {
       if (!passageEl || !item || !item.passage) return;
@@ -740,15 +741,22 @@
       let stdMs = (typeof app.p98GetStdTimeMs === 'function')
         ? app.p98GetStdTimeMs(part)
         : ((part === 'vocab' || part === 'careless') ? 12000 : (part === 'reading' ? 45000 : 20000));
+      let relaxedMs583 = 0;
       if (part === 'reading' && item && item.passage) {
         const wc527 = (typeof window !== 'undefined' && window.EigoFlowReadingSlashFlow && typeof window.EigoFlowReadingSlashFlow.countEnglishWords === 'function')
           ? window.EigoFlowReadingSlashFlow.countEnglishWords(item.passage)
           : String(item.passage).trim().split(/\s+/).filter(Boolean).length;
         const wpm527 = P37_TARGET_WPM[app.EK.grade] || 80;
-        if (wc527 > 0 && wpm527 > 0) stdMs = Math.max(15, Math.round((wc527 / wpm527) * 60)) * 1000;
+        const relWpm583 = P583_RELAXED_WPM[app.EK.grade] || 55;
+        if (wc527 > 0 && wpm527 > 0) {
+          const practicalSec583 = Math.max(15, Math.round((wc527 / wpm527) * 60));
+          stdMs = practicalSec583 * 1000;
+          relaxedMs583 = Math.max(practicalSec583 + 15, Math.round((wc527 / relWpm583) * 60)) * 1000;
+        }
       }
       if (!stdMs || stdMs <= 0) return;
       const targetSec = Math.round(stdMs / 1000);
+      const relaxedSec583 = relaxedMs583 > stdMs ? Math.round(relaxedMs583 / 1000) : 0;
       const prefix527 = part === 'reading' ? '本文を読む目安' : '目安';
       const waitForAudio458 = part === 'listening' && (typeof soundAllowed !== 'function' || soundAllowed());
       const prepPanel527 = (part === 'reading' && typeof body.querySelector === 'function') ? body.querySelector('#p653ShortSlashPanel') : null;
@@ -757,13 +765,20 @@
       if (app.EK) app.EK._p458FrozenElapsedMs = null;
       let startAt = waitStart527 ? null : (app.EK._p98QStartAt || Date.now());
       let frozen464 = false;
+      const tierPair583 = relaxedSec583 ? `本番${targetSec}秒／ゆったり${relaxedSec583}秒` : `${targetSec}秒`;
       const initLabel527 = waitForAudio458
         ? `${prefix527} ${targetSec}秒（再生開始で計測）`
-        : (waitForPrep527 ? `${prefix527} ${targetSec}秒（予習終了で計測開始）` : `${prefix527} ${targetSec}秒（残り ${targetSec}秒）`);
+        : (waitForPrep527
+          ? `${prefix527} ${tierPair583}（予習終了で計測開始）`
+          : (relaxedSec583
+            ? `${prefix527} 本番${targetSec}秒（残り ${targetSec}秒）｜ゆったり${relaxedSec583}秒`
+            : `${prefix527} ${targetSec}秒（残り ${targetSec}秒）`));
       const label = el('div', { class: 'p441-tg-label' }, initLabel527);
       const fill = el('div', { class: 'p441-tg-fill', style: 'width:100%' });
       const track = el('div', { class: 'p441-tg-track' }, fill);
-      const gauge = el('div', { id: 'p441TargetGauge', class: 'p441-tg-wrap', 'data-target-sec': String(targetSec) }, label, track);
+      const gaugeAttrs583 = { id: 'p441TargetGauge', class: 'p441-tg-wrap', 'data-target-sec': String(targetSec) };
+      if (relaxedSec583) gaugeAttrs583['data-relaxed-sec'] = String(relaxedSec583);
+      const gauge = el('div', gaugeAttrs583, label, track);
       body.insertBefore(gauge, body.firstChild);
 
       const freezeAtAnswer458 = () => {
@@ -774,7 +789,13 @@
           const elMs = Math.max(1000, Date.now() - startAt);
           if (app.EK) app.EK._p458FrozenElapsedMs = elMs;
           const elSec = Math.max(1, Math.round(elMs / 1000));
-          label.textContent = `${prefix527} ${targetSec}秒（解答 ${elSec}秒）`;
+          if (relaxedSec583) {
+            if (elSec <= targetSec) label.textContent = `${prefix527} 本番${targetSec}秒クリア！🌟（解答 ${elSec}秒）`;
+            else if (elSec <= relaxedSec583) label.textContent = `${prefix527} ゆったり${relaxedSec583}秒クリア！👏（解答 ${elSec}秒）`;
+            else label.textContent = `${prefix527}（解答 ${elSec}秒・最後まで読めた！📖）`;
+          } else {
+            label.textContent = `${prefix527} ${targetSec}秒（解答 ${elSec}秒）`;
+          }
         } else if (waitStart527 && app.EK) {
           app.EK._p458FrozenElapsedMs = 0;
         }
@@ -788,17 +809,27 @@
         }
         if (!startAt) return;
         const elapsed = Math.max(0, Date.now() - startAt);
-        const remMs = Math.max(0, stdMs - elapsed);
-        const pct = Math.max(0, Math.min(100, (remMs / stdMs) * 100));
+        const barMaxMs583 = relaxedMs583 > stdMs ? relaxedMs583 : stdMs;
+        const remBarMs583 = Math.max(0, barMaxMs583 - elapsed);
+        const pct = Math.max(0, Math.min(100, (remBarMs583 / barMaxMs583) * 100));
         fill.style.width = pct.toFixed(1) + '%';
         if (elapsed <= stdMs) {
           gauge.classList.remove('is-over');
-          const remSec = Math.max(0, Math.ceil(remMs / 1000));
-          label.textContent = `${prefix527} ${targetSec}秒（残り ${remSec}秒）`;
+          const remSec = Math.max(0, Math.ceil((stdMs - elapsed) / 1000));
+          label.textContent = relaxedSec583
+            ? `${prefix527} 本番${targetSec}秒（残り ${remSec}秒）｜ゆったり${relaxedSec583}秒`
+            : `${prefix527} ${targetSec}秒（残り ${remSec}秒）`;
+        } else if (relaxedMs583 > stdMs && elapsed <= relaxedMs583) {
+          gauge.classList.remove('is-over');
+          const remRelaxSec583 = Math.max(0, Math.ceil((relaxedMs583 - elapsed) / 1000));
+          label.textContent = `${prefix527} ゆったり${relaxedSec583}秒（残り ${remRelaxSec583}秒・本番${targetSec}秒の次の目標）`;
         } else {
           gauge.classList.add('is-over');
-          const elSec = Math.max(targetSec + 1, Math.round(elapsed / 1000));
-          label.textContent = `${prefix527} ${targetSec}秒を過ぎました（経過 ${elSec}秒・ゆっくりOK）`;
+          const overBase583 = relaxedSec583 || targetSec;
+          const elSec = Math.max(overBase583 + 1, Math.round(elapsed / 1000));
+          label.textContent = relaxedSec583
+            ? `${prefix527} ゆったり${relaxedSec583}秒を過ぎました（経過 ${elSec}秒・じっくり読んでOK！）`
+            : `${prefix527} ${targetSec}秒を過ぎました（経過 ${elSec}秒・ゆっくりOK）`;
         }
       };
 
@@ -846,11 +877,13 @@
             ? window.EigoFlowReadingSlashFlow.countEnglishWords(it.passage)
             : it.passage.trim().split(/\s+/).filter(Boolean).length;
           const targetWpm = P37_TARGET_WPM[app.EK.grade] || 80;
+          const relaxedWpm583 = P583_RELAXED_WPM[app.EK.grade] || 55;
           const isSamePassage627 = !!(p37LastPassageTitle && p37LastPassageTitle === it.passageTitle);
           p37LastPassageTitle = it.passageTitle;
           p37ReadStartMs = (app.EK && app.EK._p98QStartAt) || Date.now();
           const targetSec527 = Math.max(15, Math.round((wc / targetWpm) * 60));
-          const wpmStatus = el('span', { id: 'p37WpmStatus' }, `📖 本文 ${wc}語 ｜ 読む目安：約${targetSec527}秒（目安ペース：1分あたり約${targetWpm}語）`);
+          const relaxedSec583 = Math.max(targetSec527 + 15, Math.round((wc / relaxedWpm583) * 60));
+          const wpmStatus = el('span', { id: 'p37WpmStatus' }, `📖 本文 ${wc}語 ｜ 読む目安：ゆったり約${relaxedSec583}秒 ／ 本番約${targetSec527}秒（目安ペース：1分あたり約${targetWpm}語）`);
           const evBtn = el('button', {
             id: 'p37EvBtn',
             type: 'button',
@@ -879,9 +912,12 @@
                   ? '同本文の続き設問のため速度は参考値'
                   : '短時間解答のため読解速度は測定対象外';
                 wpmStatus.textContent = `⚡ 解答時間：${secDisplay}秒（本文${wc}語・${reasonNote}）`;
+              } else if (rawWpm >= targetWpm) {
+                wpmStatus.textContent = `🌟 本番目標クリア！ この設問の読解ペース: 1分あたり約${rawWpm}語（本文${wc}語 ÷ ${secDisplay}秒｜本番 約${targetWpm}語/分 達成🔥）`;
+              } else if (rawWpm >= relaxedWpm583) {
+                wpmStatus.textContent = `👏 ゆったり目標クリア！ この設問の読解ペース: 1分あたり約${rawWpm}語（本文${wc}語 ÷ ${secDisplay}秒｜ゆったり 約${relaxedWpm583}語/分 達成・次は本番 約${targetWpm}語/分）`;
               } else {
-                const cleared = rawWpm >= targetWpm;
-                wpmStatus.textContent = `⚡ この設問の読解ペース: 1分あたり約${rawWpm}語（本文${wc}語 ÷ ${secDisplay}秒 / ${cleared ? '目安クリア🔥' : `目安 約${targetWpm}語/分`})`;
+                wpmStatus.textContent = `📖 じっくり読めた！ この設問の読解ペース: 1分あたり約${rawWpm}語（本文${wc}語 ÷ ${secDisplay}秒｜まずはゆったり 約${relaxedWpm583}語/分を目指そう）`;
               }
               const pEl = body.querySelector('.ek-passage');
               p37HighlightEvidence(pEl, it);
