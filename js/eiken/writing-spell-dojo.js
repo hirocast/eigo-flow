@@ -493,7 +493,7 @@
         const exactUnderscores = '_'.repeat(Math.max(1, cur.w.length - 1));
         card.append(
           el('div', { class: 'between', style: 'margin-bottom:4px;gap:6px;flex-wrap:wrap;' },
-            el('strong', { style: 'color:#0e7490;' }, `✍️ スペル道場・Lv.5統合（${idx + 1} / ${queue.length}語・ミス ${ng}回）`),
+            el('strong', { style: 'color:#0e7490;', 'data-spell-role': 'スペル道場・Lv.5統合' }, `✍️ 聞いてスペル道場（${idx + 1} / ${queue.length}語・ミス ${ng}回）`),
             el('button', { type: 'button', class: 'btn xs soft', 'aria-label': '閉じる', style: 'min-height:44px;padding:6px 12px;font-weight:800;', onclick: close }, '✕ とじる')
           ),
           el('div', { class: 'sub p594-spell-scope', style: 'font-size:0.74rem;margin-bottom:4px;color:#475569;' }, plan594.scopeNote),
@@ -503,7 +503,7 @@
             (hasRealExample693 && cur.hintJa) ? el('div', { class: 'p549-spell-hint-ja', style: 'font-size:0.9rem;color:#0f766e;margin-top:5px;font-weight:800;' }, `和訳：${cur.hintJa}`) : null,
             el('div', { style: 'font-size:0.78rem;color:#64748b;margin-top:6px;' }, `頭文字ヒント：${cur.w[0]}${exactUnderscores}（全${cur.w.length}文字）`),
             !((app.DATA && app.DATA.settings && app.DATA.settings.silentMode)) ? el('button', {
-              type: 'button', class: 'btn xs soft', style: 'margin-top:6px;',
+              type: 'button', class: 'btn xs soft p553-spell-speak-btn', style: 'margin-top:8px;min-height:44px;padding:6px 14px;font-weight:800;',
               onclick: () => speakNow(fullSentence)
             }, hasRealExample693 ? '🔊 例文を発音' : '🔊 単語を発音') : null
           ),

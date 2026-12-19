@@ -656,7 +656,7 @@
       var btnJa = el('button', {
         type: 'button',
         class: 'btn xs soft p724-chunk-ja-btn',
-        style: 'min-height:36px;font-weight:800;',
+        style: 'min-height:44px;padding:6px 12px;font-weight:800;',
         onclick: function () {
           jaOpen = !jaOpen;
           chunkJaNodes538.forEach(function (jn) { if (jn && jn.style) jn.style.display = jaOpen ? 'inline' : 'none'; });
@@ -664,40 +664,55 @@
           btnJa.textContent = jaOpen ? '🙈 チャンク訳を隠す' : '👀 チャンク訳を見る';
         }
       }, '👀 チャンク訳を見る');
+      var syncSlashCheckState = function () {
+        btnCheck.textContent = done ? '✅ 前から訳せた' : '✔ 前から訳せた';
+        btnCheck.disabled = done;
+        if (btnUndo && btnUndo.style) btnUndo.style.display = done ? 'inline-flex' : 'none';
+        if (item.passageId) {
+          var ksNow = kmState();
+          if (ksNow && typeof ksNow === 'object') {
+            if (!ksNow.readingSlashChecks || typeof ksNow.readingSlashChecks !== 'object') ksNow.readingSlashChecks = {};
+            if (!ksNow.readingSlashChecks[item.passageId] || typeof ksNow.readingSlashChecks[item.passageId] !== 'object') ksNow.readingSlashChecks[item.passageId] = {};
+            if (done) ksNow.readingSlashChecks[item.passageId][idx] = true;
+            else delete ksNow.readingSlashChecks[item.passageId][idx];
+            if (!global.__EIGO_FLOW_READONLY__) {
+              if (!ksNow.readingSlashDone || typeof ksNow.readingSlashDone !== 'object') ksNow.readingSlashDone = {};
+              if (checkedCount >= shortSents.length) ksNow.readingSlashDone[item.passageId] = true;
+              else delete ksNow.readingSlashDone[item.passageId];
+              try { saveData(); } catch (_) {}
+            }
+          }
+        }
+        slashStatusEl.textContent = checkedCount >= shortSents.length
+          ? '✅ ' + shortSents.length + '文完了！長文へ進もう'
+          : (checkedCount + '/' + shortSents.length + '文');
+      };
       var btnCheck = el('button', {
         type: 'button',
-        class: 'btn xs soft',
+        class: 'btn xs soft p553-slash-check-btn',
         disabled: done,
-        style: 'min-height:36px;font-weight:800;',
+        style: 'min-height:44px;padding:6px 12px;font-weight:800;',
         onclick: function () {
           if (done) return;
           done = true;
           checkedCount += 1;
-          btnCheck.textContent = '✅ 前から訳せた';
-          btnCheck.disabled = true;
-          if (item.passageId) {
-            var ksNow = kmState();
-            if (ksNow && typeof ksNow === 'object') {
-              if (!ksNow.readingSlashChecks || typeof ksNow.readingSlashChecks !== 'object') ksNow.readingSlashChecks = {};
-              if (!ksNow.readingSlashChecks[item.passageId] || typeof ksNow.readingSlashChecks[item.passageId] !== 'object') ksNow.readingSlashChecks[item.passageId] = {};
-              ksNow.readingSlashChecks[item.passageId][idx] = true;
-              if (checkedCount >= shortSents.length && !global.__EIGO_FLOW_READONLY__) {
-                if (!ksNow.readingSlashDone || typeof ksNow.readingSlashDone !== 'object') ksNow.readingSlashDone = {};
-                ksNow.readingSlashDone[item.passageId] = true;
-                try { saveData(); } catch (_) {}
-              } else if (!global.__EIGO_FLOW_READONLY__) {
-                try { saveData(); } catch (_) {}
-              }
-            }
-          }
-          slashStatusEl.textContent = checkedCount >= shortSents.length
-            ? '✅ ' + shortSents.length + '文完了！長文へ進もう'
-            : (checkedCount + '/' + shortSents.length + '文');
+          syncSlashCheckState();
         }
       }, done ? '✅ 前から訳せた' : '✔ 前から訳せた');
+      var btnUndo = el('button', {
+        type: 'button',
+        class: 'btn xs soft p553-slash-undo-btn',
+        style: 'min-height:44px;padding:6px 12px;font-weight:800;display:' + (done ? 'inline-flex' : 'none') + ';',
+        onclick: function () {
+          if (!done) return;
+          done = false;
+          checkedCount = Math.max(0, checkedCount - 1);
+          syncSlashCheckState();
+        }
+      }, '↩ 取り消す');
       var btnSpk = soundAllowed()
         ? el('button', {
-            type: 'button', class: 'btn xs', style: 'min-height:36px;',
+            type: 'button', class: 'btn xs', style: 'min-height:44px;min-width:44px;padding:6px 10px;',
             onclick: function () { speakNow(st.en); }
           }, '🔊')
         : null;
@@ -708,7 +723,7 @@
         chunkRowEl538,
         st.focusEn ? el('div', { style: 'font-size:0.74rem;color:#0369a1;margin-top:2px;font-weight:700;' }, st.hideFocusMeaning ? ('🔑 ' + st.focusEn + '（意味は本文を読んで答えよう）') : ('🔑 ' + st.focusEn + (st.focusJa ? '：' + st.focusJa : '') + '（下の長文に再登場）')) : null,
         chunkJaEl,
-        el('div', { style: 'display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;' }, btnSpk, btnJa, btnCheck)
+        el('div', { style: 'display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;' }, btnSpk, btnJa, btnCheck, btnUndo)
       );
     });
 
@@ -717,7 +732,7 @@
       open: !preSlash,
       style: 'margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#f0f9ff;border:1px solid #7dd3fc;font-size:0.78rem;'
     },
-      el('summary', { style: 'cursor:pointer;font-weight:900;color:#0c4a6e;min-height:36px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;' },
+      el('summary', { style: 'cursor:pointer;font-weight:900;color:#0c4a6e;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;' },
         '🧭 長文までの流れ：',
         el('span', { style: 'color:' + (preW || preG ? '#15803d' : '#475569') + ';' }, (preW || preG ? '✅' : '①〜③') + ' 単語・構文'),
         ' → ',
@@ -732,7 +747,7 @@
       el('button', {
         type: 'button',
         class: 'btn sm primary p527-prep-done-btn',
-        style: 'width:100%;margin-top:8px;min-height:42px;font-weight:900;',
+        style: 'width:100%;margin-top:8px;min-height:44px;font-weight:900;',
         onclick: function () {
           if (item.passageId) {
             if (prepDoneMap) prepDoneMap[item.passageId] = true;
