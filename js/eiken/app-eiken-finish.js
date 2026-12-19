@@ -114,19 +114,30 @@
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'pass');
         if (typeof sfx.fanfare === 'function') sfx.fanfare(); else sfx.ok();
         $('ekResBadge').textContent = '🎉 英検合格ライン（60%以上）達成！';
-        $('ekResMsg').textContent = `${app.EK.ok} / ${total} 問正解。ミスした ${app.EK.missed.length} 問をやり直して100点を目指そう！`;
-      } else if (score >= 40 && score > 50 && ((Number(app.EK.idkCount) || 0) * 2 < total)) {
+        const useMainlineCta533 = app.EK.kind === 'gap_scan' || app.EK.missed.length === 0;
+        $('ekResMsg').textContent = useMainlineCta533
+          ? `${app.EK.ok} / ${total} 問正解！下の「▶ 次のプリントへ進む」から次の問題へ進もう！`
+          : `${app.EK.ok} / ${total} 問正解。下の「🔥 ミスした${app.EK.missed.length}問だけリベンジする」で100点を目指そう！`;
+      } else if (score >= 40 && score > 50 && ((Number(app.EK.idkCount) || 0) * 2 < total) && app.EK.missed.length > 0 && app.EK.kind !== 'gap_scan') {
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'near_pass');
         sfx.nudge();
         $('ekResBadge').textContent = '🔥 あと少しで合格ライン！苦手をつぶそう';
-        $('ekResMsg').textContent = `間違えた ${app.EK.missed.length} 問を集中復習しよう！`;
+        $('ekResMsg').textContent = `下の「🔥 ミスした${app.EK.missed.length}問だけリベンジする」で集中復習しよう！`;
       } else {
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'review_first');
         sfx.nudge();
         const idkNote = (app.EK.idkCount > 0) ? `（うち「分からない」${app.EK.idkCount}問）` : '';
         const longNote = total >= 20 ? `${total}問おつかれさま！ ` : '';
-        $('ekResBadge').textContent = `📖 まずはミスした${app.EK.missed.length}問を見直そう`;
-        $('ekResMsg').textContent = `${longNote}${idkNote ? idkNote + ' ' : ''}まずは間違えた ${app.EK.missed.length} 問を1問ずつ確認しよう！`;
+        if (app.EK.missed.length === 0) {
+          $('ekResBadge').textContent = '📘 おつかれさま！次のプリントへ進もう';
+          $('ekResMsg').textContent = `${longNote}下の「▶ 次のプリントへ進む」から次の問題へ進もう！`;
+        } else if (app.EK.kind === 'gap_scan') {
+          $('ekResBadge').textContent = `🎯 未確認チェック完了（${app.EK.ok}/${total}問正解）`;
+          $('ekResMsg').textContent = `${longNote}下の「▶ 次のプリントへ進む」から次の問題へ進もう！（ミスした${app.EK.missed.length}問は詳細からリベンジできます）`;
+        } else {
+          $('ekResBadge').textContent = `📖 まずはミスした${app.EK.missed.length}問を見直そう`;
+          $('ekResMsg').textContent = `${longNote}${idkNote ? idkNote + ' ' : ''}まずは下の「🔥 ミスした${app.EK.missed.length}問だけリベンジする」から1問ずつ確認しよう！`;
+        }
       }
 
       const bd = $('ekResBreakdown');

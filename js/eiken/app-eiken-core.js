@@ -1148,7 +1148,7 @@
         class: (hasRemainingMisses614 ? 'btn soft' : 'btn primary') + ' p116-next-print-btn',
         'data-rec-badge': '★ おすすめ',
         style: 'width:100%;font-weight:900;padding:12px 14px;font-size:0.95rem;',
-        onclick: () => { sfx.tap(); window.p116RunNextPrint(); }
+        onclick: () => { sfx.tap(); if (typeof window.p116RunNextPrint === 'function') window.p116RunNextPrint(); else if (typeof app.renderEikenMenu === 'function') app.renderEikenMenu(); }
       }, nextPrintLabel);
       const startRevenge = () => {
         const revQ = app.EK.missed.slice();
@@ -1159,7 +1159,7 @@
       };
       if (preferRevengePrimary || hasRemainingMisses614) {
         acts.appendChild(el('button', {
-          type: 'button', class: 'btn primary p614-revenge-primary-btn', style: 'width:100%;font-weight:900;padding:12px 14px;font-size:0.95rem;',
+          type: 'button', class: 'btn primary p614-revenge-primary-btn', 'data-rec-badge': '★ おすすめ', style: 'width:100%;font-weight:900;padding:12px 14px;font-size:0.95rem;',
           onclick: startRevenge
         }, `🔥 ミスした${app.EK.missed.length}問だけリベンジする`));
         if (!preferRevengePrimary) {
