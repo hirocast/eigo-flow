@@ -327,7 +327,7 @@
           ws.model ? el('div', { style: 'font-size:0.8rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px 9px;margin-top:4px;' },
             el('strong', { style: 'color:#166534;' }, '【満点モデル解答】'),
             el('div', { style: 'white-space:pre-line;margin-top:2px;' }, ws.model),
-            el('button', { type: 'button', class: 'btn xs soft', style: 'margin-top:5px;', onclick: () => speakNow(ws.model) }, '🔊 モデル解答を聞く')
+            el('button', { type: 'button', class: 'btn xs soft p574-model-listen-btn', style: 'margin-top:5px;', onclick: () => speakNow(ws.model) }, '🔊 モデル解答を聞く')
           ) : null
           ));
           });

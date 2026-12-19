@@ -874,3 +874,13 @@ button.is-speaking,
     width: 100%;
   }
 }
+
+/* Phase 574 (#167): Ensure review sheet model-listen & weak-revenge buttons are >=44px tall on mobile */
+.p574-model-listen-btn,
+.p68-revenge-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
