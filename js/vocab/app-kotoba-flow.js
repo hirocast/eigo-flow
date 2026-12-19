@@ -542,8 +542,8 @@
       const enWord = String((q && q.en) || '').trim();
       const jaWord = String((q && q.ja) || '').trim();
       const fallback = {
-        en: `Please remember "${enWord}" today.`,
-        ja: `今日は「${jaWord || enWord}」（${enWord}）を覚えよう。`
+        en: '',
+        ja: ''
       };
       const rawEx = String((q && (q.ex || q.example || q.sentence)) || '').trim();
       const rawExJa = String((q && (q.exJa || q.exampleJa)) || '').trim();
@@ -589,8 +589,8 @@
           sentEn = curated128.en;
           sentJa = curated128.ja;
         } else if (!hasPlaceholder && isCleanJaNoun128(phraseJa)) {
-          sentEn = `Let's practice "${phraseEn}" today.`;
-          sentJa = `今日は「${phraseJa}」（${phraseEn}）の表現を覚えよう。`;
+          sentEn = phraseEn;
+          sentJa = phraseJa;
         } else {
           sentEn = fallback.en;
           sentJa = fallback.ja;
@@ -600,11 +600,14 @@
         sentEn = curated128 ? curated128.en : fallback.en;
         sentJa = curated128 ? curated128.ja : fallback.ja;
       }
-      if (!sentJa) {
+      if (sentEn && !sentJa) {
         sentJa = `（「${enWord}」＝${jaWord} を使った例文）`;
       }
+      if (!sentEn) {
+        return { en: '', ja: '', note: note128 };
+      }
       if (!isKfSentenceExampleValid125(sentEn, sentJa)) {
-        return curated128 ? { en: curated128.en, ja: curated128.ja, note: note128 } : { en: fallback.en, ja: fallback.ja, note: note128 };
+        return curated128 ? { en: curated128.en, ja: curated128.ja, note: note128 } : { en: '', ja: '', note: note128 };
       }
       return { en: sentEn, ja: sentJa, note: note128 };
     }
@@ -653,13 +656,16 @@
         $('kfPromptLabel').textContent = retryPrefix + stagePrefix + 'この英語の意味を選ぼう！';
         renderKfChoices(q, 'ja');
       });
+      const exBox172 = (ex113.en || ex113.note)
+        ? el('div', { class: 'p495-preview-ex', style: 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#ffffff;border:1px solid #bae6fd;text-align:left;' },
+            ex113.en ? el('div', { class: 'p495-preview-ex-en', style: 'font-size:0.86rem;font-weight:800;color:#0f172a;line-height:1.45;' }, `💬 例文：${ex113.en}`) : null,
+            (ex113.en && ex113.ja) ? el('div', { class: 'p495-preview-ex-ja', style: 'font-size:0.78rem;font-weight:700;color:#475569;margin-top:3px;line-height:1.4;' }, ex113.ja) : null,
+            ex113.note ? el('div', { class: 'p503-preview-note', style: ex113.en ? 'font-size:0.74rem;font-weight:700;color:#0369a1;margin-top:6px;padding-top:5px;border-top:1px dashed #cbd5e1;line-height:1.4;' : 'font-size:0.74rem;font-weight:700;color:#0369a1;line-height:1.4;' }, `💡 ポイント：${ex113.note}`) : null
+          )
+        : null;
       box.replaceChildren(
         el('div', { class: 'p495-preview-meaning', style: 'font-size:1.15rem;font-weight:900;color:#0f766e;' }, `📖 意味：${q.ja}`),
-        el('div', { class: 'p495-preview-ex', style: 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#ffffff;border:1px solid #bae6fd;text-align:left;' },
-          el('div', { class: 'p495-preview-ex-en', style: 'font-size:0.86rem;font-weight:800;color:#0f172a;line-height:1.45;' }, `💬 例文：${ex113.en}`),
-          el('div', { class: 'p495-preview-ex-ja', style: 'font-size:0.78rem;font-weight:700;color:#475569;margin-top:3px;line-height:1.4;' }, ex113.ja),
-          ex113.note ? el('div', { class: 'p503-preview-note', style: 'font-size:0.74rem;font-weight:700;color:#0369a1;margin-top:6px;padding-top:5px;border-top:1px dashed #cbd5e1;line-height:1.4;' }, `💡 ポイント：${ex113.note}`) : null
-        ),
+        exBox172,
         btnConfirm
       );
     }
