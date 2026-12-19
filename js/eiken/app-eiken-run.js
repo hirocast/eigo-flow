@@ -587,6 +587,8 @@
           : null;
         const passageBoxEl = el('div', { class: 'ek-passage' }, it.passage);
         let syncPrepVisibility527 = () => {};
+        const prepDoneMap535 = (app.EK._p535PrepDonePassages = app.EK._p535PrepDonePassages || {});
+        const passageQuestions535 = (app.EK.queue || []).filter(q => q && q.passageId && q.passageId === it.passageId);
         const flowPanels402 = (!isMockReview && window.EigoFlowReadingSlashFlow && typeof window.EigoFlowReadingSlashFlow.buildReadingFlowPanels === 'function')
           ? window.EigoFlowReadingSlashFlow.buildReadingFlowPanels(it, passageBoxEl, {
               el,
@@ -597,6 +599,8 @@
               saveData,
               grade: app.EK.grade,
               queueLen: app.EK.queue.length,
+              passageQuestions: passageQuestions535,
+              prepDoneMap: prepDoneMap535,
               onPrepToggle: (isOpen) => syncPrepVisibility527(isOpen)
             })
           : { flowBar: null, slashBar: null };
@@ -665,6 +669,15 @@
             class: 'btn sm primary p527-reveal-q-btn',
             style: 'width:100%;min-height:44px;font-weight:900;',
             onclick: () => {
+              if (it.passageId) {
+                prepDoneMap535[it.passageId] = true;
+                const ksDone535 = kmState();
+                if (ksDone535 && typeof ksDone535 === 'object' && !window.__EIGO_FLOW_READONLY__) {
+                  if (!ksDone535.readingSlashDone || typeof ksDone535.readingSlashDone !== 'object') ksDone535.readingSlashDone = {};
+                  ksDone535.readingSlashDone[it.passageId] = true;
+                  try { saveData(); } catch (_) {}
+                }
+              }
               if (flowPanels402.flowBar) flowPanels402.flowBar.open = false;
               syncPrepVisibility527(false);
             }
@@ -672,6 +685,7 @@
         ) : null;
         syncPrepVisibility527 = (isOpen) => {
           const hold = Boolean(isOpen && !isMockReview && !app.EK.answered && prepHoldCard527);
+          if (!hold && it.passageId) prepDoneMap535[it.passageId] = true;
           right.hidden = hold;
           if (prepHoldCard527) prepHoldCard527.hidden = !hold;
           if (!hold && typeof window !== 'undefined' && typeof window.p527StartReadingGauge === 'function') {
