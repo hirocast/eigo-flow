@@ -605,6 +605,19 @@ async function run() {
       assert(stageHiddenDuringPrep, 'Phase 583: reading passage stage must stay hidden while short-slash prep is open');
       await revealReadBtn.first().click();
     }
+    // Phase 593 (#62): Before answering, speed-reading & read-aloud finish panel must stay hidden
+    const preAnswerState = await page.evaluate(() => ({
+      finishHidden: Boolean(document.querySelector('#ekPlayBody .p593-reading-finish-stage')?.hidden),
+      speedHidden: Boolean(document.querySelector('#ekPlayBody #p657SpeedBtn')?.hidden),
+      stage: document.querySelector('#ekPlayBody .p593-reading-step-bar')?.dataset?.stage || ''
+    }));
+    assert(preAnswerState.finishHidden, 'Phase 593: read-aloud finish stage must stay hidden before answering');
+    assert(preAnswerState.speedHidden, 'Phase 593: speed-reading button must stay hidden before answering');
+    assert(preAnswerState.stage === 'question', `Phase 593: expected stage="question" before answering, got "${preAnswerState.stage}"`);
+    await page.locator('#ekPlayBody .ek-choice').first().click();
+    await page.waitForSelector('#ekPlayBody .p593-reading-finish-stage:not([hidden])');
+    const postAnswerSpeedHidden = await page.locator('#ekPlayBody #p657SpeedBtn').evaluate((el) => el.hidden);
+    assert(!postAnswerSpeedHidden, 'Phase 593: speed-reading button must appear after answering');
     await page.waitForSelector('#ekPlayBody .p256-reading-audio-details summary');
     await page.locator('#ekPlayBody .p256-reading-audio-details summary').click();
     await page.waitForSelector('#ekPlayBody .k11-top-action-bar');
@@ -622,6 +635,10 @@ async function run() {
     assert(readStamp.includes('🏅 音読マスター印'), `Eiken Reading top-bar audio did not grant 🏅 音読マスター印: "${readStamp}"`);
     await assertNoNullLiterals(page, 'Eiken Reading K11/K13');
     await page.locator('#btnEkBackMenu').click();
+    const leaveReadingBtn = page.locator('button', { hasText: '形式選択へ戻る' });
+    if (await leaveReadingBtn.count() && await leaveReadingBtn.first().isVisible()) {
+      await leaveReadingBtn.first().click();
+    }
     await page.waitForSelector('#btnEkHome:not([hidden])');
     await page.locator('#btnEkHome').click();
     await page.waitForSelector('#viewHome:not([hidden])');
@@ -670,6 +687,10 @@ async function run() {
     const emailZkaiText = await page.locator('#p41RubricOut').innerText();
     assert(emailZkaiText.includes('減点ゼロ5項目チェック') && emailZkaiText.includes('返信構成'), `E-mail Z-kai check failed: "${emailZkaiText}"`);
     await page.locator('#btnEkBackMenu').click();
+    const leaveWritingBtn = page.locator('button', { hasText: '形式選択へ戻る' });
+    if (await leaveWritingBtn.count() && await leaveWritingBtn.first().isVisible()) {
+      await leaveWritingBtn.first().click();
+    }
     await page.waitForSelector('#btnEkHome:not([hidden])');
     await page.locator('#btnEkHome').click();
     await page.waitForSelector('#viewHome:not([hidden])');
