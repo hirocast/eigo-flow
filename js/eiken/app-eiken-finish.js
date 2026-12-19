@@ -187,7 +187,7 @@
           ),
           k13BuildStepBadgeRow(masterRec, isSilentSession),
           isSilentSession
-            ? el('div', { style: 'font-size:0.75rem;color:#0369a1;font-weight:700;' }, '声なしモードのため音読なしで100%完了です。帰宅後に声ありで音読すると「🏅 音読マスター印」も獲得できます！')
+            ? el('div', { style: 'font-size:0.75rem;color:#0369a1;font-weight:700;' }, '音読なしで100%完了！声あり音読で🏅印も獲得')
             : (!curEv.masterStamped && firstSents.length ? el('button', {
                 type: 'button', class: 'btn sm soft', style: 'margin-top:6px;font-weight:800;',
                 onclick: () => {
@@ -519,8 +519,8 @@
           const card = el('div', { class: 'p35-modal-card p242-leave-mock-card' },
           el('h3', { style: 'margin:0 0 8px;font-size:1.02rem;' }, '⏱ 模試を中断して形式選択へ戻りますか？'),
           el('p', { style: 'margin:0 0 10px;font-size:0.86rem;line-height:1.55;' }, isRo780
-            ? `現在 問${curIdx}/${totalQ}（残り ${remStr}）です。確認モードのため進行やミスは保存されません（この画面内での一時中断・再開のみ確認できます）。`
-            : `現在 問${curIdx}/${totalQ}（残り ${remStr}）です。「一時保存して戻る」を選ぶと進行と残り時間を保持したまま後で再開できます。すでに間違えた問題は苦手リストへ記録済みです。`),
+            ? `問${curIdx}/${totalQ}（残${remStr}）確認モードのため進行やミスは保存されません`
+            : `問${curIdx}/${totalQ}（残${remStr}）一時保存で後で再開可`),
           el('div', { class: 'p242-leave-mock-actions' },
           el('button', {
             type: 'button', id: 'btnMockStay', class: 'btn primary',
