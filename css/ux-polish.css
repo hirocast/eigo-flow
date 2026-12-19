@@ -766,7 +766,7 @@ button.is-speaking,
   align-items: center;
 }
 
-/* Phase 568 (#163): Compact #ekStageStickyHdr to 1-2 lines on mobile */
+/* Phase 568 (#163) & Phase 570 (#165): Compact #ekStageStickyHdr to 1-2 lines on 390px mobile with >=44px back button & zero overflow */
 @media (max-width: 640px) {
   #ekStageStickyHdr {
     padding: 4px 6px !important;
@@ -774,15 +774,20 @@ button.is-speaking,
     gap: 2px 6px !important;
     flex-wrap: wrap;
     align-items: center;
+    max-width: 100%;
+    overflow: hidden;
   }
   #ekStageStickyHdr > .row {
     gap: 4px !important;
     flex-wrap: nowrap;
+    flex: 1 1 auto;
     min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
   }
   #ekStageStickyHdr #btnEkBackMenu {
-    min-height: 32px !important;
-    padding: 3px 8px !important;
+    min-height: 44px !important;
+    padding: 6px 10px !important;
     font-size: 0.72rem !important;
     white-space: nowrap;
     flex-shrink: 0;
@@ -793,10 +798,14 @@ button.is-speaking,
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 145px;
+    min-width: 0;
+    flex: 0 1 120px;
+    max-width: 120px;
+  }
+  #ekStageStickyHdr #ekPrintNumBadge {
+    display: none !important;
   }
   #ekStageStickyHdr #ekProgBadge,
-  #ekStageStickyHdr #ekPrintNumBadge,
   #ekStageStickyHdr #ekTimerBadge {
     font-size: 0.7rem !important;
     padding: 2px 6px !important;
@@ -804,6 +813,7 @@ button.is-speaking,
     flex-shrink: 0;
   }
   #ekStageStickyHdr > .row:last-child {
+    flex: 0 0 auto;
     font-size: 0.7rem !important;
     gap: 6px !important;
     white-space: nowrap;
