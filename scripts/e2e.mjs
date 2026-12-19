@@ -635,6 +635,10 @@ async function run() {
     assert(readStamp.includes('🏅 音読マスター印'), `Eiken Reading top-bar audio did not grant 🏅 音読マスター印: "${readStamp}"`);
     await assertNoNullLiterals(page, 'Eiken Reading K11/K13');
     await page.locator('#btnEkBackMenu').click();
+    const leaveReadingBtn = page.locator('button', { hasText: '形式選択へ戻る' });
+    if (await leaveReadingBtn.count() && await leaveReadingBtn.first().isVisible()) {
+      await leaveReadingBtn.first().click();
+    }
     await page.waitForSelector('#btnEkHome:not([hidden])');
     await page.locator('#btnEkHome').click();
     await page.waitForSelector('#viewHome:not([hidden])');
