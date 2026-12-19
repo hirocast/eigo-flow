@@ -5431,3 +5431,8 @@ body.theme-dark .p445-modal-posbar {
   font-size: 0.86rem;
   color: var(--ink, #1e293b);
 }
+
+/* Phase 546: Hide Fluency Dojo tab bar during active drill */
+.fl-tabs[hidden] {
+  display: none !important;
+}

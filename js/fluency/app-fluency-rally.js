@@ -111,6 +111,7 @@
         if ($('flTabRally')) $('flTabRally').classList.toggle('active', app.flTab === 'rally');
 
         if (app.flTab === 'rally') {
+          if (typeof window._p546SyncFlChrome === 'function') window._p546SyncFlChrome();
           if ($('flTabFlash')) $('flTabFlash').classList.remove('active');
           if ($('flTabShadow')) $('flTabShadow').classList.remove('active');
           if ($('flTabConv')) $('flTabConv').classList.remove('active');
