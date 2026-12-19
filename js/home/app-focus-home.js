@@ -573,8 +573,8 @@
         if (mikanResHome && (rawStr.includes('3秒4択') || String(plan.title || '').includes('3秒4択'))) {
           return `▶ 続きから（${mikanResHome.idx + 1}/${mikanResHome.total}問目）：3秒4択タイムアタック`;
         }
-        const cleanCta = (prefix.includes('をはじめる') || prefix.includes('をする') || prefix.includes('もう1枚'))
-          ? rawStr.replace(/をはじめる$/, '')
+        const cleanCta = (prefix.includes('はじめる') || prefix.includes('をする') || prefix.includes('もう1枚'))
+          ? rawStr.replace(/を?はじめる$/, '')
           : rawStr;
         const compactCta = cleanCta.replace(/（(?:次の)?(?:10問|10語|12問|2題|落下4択)）/g, '');
         return `${prefix}${compactCta}`;
