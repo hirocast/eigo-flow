@@ -5362,3 +5362,12 @@ body.theme-dark .p445-modal-posbar {
   min-height: 44px;
   margin-top: 6px;
 }
+
+/* Phase 543: Prevent mid-word Japanese breaks on Home primary CTA */
+.p85-main-cta {
+  word-break: auto-phrase;
+  overflow-wrap: break-word;
+  line-break: strict;
+  text-wrap: balance;
+  line-height: 1.38;
+}
