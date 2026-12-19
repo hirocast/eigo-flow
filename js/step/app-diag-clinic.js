@@ -487,15 +487,65 @@
       if (emotionPairs[c] && emotionPairs[c] === k) {
         return `「${chosen}」はモノ・コトが「〜させる」形。人が「〜と感じた」と言いたいので「${correct}」が正解です。`;
       }
-      if (c.endsWith('ing') && !k.endsWith('ing')) return `「${chosen}」は -ing 形ですが、この文では「${correct}」の形を使います。`;
-      if (k.endsWith('ing') && !c.endsWith('ing')) return `この文の形では「${chosen}」ではなく -ing 形の「${correct}」を使います。`;
+      const mIrr606 = itemExp.match(/\b([a-z]+)\s*[-–—→]\s*([a-z]+)\s*[-–—→]\s*([a-z]+)\b/i);
+      if (mIrr606) {
+        const b606 = mIrr606[1].toLowerCase();
+        const p606 = mIrr606[2].toLowerCase();
+        const pp606 = mIrr606[3].toLowerCase();
+        const fakeEd606 = (c === b606 + 'ed' || (b606.endsWith('e') && c === b606 + 'd') || (b606.endsWith('y') && c === b606.slice(0, -1) + 'ied')) && c !== p606 && c !== pp606;
+        if (fakeEd606) {
+          return `「${chosen}」は存在しない形です。${mIrr606[1]} は不規則動詞（${mIrr606[1]} - ${mIrr606[2]} - ${mIrr606[3]}）なので -ed をつけません。`;
+        }
+        if (c === p606 && k === pp606) {
+          if (/(?:受動態|受け身)/.test(itemExp)) return `「${chosen}」は過去形（${mIrr606[1]} - ${mIrr606[2]} - ${mIrr606[3]}）です。受け身（be＋過去分詞）には過去分詞を使います。`;
+          if (/(?:現在完了|過去完了|完了)/.test(itemExp)) return `「${chosen}」は過去形（${mIrr606[1]} - ${mIrr606[2]} - ${mIrr606[3]}）です。完了形（have / has / had＋過去分詞）には過去分詞を使います。`;
+          return `「${chosen}」は過去形（${mIrr606[1]} - ${mIrr606[2]} - ${mIrr606[3]}）です。ここでは過去分詞の形が必要です。`;
+        }
+        if (c === pp606 && k === p606) {
+          return `「${chosen}」は過去分詞（${mIrr606[1]} - ${mIrr606[2]} - ${mIrr606[3]}）です。単体で過去の出来事を表すときは過去形を使います。`;
+        }
+        if (c === b606 && k === pp606) {
+          if (/(?:受動態|受け身)/.test(itemExp)) return `「${chosen}」は動詞の原形です。受け身（be＋過去分詞）には過去分詞を使います。`;
+          if (/(?:現在完了|過去完了|完了)/.test(itemExp)) return `「${chosen}」は動詞の原形です。完了形（have / has / had＋過去分詞）には過去分詞を使います。`;
+        }
+      }
+      if (c.endsWith('ing') && !k.endsWith('ing')) {
+        if (/\b(?:am|is|are|was|were|be|been)\s+(?:\(\s*\)|_{2,})/i.test(qText) && /(?:受動態|受け身|過去分詞)/.test(itemExp)) {
+          return `「${chosen}」は進行形（〜している）や動名詞（〜すること）を作る -ing 形です。主語が「〜される」受け身の文では be動詞の後ろに過去分詞を置くため使えません。`;
+        }
+        if (/\b(?:have|has|had)\s+(?:never\s+|ever\s+|just\s+|already\s+|not\s+)?(?:\(\s*\)|_{2,})/i.test(qText) && /(?:現在完了|過去完了|過去分詞)/.test(itemExp)) {
+          return `「${chosen}」は進行形・動名詞の -ing 形です。完了形（have / has / had＋過去分詞）の位置には使えません。`;
+        }
+        if (/\bto\s+(?:\(\s*\)|_{2,})/i.test(qText) && !/前置詞/.test(itemExp)) {
+          return `「${chosen}」は -ing 形ですが、不定詞の to の後ろには動詞の原形を置くルールのため使えません。`;
+        }
+        const mAux606 = qText.match(/\b(can|could|will|would|must|should|may|might|did|didn't|do|don't|does|doesn't)\s+(?:\(\s*\)|_{2,})/i);
+        if (mAux606) {
+          return `「${chosen}」は -ing 形ですが、助動詞（${mAux606[1]}）の後ろには動詞の原形を置くルールのため使えません。`;
+        }
+        return '';
+      }
+      if (k.endsWith('ing') && !c.endsWith('ing')) {
+        const mGer606 = qText.match(/\b(enjoy|enjoys|enjoyed|finish|finishes|finished|stop|stops|stopped|practice|practices|practiced|mind|keep|keeps|kept)\s+(?:\(\s*\)|_{2,})/i);
+        if (mGer606) {
+          return `${mGer606[1]} の後ろは「〜すること」を表す動名詞（-ing）を置く決まりのため、「${chosen}」は使えません。`;
+        }
+        const mPrep606 = qText.match(/\b(in|at|on|of|for|by|about|without|before|after)\s+(?:\(\s*\)|_{2,})/i);
+        if (mPrep606 && /(?:動名詞|前置詞)/.test(itemExp)) {
+          return `前置詞（${mPrep606[1]}）の後ろに動詞を置くときは動名詞（-ing）にするルールのため、「${chosen}」は使えません。`;
+        }
+        if (/\b(?:am|is|are|was|were)\s+(?:\(\s*\)|_{2,})/i.test(qText) && /進行形/.test(itemExp)) {
+          return `「〜しているところ」を表す進行形（be＋-ing）の文なので、-ing 形ではない「${chosen}」は使えません。`;
+        }
+        return '';
+      }
       if (k.endsWith('s') && c + 's' === k) return `主語が3人称単数（He/She/1つのモノ）なので、動詞に s をつけた「${correct}」が必要です！`;
       const isCompSupPair = (a, b) => (a === 'better' && b === 'best') || (a === 'worse' && b === 'worst') || (a.endsWith('er') && b.endsWith('est') && a.slice(0, -2) === b.slice(0, -3) && a.length >= 4);
       if (isCompSupPair(c, k)) return `「${chosen}」は2つ比べの比較級！3つ以上で1番のときは最上級「${correct}」を使います。`;
       if (isCompSupPair(k, c)) return /\bthan\b/i.test(qText) ? `「${chosen}」は1番を表す最上級！than がある2つ比べは比較級「${correct}」を使います。` : `「${chosen}」は1番を表す最上級！2つを比べるときは比較級「${correct}」を使います。`;
       const dw = window.EigoFlowDistractorWhy && typeof window.EigoFlowDistractorWhy.distractorNote === 'function'
         ? window.EigoFlowDistractorWhy.distractorNote(chosen) : null;
-      if (dw && dw.note) return `「${chosen}」は「${dw.note}」の用法です。ここでは「${correct}」が正解です。`;
+      if (dw && dw.note) return `「${chosen}」は「${dw.note}」を表すときに使う表現です。`;
       if (item && item._part === 'listening') {
         const rawScript = String(item.script || item.dialogue || item.audio || item.q || '').replace(/\s+/g, ' ').trim();
         const sents = rawScript.split(/(?<=[.?!])\s+|\n+/).map(s => s.replace(/^[A-Z]:\s*/, '').trim()).filter(Boolean);
@@ -528,6 +578,7 @@
               const correct = goodEl.textContent.replace(/^⭕ 正解：「|」$/g, '');
               const why = p13SpecificWrongReason(chosen, correct, item);
               if (why) {
+                cmp.hidden = false;
                 cmp.replaceChildren(
                   el('div', null, el('span', { class: 'ek-good' }, `⭕ 正解：「${correct}」`)),
                   el('div', { style: 'margin-top:3px;' }, el('span', { class: 'ek-bad' }, `❌「${chosen}」が間違いの理由：`), why)
@@ -537,6 +588,9 @@
                   el('div', null, el('span', { class: 'ek-good' }, `⭕ 正解：「${correct}」`)),
                   el('div', { style: 'margin-top:3px;' }, el('span', { class: 'ek-bad' }, `❌ 選んだ答え：「${chosen}」`))
                 );
+                if (typeof document.querySelector === 'function' && document.querySelector('#ekExplainBox .p268-result-heading')) {
+                  cmp.hidden = true;
+                }
               }
             }
           }

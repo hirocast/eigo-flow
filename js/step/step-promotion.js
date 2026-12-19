@@ -698,7 +698,7 @@
   // same-root part-of-speech variants, one concrete contrast sentence. The
   // real one-line explanation (exp) is shown by refineExplainBox below.
   function isMeaninglessWrongReasonText(text) {
-    return /文法ルール・文脈には[^。]*当てはまります|文脈や文法の形と合いません|自然な表現になります/.test(String(text || ''));
+    return /文法ルール・文脈には[^。]*当てはまります|文脈や文法の形と合いません|自然な表現になります|は\s*-ing\s*形ですが、この文では|この文の形では[^。]*ではなく\s*-ing\s*形の/.test(String(text || ''));
   }
 
   function wrongReasonWordStem(word) {
