@@ -5615,3 +5615,31 @@ body.theme-dark .p445-modal-posbar {
   font-size: 0.74rem;
   font-weight: 800;
 }
+
+/* Phase 555 (#72): Eiken Menu top single primary CTA & collapsed part accordion */
+.p555-ek-rec-box {
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+}
+.p555-ek-accordion {
+  margin: 10px 0 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+.p555-ek-accordion-summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #334155;
+  cursor: pointer;
+}
+.p555-ek-accordion[open] > .eiken-part-grid {
+  margin-top: 10px;
+}

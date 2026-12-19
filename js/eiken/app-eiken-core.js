@@ -297,13 +297,50 @@
             (best ? ` ｜ 自己ベスト：${best.score}点（${best.score >= 60 ? '合格圏' : '挑戦中'}）` : ''))
         ),
         el('button', {
-          type: 'button', class: 'btn primary',
+          type: 'button', class: 'btn soft',
           onclick: () => { sfx.tap(); window._p242PausedMock = null; startEikenMock(app.ekGrade); }
         }, `⏱ ${minsMap[app.ekGrade]}分 通し模擬試験を開始`),
         el('div', { class: 'p242-mock-note' }, isRo780
           ? '※ 確認モードのため模試の進行・ミスは保存されません（この画面内でのみ中断・再開を確認できます）。'
           : '※ 模試中に戻ると確認ダイアログが開き、途中保存・再開ができます。解答済みのミスは苦手リストへ記録されます。')
       );
+
+      // Phase 555 (#72): 最上部に「▶ 今日の次はこれ」主ボタン1本を置く
+      const recBox = $('ekTodayRecBox');
+      if (recBox) {
+        let recLabel = '';
+        let recSub = '';
+        let recFn = null;
+        if (partSnap539) {
+          recLabel = `▶ 今日の次はこれ：続きから再開（${partSnap539.idx}/${partSnap539.queueIds.length}問済み）`;
+          recSub = '途中保存中のセットをそのまま再開します';
+          recFn = () => { sfx.tap(); p261ResumePartFromSnapshot(app.ekGrade); };
+        } else if (pausedMock) {
+          recLabel = `▶ 今日の次はこれ：中断中の${gLbl}模試を再開`;
+          recSub = `問${(pausedMock.idx || 0) + 1}/${pausedMock.queue.length}からそのまま続きを進めます`;
+          recFn = () => { sfx.tap(); if (typeof window._p242ResumePausedMock === 'function') window._p242ResumePausedMock(); };
+        } else if (gInfoMenu.queue.length > 0) {
+          recLabel = `▶ 今日の次はこれ：苦手リベンジ（${gInfoMenu.sheetCount}問）`;
+          recSub = '間違えた問題を優先してつぶすと合格に一番近づきます';
+          recFn = () => { sfx.tap(); startEikenGlobalWeakDrill(app.ekGrade); };
+        } else {
+          const nextPart = parts.find(p => !pm[`${app.ekGrade}_${p.key}`]) || parts[0];
+          recLabel = `▶ 今日の次はこれ：${gLbl} ${nextPart.title}`;
+          recSub = nextPart.desc || `${gLbl}のおすすめパートを1セット練習します`;
+          recFn = () => { sfx.tap(); nextPart.fn(); };
+        }
+        recBox.replaceChildren(
+          el('div', { style: 'font-size:0.78rem;font-weight:800;color:#065f46;margin-bottom:6px;' }, `⭐ ${gLbl}のおすすめ本線（迷ったらこれ1本）`),
+          el('button', {
+            type: 'button',
+            id: 'btnEkTodayRec',
+            class: 'btn primary',
+            style: 'width:100%;min-height:48px;font-weight:900;font-size:0.96rem;',
+            onclick: recFn
+          }, recLabel),
+          el('div', { style: 'font-size:0.76rem;color:#475569;margin-top:6px;' }, recSub)
+        );
+      }
     }
 
     function startEikenMock(grade) {
