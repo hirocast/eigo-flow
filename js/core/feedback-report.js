@@ -155,6 +155,26 @@
     return lines.join('\n');
   }
 
+  function getIssueRepo(win) {
+    try {
+      var explicit = win && typeof win.EIGO_FLOW_FEEDBACK_REPO === 'string' ? win.EIGO_FLOW_FEEDBACK_REPO.trim() : '';
+      if (explicit && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(explicit)) return explicit;
+    } catch (_) {}
+    try {
+      var saved = (typeof localStorage !== 'undefined' && localStorage && typeof localStorage.getItem === 'function')
+        ? String(localStorage.getItem('eigo_flow_sync_repo') || '').trim()
+        : '';
+      if (saved && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(saved)) return saved;
+    } catch (_) {}
+    return 'hirocast/eigo-flow-logs';
+  }
+
+  function buildIssueNewUrl(win, titleText, bodyText) {
+    var base = 'https://github.com/' + getIssueRepo(win) + '/issues/new';
+    if (!titleText && !bodyText) return base;
+    return base + '?title=' + encodeURIComponent(String(titleText || '')) + '&body=' + encodeURIComponent(String(bodyText || ''));
+  }
+
   function getEndpoint(doc, win) {
     var w = win || global;
     if (w && typeof w.EIGO_FLOW_FEEDBACK_ENDPOINT === 'string' && w.EIGO_FLOW_FEEDBACK_ENDPOINT.trim()) {
@@ -269,7 +289,7 @@
           '<div id="p147FallbackWrap" hidden style="margin-bottom:10px;">' +
             '<div class="row" style="gap:8px;flex-wrap:wrap;">' +
               '<button type="button" class="btn sm primary" id="p147CopyBtn">📋 報告文をコピー</button>' +
-              '<a id="p147GhLink" class="btn sm soft" target="_blank" rel="noopener noreferrer" href="https://github.com/hirocast/eigo-flow/issues/new">GitHubで開く ↗</a>' +
+              '<a id="p147GhLink" class="btn sm soft" target="_blank" rel="noopener noreferrer" href="https://github.com/hirocast/eigo-flow-logs/issues/new">GitHubで開く ↗</a>' +
             '</div>' +
             '<div id="p147CopyStatus" style="font-size:0.74rem;color:#15803d;font-weight:700;margin-top:6px;"></div>' +
           '</div>' +
@@ -427,9 +447,11 @@
       fb.hidden = !showFallback;
       if (showFallback) {
         var cat = getCategoryInfo(state.category);
-        var ghUrl = 'https://github.com/hirocast/eigo-flow/issues/new?title=' +
-          encodeURIComponent(cat.titlePrefix + ' ' + String(bodyEl.value || '').trim().slice(0, 40)) +
-          '&body=' + encodeURIComponent(state.lastCopyText);
+        var ghUrl = buildIssueNewUrl(
+          global,
+          cat.titlePrefix + ' ' + String(bodyEl.value || '').trim().slice(0, 40),
+          state.lastCopyText
+        );
         doc.getElementById('p147GhLink').href = ghUrl;
         doc.getElementById('p147CopyStatus').textContent = '';
       }
@@ -453,7 +475,7 @@
       if (!endpoint) {
         showResult(
           false,
-          '現在、自動送信の中継サーバーが未接続のため、下のボタンから報告文をコピー（またはGitHubで開く）して送れます。',
+          '「GitHubで開く ↗」から報告画面（タイトル・本文自動入力済み）を開けます。うまく開けない場合は「報告文をコピー」して貼り付けて送ってください。',
           true
         );
         return;
