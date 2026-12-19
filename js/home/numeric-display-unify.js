@@ -657,6 +657,29 @@
       ? '📅 ' + examGradeLabel + '試験まで --日'
       : (days < 0 ? '📅 ' + examGradeLabel + '試験日経過' : (days === 0 ? '📅 今日が' + examGradeLabel + '試験日' : '📅 ' + examGradeLabel + '試験まで ' + days + '日'));
     setTextIfChanged(daysEl, daysTxt);
+    // Phase 524: Deduplicate Home clear & countdown against global position bar
+    try {
+      var viewHomeEl = doc.getElementById ? doc.getElementById('viewHome') : null;
+      if (viewHomeEl && !viewHomeEl.hidden) {
+        if (todayTxt.indexOf('クリア') !== -1 && viewHomeEl.querySelector) {
+          var heroT = viewHomeEl.querySelector('.p85-hero-title');
+          if (heroT && String(heroT.textContent || '').indexOf('今日の目標クリア') !== -1) {
+            setTextIfChanged(heroT, '🎉 今日もおつかれさま！');
+          }
+        }
+        if (/試験まで\s*\d+日/.test(daysTxt) && doc.getElementById) {
+          var chipEl = doc.getElementById('p280ExamDateChip');
+          if (chipEl) {
+            var chipTxt = String(chipEl.textContent || '');
+            if (/あと\s*\d+日/.test(chipTxt)) {
+              var dateM = chipTxt.match(/(\d{1,2}\/\d{1,2})/);
+              var nextChip = dateM ? ('📅 試験日 ' + dateM[1]) : chipTxt.replace(/\s*(?:まで\s*)?あと\s*\d+日/, '').trim();
+              setTextIfChanged(chipEl, nextChip);
+            }
+          }
+        }
+      }
+    } catch (_) {}
     return true;
   }
 
@@ -738,6 +761,45 @@
     return moved;
   }
 
+
+  // Phase 524: Inject 1-line position bar into fullscreen learning modals (picture vocab, grammar zukan, etc.)
+  function injectModalPositionBars(doc) {
+    if (!doc || !doc.querySelectorAll || !doc.createElement) return 0;
+    var readTxt = function (id) {
+      var n = doc.getElementById ? doc.getElementById(id) : null;
+      return n ? String(n.textContent || '').trim() : '';
+    };
+    var parts = [readTxt('gposOverall'), readTxt('gposToday'), readTxt('gposDays')].filter(Boolean);
+    if (parts.length === 0) return 0;
+    var barText = parts.join(' ｜ ');
+    var modals = doc.querySelectorAll('dialog.ef-fullscreen-sheet[open], dialog#p226PictureVocabDlg[open], dialog#p107CoreLogicDlg[open]');
+    var count = 0;
+    for (var i = 0; i < modals.length; i++) {
+      var dlg = modals[i];
+      if (!dlg || dlg.hidden) continue;
+      var host = (dlg.querySelector && (dlg.querySelector('.dlg-inner, .card, .p107-wrap, .p226-wrap'))) || dlg.firstElementChild || dlg;
+      var existing = dlg.querySelector ? dlg.querySelector('.p445-modal-posbar') : null;
+      if (existing) {
+        if (existing.getAttribute && existing.getAttribute('data-p524-auto') === '1') {
+          setTextIfChanged(existing, barText);
+          count++;
+        }
+        continue;
+      }
+      var bar = doc.createElement('div');
+      bar.className = 'p445-modal-posbar';
+      if (typeof bar.setAttribute === 'function') {
+        bar.setAttribute('data-p445-posbar', '1');
+        bar.setAttribute('data-p524-auto', '1');
+      }
+      bar.textContent = barText;
+      if (host.firstChild && typeof host.insertBefore === 'function') host.insertBefore(bar, host.firstChild);
+      else if (typeof host.appendChild === 'function') host.appendChild(bar);
+      count++;
+    }
+    return count;
+  }
+
   function install() {
     if (typeof document === 'undefined' || !document.documentElement) return;
     if (document.documentElement.dataset.p180NumericUnify === '1') return;
@@ -760,6 +822,7 @@
         sanitizeTofuGlyphs(document.body);
         compactHomeLayout(document);
         updateGlobalPosBar(document, function () { return typeof global.p116GetDailyPrintStats === 'function' ? global.p116GetDailyPrintStats() : null; }, function () { return typeof global.p117GetPacing === 'function' ? global.p117GetPacing() : null; });
+        injectModalPositionBars(document);
       } finally {
         applying = false;
         if (obs && document.body) obs.observe(document.body, obsOpts);
@@ -785,6 +848,7 @@
     replaceTofuText: replaceTofuText,
     sanitizeTofuGlyphs: sanitizeTofuGlyphs,
     updateGlobalPosBar: updateGlobalPosBar,
+    injectModalPositionBars: injectModalPositionBars,
     compactHomeLayout: compactHomeLayout
   };
 

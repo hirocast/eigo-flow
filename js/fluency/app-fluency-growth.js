@@ -612,7 +612,8 @@
         const todayS = (typeof getTodayStr === 'function') ? getTodayStr() : getLocalDateStr(new Date());
         const tot272 = p272ComputeQuestionTotals(app.DATA, ks, todayS);
         chartBox.innerHTML = buildGrowthChartSvg(tot272.days) +
-          `<div class="sub p272-chart-totals" style="margin-top:6px;font-size:0.76rem;font-weight:800;color:#475569;text-align:center;">今日 ${tot272.todayQuestions}問 ／ 直近7日合計 ${tot272.sevenDayTotal}問 ／ 累計 ${tot272.cumulativeTotal}問（全級合計）</div>`;
+          `<div class="sub p272-chart-totals" style="margin-top:6px;font-size:0.76rem;font-weight:800;color:#475569;text-align:center;">今日 ${tot272.todayQuestions}問 ／ 直近7日合計 ${tot272.sevenDayTotal}問 ／ 累計 ${tot272.cumulativeTotal}問（全級合計）</div>` +
+          `<div class="sub p524-unit-legend" style="margin-top:3px;font-size:0.72rem;color:#64748b;text-align:center;">※ 単位のめやす：1枚＝1セット（約10問）／「語」は単語練習でふれた語数（問題数とは別カウント）</div>`;
       }
 
       // CEFR A1 -> C1 Ladder
