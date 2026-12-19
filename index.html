@@ -505,40 +505,9 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
             <button type="button" class="btn sm" id="btnKmHome">← ホーム</button>
             <h2 style="margin:0;font-size:1.12rem;">🎓 ステップ合格ロード（100点で次へ・全単元合格で昇級）</h2>
           </div>
-          <button type="button" class="btn sm soft" id="btnOpenHistoryMap">📚 習得履歴</button>
-          <label class="row" style="font-size:0.78rem;font-weight:750;cursor:pointer;">
-            <input type="checkbox" id="kmFreeUnlock" style="width:16px;height:16px;">
-            <span>🔓 先生・復習用（全単元を自由選択）</span>
-          </label>
         </div>
 
-        <div class="kumon-diag-bar">
-          <div>
-            <strong style="font-size:0.9rem;color:#312e81;">🎯 実力診断＆目標級（経験者のムダをカット！）</strong>
-            <div class="sub" style="font-size:0.76rem;">わかる単元は自動で飛び級クリア、穴のある単元だけピンポイントで復習できます。</div>
-          </div>
-          <div class="row" style="gap:6px;">
-            <span style="font-size:0.78rem;font-weight:800;color:#4338ca;">目標：</span>
-            <button type="button" class="btn sm" data-km-target="5">5級</button>
-            <button type="button" class="btn sm" data-km-target="4">4級</button>
-            <button type="button" class="btn sm" data-km-target="3">3級</button>
-            <button type="button" class="btn sm primary" id="btnKmDiagStart">🎯 飛び級診断テスト</button>
-          </div>
-        </div>
-
-        <div class="kumon-scan-bar" id="kmScanBar">
-          <div class="kumon-scan-head">
-            <div>
-              <strong style="font-size:0.92rem;color:#0c4a6e;">⚡ 抜け漏れ高速確認モード（全問ノンストップ走破）</strong>
-              <div class="sub" style="font-size:0.76rem;">最上位の「書き（文法再現）」から検証！書けた単元の単語・熟語・読みは自動スキップして最短3分の1の問題数で抜け漏れを100%特定します（ミス時のみ単語・熟語へ自動深掘り）。</div>
-            </div>
-            <label class="row" style="font-size:0.78rem;font-weight:750;cursor:pointer;">
-              <input type="checkbox" id="kmScanRecall" checked style="width:16px;height:16px;">
-              <span>🧠 記憶モード（頭文字のみ）</span>
-            </label>
-          </div>
-          <div class="row" id="kmScanBtns" style="gap:6px;"></div>
-        </div>
+        <div class="p557-km-next-box" id="kmNextMainBox"></div>
 
         <div class="kumon-grade-tabs" id="kmGradeTabs">
           <button type="button" class="btn sm active" data-km-grade="5">🟢 英検5級</button>
@@ -549,6 +518,47 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
         <div class="kumon-readiness" id="kmReadinessBox"></div>
         <div class="kumon-unit-list" id="kmUnitList"></div>
         <div class="kumon-promo-card" id="kmPromoCard"></div>
+
+        <details class="p557-km-other-routes" id="kmOtherRoutesAccordion">
+          <summary class="p557-km-other-summary">⚙️ その他（飛び級診断・高速確認・自由選択・習得履歴）</summary>
+          <div class="p557-km-other-body">
+            <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" class="btn sm soft" id="btnOpenHistoryMap">📚 習得履歴</button>
+              <label class="row" style="font-size:0.78rem;font-weight:750;cursor:pointer;">
+                <input type="checkbox" id="kmFreeUnlock" style="width:16px;height:16px;">
+                <span>🔓 先生・復習用（全単元を自由選択）</span>
+              </label>
+            </div>
+
+            <div class="kumon-diag-bar">
+              <div>
+                <strong style="font-size:0.9rem;color:#312e81;">🎯 実力診断＆目標級（経験者のムダをカット！）</strong>
+                <div class="sub" style="font-size:0.76rem;">わかる単元は自動で飛び級クリア、穴のある単元だけピンポイントで復習できます。</div>
+              </div>
+              <div class="row" style="gap:6px;">
+                <span style="font-size:0.78rem;font-weight:800;color:#4338ca;">目標：</span>
+                <button type="button" class="btn sm" data-km-target="5">5級</button>
+                <button type="button" class="btn sm" data-km-target="4">4級</button>
+                <button type="button" class="btn sm" data-km-target="3">3級</button>
+                <button type="button" class="btn sm soft" id="btnKmDiagStart">🎯 飛び級診断テスト</button>
+              </div>
+            </div>
+
+            <div class="kumon-scan-bar" id="kmScanBar">
+              <div class="kumon-scan-head">
+                <div>
+                  <strong style="font-size:0.92rem;color:#0c4a6e;">⚡ 抜け漏れ高速確認モード（全問ノンストップ走破）</strong>
+                  <div class="sub" style="font-size:0.76rem;">最上位の「書き（文法再現）」から検証！書けた単元の単語・熟語・読みは自動スキップして最短3分の1の問題数で抜け漏れを100%特定します（ミス時のみ単語・熟語へ自動深掘り）。</div>
+                </div>
+                <label class="row" style="font-size:0.78rem;font-weight:750;cursor:pointer;">
+                  <input type="checkbox" id="kmScanRecall" checked style="width:16px;height:16px;">
+                  <span>🧠 記憶モード（頭文字のみ）</span>
+                </label>
+              </div>
+              <div class="row" id="kmScanBtns" style="gap:6px;"></div>
+            </div>
+          </div>
+        </details>
       </div>
 
       <!-- Step-Up Active Drill / 100-Point Test Stage -->
