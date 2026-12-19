@@ -479,6 +479,22 @@
 
         const isQuizUnlocked596 = (curRec) => !soundAllowed() || Boolean(curRec && (curRec.overlapped || curRec.done));
         let renderQuizSection596 = null;
+        let wizardStep61 = null;
+        let syncWizardView61 = null;
+
+        const computeDefaultWizardStep61 = (curRec) => {
+          const rec = curRec || {};
+          if (!soundAllowed()) return (rec.silentDone || rec.done) ? 2 : 1;
+          if (rec.done || rec.overlapped) return 3;
+          if (rec.heard) return 2;
+          return 1;
+        };
+
+        const wizardBanner61 = el('div', {
+          id: 'p561StoryWizardHeader',
+          class: 'p561-story-wizard-header',
+          style: 'font-size:0.82rem;font-weight:900;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:7px 10px;margin:4px 0;'
+        });
 
         const stepStrip = el('div', {
           class: 'p573-story-steps',
@@ -487,56 +503,69 @@
 
         const renderStepStrip = (curRec) => {
           stepStrip.innerHTML = '';
+          const activeStep = wizardStep61 || computeDefaultWizardStep61(curRec);
           const mkStepBtn = (label, done, active, onClick, locked) => el('button', {
             type: 'button',
             class: 'btn xs ' + (done ? 'soft' : (active ? 'primary' : 'soft')),
             'aria-disabled': locked ? 'true' : null,
+            'aria-current': active ? 'step' : null,
             style: 'min-height:44px;padding:4px 10px;font-size:0.74rem;font-weight:800;flex:1 1 92px;'
               + (done ? 'background:#dcfce7;border-color:#86efac;color:#166534;' : (locked ? 'opacity:0.6;' : '')),
             onclick: onClick
           }, (done ? '✅ ' : (locked ? '🔒 ' : '')) + label);
           if (!soundAllowed()) {
             stepStrip.append(
-              mkStepBtn('① 本文を読む', Boolean(curRec.done), !curRec.done, () => {
+              mkStepBtn('① 本文を読む', Boolean(curRec.silentDone || curRec.done), activeStep === 1, () => {
+                wizardStep61 = 1;
                 sfx.tap();
-                if (sentNodes[0] && typeof sentNodes[0].scrollIntoView === 'function') sentNodes[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (typeof syncWizardView61 === 'function') syncWizardView61(doneMap[st.id] || {});
+                renderStepStrip(doneMap[st.id] || {});
               }),
-              mkStepBtn('② 内容チェック', Boolean(curRec.quizPassed || curRec.done), !curRec.quizPassed, () => {
+              mkStepBtn('② 内容チェック', Boolean(curRec.quizPassed || curRec.done), activeStep === 2, () => {
+                wizardStep61 = 2;
                 sfx.tap();
-                if (typeof quizSection.scrollIntoView === 'function') quizSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                if (typeof syncWizardView61 === 'function') syncWizardView61(doneMap[st.id] || {});
+                renderStepStrip(doneMap[st.id] || {});
               })
             );
             return;
           }
           const quizOpen = isQuizUnlocked596(curRec);
           stepStrip.append(
-            mkStepBtn('① 聞く', Boolean(curRec.heard || curRec.done), !curRec.heard && !curRec.done, () => {
+            mkStepBtn('① 聞く', Boolean(curRec.heard || curRec.done), activeStep === 1, () => {
+              wizardStep61 = 1;
               if (overlapOn) { p101StopOverlap(); overlapOn = false; updatePrimaryButton(); }
               if (hearPlaying518) { stopHear518(); hlStorySent(-1, 'done'); updatePrimaryButton(); return; }
               speakNow(st.sentences.map(x => x.en));
               recordStoryAudio('heard');
               raStatus.textContent = '👂 お手本を再生中… 聞き終わったら「🎤 重ねて言う」を押そう！';
             }),
-            mkStepBtn('② 重ねて言う', Boolean(curRec.overlapped || curRec.done), curRec.heard && !curRec.overlapped && !curRec.done, () => {
+            mkStepBtn('② 重ねて言う', Boolean(curRec.overlapped || curRec.done), activeStep === 2, () => {
+              wizardStep61 = 2;
               if (hearPlaying518) { stopHear518(); hlStorySent(-1, 'done'); }
+              if (typeof syncWizardView61 === 'function') syncWizardView61(doneMap[st.id] || {});
               runStoryOverlap();
             }),
-            mkStepBtn('③ 内容チェック', Boolean(curRec.quizPassed || curRec.done), quizOpen && !curRec.quizPassed && !curRec.done, () => {
+            mkStepBtn('③ 内容チェック', Boolean(curRec.quizPassed || curRec.done), activeStep === 3, () => {
               if (!quizOpen) {
                 sfx.nudge();
                 if (typeof window !== 'undefined' && typeof window.eigoFlowToast === 'function') window.eigoFlowToast('まず① 聞く → ② 重ねて言うの順で進めよう！');
                 return;
               }
+              wizardStep61 = 3;
               sfx.tap();
-              if (typeof quizSection.scrollIntoView === 'function') quizSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              if (typeof syncWizardView61 === 'function') syncWizardView61(doneMap[st.id] || {});
+              renderStepStrip(doneMap[st.id] || {});
             }, !quizOpen)
           );
         };
 
         const updatePrimaryButton = () => {
           const curRec = doneMap[st.id] || {};
+          if (!wizardStep61) wizardStep61 = computeDefaultWizardStep61(curRec);
           renderStepStrip(curRec);
           if (typeof renderQuizSection596 === 'function') renderQuizSection596(curRec);
+          if (typeof syncWizardView61 === 'function') syncWizardView61(curRec);
           if (!soundAllowed()) {
             primaryBtn.textContent = curRec.done ? '📖 もう1回読む' : '✅ 読めた（内容チェックへ）';
             ruleLine.textContent = curRec.done
@@ -589,6 +618,8 @@
           }
           if (next.quizPassed && next.readAloudMaster) next.done = true;
           doneMap[st.id] = next;
+          if (kind === 'heard' && soundAllowed() && !next.overlapped && !next.done) wizardStep61 = 2;
+          else if ((kind === 'overlapped' || kind === 'readAloud') && soundAllowed()) wizardStep61 = 3;
           saveData();
           updatePrimaryButton();
           renderDoneBox(false);
@@ -650,6 +681,7 @@
             const next = { ...curRec, silentDone: true, words: wc, at: Date.now() };
             if (next.quizPassed) next.done = true;
             doneMap[st.id] = next;
+            wizardStep61 = 2;
             saveData();
             updatePrimaryButton();
             sfx.tap();
@@ -880,21 +912,7 @@
         };
         renderQuizSection596(doneMap[st.id] || {});
 
-        card.append(
-          el('div', { class: 'between', style: 'margin-bottom:6px;gap:6px;' },
-            el('strong', { style: 'font-size:0.95rem;color:#0f172a;' }, `📖 ${st.title}`),
-            el('button', { type: 'button', class: 'btn xs soft', 'aria-label': '閉じる', style: 'flex-shrink:0;min-height:44px;padding:6px 12px;font-weight:800;', onclick: () => { stopHear518(); if (raTicker) clearInterval(raTicker); close(); } }, '✕ とじる')
-          ),
-          el('div', { style: 'font-size:0.78rem;color:#475569;margin-bottom:4px;' }, `${st.titleJa} ｜ 🔑 ${st.theme} ｜ 約${estMin}分`),
-          ruleLine,
-          stepStrip,
-          el('div', { class: 'k11-top-action-bar', style: 'display:flex;flex-direction:column;gap:6px;' },
-            primaryBtn,
-            soundOffNotice
-          ),
-          doneBox,
-          barWrap,
-          raStatus,
+        const sentPanel61 = el('div', { id: 'p561StorySentPanel', class: 'p561-story-sent-panel' },
           el('div', { class: 'between', style: 'margin:10px 0 6px;gap:8px;align-items:center;flex-wrap:wrap;' },
             el('span', { style: 'font-size:0.76rem;color:#475569;font-weight:700;' }, soundAllowed() ? '💡 英文をタップすると、その1文だけ音声を再生します' : '💡 英文をタップすると、その文をハイライトします'),
             toggleJaBtn
@@ -920,34 +938,96 @@
               sentNodes.push(sb);
               return sb;
             })
-          ),
-          quizSection,
-          el('details', { class: 'p242-story-tools', id: 'p242StoryTools', style: 'margin-top:10px;', open: toolsOpen, ontoggle: (ev) => { toolsOpen = !!(ev && ev.currentTarget && ev.currentTarget.open); } },
-            el('summary', { class: 'p242-story-tools-summary' }, '🛠️ 追加トレーニング（スラッシュ / 発音診断 / スピード計測）'),
-            el('div', { class: 'p242-story-tools-body' },
-              el('button', {
-                type: 'button', class: 'btn xs soft',
-                onclick: () => { p101StopOverlap(); toolsOpen = true; showJa = !showJa; sfx.tap(); render(); }
-              }, showJa ? '🇯🇵 日本語訳を隠す' : '🇯🇵 日本語訳を表示'),
-              el('button', {
-                type: 'button', class: 'btn xs ' + (slashOn ? 'primary' : 'soft'),
-                'aria-pressed': String(slashOn),
-                onclick: () => { p101StopOverlap(); toolsOpen = true; slashOn = !slashOn; sfx.tap(); render(); }
-              }, slashOn ? '／ スラッシュ直読: ON' : '／ スラッシュ直読: OFF'),
-              raBtn,
-              el('button', {
-                type: 'button', class: 'btn xs soft',
-                style: 'background:#eef2ff;border-color:#a5b4fc;color:#3730a3;font-weight:800;',
-                onclick: () => { p101StopOverlap(); p102OpenPronLabModal(st.sentences.map(x => x.en), 0, st.title); }
-              }, '🎤 発音診断＆リンキング'),
-              el('button', {
-                type: 'button', class: 'btn xs soft',
-                style: 'background:#fffbeb;border-color:#fcd34d;color:#92400e;font-weight:800;',
-                onclick: () => { p101StopOverlap(); p111OpenReadAndLookUpModal(st.sentences, st.title); }
-              }, '👀 リード＆ルックアップ')
-            )
           )
         );
+
+        const refTextBody61 = el('div', { id: 'p561StoryRefTextBody', style: 'margin-top:6px;' });
+        const toolsDetails61 = el('details', { class: 'p242-story-tools', id: 'p242StoryTools', style: 'margin-top:10px;', open: toolsOpen, ontoggle: (ev) => { toolsOpen = !!(ev && ev.currentTarget && ev.currentTarget.open); } },
+          el('summary', { class: 'p242-story-tools-summary' }, '🛠️ 追加トレーニング（スラッシュ / 発音診断 / スピード計測）'),
+          el('div', { class: 'p242-story-tools-body' },
+            el('button', {
+              type: 'button', class: 'btn xs soft',
+              onclick: () => { p101StopOverlap(); toolsOpen = true; showJa = !showJa; sfx.tap(); render(); }
+            }, showJa ? '🇯🇵 日本語訳を隠す' : '🇯🇵 日本語訳を表示'),
+            el('button', {
+              type: 'button', class: 'btn xs ' + (slashOn ? 'primary' : 'soft'),
+              'aria-pressed': String(slashOn),
+              onclick: () => { p101StopOverlap(); toolsOpen = true; slashOn = !slashOn; sfx.tap(); render(); }
+            }, slashOn ? '／ スラッシュ直読: ON' : '／ スラッシュ直読: OFF'),
+            raBtn,
+            el('button', {
+              type: 'button', class: 'btn xs soft',
+              style: 'background:#eef2ff;border-color:#a5b4fc;color:#3730a3;font-weight:800;',
+              onclick: () => { p101StopOverlap(); p102OpenPronLabModal(st.sentences.map(x => x.en), 0, st.title); }
+            }, '🎤 発音診断＆リンキング'),
+            el('button', {
+              type: 'button', class: 'btn xs soft',
+              style: 'background:#fffbeb;border-color:#fcd34d;color:#92400e;font-weight:800;',
+              onclick: () => { p101StopOverlap(); p111OpenReadAndLookUpModal(st.sentences, st.title); }
+            }, '👀 リード＆ルックアップ')
+          )
+        );
+
+        const sentHost61 = el('div', { id: 'p561StorySentHost' }, sentPanel61);
+
+        syncWizardView61 = (curRec) => {
+          const rec = curRec || {};
+          const step = wizardStep61 || computeDefaultWizardStep61(rec);
+          const isVoice = soundAllowed();
+          const isQuizStep = isVoice ? (step === 3) : (step === 2);
+          if (card && card.dataset) card.dataset.storyWizardStep = String(step);
+          if (isVoice) {
+            wizardBanner61.textContent = step === 1
+              ? 'ステップ 1/3：まずは英文を最後まで聞こう'
+              : (step === 2
+                ? 'ステップ 2/3：お手本に重ねて声に出そう'
+                : 'ステップ 3/3：1問内容チェックに答えよう');
+          } else {
+            wizardBanner61.textContent = step === 1
+              ? 'ステップ 1/2：まずは本文を読んでみよう'
+              : 'ステップ 2/2：1問内容チェックに答えよう';
+          }
+          quizSection.hidden = !isQuizStep;
+          toolsDetails61.hidden = !isQuizStep;
+          const refFold = $('p561StoryRefText') || (card.children && Array.from(card.children).find(c => c && c.id === 'p561StoryRefText'));
+          if (refFold) refFold.hidden = !isQuizStep;
+          sentHost61.hidden = isQuizStep;
+          if (isQuizStep && sentPanel61.parentNode !== refTextBody61) {
+            refTextBody61.appendChild(sentPanel61);
+          } else if (!isQuizStep && sentPanel61.parentNode !== sentHost61) {
+            sentHost61.appendChild(sentPanel61);
+          }
+        };
+
+        card.append(
+          el('div', { class: 'between', style: 'margin-bottom:6px;gap:6px;' },
+            el('strong', { style: 'font-size:0.95rem;color:#0f172a;' }, `📖 ${st.title}`),
+            el('button', { type: 'button', class: 'btn xs soft', 'aria-label': '閉じる', style: 'flex-shrink:0;min-height:44px;padding:6px 12px;font-weight:800;', onclick: () => { stopHear518(); if (raTicker) clearInterval(raTicker); close(); } }, '✕ とじる')
+          ),
+          el('div', { style: 'font-size:0.78rem;color:#475569;margin-bottom:4px;' }, `${st.titleJa} ｜ 🔑 ${st.theme} ｜ 約${estMin}分`),
+          ruleLine,
+          stepStrip,
+          wizardBanner61,
+          el('div', { class: 'k11-top-action-bar', style: 'display:flex;flex-direction:column;gap:6px;' },
+            primaryBtn,
+            soundOffNotice
+          ),
+          doneBox,
+          barWrap,
+          raStatus,
+          sentHost61,
+          quizSection,
+          el('details', {
+            id: 'p561StoryRefText',
+            class: 'p561-story-ref-fold',
+            style: 'margin:6px 0;padding:6px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;'
+          },
+            el('summary', { style: 'cursor:pointer;font-size:0.78rem;font-weight:800;color:#475569;list-style:none;min-height:36px;display:flex;align-items:center;' }, '📖 本文を見直す'),
+            refTextBody61
+          ),
+          toolsDetails61
+        );
+        syncWizardView61(doneMap[st.id] || {});
       };
 
       render();
