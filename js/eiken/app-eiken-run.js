@@ -304,7 +304,7 @@
       } else if (it._part === 'order') {
         body.appendChild(el('div', { class: 'ek-q-box' }, '日本語の意味になるように語句を並び替えよう：', el('br'), el('strong', { style: 'color:var(--primary);' }, it.ja)));
         const slots = el('div', { class: 'ek-order-slots' }, el('span', { class: 'sub', style: 'font-size:0.82rem;' }, '下の語句をタップして並べてね'));
-        const pool = el('div', { class: 'row', style: 'margin-bottom:10px;flex-wrap:wrap;' });
+        const pool = el('div', { class: 'row ek-order-pool', style: 'margin-bottom:10px;flex-wrap:wrap;' });
         const picked = [];
         const og = window.EigoFlowGrading;
         const shuffled = it.chunks.map((t, i) => ({ t, i })).sort(() => Math.random() - 0.5);
@@ -363,6 +363,7 @@
         });
 
         let orderActionRow = null;
+        let orderTapHint = null;
         const orderWarn = el('div', { class: 'sub ek-order-warn', role: 'status', 'aria-live': 'polite', hidden: true });
         const showOrderWarn = (msg) => {
           orderWarn.textContent = msg;
@@ -399,6 +400,10 @@
           btnReset.disabled = true;
           btnReset.classList.add('ek-graded-done');
           if (typeof btnReset.setAttribute === 'function') btnReset.setAttribute('aria-disabled', 'true');
+          if (orderTapHint) orderTapHint.hidden = true;
+          slots.hidden = true;
+          pool.hidden = true;
+          if (orderActionRow) orderActionRow.hidden = true;
         };
         const btnCheck = el('button', {
           type: 'button', class: 'btn primary sm',
@@ -489,7 +494,7 @@
           redrawOrder();
         }
         if (isMockReview) btnCheck.hidden = true;
-        const orderTapHint = el('div', { class: 'sub p243-order-hint' }, '💡 下の語句をタップして並べます（全チップ発音🔊対応・並べた語句をタップすると1つずつ取り消せます）。');
+        orderTapHint = el('div', { class: 'sub p243-order-hint' }, '💡 下の語句をタップして並べます（全チップ発音🔊対応・並べた語句をタップすると1つずつ取り消せます）。');
         orderActionRow = el('div', { class: 'row ek-order-actions' }, btnCheck, btnReset, btnOrderIdk);
         body.append(orderTapHint, slots, pool, orderWarn, orderActionRow);
       } else if (it._part === 'reading') {
