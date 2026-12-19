@@ -371,6 +371,8 @@
                   if (n && n !== heroCardEl && n !== det735 && !det735.contains(n)) foldNodes.push(n);
                 });
                 foldNodes.forEach(n => { if (n && body735 && n.parentNode !== body735) body735.appendChild(n); });
+                // #75: Move pre-CTA settings strip out of top hero area & turn drawer sections into exclusive 1-open accordion
+                organizeHomeHeroAndDrawer(host, { tg, silent: !!(s && s.silentMode) });
                 // Deduplicate repeated revenge count between hero badge/sub and main CTA
                 const mainCta737 = heroCardEl.querySelector('.p85-main-cta');
                 const heroBadge737 = heroCardEl.querySelector('.p85-hero-badge');
@@ -409,5 +411,86 @@
     };
   }
 
-  global.EigoFlowFocusHomeCards = { create };
+  function organizeHomeHeroAndDrawer(host, opts) {
+    if (!host || typeof host.querySelector !== 'function' || typeof document === 'undefined' || typeof document.createElement !== 'function') return;
+    const o = opts || {};
+    const tg = String(o.tg || '5');
+    const silent = !!o.silent;
+    const det735 = host.querySelector('#p735HomeMoreDetails');
+    const topStrip = host.querySelector('.p85-top-strip');
+    if (topStrip && !host.querySelector('#p75HomeQuickSettings')) {
+      const quickDet = document.createElement('details');
+      quickDet.id = 'p75HomeQuickSettings';
+      quickDet.className = 'p75-home-quick-settings';
+      quickDet.style.cssText = 'margin:6px 0;padding:5px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;font-size:0.74rem;';
+      const quickSum = document.createElement('summary');
+      quickSum.style.cssText = 'cursor:pointer;font-weight:800;color:#475569;list-style:none;min-height:36px;display:flex;align-items:center;';
+      quickSum.textContent = `⚙️ 級・試験日・声の切替（いま：${tg}級・${silent ? '声なし' : '声あり'}）`;
+      const quickBody = document.createElement('div');
+      quickBody.className = 'p75-home-quick-body';
+      quickBody.style.cssText = 'margin-top:6px;';
+      quickDet.appendChild(quickSum);
+      quickDet.appendChild(quickBody);
+      quickBody.appendChild(topStrip);
+      if (det735 && det735.parentNode) {
+        det735.parentNode.insertBefore(quickDet, det735.nextSibling);
+      } else {
+        host.appendChild(quickDet);
+      }
+    }
+    const drawer = host.querySelector('.p85-drawer');
+    if (drawer && typeof drawer.querySelectorAll === 'function') {
+      const secs = Array.from(drawer.querySelectorAll('.p85-drawer-sec'));
+      const folds = [];
+      secs.forEach((sec, idx) => {
+        if (!sec || sec.tagName === 'DETAILS' || (sec.parentNode && sec.parentNode.className && String(sec.parentNode.className).includes('p75-drawer-sec-fold'))) return;
+        const titleEl = typeof sec.querySelector === 'function' ? sec.querySelector('.p85-drawer-sec-title') : null;
+        const det = document.createElement('details');
+        det.className = 'p75-drawer-sec-fold';
+        det.dataset.p75SecIdx = String(idx);
+        det.style.cssText = 'margin:6px 0;padding:8px 10px;border-radius:12px;background:var(--surface,#fff);border:1px solid var(--border,#cbd5e1);';
+        const sum = document.createElement('summary');
+        sum.className = 'p75-drawer-sec-summary';
+        sum.style.cssText = 'cursor:pointer;font-weight:900;font-size:0.86rem;color:#1e293b;list-style:none;min-height:40px;display:flex;align-items:center;justify-content:space-between;';
+        if (titleEl) {
+          if (titleEl.id) sum.id = titleEl.id;
+          sum.textContent = `▸ ${String(titleEl.textContent || '').trim()}`;
+          if (titleEl.parentNode) titleEl.parentNode.removeChild(titleEl);
+        } else {
+          sum.textContent = `▸ メニュー ${idx + 1}`;
+        }
+        const body = document.createElement('div');
+        body.className = 'p75-drawer-sec-body';
+        body.style.cssText = 'margin-top:8px;';
+        while (sec.firstChild) body.appendChild(sec.firstChild);
+        det.appendChild(sum);
+        det.appendChild(body);
+        if (sec.parentNode) sec.parentNode.replaceChild(det, sec);
+        folds.push(det);
+      });
+      const allFolds = folds.length ? folds : Array.from(drawer.querySelectorAll('details.p75-drawer-sec-fold'));
+      allFolds.forEach((det) => {
+        if (!det || det._p75AccordionBound || typeof det.addEventListener !== 'function') return;
+        det._p75AccordionBound = true;
+        det.addEventListener('toggle', () => {
+          if (!det.open) return;
+          allFolds.forEach((other) => {
+            if (other && other !== det && other.open) other.open = false;
+          });
+        });
+      });
+      const examDet = drawer.querySelector('#p522ExamDateSettings');
+      if (examDet && typeof examDet.addEventListener === 'function' && !examDet._p75ParentSync) {
+        examDet._p75ParentSync = true;
+        examDet.addEventListener('toggle', () => {
+          if (examDet.open && typeof examDet.closest === 'function') {
+            const parentFold = examDet.closest('details.p75-drawer-sec-fold');
+            if (parentFold && !parentFold.open) parentFold.open = true;
+          }
+        });
+      }
+    }
+  }
+
+  global.EigoFlowFocusHomeCards = { create, organizeHomeHeroAndDrawer };
 })(window);
