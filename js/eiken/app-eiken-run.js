@@ -659,22 +659,53 @@
               onPrepToggle: (isOpen) => syncPrepVisibility527(isOpen)
             })
           : { flowBar: null, slashBar: null };
+        const readingFinishStage593 = el('div', {
+          class: 'p593-reading-finish-stage',
+          hidden: !isMockReview
+        },
+          audioDetails,
+          epPanel
+        );
+        const readingStepLabel593 = !isMockReview
+          ? el('span', { class: 'p593-reading-step-label' }, '')
+          : null;
+        const readingReopenPrepBtn593 = (!isMockReview && (flowPanels402.flowBar || bridgePanel))
+          ? el('button', {
+              type: 'button',
+              class: 'btn xs soft p593-reopen-prep-btn',
+              style: 'min-height:32px;padding:2px 8px;font-size:0.74rem;font-weight:700;',
+              hidden: true,
+              onclick: () => {
+                if (flowPanels402.flowBar) flowPanels402.flowBar.open = true;
+                syncPrepVisibility527(true);
+              }
+            }, '📚 予習に戻る')
+          : null;
+        const readingStepBar593 = !isMockReview
+          ? el('div', {
+              class: 'p593-reading-step-bar',
+              role: 'status',
+              'aria-live': 'polite',
+              style: 'display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:0.76rem;font-weight:800;color:#334155;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:5px 10px;margin-bottom:8px;'
+            }, readingStepLabel593, readingReopenPrepBtn593)
+          : null;
         const readingPassageStage583 = el('div', { class: 'p583-reading-passage-stage' },
           readingIntro,
-          audioDetails,
           flowPanels402.slashBar,
           passageBoxEl,
-          epPanel
+          readingFinishStage593
         );
         const left = el('div', null,
           el('div', { class: 'between', style: 'margin-bottom:6px;gap:6px;flex-wrap:wrap;' },
           el('strong', { style: 'font-size:0.9rem;' }, it.passageTitle),
           isMockReview ? el('button', { type: 'button', class: 'btn sm', onclick: () => speakNow(it.passage.split('\n')) }, '🔊 本文を聞く') : null
           ),
+          readingStepBar593,
           flowPanels402.flowBar,
           bridgePanel,
           readingPassageStage583
         );
+        let syncReadingStage593 = () => {};
         const right = el('div', null, el('div', { class: 'ek-q-box' }, it.q));
         const grid = el('div', { class: 'ek-choices', style: 'grid-template-columns:1fr;' });
         let btnReadIdk = null;
@@ -696,6 +727,7 @@
           [...grid.children].forEach(c => c.disabled = true);
           if (btnReadIdk) btnReadIdk.hidden = true;
           app.recordEikenAnswer(it, isOk, it.exp, op);
+          syncReadingStage593();
           }
           }, `${oi + 1}. ${op}`);
           if (isMockReview && app.EK.draftAnswers[app.EK.idx] && app.EK.draftAnswers[app.EK.idx].choiceIdx === oi) btn.classList.add('selected');
@@ -712,6 +744,7 @@
           btnReadIdk.hidden = true;
           app.EK.idkCount = (app.EK.idkCount || 0) + 1;
           app.recordEikenAnswer(it, false, it.exp, '（分からない）');
+          syncReadingStage593();
           }
           }, '❓ 分からない（答えと解説を見る）');
           right.appendChild(btnReadIdk);
@@ -741,12 +774,38 @@
             }
           }, '📖 予習を終えて長文と設問を見る →')
         ) : null;
-        syncPrepVisibility527 = (isOpen) => {
-          const hold = Boolean(isOpen && !isMockReview && !app.EK.answered && prepHoldCard527);
-          if (!hold && it.passageId) prepDoneMap535[it.passageId] = true;
+        let readingHold593 = false;
+        syncReadingStage593 = () => {
+          const answered593 = Boolean(isMockReview || (app.EK && app.EK.answered));
+          const hold = Boolean(readingHold593 && !answered593 && prepHoldCard527);
           readingPassageStage583.hidden = hold;
           right.hidden = hold;
           if (prepHoldCard527) prepHoldCard527.hidden = !hold;
+          if (flowPanels402.flowBar) flowPanels402.flowBar.hidden = !hold;
+          if (bridgePanel) bridgePanel.hidden = !hold;
+          readingFinishStage593.hidden = !answered593;
+          if (typeof flowPanels402.setSpeedVisible === 'function') {
+            flowPanels402.setSpeedVisible(answered593);
+          }
+          if (readingStepLabel593) {
+            readingStepLabel593.textContent = hold
+              ? 'いま：① 予習・スラッシュ → ② 本文・設問 → ③ 音読・速読'
+              : (answered593
+                  ? '✓ ① 予習 → ✓ ② 本文・設問 → いま：③ 音読・速読仕上げ'
+                  : '✓ ① 予習 → いま：② 本文・設問 → ③ 音読・速読（解答後）');
+          }
+          if (readingReopenPrepBtn593) {
+            readingReopenPrepBtn593.hidden = hold || answered593;
+          }
+          if (readingStepBar593 && readingStepBar593.dataset) {
+            readingStepBar593.dataset.stage = hold ? 'prep' : (answered593 ? 'finish' : 'question');
+          }
+        };
+        syncPrepVisibility527 = (isOpen) => {
+          const hold = Boolean(isOpen && !isMockReview && !app.EK.answered && prepHoldCard527);
+          readingHold593 = hold;
+          if (!hold && it.passageId) prepDoneMap535[it.passageId] = true;
+          syncReadingStage593();
           if (!hold && typeof window !== 'undefined' && typeof window.p527StartReadingGauge === 'function') {
             window.p527StartReadingGauge();
           }

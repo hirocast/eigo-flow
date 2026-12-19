@@ -828,7 +828,13 @@
       style: 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;'
     }, btnSlash, btnSpeed, speedStatus);
 
-    return { flowBar: flowBar, slashBar: slashBar };
+    var setSpeedVisible = function (show) {
+      var hide = !show;
+      if (btnSpeed) btnSpeed.hidden = hide;
+      if (speedStatus) speedStatus.hidden = hide;
+    };
+
+    return { flowBar: flowBar, slashBar: slashBar, speedBtn: btnSpeed, speedStatus: speedStatus, setSpeedVisible: setSpeedVisible };
   }
 
   global.EigoFlowReadingSlashFlow = {

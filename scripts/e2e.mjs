@@ -605,6 +605,19 @@ async function run() {
       assert(stageHiddenDuringPrep, 'Phase 583: reading passage stage must stay hidden while short-slash prep is open');
       await revealReadBtn.first().click();
     }
+    // Phase 593 (#62): Before answering, speed-reading & read-aloud finish panel must stay hidden
+    const preAnswerState = await page.evaluate(() => ({
+      finishHidden: Boolean(document.querySelector('#ekPlayBody .p593-reading-finish-stage')?.hidden),
+      speedHidden: Boolean(document.querySelector('#ekPlayBody #p657SpeedBtn')?.hidden),
+      stage: document.querySelector('#ekPlayBody .p593-reading-step-bar')?.dataset?.stage || ''
+    }));
+    assert(preAnswerState.finishHidden, 'Phase 593: read-aloud finish stage must stay hidden before answering');
+    assert(preAnswerState.speedHidden, 'Phase 593: speed-reading button must stay hidden before answering');
+    assert(preAnswerState.stage === 'question', `Phase 593: expected stage="question" before answering, got "${preAnswerState.stage}"`);
+    await page.locator('#ekPlayBody .ek-choice').first().click();
+    await page.waitForSelector('#ekPlayBody .p593-reading-finish-stage:not([hidden])');
+    const postAnswerSpeedHidden = await page.locator('#ekPlayBody #p657SpeedBtn').evaluate((el) => el.hidden);
+    assert(!postAnswerSpeedHidden, 'Phase 593: speed-reading button must appear after answering');
     await page.waitForSelector('#ekPlayBody .p256-reading-audio-details summary');
     await page.locator('#ekPlayBody .p256-reading-audio-details summary').click();
     await page.waitForSelector('#ekPlayBody .k11-top-action-bar');
