@@ -632,8 +632,21 @@
       const sumTxt = (preW && preG)
         ? `✅ 単語＋文法 予習ずみ！（単語${words.length}語・${gram ? gram.label : ''}）`
         : `💡 この長文の予習（単語${wStat596} ${words.length}語／構文${gStat596} 🔑${gLabel596}）`;
+      const wordBtn597 = (words && words.length >= 4 && typeof app.startKotobaFlowStage === 'function')
+        ? el('button', {
+            type: 'button',
+            class: preW ? 'btn xs soft p597-bridge-vocab-btn' : 'btn xs primary p597-bridge-vocab-btn',
+            style: 'margin-top:6px;',
+            onclick: () => {
+              const cats = kfGetCategories();
+              const cat = Array.isArray(cats) ? cats.find(c => c && c.id === 'bridge_' + passageId) : null;
+              if (cat) app.startKotobaFlowStage(cat, 1);
+            }
+          }, preW ? `✅ 単語${words.length}語をもう一度確認` : `📝 単語${words.length}語を先にマスター`)
+        : null;
       return el('details', { style: 'margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;font-size:0.78rem;' },
         el('summary', { style: 'cursor:pointer;font-weight:900;color:#166534;' }, sumTxt),
+        wordBtn597,
         gram ? el('div', { style: 'margin-top:6px;padding:6px 8px;border-radius:8px;background:#f5f3ff;border:1px solid #ddd6fe;color:#3b0764;' },
           el('div', { style: 'font-weight:900;' }, `🔑 カギ文法：${gram.label}`),
           el('div', { style: 'font-size:0.74rem;color:#475569;margin-top:2px;' }, `例：${safeGramEx541} — ${(window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.sanitizeBulletCircledNumbers === 'function') ? window.EigoFlowStageReadingGuide.sanitizeBulletCircledNumbers(gram.tip) : gram.tip}`),
