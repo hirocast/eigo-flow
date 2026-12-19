@@ -257,7 +257,37 @@
       if (!g) { if (onContinueReading) onContinueReading(); return; }
       const old = $('p94GrammarModal'); if (old) old.remove();
       const unit = (typeof KUMON_UNITS !== 'undefined') ? KUMON_UNITS.find(u => u.id === g.unitId) : null;
-      const examples = (unit && Array.isArray(unit.grammar)) ? unit.grammar.slice(0, 2) : [];
+      const filterRelatedExamples582 = (rows, gf) => {
+        if (!Array.isArray(rows) || !rows.length) return [];
+        const fTxt = `${(gf && gf.label) || ''} ${(gf && gf.tip) || ''} ${(gf && gf.example) || ''}`;
+        const isProhib = /禁止|do not|don't/i.test(fTxt);
+        const rules = [
+          { on: /\bcan\b|できる/i, match: /\b(?:can|cannot|can't|could)\b/i },
+          isProhib
+            ? { on: /禁止|do not|don't/i, match: /(?:^|\s)(?:don't|do not)\b|禁止/i }
+            : { on: /命令文|please/i, match: /(?:^|\s)(?:please|don't|do not)\b|命令文/i },
+          { on: /進行形|~ing|〜ing/i, match: /進行形|~ing|\b(?:am|is|are|was|were)\s+\w+ing\b/i },
+          { on: /let's|しましょう/i, match: /\blet's\b/i },
+          { on: /過去形|過去/i, match: /過去|\b(?:did|was|were|went|saw|visited|played)\b/i },
+          { on: /未来|\bwill\b|going to/i, match: /\b(?:will|going to)\b|未来/i },
+          { on: /不定詞|want to/i, match: /不定詞|\bto\s+[a-z]+/i },
+          { on: /動名詞/i, match: /動名詞|\w+ing\b/i },
+          { on: /比較|最上級/i, match: /比較|最上級|\b(?:more|most|than|est)\b/i },
+          { on: /現在完了/i, match: /現在完了|\b(?:have|has)\s+(?:been|visited|lived|known|seen|finished|eaten|studied)\b/i },
+          { on: /受動態|受け身/i, match: /受動態|受け身|\b(?:is|are|was|were)\s+\w+(?:ed|en|built|made|spoken|written)\b/i },
+          { on: /関係代名詞/i, match: /関係代名詞|\b(?:which|who|that)\b/i },
+          { on: /接続詞|\bbecause\b|\bwhen\b|\bif\b/i, match: /接続詞|\b(?:because|when|if|that)\b/i },
+          { on: /there is|there are/i, match: /\bthere\s+(?:is|are|was|were)\b/i }
+        ];
+        const active = rules.filter(r => r.on.test(fTxt));
+        if (!active.length) return rows.slice(0, 2);
+        const matched = rows.filter(row => {
+          const rTxt = `${row[1] || ''} ${row[2] || ''} ${row[3] || ''}`;
+          return active.some(r => r.match.test(rTxt));
+        });
+        return (matched.length ? matched : rows).slice(0, 3);
+      };
+      const examples = (unit && Array.isArray(unit.grammar)) ? filterRelatedExamples582(unit.grammar, g) : [];
       const quiz = p96BuildGrammarMiniQuiz(unit, 2, g);
       const backdrop = el('div', { id: 'p94GrammarModal', class: 'p35-modal-backdrop ef-fullscreen-overlay' });
       backdrop.style.cssText = 'position:fixed;inset:0;z-index:9990;background:#f8fafc;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:12px;';
@@ -421,17 +451,29 @@
         ),
         el('div', { class: 'p612-step2-reason', style: 'margin-bottom:8px;padding:6px 10px;border-radius:9px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:0.78rem;font-weight:800;' }, step2ReasonText),
         el('div', { id: 'p725GrammarPatternLine', style: 'margin-bottom:8px;padding:7px 10px;border-radius:9px;background:#fefce8;border:1.5px solid #fde047;color:#713f12;font-size:0.8rem;font-weight:900;' }, `📐 今回の型（${g.label}）：${g.tip}`),
-        el('div', { style: 'padding:8px 11px;border-radius:12px;background:#f5f3ff;border:1px solid #c4b5fd;margin-bottom:8px;' },
-          el('div', { style: 'font-weight:900;font-size:0.95rem;color:#4c1d95;' }, g.label),
-          el('div', { style: 'font-size:0.82rem;color:#334155;margin-top:3px;' }, g.tip),
-          el('div', { style: 'margin-top:6px;padding:6px 9px;border-radius:8px;background:#fff;border:1px solid #ddd6fe;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;' },
-            el('div', null,
-              el('span', { style: 'font-size:0.73rem;font-weight:800;color:#6d28d9;margin-right:6px;' }, '📖 実例：'),
-              el('strong', { style: 'color:#0f172a;' }, g.example)
-            ),
-            soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: () => speakNow(g.example) }, '🔊 実例を聞く') : null
-          )
-        ),
+        ...(Array.isArray(g.points) && g.points.length
+          ? g.points.map((pt, pIdx) => el('div', { class: 'p582-grammar-point-card', style: 'padding:8px 11px;border-radius:12px;background:#f5f3ff;border:1px solid #c4b5fd;margin-bottom:8px;' },
+              el('div', { style: 'font-weight:900;font-size:0.92rem;color:#4c1d95;' }, `項目${pIdx + 1}：${pt.label}`),
+              el('div', { style: 'font-size:0.82rem;color:#334155;margin-top:3px;' }, pt.tip),
+              el('div', { style: 'margin-top:6px;padding:6px 9px;border-radius:8px;background:#fff;border:1px solid #ddd6fe;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;' },
+                el('div', null,
+                  el('span', { style: 'font-size:0.73rem;font-weight:800;color:#6d28d9;margin-right:6px;' }, '📖 実例：'),
+                  el('strong', { style: 'color:#0f172a;' }, pt.example)
+                ),
+                soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: () => speakNow(pt.example) }, '🔊 実例を聞く') : null
+              )
+            ))
+          : [el('div', { class: 'p582-grammar-point-card', style: 'padding:8px 11px;border-radius:12px;background:#f5f3ff;border:1px solid #c4b5fd;margin-bottom:8px;' },
+              el('div', { style: 'font-weight:900;font-size:0.95rem;color:#4c1d95;' }, g.label),
+              el('div', { style: 'font-size:0.82rem;color:#334155;margin-top:3px;' }, g.tip),
+              el('div', { style: 'margin-top:6px;padding:6px 9px;border-radius:8px;background:#fff;border:1px solid #ddd6fe;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;' },
+                el('div', null,
+                  el('span', { style: 'font-size:0.73rem;font-weight:800;color:#6d28d9;margin-right:6px;' }, '📖 実例：'),
+                  el('strong', { style: 'color:#0f172a;' }, g.example)
+                ),
+                soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: () => speakNow(g.example) }, '🔊 実例を聞く') : null
+              )
+            )]),
         examples.length ? el('details', { class: 'p612-grammar-examples', style: 'margin-bottom:8px;' },
           el('summary', { style: 'cursor:pointer;font-size:0.78rem;font-weight:800;color:#475569;padding:4px 0;' }, `📘 同じ文法の定番例文を見る（${unit ? unit.title : ''}・${examples.length}文）`),
           el('div', { style: 'margin-top:5px;' },
