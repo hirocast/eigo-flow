@@ -5,6 +5,43 @@
   'use strict';
 
   var STORAGE_KEY = 'eigo_flow_pic_vocab_v1';
+  var RESUME_KEY = 'eigo_flow_pic_vocab_resume_v1';
+
+  function loadResume(targetGrade) {
+    if (global.__EIGO_FLOW_READONLY__) return null;
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      var raw = localStorage.getItem(RESUME_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || !Array.isArray(d.queueIds) || !(d.idx > 0 && d.idx < d.queueIds.length)) return null;
+      if (targetGrade && d.grade && String(d.grade) !== String(targetGrade)) return null;
+      return d;
+    } catch (_) { return null; }
+  }
+
+  function saveResume(sess, targetGrade) {
+    if (global.__EIGO_FLOW_READONLY__ || !sess || sess.done || !Array.isArray(sess.queue) || !sess.queue.length) return false;
+    var doneIdx = sess.feedback ? Math.min(sess.queue.length, sess.idx + 1) : sess.idx;
+    if (doneIdx <= 0 || doneIdx >= sess.queue.length) return false;
+    try {
+      if (typeof localStorage === 'undefined') return false;
+      var payload = {
+        grade: String(targetGrade || '5'),
+        queueIds: sess.queue.map(function (it) { return it && it.id; }).filter(Boolean),
+        idx: doneIdx,
+        okCnt: Number(sess.okCnt) || 0,
+        missedIds: (sess.missed || []).map(function (it) { return it && it.id; }).filter(Boolean),
+        savedAt: Date.now()
+      };
+      localStorage.setItem(RESUME_KEY, JSON.stringify(payload));
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function clearResume() {
+    try { if (typeof localStorage !== 'undefined') localStorage.removeItem(RESUME_KEY); } catch (_) {}
+  }
   var BATCH_SIZE = 10;
 
   // 60 copyright-free visual cards (36 reusing EIGO_FLOW_PIXEL_ART + 24 universal non-ZWJ emojis)
@@ -271,13 +308,79 @@
 
     var session = null;
     var activeRecog = null;
+    var returnViewId = (global.EigoFlowLeaveGuard && typeof global.EigoFlowLeaveGuard.captureReturnView === 'function')
+      ? global.EigoFlowLeaveGuard.captureReturnView()
+      : null;
+
+    function closeAndRestore() {
+      stopRecog();
+      if (typeof dlg.close === 'function') dlg.close();
+      if (returnViewId && global.EigoFlowLeaveGuard && typeof global.EigoFlowLeaveGuard.restoreReturnView === 'function') {
+        global.EigoFlowLeaveGuard.restoreReturnView(returnViewId);
+      }
+    }
+
+    function requestClose() {
+      var ans = (session && !session.done) ? (session.feedback ? session.idx + 1 : session.idx) : 0;
+      if (session && !session.done && ans > 0 && ans < session.queue.length) {
+        var onLeave = function () { saveResume(session, targetGrade); closeAndRestore(); };
+        if (global.EigoFlowLeaveGuard && typeof global.EigoFlowLeaveGuard.confirmLeave === 'function') {
+          global.EigoFlowLeaveGuard.confirmLeave({
+            title: '絵を見て英単語を途中で閉じますか？',
+            answeredCount: ans,
+            totalCount: session.queue.length,
+            canResume: true,
+            stayLabel: '問題を続ける',
+            leaveLabel: global.__EIGO_FLOW_READONLY__ ? '保存せず閉じる' : '保存して閉じる',
+            onLeave: onLeave
+          });
+          return;
+        }
+        var oldC = document.getElementById('dlgConfirmLeaveSet');
+        if (oldC && oldC.remove) oldC.remove();
+        var msg = global.__EIGO_FLOW_READONLY__
+          ? ('確認モードのため、ここまでの' + ans + '問は保存されず次回は最初からになります。')
+          : ('ここまでの' + ans + '問は保存され、次回 ' + (ans + 1) + '問目から続きを再開できます。');
+        var bd = el('div', { id: 'dlgConfirmLeaveSet', class: 'p35-modal-backdrop p539-leave-confirm-backdrop', role: 'dialog', 'aria-modal': 'true' },
+          el('div', { class: 'p35-modal-card p242-leave-mock-card' },
+            el('h3', { style: 'margin:0 0 8px;font-size:1.02rem;' }, '絵を見て英単語を途中で閉じますか？'),
+            el('p', { class: 'p539-leave-msg', style: 'margin:0 0 12px;font-size:0.86rem;line-height:1.55;' }, msg),
+            el('div', { class: 'p242-leave-mock-actions' },
+              el('button', { type: 'button', id: 'btnLeaveStay', class: 'btn primary', onclick: function () { if (bd.remove) bd.remove(); } }, '問題を続ける'),
+              el('button', { type: 'button', id: 'btnLeaveConfirm', class: 'btn soft', onclick: function () { if (bd.remove) bd.remove(); onLeave(); } }, global.__EIGO_FLOW_READONLY__ ? '保存せず閉じる' : '保存して閉じる')
+            )
+          )
+        );
+        document.body.appendChild(bd);
+        return;
+      }
+      closeAndRestore();
+    }
 
     function stopRecog() {
       try { if (activeRecog) { activeRecog.abort(); activeRecog = null; } } catch (_) { activeRecog = null; }
     }
 
-    function startSession(customItems) {
+    function startSession(customItems, resumeSnap) {
       stopRecog();
+      if (resumeSnap && Array.isArray(resumeSnap.queueIds) && resumeSnap.queueIds.length) {
+        var byId = {};
+        DECK.forEach(function (it) { if (it && it.id) byId[it.id] = it; });
+        var rq = resumeSnap.queueIds.map(function (id) { return byId[id]; }).filter(Boolean);
+        if (rq.length && resumeSnap.idx < rq.length) {
+          session = {
+            queue: rq,
+            idx: Number(resumeSnap.idx) || 0,
+            okCnt: Number(resumeSnap.okCnt) || 0,
+            missed: (resumeSnap.missedIds || []).map(function (id) { return byId[id]; }).filter(Boolean),
+            feedback: null,
+            done: false
+          };
+          render();
+          return;
+        }
+      }
+      clearResume();
       var queue = Array.isArray(customItems) && customItems.length
         ? shuffle(customItems)
         : pickTodayDeck(progress, BATCH_SIZE, targetGrade);
@@ -329,6 +432,7 @@
       } else {
         session.done = true;
         session.feedback = null;
+        clearResume();
         playSfx('ok');
       }
       render();
@@ -376,18 +480,26 @@
             el('div', { style: 'font-size:1.18rem;font-weight:900;color:#0f766e;' }, '絵を見て英単語（今日の10問）'),
             el('div', { style: 'font-size:0.86rem;color:#334155;margin-top:10px;line-height:1.65;text-align:left;max-width:520px;margin-left:auto;margin-right:auto;' },
               '絵やイラストを見て英単語を答える練習です。アプリが今日の10問を自動でえらびます（最初は4択・2回正解した単語は入力や音声にステップアップ）。'),
-            el('div', { style: 'display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:18px;max-width:420px;margin-left:auto;margin-right:auto;' },
-              el('button', {
-                type: 'button', id: 'btnP226Start', class: 'btn primary',
-                style: 'width:100%;min-height:48px;font-weight:900;font-size:1rem;',
-                onclick: function () { playSfx('tap'); startSession(null); }
-              }, '▶ スタート！（今日の10問）'),
-              el('button', {
-                type: 'button', class: 'btn xs soft',
-                style: 'min-height:44px;',
-                onclick: function () { playSfx('tap'); stopRecog(); dlg.close(); }
-              }, 'あとで')
-            )
+            (function () {
+              var saved539 = loadResume(targetGrade);
+              return el('div', { style: 'display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:18px;max-width:420px;margin-left:auto;margin-right:auto;' },
+                saved539 ? el('button', {
+                  type: 'button', id: 'btnP226Resume', class: 'btn primary',
+                  style: 'width:100%;min-height:48px;font-weight:900;font-size:1rem;',
+                  onclick: function () { playSfx('tap'); startSession(null, saved539); }
+                }, '▶ 続きから（' + saved539.idx + '/' + saved539.queueIds.length + '問）') : null,
+                el('button', {
+                  type: 'button', id: 'btnP226Start', class: saved539 ? 'btn soft' : 'btn primary',
+                  style: 'width:100%;min-height:48px;font-weight:900;font-size:1rem;',
+                  onclick: function () { playSfx('tap'); startSession(null); }
+                }, saved539 ? '最初からやり直す（今日の10問）' : '▶ スタート！（今日の10問）'),
+                el('button', {
+                  type: 'button', class: 'btn xs soft',
+                  style: 'min-height:44px;',
+                  onclick: function () { playSfx('tap'); closeAndRestore(); }
+                }, 'あとで')
+              );
+            })()
           )
         );
         return;
@@ -463,7 +575,7 @@
             mode === 'type' ? 'ステップ2：入力・音声' : 'ステップ1：4択'),
           el('button', {
             type: 'button', class: 'btn xs soft',
-            onclick: function () { playSfx('tap'); stopRecog(); dlg.close(); }
+            onclick: function () { playSfx('tap'); requestClose(); }
           }, '× とじる')
         )
       );
@@ -674,6 +786,9 @@
     gradeAnswer: gradeAnswer,
     getModeForWord: getModeForWord,
     renderPixelCanvas: renderPixelCanvas,
+    loadResume: loadResume,
+    saveResume: saveResume,
+    clearResume: clearResume,
     open: open
   };
 })(typeof window !== 'undefined' ? window : globalThis);

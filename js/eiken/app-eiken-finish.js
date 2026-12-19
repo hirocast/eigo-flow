@@ -522,6 +522,130 @@
           backdrop.appendChild(card);
           document.body.appendChild(backdrop);
         }
+        const P539_CORE_QUIZ_KEY = 'eigo_flow_core_quiz_resume_v1';
+        const p539IsRo = () => typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__;
+        function p539CaptureReturnView() {
+          try {
+            if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return null;
+            const views = Array.from(document.querySelectorAll('[id^="view"]'));
+            const vis = views.find(v => v && !v.hidden);
+            return vis ? vis.id : null;
+          } catch (_) { return null; }
+        }
+        function p539RestoreReturnView(viewId) {
+          if (!viewId || typeof document === 'undefined') return;
+          try {
+            const target = document.getElementById(viewId);
+            if (!target || !target.hidden) return;
+            if (app && typeof app.showView === 'function') { app.showView(viewId); return; }
+            Array.from(document.querySelectorAll('[id^="view"]')).forEach(v => { if (v) v.hidden = (v.id !== viewId); });
+          } catch (_) {}
+        }
+        function p539ConfirmLeave(opts) {
+          const o = opts || {};
+          const old = $('dlgConfirmLeaveSet');
+          if (old) old.remove();
+          const isRo = p539IsRo();
+          const ans = Math.max(1, Number(o.answeredCount) || 1);
+          const tot = Number(o.totalCount) || 0;
+          const nextNum = tot > 0 ? Math.min(tot, ans + 1) : (ans + 1);
+          const canResume = o.canResume !== false;
+          const msg = isRo
+            ? `確認モードのため、ここまでの${ans}問は保存されず次回は最初からになります。`
+            : (canResume
+                ? `ここまでの${ans}問は保存され、次回 ${nextNum}問目から続きを再開できます。`
+                : `ここまでの${ans}問は保存されず、次回は最初からになります。`);
+          const backdrop = el('div', {
+            id: 'dlgConfirmLeaveSet',
+            class: 'p35-modal-backdrop p539-leave-confirm-backdrop',
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-label': o.title || '途中経過の確認'
+          });
+          const closeConfirm = () => { if (backdrop && backdrop.remove) backdrop.remove(); };
+          const card = el('div', { class: 'p35-modal-card p242-leave-mock-card' },
+            el('h3', { style: 'margin:0 0 8px;font-size:1.02rem;' }, o.title || 'セットの途中で閉じますか？'),
+            el('p', { class: 'p539-leave-msg', style: 'margin:0 0 12px;font-size:0.86rem;line-height:1.55;' }, msg),
+            el('div', { class: 'p242-leave-mock-actions' },
+              el('button', {
+                type: 'button', id: 'btnLeaveStay', class: 'btn primary',
+                onclick: () => { sfx.tap(); closeConfirm(); if (typeof o.onStay === 'function') o.onStay(); }
+              }, o.stayLabel || 'このまま続ける'),
+              el('button', {
+                type: 'button', id: 'btnLeaveConfirm', class: 'btn soft',
+                onclick: () => { sfx.tap(); closeConfirm(); if (typeof o.onLeave === 'function') o.onLeave(); }
+              }, o.leaveLabel || ((canResume && !isRo) ? '保存して閉じる' : '最初からでよいので閉じる'))
+            )
+          );
+          backdrop.appendChild(card);
+          document.body.appendChild(backdrop);
+          return backdrop;
+        }
+        function p539SaveCoreQuizResume(qz) {
+          if (p539IsRo() || !qz || !qz.themeId || qz.done || !Array.isArray(qz.items) || !qz.items.length) return false;
+          const doneIdx = qz.answered ? Math.min(qz.items.length, (Number(qz.idx) || 0) + 1) : (Number(qz.idx) || 0);
+          if (doneIdx <= 0 || doneIdx >= qz.items.length) return false;
+          try {
+            const payload = {
+              themeId: qz.themeId,
+              title: qz.title || '',
+              phase: qz.phase || '',
+              idx: doneIdx,
+              total: qz.items.length,
+              ok: Number(qz.ok) || 0,
+              items: qz.items,
+              missed: Array.isArray(qz.missed) ? qz.missed : [],
+              savedAt: Date.now()
+            };
+            localStorage.setItem(P539_CORE_QUIZ_KEY, JSON.stringify(payload));
+            return true;
+          } catch (_) { return false; }
+        }
+        function p539LoadCoreQuizResume(themeId) {
+          if (p539IsRo()) return null;
+          try {
+            const raw = localStorage.getItem(P539_CORE_QUIZ_KEY);
+            if (!raw) return null;
+            const d = JSON.parse(raw);
+            if (!d || !Array.isArray(d.items) || !(d.idx > 0 && d.idx < d.items.length)) return null;
+            if (themeId && d.themeId !== themeId) return null;
+            return d;
+          } catch (_) { return null; }
+        }
+        function p539ClearCoreQuizResume(themeId) {
+          try {
+            if (!themeId) { localStorage.removeItem(P539_CORE_QUIZ_KEY); return; }
+            const cur = p539LoadCoreQuizResume();
+            if (!cur || cur.themeId === themeId) localStorage.removeItem(P539_CORE_QUIZ_KEY);
+          } catch (_) {}
+        }
+        function p539GuardCoreQuizClose(dlg, qz, onClose) {
+          const closeNow = () => { if (typeof onClose === 'function') onClose(); else if (dlg && dlg.close) dlg.close(); };
+          if (!qz || qz.done || !Array.isArray(qz.items) || !qz.items.length) { closeNow(); return; }
+          const doneIdx = qz.answered ? Math.min(qz.items.length, (Number(qz.idx) || 0) + 1) : (Number(qz.idx) || 0);
+          if (doneIdx <= 0 || doneIdx >= qz.items.length) { closeNow(); return; }
+          p539ConfirmLeave({
+            title: 'クイズの途中で閉じますか？',
+            answeredCount: doneIdx,
+            totalCount: qz.items.length,
+            canResume: true,
+            stayLabel: 'クイズを続ける',
+            leaveLabel: p539IsRo() ? '保存せず閉じる' : '保存して閉じる',
+            onLeave: () => { p539SaveCoreQuizResume(qz); closeNow(); }
+          });
+        }
+        if (typeof window !== 'undefined') {
+          window.EigoFlowLeaveGuard = {
+            isReadonly: p539IsRo,
+            confirmLeave: p539ConfirmLeave,
+            captureReturnView: p539CaptureReturnView,
+            restoreReturnView: p539RestoreReturnView,
+            saveCoreQuizResume: p539SaveCoreQuizResume,
+            loadCoreQuizResume: p539LoadCoreQuizResume,
+            clearCoreQuizResume: p539ClearCoreQuizResume,
+            guardCoreQuizClose: p539GuardCoreQuizClose
+          };
+        }
         $('btnEkBackMenu').addEventListener('click', () => {
           if (typeof window !== 'undefined' && typeof window.eigoFlowHideToast === 'function') window.eigoFlowHideToast();
           const stg = $('ekStageWrap') || $('ekStage');
@@ -534,6 +658,26 @@
           stopEikenTimer();
           app.finishEikenSession();
           return;
+          }
+          const ekCur539 = app.EK;
+          const inActivePart539 = !!(ekCur539 && stg && !stg.hidden && !ekCur539.reviewMode && Array.isArray(ekCur539.queue) && ekCur539.queue.length > 0);
+          const doneIdx539 = inActivePart539 ? (ekCur539.answered ? Math.min(ekCur539.queue.length, ekCur539.idx + 1) : ekCur539.idx) : 0;
+          if (inActivePart539 && doneIdx539 > 0 && doneIdx539 < ekCur539.queue.length) {
+            const canRes539 = !ekCur539._p97InRevenge;
+            p539ConfirmLeave({
+              title: 'セットの途中で形式選択へ戻りますか？',
+              answeredCount: doneIdx539,
+              totalCount: ekCur539.queue.length,
+              canResume: canRes539,
+              stayLabel: '問題を続ける',
+              leaveLabel: (canRes539 && !p539IsRo()) ? '保存して形式選択へ戻る' : '形式選択へ戻る',
+              onLeave: () => {
+                if (window._p259) window._p259.savePartResume();
+                stopEikenTimer();
+                app.renderEikenMenu();
+              }
+            });
+            return;
           }
           if (window._p259) window._p259.savePartResume();
           stopEikenTimer();
