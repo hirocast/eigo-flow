@@ -784,7 +784,7 @@
       id: 'p657SlashToggleBtn',
       type: 'button',
       class: 'btn xs soft',
-      style: 'min-height:40px;font-weight:800;',
+      style: 'min-height:44px;font-weight:800;',
       onclick: function () {
         slashOn = !slashOn;
         btnSlash.textContent = slashOn ? '📄 通常表示に戻す' : '／ スラッシュ表示';
@@ -799,7 +799,7 @@
       id: 'p657SpeedBtn',
       type: 'button',
       class: 'btn xs soft',
-      style: 'min-height:40px;font-weight:800;background:#ecfdf5;border-color:#6ee7b7;color:#065f46;',
+      style: 'min-height:44px;font-weight:800;background:#ecfdf5;border-color:#6ee7b7;color:#065f46;',
       onclick: function () {
         if (!speedStartTs) {
           speedStartTs = Date.now();
