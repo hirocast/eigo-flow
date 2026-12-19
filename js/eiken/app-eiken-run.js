@@ -396,7 +396,9 @@
           btnCheck.disabled = true;
           btnCheck.textContent = '✓ 採点済み';
           btnCheck.classList.remove('primary');
+          btnCheck.classList.remove('is-grading');
           btnCheck.classList.add('ek-graded-done');
+          if (typeof btnCheck.removeAttribute === 'function') btnCheck.removeAttribute('aria-busy');
           if (typeof btnCheck.setAttribute === 'function') btnCheck.setAttribute('aria-disabled', 'true');
           btnReset.disabled = true;
           btnReset.classList.add('ek-graded-done');
@@ -422,9 +424,19 @@
             }
           }
         };
+        let orderGradingBusy = false;
+        const deferOrderSpeak = (txt) => {
+          if (!soundAllowed()) return;
+          if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(() => speakNow(txt));
+          } else {
+            speakNow(txt);
+          }
+        };
         const btnCheck = el('button', {
           type: 'button', class: 'btn primary sm',
           onclick: () => {
+          if (orderGradingBusy) return;
           if (app.EK.answered && !p654OrderFixMode) return;
           if (!picked.length) {
           showOrderWarn('⚠️ まだ語句が選ばれていません。下の語句をタップして並べてから答え合わせしてください。');
@@ -436,18 +448,34 @@
           return;
           }
           hideOrderWarn();
+          orderGradingBusy = true;
+          btnCheck.disabled = true;
+          if (btnCheck.classList && typeof btnCheck.classList.add === 'function') btnCheck.classList.add('is-grading');
+          btnCheck.textContent = '⏳ 判定中…';
+          if (typeof btnCheck.setAttribute === 'function') {
+            btnCheck.setAttribute('aria-busy', 'true');
+            btnCheck.setAttribute('aria-disabled', 'true');
+          }
           const built = picked.map(p => p.t).join(' ');
           const isOk = built.trim() === it.ans.trim();
+          try {
           if (p654OrderFixMode) {
             if (isOk) {
               p654OrderFixMode = false;
               if (app.EK) { app.EK._p654FixedIds = app.EK._p654FixedIds || {}; if (it && it.id) app.EK._p654FixedIds[it.id] = true; }
               lockOrderAfterGrading(built, true);
-              if (soundAllowed()) speakNow(it.ans);
+              deferOrderSpeak(it.ans);
               if (typeof window !== 'undefined' && typeof window._p654UnlockEkNext === 'function') {
                 window._p654UnlockEkNext('✨ 正しい語順で並べ直せたよ！次へ進もう！');
               }
             } else {
+              btnCheck.disabled = false;
+              if (btnCheck.classList && typeof btnCheck.classList.remove === 'function') btnCheck.classList.remove('is-grading');
+              if (typeof btnCheck.removeAttribute === 'function') {
+                btnCheck.removeAttribute('aria-busy');
+                btnCheck.removeAttribute('aria-disabled');
+              }
+              btnCheck.textContent = '✔ 直しを確認';
               showOrderWarn('⚠️ まだ語順が違うよ！下の正解を見ながら「最初から並べ直す」で直してみよう。');
             }
             return;
@@ -480,10 +508,19 @@
             lockOrderAfterGrading(built, true);
           } else {
             p654OrderFixMode = true;
+            btnCheck.disabled = false;
+            if (btnCheck.classList && typeof btnCheck.classList.remove === 'function') btnCheck.classList.remove('is-grading');
+            if (typeof btnCheck.removeAttribute === 'function') {
+              btnCheck.removeAttribute('aria-busy');
+              btnCheck.removeAttribute('aria-disabled');
+            }
             btnCheck.textContent = '✔ 直しを確認';
             btnReset.textContent = '↩️ 最初から並べ直す';
           }
-          if (soundAllowed()) speakNow(it.ans);
+          deferOrderSpeak(it.ans);
+          } finally {
+            orderGradingBusy = false;
+          }
           }
         }, '✔ 答え合わせ');
         const btnReset = el('button', {

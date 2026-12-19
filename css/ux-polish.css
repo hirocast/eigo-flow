@@ -906,3 +906,17 @@ button.is-speaking,
     padding: 8px 12px;
   }
 }
+
+/* Phase 580 (#169): Immediate press & grading feedback on word-order check button */
+.ek-order-actions button {
+  transition: transform 0.08s ease, opacity 0.12s ease;
+}
+.ek-order-actions button:active:not(:disabled) {
+  transform: scale(0.97);
+  opacity: 0.82;
+}
+.ek-order-actions button.is-grading {
+  opacity: 0.72;
+  pointer-events: none;
+  cursor: progress;
+}
