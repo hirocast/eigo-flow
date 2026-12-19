@@ -130,7 +130,7 @@
     return {
       el: el,
       $: function (id) { return (typeof document !== 'undefined' ? document.getElementById(id) : null); },
-      sfx: { tap: function () {}, ok: function () {} },
+      sfx: { tap: function () {}, ok: function () {}, nudge: function () {}, ng: function () {} },
       toast: function () {},
       soundAllowed: soundAllowed,
       speakNow: speakNow,
