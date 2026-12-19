@@ -608,7 +608,7 @@ async function run() {
       overflow: document.documentElement.scrollWidth > window.innerWidth + 1
     }));
     assert(readInfo.hasOverlapTop, 'K11 top-bar 重ね音読 button missing in Eiken Reading view');
-    assert(readInfo.k13Text.includes('① 聞く') && readInfo.k13Text.includes('② 重ねて言う') && readInfo.k13Text.includes('③ 音読確認'), `K13 3-step badge incomplete: "${readInfo.k13Text}"`);
+    assert(readInfo.k13Text.includes('手順1 聞く') && readInfo.k13Text.includes('手順2 重ねて言う') && readInfo.k13Text.includes('手順3 音読確認'), `K13 3-step badge incomplete: "${readInfo.k13Text}"`);
     assert(!readInfo.overflow, 'Eiken Reading view overflowed 390px');
     // Tap "① 本文を聞く" in top action bar and confirm K13 grants 🏅 音読マスター印
     await page.locator('#ekPlayBody .k11-top-action-bar button', { hasText: '本文を聞く' }).click();

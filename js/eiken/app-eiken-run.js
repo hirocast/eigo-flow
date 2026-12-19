@@ -522,7 +522,7 @@
           if (topOverlapRunning) {
           p101StopOverlap();
           topOverlapRunning = false;
-          topOverlapBtn.textContent = '🗣️ ② 重ね音読 (100%→35%)';
+          topOverlapBtn.textContent = '🗣️ 手順2 重ね音読 (100%→35%)';
           if (epPanel && typeof epPanel._k13Highlight === 'function') epPanel._k13Highlight(-1, 'done');
           return;
           }
@@ -537,7 +537,7 @@
             syncK13Reading();
           } else if (phase === 'done') {
             topOverlapRunning = false;
-            topOverlapBtn.textContent = '🗣️ ② 重ね音読 (100%→35%)';
+            topOverlapBtn.textContent = '🗣️ 手順2 重ね音読 (100%→35%)';
             if (typeof k13RecordReadingAction === 'function') {
               const prevR = ((kmState().readingReadAloudDone) || {})[it.passageId] || {};
               k13RecordReadingAction(it.passageId, 'overlapped', { practiceCount: (prevR.practiceCount || 0) + 1 });
@@ -547,19 +547,19 @@
           }
           });
           }
-        }, '🗣️ ② 重ね音読 (100%→35%)') : null;
+        }, '🗣️ 手順2 重ね音読 (100%→35%)') : null;
 
         const topActionBar = !isMockReview ? el('div', { class: 'k11-top-action-bar' },
           soundAllowed()
           ? el('button', {
             type: 'button', class: 'btn xs soft',
             onclick: () => {
-              if (topOverlapRunning) { p101StopOverlap(); topOverlapRunning = false; if (topOverlapBtn) topOverlapBtn.textContent = '🗣️ ② 重ね音読 (100%→35%)'; }
+              if (topOverlapRunning) { p101StopOverlap(); topOverlapRunning = false; if (topOverlapBtn) topOverlapBtn.textContent = '🗣️ 手順2 重ね音読 (100%→35%)'; }
               speakNow(readingSents11.length ? readingSents11 : it.passage.split('\n'));
               if (typeof k13RecordReadingAction === 'function') k13RecordReadingAction(it.passageId, 'heard');
               syncK13Reading();
             }
-          }, '🔊 ① 本文を聞く')
+          }, '🔊 手順1 本文を聞く')
           : el('span', { class: 'k13-master-stamp silent', style: 'margin-left:0;' }, '📖 声なしモード中（音読なしで100%完了可）'),
           topOverlapBtn,
           (soundAllowed() && epPanel) ? el('button', {
@@ -570,7 +570,7 @@
           if (epPanel._k13TriggerRa) epPanel._k13TriggerRa();
           else try { epPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
           }
-          }, '🎤 ③ 音読確認テスト') : null
+          }, '🎤 手順3 音読確認テスト') : null
         ) : null;
         if (k13BadgeHost) syncK13Reading();
 

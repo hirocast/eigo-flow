@@ -17,7 +17,7 @@
 
   const KM_CONTENT_STAGES = ['words', 'idioms', 'grammar'];
   const KM_STAGE_ORDER = ['words', 'idioms', 'grammar', 'unit_test'];
-  const KM_STAGE_NAMES = { words: '① 単語', idioms: '② 熟語', grammar: '③ 文法', unit_test: '④ 単元テスト' };
+  const KM_STAGE_NAMES = { words: '単語', idioms: '熟語', grammar: '文法', unit_test: '単元テスト' };
 
   const UNIT_GUIDES = (window.EIGO_FLOW_VOCAB_BANKS && window.EIGO_FLOW_VOCAB_BANKS.UNIT_GUIDES) || {};
 

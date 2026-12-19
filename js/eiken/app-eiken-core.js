@@ -909,11 +909,11 @@
       const ev = k13EvaluateReadingClear(rec, isSilent);
       const stampCls = ev.isSilent ? 'silent' : (ev.masterStamped ? 'mastered' : 'pending');
       return el('div', { class: 'k13-step-bar' },
-        el('span', { class: 'k13-step-pill' + (ev.step1 ? ' done' : '') }, `${ev.step1 ? '✅' : '⬜'} ① 聞く`),
+        el('span', { class: 'k13-step-pill' + (ev.step1 ? ' done' : '') }, `${ev.step1 ? '✅' : '⬜'} 手順1 聞く`),
         el('span', { style: 'color:#94a3b8;' }, '→'),
-        el('span', { class: 'k13-step-pill' + (ev.step2 ? ' done' : '') }, `${ev.step2 ? '✅' : '⬜'} ② 重ねて言う`),
+        el('span', { class: 'k13-step-pill' + (ev.step2 ? ' done' : '') }, `${ev.step2 ? '✅' : '⬜'} 手順2 重ねて言う`),
         el('span', { style: 'color:#94a3b8;' }, '→'),
-        el('span', { class: 'k13-step-pill' + (ev.step3 ? ' done' : '') }, `${ev.step3 ? '✅' : '⬜'} ③ 音読確認`),
+        el('span', { class: 'k13-step-pill' + (ev.step3 ? ' done' : '') }, `${ev.step3 ? '✅' : '⬜'} 手順3 音読確認`),
         el('span', { class: 'k13-master-stamp ' + stampCls }, ev.badgeText)
       );
     }

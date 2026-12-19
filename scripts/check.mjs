@@ -1229,7 +1229,7 @@ if (existsSync('js/step/placement-diag.js')) {
     'function k13EvaluateReadingClear(',
     'function k13BuildStepBadgeRow(',
     'k11-top-action-bar',
-    '🗣️ ② 重ね音読 (100%→35%)',
+    '🗣️ 手順2 重ね音読 (100%→35%)',
     '🏅 音読マスター印',
     '📖 サイレント読了'
   ]) {

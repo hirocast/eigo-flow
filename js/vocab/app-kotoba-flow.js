@@ -347,7 +347,7 @@
       if (!viewEl) return;
       if (viewEl.dataset) viewEl.dataset.kfBridgeMode = isBridge ? '1' : '0';
       const h2 = (typeof viewEl.querySelector === 'function') ? viewEl.querySelector('h2') : null;
-      if (h2) h2.textContent = isBridge ? '📖 連動長文 ①単語（次：②構文 → ③長文）' : '📚 単語トレーニング（5段階練習・全単語帳）';
+      if (h2) h2.textContent = isBridge ? '📖 連動長文 ①単語（次：②構文解説 → ⑤長文）' : '📚 単語トレーニング（5段階練習・全単語帳）';
     }
 
     function openKotobaFlow(autoStartLv1) {
