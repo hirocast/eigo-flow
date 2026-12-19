@@ -697,7 +697,7 @@
           scriptJaEl
         );
         const helpTipEl = el('div', { class: 'sub', hidden: true, style: 'font-size:0.8rem;color:#0f766e;margin-bottom:8px;font-weight:700;' });
-        let helpStage = isSilent ? 2 : 0;
+        let helpStage = isSilent ? 1 : 0;
         const btnToggleScript = el('button', {
           type: 'button', class: 'btn sm',
           onclick: () => {
@@ -893,7 +893,7 @@
           el('div', { class: 'p530-lis-tips-body' },
             (app.EK.idx === 0 && !app.EK.answered && !app.EK._p97InRevenge)
               ? el('div', { class: 'sub p259-listening-intro' },
-                `🎧 全${app.EK.queue.length}問（まず音声を聞いて${(() => { const cs = new Set(app.EK.queue.map(x => Array.isArray(x.opts) ? x.opts.length : 0).filter(n => n >= 2)); return cs.size === 1 ? [...cs][0] + "択で" : "選択肢から"; })()}答えよう／分からなければ下の「❓ 分からない」でOK）`
+                `🎧 全${app.EK.queue.length}問（${isSilent ? '「📄 文字で見る（スクリプト）」から英文を見て' : 'まず音声を聞いて'}${(() => { const cs = new Set(app.EK.queue.map(x => Array.isArray(x.opts) ? x.opts.length : 0).filter(n => n >= 2)); return cs.size === 1 ? [...cs][0] + "択で" : "選択肢から"; })()}答えよう${isMockReview ? '' : '／分からなければ下の「❓ 分からない」でOK'}）`
               )
               : '',
             el('div', { class: 'p8-preread-tip' }, p8Hint)
@@ -933,7 +933,7 @@
           helpTipEl.hidden = false;
           }
           }
-        }, isSilent ? (jaGuideText ? '🇯🇵 和訳ポイントを見る' : '📄 文字表示中') : '🆘 聞き取れないとき');
+        }, isSilent ? '📄 文字で見る（スクリプト）' : '🆘 聞き取れないとき');
 
         body.appendChild(el('div', { class: 'ek-q-box' },
           el('div', { class: 'between', style: 'gap:6px;flex-wrap:wrap;' },
@@ -1034,7 +1034,7 @@
         body.appendChild(grid);
         if (!isMockReview) {
           btnLisIdk = el('button', {
-          type: 'button', class: 'btn sm soft', style: 'width:100%;margin-top:8px;min-height:44px;',
+          type: 'button', id: 'btnEkLisIdk', class: 'btn sm soft p89-lis-idk-btn', style: 'width:100%;margin-top:6px;min-height:44px;',
           onclick: () => {
           if (app.EK.answered) return;
           if (window._p61PreviewTimer) { clearInterval(window._p61PreviewTimer); window._p61PreviewTimer = null; }
