@@ -2533,12 +2533,6 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
   <script src="./js/core/firebase-sync.js"></script>
   <script src="./js/core/feedback-report.js"></script>
   <script src="./js/core/relaytown-bridge.js"></script>
-  <script>
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
+  <script src="./js/core/auto-update.js"></script>
 </body>
 </html>

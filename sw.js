@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eigo-flow-v527';
+const CACHE_NAME = 'eigo-flow-v528';
 const ASSETS = [
   './',
   './index.html',
@@ -110,6 +110,7 @@ const ASSETS = [
   './js/core/firebase-sync.js',
   './js/core/feedback-report.js',
   './js/core/relaytown-bridge.js',
+  './js/core/auto-update.js',
   './manifest.json',
   './icon.svg'
 ];
