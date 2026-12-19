@@ -523,13 +523,15 @@
 
   function wireSettingsEntry() {
     if (typeof document === 'undefined') return;
-    var btn = document.getElementById('btnOpenFeedbackReport');
-    if (btn && !btn.dataset.p147Bound) {
-      btn.dataset.p147Bound = '1';
-      btn.addEventListener('click', function () {
-        openFeedbackDialog();
-      });
-    }
+    ['btnOpenFeedbackReport', 'navFeedback'].forEach(function (btnId) {
+      var btn = document.getElementById(btnId);
+      if (btn && !btn.dataset.p147Bound) {
+        btn.dataset.p147Bound = '1';
+        btn.addEventListener('click', function () {
+          openFeedbackDialog();
+        });
+      }
+    });
   }
 
   global.EigoFlowFeedbackReport = {
