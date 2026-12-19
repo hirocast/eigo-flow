@@ -329,7 +329,7 @@
         ctaBtn.disabled = !allDone;
         ctaBtn.style.opacity = allDone ? '1' : '0.55';
         ctaBtn.textContent = allDone
-          ? (onContinueReading ? '🚀 アウトプット完了！▶ Step 3 長文に挑戦' : '✅ 完了！長文に戻る')
+          ? (onContinueReading ? '🚀 構文クリア！▶ 短文スラッシュ・長文へ' : '✅ 完了！長文に戻る')
           : `🔒 上のミニ・アウトプットを解くと解放（残り${quiz.length - solved}問）`;
         skipBtn.style.display = allDone ? 'none' : 'inline-block';
       };
@@ -441,9 +441,13 @@
         syncFooter();
       };
       const bridgeWords612 = (typeof api.getBridgeWords === 'function') ? (api.getBridgeWords(passageId) || []) : [];
+      const ks605 = (typeof kmState === 'function' ? kmState() : null) || {};
+      const preW605 = !!(ks605.kfCleared && ks605.kfCleared['bridge_' + passageId + '_lv1']);
       const step2ReasonText = bridgeWords612.length === 0
         ? '💡 この長文の新出単語はないため、Step 2（カギ文法）から始めます。'
-        : `✅ Step 1（連動単語 ${bridgeWords612.length}語）は確認済みのため、Step 2（カギ文法）から始めます。`;
+        : (preW605
+          ? '✅ Step 1（連動単語）は確認済みのため、構文確認・練習へ進みます。'
+          : '💡 連動単語は未完了です（長文予習から先に単語マスターも可能）。');
       card.append(
         el('div', { class: 'between', style: 'margin-bottom:6px;' },
           el('strong', { style: 'color:#6d28d9;font-size:0.93rem;' }, '🔑 Step 2/3 カギ文法（30秒確認 → 2問アウトプット）'),
