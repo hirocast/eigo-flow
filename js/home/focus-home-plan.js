@@ -17,7 +17,7 @@
       const p468HasRot = !!(topPlugin && (Number(topPlugin.priority) || 0) >= 50);
       const p468AllowWeak = window._p482LastFinishedKind !== 'weak' && (p468Slot === 2 || p468Slot === 4);
       const p468FsrsFirst = (p468Slot === 0) && (fsrsDueCount || 0) > 0 && !!actions.fsrsDueReview;
-      const p468FsrsCard = (g) => ({ badge: `🧠 ${g}級 今日の忘れかけ復習（${fsrsDueCount}問）`, urgent: true, title: `忘れる前に「忘れかけ${Math.min(10, fsrsDueCount)}問」を定着！`, desc: '忘れそうな問題だけを自動ピックアップ。', cta: `忘れかけ復習（${Math.min(10, fsrsDueCount)}問）をはじめる`, run: () => actions.fsrsDueReview(g) });
+      const p468FsrsCard = (g) => { const c = Math.min(10, fsrsDueCount), n = Math.min(3, c); return { badge: `🧠 ${g}級 忘れかけ復習`, urgent: true, title: '忘れる前に「忘れかけ復習」を定着！', desc: fsrsDueCount > c ? `忘れかけ全${fsrsDueCount}問のうち今日分は${c}問、まず${n}問から復習します。` : `忘れかけ${c}問のうち、まず${n}問から復習します。`, cta: `忘れかけ復習（まず${n}問）をはじめる`, run: () => actions.fsrsDueReview(g) }; };
       const p470VocabRev = (g) => (window.EigoFlowVocabRevenge && actions.vocabRevenge) ? window.EigoFlowVocabRevenge.buildVocabRevengeCard(kmState(), g, { run: () => actions.vocabRevenge(g) }) : null;
 
       const p611EffPartSize = (g, part, baseSz) => {

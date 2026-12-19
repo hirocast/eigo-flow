@@ -653,9 +653,22 @@
     if (global.DATA && global.DATA.settings && global.DATA.settings.examDate && !global.DATA.settings.g3ExamDate && global.DATA.settings.targetGrade) {
       examGradeLabel = String(global.DATA.settings.targetGrade) + '級';
     }
+    var activeStudyGrade529 = '';
+    try {
+      var st529 = (global.EigoFlowApp && typeof global.EigoFlowApp.kmState === 'function')
+        ? global.EigoFlowApp.kmState()
+        : (typeof global.kmState === 'function' ? global.kmState() : null);
+      if (st529 && st529.targetGrade) activeStudyGrade529 = String(st529.targetGrade);
+      if (!activeStudyGrade529 && doc.getElementById) {
+        var chip529 = doc.getElementById('p280ExamDateChip');
+        var cm529 = chip529 ? String(chip529.textContent || '').match(/いまは([543])級を学習中/) : null;
+        if (cm529) activeStudyGrade529 = cm529[1];
+      }
+    } catch (_) {}
+    var examPrefix529 = (examGradeLabel === '3級' && activeStudyGrade529 && activeStudyGrade529 !== '3') ? '最終目標 ' : '';
     var daysTxt = days === null
-      ? '📅 ' + examGradeLabel + '試験まで --日'
-      : (days < 0 ? '📅 ' + examGradeLabel + '試験日経過' : (days === 0 ? '📅 今日が' + examGradeLabel + '試験日' : '📅 ' + examGradeLabel + '試験まで ' + days + '日'));
+      ? '📅 ' + examPrefix529 + examGradeLabel + '試験まで --日'
+      : (days < 0 ? '📅 ' + examPrefix529 + examGradeLabel + '試験日経過' : (days === 0 ? '📅 今日が' + examPrefix529 + examGradeLabel + '試験日' : '📅 ' + examPrefix529 + examGradeLabel + '試験まで ' + days + '日'));
     setTextIfChanged(daysEl, daysTxt);
     // Phase 524: Deduplicate Home clear & countdown against global position bar
     try {
@@ -676,6 +689,18 @@
               var nextChip = dateM ? ('📅 試験日 ' + dateM[1]) : chipTxt.replace(/\s*(?:まで\s*)?あと\s*\d+日/, '').trim();
               setTextIfChanged(chipEl, nextChip);
             }
+          }
+        }
+        // Phase 529 (#137): Hide duplicate overall% & today-count pills inside Home .p67-growth-pills when #globalPosBar shows them
+        if (viewHomeEl.querySelectorAll && overallEl && todayEl) {
+          var gPills529 = viewHomeEl.querySelectorAll('.p67-growth-pills .p67-g-pill');
+          for (var pi529 = 0; pi529 < gPills529.length; pi529++) {
+            var pNode529 = gPills529[pi529];
+            if (!pNode529 || !pNode529.style) continue;
+            var pTxt529 = String(pNode529.textContent || '');
+            var isDupOverall = pTxt529.indexOf('全体の進捗') !== -1 && String(overallEl.textContent || '').indexOf('全体') !== -1;
+            var isDupToday = (/今日のプリント|今日\s*\d+\/\d+枚|今日の目安クリア済み/.test(pTxt529)) && String(todayEl.textContent || '').indexOf('今日') !== -1;
+            if (isDupOverall || isDupToday) pNode529.style.display = 'none';
           }
         }
       }
