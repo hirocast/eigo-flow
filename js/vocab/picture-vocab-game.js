@@ -439,11 +439,35 @@
     }
 
     var PHOTO_FILES = {
-      pv_cactus: 'pv_cactus.jpg',
-      pv_apple: 'pv_apple.jpg',
-      pv_cat: 'pv_cat.jpg',
-      pv_dog: 'pv_dog.jpg',
-      pv_flower: 'pv_flower.jpg'
+      pv_cactus: 'pv_cactus.webp',
+      pv_apple: 'pv_apple.webp',
+      pv_cat: 'pv_cat.webp',
+      pv_dog: 'pv_dog.webp',
+      pv_flower: 'pv_flower.webp',
+      pv_duck: 'pv_duck.webp',
+      pv_fish: 'pv_fish.webp',
+      pv_house: 'pv_house.webp',
+      pv_tree: 'pv_tree.webp',
+      pv_strawberry: 'pv_strawberry.webp',
+      pv_watermelon: 'pv_watermelon.webp',
+      pv_snowman: 'pv_snowman.webp',
+      pv_banana: 'pv_banana.webp',
+      pv_balloon: 'pv_balloon.webp',
+      pv_orange: 'pv_orange.webp',
+      pv_snail: 'pv_snail.webp',
+      pv_bee: 'pv_bee.webp',
+      pv_bus: 'pv_bus.webp',
+      pv_pizza: 'pv_pizza.webp',
+      pv_police: 'pv_police.webp',
+      pv_school: 'pv_school.webp',
+      pv_library: 'pv_library.webp',
+      pv_airport: 'pv_airport.webp',
+      pv_bicycle: 'pv_bicycle.webp',
+      pv_camera: 'pv_camera.webp',
+      pv_clock: 'pv_clock.webp',
+      pv_rain: 'pv_rain.webp',
+      pv_sun: 'pv_sun.webp',
+      pv_moon: 'pv_moon.webp'
     };
 
     function appendFallbackVisual(wrap, item) {

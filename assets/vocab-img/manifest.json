@@ -1,27 +1,147 @@
 [
   {
     "id": "pv_cactus",
-    "file": "pv_cactus.jpg",
+    "file": "pv_cactus.webp",
     "license": "PDM"
   },
   {
     "id": "pv_apple",
-    "file": "pv_apple.jpg",
+    "file": "pv_apple.webp",
     "license": "CC0"
   },
   {
     "id": "pv_cat",
-    "file": "pv_cat.jpg",
+    "file": "pv_cat.webp",
     "license": "CC0"
   },
   {
     "id": "pv_dog",
-    "file": "pv_dog.jpg",
+    "file": "pv_dog.webp",
     "license": "CC0"
   },
   {
     "id": "pv_flower",
-    "file": "pv_flower.jpg",
+    "file": "pv_flower.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_duck",
+    "file": "pv_duck.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_fish",
+    "file": "pv_fish.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_house",
+    "file": "pv_house.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_tree",
+    "file": "pv_tree.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_strawberry",
+    "file": "pv_strawberry.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_watermelon",
+    "file": "pv_watermelon.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_snowman",
+    "file": "pv_snowman.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_banana",
+    "file": "pv_banana.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_balloon",
+    "file": "pv_balloon.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_orange",
+    "file": "pv_orange.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_snail",
+    "file": "pv_snail.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_bee",
+    "file": "pv_bee.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_bus",
+    "file": "pv_bus.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_pizza",
+    "file": "pv_pizza.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_police",
+    "file": "pv_police.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_school",
+    "file": "pv_school.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_library",
+    "file": "pv_library.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_airport",
+    "file": "pv_airport.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_bicycle",
+    "file": "pv_bicycle.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_camera",
+    "file": "pv_camera.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_clock",
+    "file": "pv_clock.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_rain",
+    "file": "pv_rain.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_sun",
+    "file": "pv_sun.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_moon",
+    "file": "pv_moon.webp",
     "license": "CC0"
   }
 ]
