@@ -358,33 +358,38 @@
           revQueue.push(orig);
           });
           if (revQueue.length > 0) {
-          sheet.appendChild(el('button', {
-          type: 'button',
-          class: 'btn primary sm p68-revenge-btn',
-          onclick: () => {
-            app.EK = {
-              ...app.EK,
-              kind: 'weak',
-              reviewMode: false,
-              submitted: false,
-              reviewLog: [],
-              draftAnswers: {},
-              flags: {},
-              title: `🔥 模試ミス＋🚩見直し（${revQueue.length}問）即リベンジ`,
-              queue: revQueue.slice(),
-              idx: 0,
-              ok: 0,
-              ng: 0,
-              missed: [],
-              answered: false
-            };
-            openEikenStage();
-          }
-          }, `🔥 ミス＋🚩見直し（${revQueue.length}問）を今すぐリベンジ`));
+            app.EK._p545MockRevQueue = revQueue.slice();
+            sheet.appendChild(el('button', {
+              type: 'button',
+              class: 'btn xs soft p68-revenge-btn',
+              onclick: () => {
+                app.EK = {
+                  ...app.EK,
+                  kind: 'weak',
+                  reviewMode: false,
+                  submitted: false,
+                  reviewLog: [],
+                  draftAnswers: {},
+                  flags: {},
+                  title: `🔥 模試ミス＋🚩見直し（${revQueue.length}問）即リベンジ`,
+                  queue: revQueue.slice(),
+                  idx: 0,
+                  ok: 0,
+                  ng: 0,
+                  missed: [],
+                  answered: false
+                };
+                openEikenStage();
+              }
+            }, `🔥 ミス＋🚩見直し（${revQueue.length}問）をまとめて復習`));
           }
         }
+        const sheetDetails545 = el('details', { class: 'p545-mock-review-details' },
+          el('summary', { class: 'p545-mock-review-summary' }, `📋 模試の振り返りシートを見る（ミス・見直し ${missOrFlag.length}件）`),
+          sheet
+        );
         bd.hidden = false;
-        bd.appendChild(sheet);
+        bd.appendChild(sheetDetails545);
       }
 
       const acts = $('ekResActions');
