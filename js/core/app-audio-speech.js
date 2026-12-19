@@ -42,14 +42,14 @@
     let fanfareChimeDataUri = '';
     let lastFanfareAt = 0;
 
-    // #506: Pre-synthesized 16-bit PCM WAV (G5 -> C6 ping-pong chime) for iOS Safari/PWA
-    // where AudioContext.resume() after SpeechSynthesis + suspend() can stay silent.
+    // #506/#102/#84: Pre-synthesized 16-bit PCM WAV (G5 -> C6 ping-pong chime, 240ms)
+    // Finishes cleanly before SFX_OK_CLEAR_MS (270ms) so HTMLAudio teardown never clips TTS.
     function buildOkChimeDataUri() {
       if (okChimeDataUri) return okChimeDataUri;
       if (typeof Uint8Array === 'undefined' || typeof btoa !== 'function') return '';
       try {
         const sr = 22050;
-        const totalSamples = Math.floor(sr * 0.38);
+        const totalSamples = Math.floor(sr * 0.24);
         const buf = new Uint8Array(44 + totalSamples * 2);
         const wStr = (off, s) => { for (let i = 0; i < s.length; i++) buf[off + i] = s.charCodeAt(i); };
         const w32 = (off, v) => { buf[off] = v & 255; buf[off + 1] = (v >> 8) & 255; buf[off + 2] = (v >> 16) & 255; buf[off + 3] = (v >> 24) & 255; };
@@ -60,13 +60,14 @@
         for (let i = 0; i < totalSamples; i++) {
           const t = i / sr;
           let sample = 0;
-          if (t < 0.13) {
-            const env = Math.min(1, t / 0.01) * Math.exp(-t * 18);
+          if (t < 0.095) {
+            const env = Math.min(1, t / 0.008) * Math.exp(-t * 24);
             sample += env * (0.28 * Math.sin(2 * Math.PI * 783.99 * t) + 0.07 * Math.sin(2 * Math.PI * 1567.98 * t));
           }
-          if (t >= 0.10 && t < 0.38) {
-            const t2 = t - 0.10;
-            const env2 = Math.min(1, t2 / 0.01) * Math.exp(-t2 * 10);
+          if (t >= 0.065 && t < 0.24) {
+            const t2 = t - 0.065;
+            const tailFade = t > 0.225 ? Math.max(0, (0.24 - t) / 0.015) : 1;
+            const env2 = Math.min(1, t2 / 0.008) * Math.exp(-t2 * 16) * tailFade;
             sample += env2 * (0.30 * Math.sin(2 * Math.PI * 1046.5 * t2) + 0.075 * Math.sin(2 * Math.PI * 2093.0 * t2));
           }
           const s16 = Math.max(-32767, Math.min(32767, Math.round(sample * 32767)));
@@ -85,6 +86,13 @@
     // #568: Pre-warm WAV chime data URI eagerly (<1ms) so first sfx.ok() has zero encoding lag
     try { buildOkChimeDataUri(); } catch (_) {}
 
+    function playOkWebAudio() {
+      beep(783.99, 0.09, 'sine', 0, 0.24);
+      beep(1567.98, 0.08, 'sine', 0, 0.06);
+      beep(1046.5, 0.16, 'sine', 0.065, 0.26);
+      beep(2093.0, 0.16, 'sine', 0.08, 0.065);
+    }
+
     function playOkHtmlAudio() {
       if (typeof Audio !== 'function') return false;
       try {
@@ -94,9 +102,14 @@
           okChimeAudio = new Audio(uri);
           okChimeAudio.preload = 'auto';
         }
+        if (typeof okChimeAudio.pause === 'function' && !okChimeAudio.paused && !okChimeAudio.ended) {
+          try { okChimeAudio.pause(); } catch (_) {}
+        }
         okChimeAudio.currentTime = 0;
         const p = okChimeAudio.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => { playOkWebAudio(); });
+        }
         return true;
       } catch (_) { return false; }
     }
@@ -134,6 +147,11 @@
     }
     try { buildNgChimeDataUri(); } catch (_) {}
 
+    function playNgWebAudio() {
+      beep(290, 0.14, 'sine', 0, 0.16);
+      beep(220, 0.14, 'sine', 0.09, 0.16);
+    }
+
     function playNgHtmlAudio() {
       if (typeof Audio !== 'function') return false;
       try {
@@ -143,9 +161,14 @@
           ngChimeAudio = new Audio(uri);
           ngChimeAudio.preload = 'auto';
         }
+        if (typeof ngChimeAudio.pause === 'function' && !ngChimeAudio.paused && !ngChimeAudio.ended) {
+          try { ngChimeAudio.pause(); } catch (_) {}
+        }
         ngChimeAudio.currentTime = 0;
         const p = ngChimeAudio.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => { playNgWebAudio(); });
+        }
         return true;
       } catch (_) { return false; }
     }
@@ -177,11 +200,22 @@
       return actx;
     }
 
-    // #367/#489/#629: Keep AudioContext re-unlock active on user gestures, but never resume actx mid-TTS (avoids OS audio ducking)
+    function isTtsActiveOrScheduled() {
+      if (speakDelayTimer || speakStepTimer || activeUtterances.length > 0) return true;
+      if (typeof global.__eigoFlowTtsHasPending === 'function' && global.__eigoFlowTtsHasPending()) return true;
+      if (HAS_TTS && speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) return true;
+      return false;
+    }
+
+    // #367/#489/#629/#102/#84: Keep AudioContext re-unlock active on user gestures,
+    // but never resume actx while TTS is scheduled/pending/speaking (avoids OS audio ducking/cutoff)
+    // and avoid waking a TTS-suspended actx when HTML5 WAV chime is available (eliminates extra +100ms suspend lag).
     if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
       const unlockAudioOnGesture = () => {
         if (!soundAllowed()) return;
-        if (HAS_TTS && speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) return;
+        if (isTtsActiveOrScheduled()) return;
+        const isIOS = typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(String(navigator.userAgent || ''));
+        if (typeof Audio === 'function' && (isIOS || actxSuspendedByTts)) return;
         if (actx && actx.state === 'running') return;
         ensureActx();
       };
@@ -247,8 +281,7 @@
         if (typeof Audio === 'function' && (isIOS || actxSuspendedByTts || !actx || actx.state !== 'running')) {
           if (playNgHtmlAudio()) return;
         }
-        beep(290, 0.14, 'sine', 0, 0.16);
-        beep(220, 0.14, 'sine', 0.09, 0.16);
+        playNgWebAudio();
       },
       ng: () => {
         if (!soundAllowed()) return;
@@ -257,10 +290,10 @@
         if (typeof Audio === 'function' && (isIOS || actxSuspendedByTts || !actx || actx.state !== 'running')) {
           if (playNgHtmlAudio()) return;
         }
-        beep(290, 0.14, 'sine', 0, 0.16);
-        beep(220, 0.14, 'sine', 0.09, 0.16);
+        playNgWebAudio();
       },
-      // #239/#367/#368/#489/#506: Crisp two-tone "Ping-Pong" chime (G5 -> C6 + gentle harmonic)
+      // #239/#367/#368/#489/#506/#102/#84: Crisp two-tone "Ping-Pong" chime (G5 -> C6 + gentle harmonic)
+      // Falls back to Web Audio automatically if HTML5 Audio play() rejects so chime never drops silently.
       ok: () => {
         if (!soundAllowed()) return;
         markSfxSettle(SFX_OK_CLEAR_MS);
@@ -268,10 +301,7 @@
         if (typeof Audio === 'function' && (isIOS || actxSuspendedByTts || !actx || actx.state !== 'running')) {
           if (playOkHtmlAudio()) return;
         }
-        beep(783.99, 0.10, 'sine', 0, 0.24);
-        beep(1567.98, 0.09, 'sine', 0, 0.06);
-        beep(1046.5, 0.18, 'sine', 0.07, 0.26);
-        beep(2093.0, 0.24, 'sine', 0.10, 0.065);
+        playOkWebAudio();
       },
       // #240/#86: Celebratory result fanfare (C5 -> E5 -> G5 -> C6+E6 chord) with HTMLAudio fallback for iOS/post-TTS
       fanfare: () => {
@@ -337,11 +367,12 @@
     function pickEnVoiceBase() {
       if (!HAS_TTS) return null;
       const vs = speechSynthesis.getVoices().filter(v => /^en[-_]?/i.test(v.lang));
+      // #102/#84: Strictly prefer localService voices first to avoid cloud TTS startup lag (~300-500ms) and mid-sentence 1s cutoffs
       return vs.find(v => v.localService && /^en[-_]US$/i.test(v.lang) && /Enhanced|Premium|Natural|Siri/i.test(v.name))
-        || vs.find(v => /^en[-_]US$/i.test(v.lang) && /Enhanced|Premium|Natural|Siri|Google US English/i.test(v.name))
-        || vs.find(v => v.localService && /^en[-_]US$/i.test(v.lang) && /Samantha|Ava|Allison|Aaron/i.test(v.name))
+        || vs.find(v => v.localService && /^en[-_]US$/i.test(v.lang) && /Samantha|Ava|Allison|Aaron|Google US English/i.test(v.name))
         || vs.find(v => v.localService && /^en[-_]US$/i.test(v.lang))
-        || vs.find(v => vs.localService)
+        || vs.find(v => v.localService)
+        || vs.find(v => /^en[-_]US$/i.test(v.lang) && /Enhanced|Premium|Natural|Siri|Google US English/i.test(v.name))
         || vs.find(v => /^en[-_]US$/i.test(v.lang))
         || vs[0] || null;
     }
@@ -544,6 +575,15 @@
         }
 
         try {
+          if (okChimeAudio && typeof okChimeAudio.pause === 'function' && !okChimeAudio.paused && !okChimeAudio.ended) {
+            try { okChimeAudio.pause(); } catch (_) {}
+          }
+          if (ngChimeAudio && typeof ngChimeAudio.pause === 'function' && !ngChimeAudio.paused && !ngChimeAudio.ended) {
+            try { ngChimeAudio.pause(); } catch (_) {}
+          }
+          if (speechSynthesis.paused && typeof speechSynthesis.resume === 'function') {
+            try { speechSynthesis.resume(); } catch (_) {}
+          }
           speechSynthesis.speak(u);
         } catch (_) {
           errorCount++;
