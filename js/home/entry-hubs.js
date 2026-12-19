@@ -320,19 +320,27 @@
 
     var kfLobby = doc.getElementById('kfLobby');
     if (kfLobby) {
+      var oldAcc = kfLobby.querySelector('#p558VocabOtherFormats');
+      if (oldAcc && oldAcc.parentNode) oldAcc.parentNode.removeChild(oldAcc);
       var oldVocab = kfLobby.querySelector('.entry-hub-bar[data-entry-hub="vocab"]');
       if (oldVocab && oldVocab.parentNode) oldVocab.parentNode.removeChild(oldVocab);
       var oldGuide = kfLobby.querySelector('.p639-vocab-role-guide');
       if (oldGuide && oldGuide.parentNode) oldGuide.parentNode.removeChild(oldGuide);
       var vocabBar = buildBar(doc, 'vocab', vocabItems(), activeVocab);
       var vocabGuide = buildVocabRoleGuide(doc);
-      if (kfLobby.firstChild) {
-        kfLobby.insertBefore(vocabGuide, kfLobby.firstChild);
-        kfLobby.insertBefore(vocabBar, vocabGuide);
-      } else {
-        kfLobby.appendChild(vocabBar);
-        kfLobby.appendChild(vocabGuide);
-      }
+      var otherAcc = doc.createElement('details');
+      otherAcc.id = 'p558VocabOtherFormats';
+      otherAcc.className = 'p558-kf-accordion';
+      var otherSum = doc.createElement('summary');
+      otherSum.className = 'p558-kf-accordion-summary';
+      otherSum.textContent = '📂 ほかの形式・ごほうび図鑑をえらぶ（8形式）';
+      var otherBody = doc.createElement('div');
+      otherBody.style.cssText = 'margin-top:8px;';
+      otherBody.appendChild(vocabBar);
+      otherBody.appendChild(vocabGuide);
+      otherAcc.appendChild(otherSum);
+      otherAcc.appendChild(otherBody);
+      kfLobby.appendChild(otherAcc);
     }
 
     var g5TabVocab = doc.getElementById('g5TabVocab');
