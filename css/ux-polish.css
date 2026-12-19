@@ -884,3 +884,25 @@ button.is-speaking,
   align-items: center;
   justify-content: center;
 }
+
+/* Phase 579 (#156): Expand reading pre-study scroll area on mobile by compacting prep hold card & split gaps */
+@media (max-width: 640px) {
+  #ekStageWrap[data-part="reading"] .ek-reading-split {
+    gap: 8px;
+  }
+  .p527-prep-hold-card {
+    padding: 8px 10px !important;
+    font-size: 0.78rem !important;
+    line-height: 1.35 !important;
+  }
+  .p527-prep-hold-card > div:first-child {
+    margin-bottom: 4px !important;
+  }
+  .p527-prep-hold-card .sub {
+    display: none;
+  }
+  .p527-prep-hold-card .p527-reveal-q-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+}
