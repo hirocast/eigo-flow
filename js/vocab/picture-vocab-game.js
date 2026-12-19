@@ -467,7 +467,18 @@
       pv_clock: 'pv_clock.webp',
       pv_rain: 'pv_rain.webp',
       pv_sun: 'pv_sun.webp',
-      pv_moon: 'pv_moon.webp'
+      pv_moon: 'pv_moon.webp',
+      pv_car: 'pv_car.webp',
+      pv_star: 'pv_star.webp',
+      pv_cherry: 'pv_cherry.webp',
+      pv_toast: 'pv_toast.webp',
+      pv_pig: 'pv_pig.webp',
+      pv_crab: 'pv_crab.webp',
+      pv_candy: 'pv_candy.webp',
+      pv_ocean: 'pv_ocean.webp',
+      pv_guitar: 'pv_guitar.webp',
+      pv_cake: 'pv_cake.webp',
+      pv_kitchen: 'pv_kitchen.webp'
     };
 
     function appendFallbackVisual(wrap, item) {
