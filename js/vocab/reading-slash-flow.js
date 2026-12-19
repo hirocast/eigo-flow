@@ -727,6 +727,13 @@
       );
     });
 
+    var preBoth596 = !!(preW && preG);
+    var preAny596 = !!(preW || preG);
+    var preColor596 = preBoth596 ? '#15803d' : (preAny596 ? '#b45309' : '#475569');
+    var preLabel596 = preBoth596
+      ? '✅ 単語・構文'
+      : '①〜③ 単語' + (preW ? '✅' : '未') + '・構文' + (preG ? '✅' : '未');
+
     var flowBar = el('details', {
       id: 'p653ShortSlashPanel',
       open: !preSlash,
@@ -734,7 +741,7 @@
     },
       el('summary', { style: 'cursor:pointer;font-weight:900;color:#0c4a6e;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;' },
         '🧭 長文までの流れ：',
-        el('span', { style: 'color:' + (preW || preG ? '#15803d' : '#475569') + ';' }, (preW || preG ? '✅' : '①〜③') + ' 単語・構文'),
+        el('span', { class: 'p596-prestudy-step-status', style: 'color:' + preColor596 + ';' }, preLabel596),
         ' → ',
         el('span', { style: 'color:#0284c7;' }, '④ 単文スラッシュ(' + shortSents.length + '文)'),
         ' → ',

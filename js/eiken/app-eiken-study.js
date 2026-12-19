@@ -626,15 +626,18 @@
       const ksB = kmState();
       const preW = !!(ksB.kfCleared && ksB.kfCleared['bridge_' + passageId + '_lv1']);
       const preG = !!(ksB.bridgeGrammarDone && ksB.bridgeGrammarDone[passageId]);
+      const gLabel596 = gram ? gram.label : '文法';
+      const wStat596 = preW ? '✅' : '未';
+      const gStat596 = preG ? '✅' : '未';
       const sumTxt = (preW && preG)
         ? `✅ 単語＋文法 予習ずみ！（単語${words.length}語・${gram ? gram.label : ''}）`
-        : `💡 この長文の予習（単語${words.length}語＋🔑${gram ? gram.label : '文法'}）`;
+        : `💡 この長文の予習（単語${wStat596} ${words.length}語／構文${gStat596} 🔑${gLabel596}）`;
       return el('details', { style: 'margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;font-size:0.78rem;' },
         el('summary', { style: 'cursor:pointer;font-weight:900;color:#166534;' }, sumTxt),
         gram ? el('div', { style: 'margin-top:6px;padding:6px 8px;border-radius:8px;background:#f5f3ff;border:1px solid #ddd6fe;color:#3b0764;' },
           el('div', { style: 'font-weight:900;' }, `🔑 カギ文法：${gram.label}`),
           el('div', { style: 'font-size:0.74rem;color:#475569;margin-top:2px;' }, `例：${safeGramEx541} — ${(window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.sanitizeBulletCircledNumbers === 'function') ? window.EigoFlowStageReadingGuide.sanitizeBulletCircledNumbers(gram.tip) : gram.tip}`),
-          el('button', { type: 'button', class: 'btn xs soft', style: 'margin-top:4px;', onclick: () => p94OpenGrammarBridge(passageId) }, '📘 例文を1分確認')
+          el('button', { type: 'button', class: 'btn xs soft', style: 'margin-top:4px;', onclick: () => p94OpenGrammarBridge(passageId) }, preG ? '✅ 例文をもう一度確認' : '📘 例文を1分確認')
         ) : null,
         el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;' },
           ...words.map(w => {
