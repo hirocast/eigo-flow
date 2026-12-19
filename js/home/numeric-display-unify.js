@@ -622,8 +622,13 @@
       ? (examGoal > done
           ? '📚 今日 ' + done + '/' + examGoal + '枚（基本目安クリア）'
           : '✅ 基本目安クリア（今日 ' + done + '枚）')
-      : '📚 今日 ' + done + '/' + goal + '枚';
+      : (examGoal > goal
+          ? '📚 今日 ' + done + '/' + goal + '枚（基本目標／逆算目安' + examGoal + '枚）'
+          : '📚 今日 ' + done + '/' + goal + '枚');
     setTextIfChanged(todayEl, todayTxt);
+    if (todayEl && typeof todayEl.setAttribute === 'function') {
+      todayEl.setAttribute('title', '1枚＝1セット（約2〜3分）。まずは基本' + goal + '枚でOK' + (examGoal > goal ? '（試験日逆算の目安は' + examGoal + '枚）' : ''));
+    }
 
     var pacing = typeof getPacing === 'function' ? getPacing() : null;
     var pct = null;
