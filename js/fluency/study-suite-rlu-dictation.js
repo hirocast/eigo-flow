@@ -543,6 +543,38 @@
       var linkingNote = (revealed && typeof p102DetectConnectedSpeech === 'function') ? p102DetectConnectedSpeech(line) : null;
       var lineJa521 = revealed ? findDictationLineJa(line) : '';
       var blankHints521 = revealed ? buildBlankListeningHints(cl) : [];
+      var isReadyNext526 = Boolean(revealed || (inputs.length > 0 && inputs.every(function (ent) { return ent.inp.value.trim().toLowerCase() === ent.target.toLowerCase(); })));
+      var btnDictPlay526 = soundAllowed() ? el('button', {
+        type: 'button',
+        class: (isReadyNext526 ? 'btn xs soft' : 'btn xs primary') + ' p526-dict-play-btn',
+        style: isReadyNext526 ? '' : 'background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:800;',
+        onclick: function () { sfx.tap(); speakNow(line, 1.0); }
+      }, '🔊 聞く (1.0x)') : null;
+      var btnDictNext526 = el('button', {
+        type: 'button',
+        class: (isReadyNext526 ? 'btn xs primary' : 'btn xs soft') + ' p526-dict-next-btn',
+        style: isReadyNext526
+          ? 'min-height:44px;width:100%;margin-top:8px;background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:900;'
+          : 'min-height:40px;margin-top:8px;font-weight:700;',
+        onclick: function () { sfx.tap(); advance(); }
+      }, lineIdx < lines.length - 1 ? '次の文へ →' : '結果を見る →');
+      var syncDictPrimary526 = function (doneNow) {
+        var ready = Boolean(doneNow || revealed);
+        if (btnDictPlay526) {
+          btnDictPlay526.className = (ready ? 'btn xs soft' : 'btn xs primary') + ' p526-dict-play-btn';
+          btnDictPlay526.style = ready ? '' : 'background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:800;';
+        }
+        btnDictNext526.className = (ready ? 'btn xs primary' : 'btn xs soft') + ' p526-dict-next-btn';
+        btnDictNext526.style = ready
+          ? 'min-height:44px;width:100%;margin-top:8px;background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:900;'
+          : 'min-height:40px;margin-top:8px;font-weight:700;';
+      };
+      inputs.forEach(function (ent) {
+        ent.inp.addEventListener('input', function () {
+          var allOk = inputs.length > 0 && inputs.every(function (x) { return x.inp.value.trim().toLowerCase() === x.target.toLowerCase(); });
+          syncDictPrimary526(allOk);
+        });
+      });
 
       dlg.innerHTML = '';
       dlg.appendChild(
@@ -555,9 +587,9 @@
             )
           ),
           el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;' },
-            soundAllowed() ? el('button', { type: 'button', class: 'btn xs', style: 'background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:800;', onclick: function () { sfx.tap(); speakNow(line, 1.0); } }, '🔊 聞く (1.0x)') : null,
+            btnDictPlay526,
             soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: function () { sfx.tap(); speakNow(line, 0.78); } }, '🐢 ゆっくり (0.8x)') : null,
-            el('button', { type: 'button', class: 'btn xs soft', onclick: function () {
+            el('button', { type: 'button', class: 'btn xs soft p526-dict-idk-btn', onclick: function () {
               sfx.tap();
               if (!revealed) {
                 var st = lineStates[lineIdx];
@@ -568,11 +600,11 @@
                 if (inputs.some(function (ent) { return !st.correctAtReveal[ent.ti]; })) st.revealed = true;
               }
               revealed = !revealed; render();
-            } }, revealed ? '🙈 答えを隠す' : '💡 答え＆音声変化を見る'),
-            el('button', { type: 'button', class: 'btn xs', style: 'min-height:44px;background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:900;', onclick: function () { sfx.tap(); advance(); } }, lineIdx < lines.length - 1 ? '次の文へ →' : '結果を見る →')
+            } }, revealed ? '🙈 答えを隠す' : '❓ 分からない（答え＆音声変化を見る）')
           ),
           sentFlow,
           statusDiv,
+          btnDictNext526,
           revealed
             ? el('div', { class: 'p521-dict-reveal-box', style: 'margin-top:8px;padding:9px 11px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;font-size:0.76rem;color:#1e1b4b;line-height:1.55;' },
                 el('div', { style: 'font-weight:900;margin-bottom:3px;' }, '📖 全文：' + line),

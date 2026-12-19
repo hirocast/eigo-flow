@@ -902,6 +902,7 @@
           el('span', null, isSilent ? '🔇 文字を読んで正しい答えを選ぼう' : '🎧 音声を聞いて正しい答えを選ぼう'),
           el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;align-items:center;' },
           btnReplay,
+          btnLisHelp,
           modeBadge,
           el('button', {
             type: 'button', id: 'p132ScriptRescueBtn', class: 'btn xs soft p132-script-rescue-btn',
@@ -923,7 +924,6 @@
           el('details', { class: 'ek-lis-opts', style: 'display:inline-block;' },
             el('summary', { class: 'btn xs soft', style: 'cursor:pointer;list-style:none;' }, '⚙️ 速度・本番設定'),
             el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin-top:6px;' },
-              btnLisHelp,
               btnToggleScript,
               btnSlow,
               btnFast125,
