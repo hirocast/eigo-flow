@@ -70,7 +70,7 @@
         box.innerHTML = '<div class="sub" style="padding:10px;font-size:0.84rem;text-align:center;">🎧 音声を聞いて場面をイメージしよう</div>';
         return;
       }
-      box.innerHTML = isRevealed ? fullSvg : (typeof maskFn === 'function' ? maskFn(fullSvg) : fullSvg);
+      box.innerHTML = (isRevealed || String(key).startsWith('p30_')) ? fullSvg : (typeof maskFn === 'function' ? maskFn(fullSvg) : fullSvg);
     }
 
     global.EigoFlowEikenScene = {
