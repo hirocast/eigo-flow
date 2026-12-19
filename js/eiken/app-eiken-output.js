@@ -91,7 +91,7 @@
       if (opts && opts.promptId && Array.isArray(d.writing) && d.writing.length) {
         const pIdx = d.writing.findIndex(item => item && String(item.id) === String(opts.promptId));
         if (pIdx >= 0) wIdx = pIdx;
-      } else if (opts && opts.autoUnmastered && Array.isArray(d.writing) && d.writing.length) {
+      } else if (Array.isArray(d.writing) && d.writing.length) {
         const unIdx = d.writing.findIndex((item, ii) => !wmMap[item.id || (`g${grade}_w_${ii}`)]);
         if (unIdx >= 0) wIdx = unIdx;
       }
@@ -105,21 +105,21 @@
       const renderWI = () => {
         const body = $('ekPlayBody');
         body.replaceChildren();
-        body.appendChild(el('div', { class: 'row', style: 'margin-bottom:10px;' },
+        const tabRow = el('div', { class: 'row', style: 'margin-bottom:10px;gap:6px;flex-wrap:wrap;' },
           el('button', { type: 'button', class: 'btn sm ' + (tab === 'writing' ? 'primary' : ''), onclick: () => { tab = 'writing'; renderWI(); } }, '✍ ライティング（自動採点）'),
           el('button', { type: 'button', class: 'btn sm ' + (tab === 'interview' ? 'primary' : ''), onclick: () => { tab = 'interview'; renderWI(); } }, '🎤 二次面接シミュレーター')
-        ));
+        );
 
         if (tab === 'writing') {
           const opinionCount = d.writing.filter(x => x.type !== 'email').length;
           const emailCount = d.writing.filter(x => x.type === 'email').length;
-          if (opinionCount > 0 && emailCount > 0) {
-            body.appendChild(el('div', { class: 'row', style: 'margin-bottom:6px;gap:6px;flex-wrap:wrap;' },
-              el('button', { type: 'button', class: 'btn xs ' + (wFilter === 'all' ? 'primary' : ''), onclick: () => { wFilter = 'all'; renderWI(); } }, `すべて (${d.writing.length})`),
-              el('button', { type: 'button', class: 'btn xs ' + (wFilter === 'opinion' ? 'primary' : ''), onclick: () => { wFilter = 'opinion'; const fi = d.writing.findIndex(x => x.type !== 'email'); if (fi >= 0) wIdx = fi; renderWI(); } }, `💬 意見論述 (${opinionCount})`),
-              el('button', { type: 'button', class: 'btn xs ' + (wFilter === 'email' ? 'primary' : ''), onclick: () => { wFilter = 'email'; const fi = d.writing.findIndex(x => x.type === 'email'); if (fi >= 0) wIdx = fi; renderWI(); } }, `📧 Eメール (${emailCount})`)
-            ));
-          }
+          const filterRow = (opinionCount > 0 && emailCount > 0)
+            ? el('div', { class: 'row', style: 'margin-bottom:6px;gap:6px;flex-wrap:wrap;' },
+                el('button', { type: 'button', class: 'btn xs ' + (wFilter === 'all' ? 'primary' : ''), onclick: () => { wFilter = 'all'; renderWI(); } }, `すべて (${d.writing.length})`),
+                el('button', { type: 'button', class: 'btn xs ' + (wFilter === 'opinion' ? 'primary' : ''), onclick: () => { wFilter = 'opinion'; const fi = d.writing.findIndex(x => x.type !== 'email'); if (fi >= 0) wIdx = fi; renderWI(); } }, `💬 意見論述 (${opinionCount})`),
+                el('button', { type: 'button', class: 'btn xs ' + (wFilter === 'email' ? 'primary' : ''), onclick: () => { wFilter = 'email'; const fi = d.writing.findIndex(x => x.type === 'email'); if (fi >= 0) wIdx = fi; renderWI(); } }, `📧 Eメール (${emailCount})`)
+              )
+            : null;
           let opNo = 0, emNo = 0;
           const indexedWriting = d.writing.map((item, ii) => ({
             item, ii,
@@ -134,12 +134,12 @@
             $('ekPrintNumBadge').textContent = isRo780 ? '🔒 確認モード（枚数は増えません）' : `📄 今日 ${st464.nextNum}枚目`;
             $('ekPrintNumBadge').hidden = false;
           }
-          body.appendChild(el('div', { class: 'row', style: 'margin-bottom:8px;gap:4px;flex-wrap:wrap;' },
+          const probRow = el('div', { class: 'row', style: 'margin-bottom:8px;gap:4px;flex-wrap:wrap;' },
             indexedWriting.map(({ item, ii, label }) => el('button', {
               type: 'button', class: 'btn xs ' + (ii === wIdx ? 'soft' : ''),
               onclick: () => { wIdx = ii; renderWI(); }
             }, label))
-          ));
+          );
           if (w.type === 'email' && w.emailBody) {
             body.appendChild(el('div', { class: 'p19-email-card' },
               el('div', { class: 'p19-email-hdr' },
@@ -247,15 +247,6 @@
               }, '+ ' + ph))
             )
           );
-          const btnTpl = el('button', {
-            type: 'button', class: 'btn xs soft',
-            onclick: () => {
-              ta.value = tplText;
-              updateLiveWriteChecks();
-              try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {}
-              sfx.tap();
-            }
-          }, '📝 満点テンプレートを挿入');
           const btnPhrases = el('button', {
             type: 'button', class: 'btn xs',
             onclick: () => { phraseBox.hidden = !phraseBox.hidden; sfx.tap(); }
@@ -270,34 +261,35 @@
               toast(writingExamMode ? '🎯 本番試験モード ON（補助・語数表示を隠して実力測定！）' : '📝 練習モード ON（テンプレート＆リアルタイム確認あり）');
             }
           }, writingExamMode ? '🎯 本番モード ON' : '🎯 本番モード OFF');
+          const btnInsertTplSingle = el('button', {
+            type: 'button', class: 'btn xs soft', style: 'margin-top:6px;',
+            onclick: () => {
+              ta.value = tplText;
+              updateLiveWriteChecks();
+              try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {}
+              sfx.tap();
+            }
+          }, '📝 この型を入力欄に入れる');
           const syncWritingExamMode = () => {
             btnExamMode.className = 'btn xs ' + (writingExamMode ? 'primary' : 'soft');
             btnExamMode.textContent = writingExamMode ? '🎯 本番モード ON' : '🎯 本番モード OFF';
-            btnTpl.hidden = writingExamMode;
+            btnInsertTplSingle.hidden = writingExamMode;
             btnPhrases.hidden = writingExamMode;
             if (writingExamMode) phraseBox.hidden = true;
             liveChkBar.hidden = writingExamMode;
             wcEl.hidden = writingExamMode;
           };
-          const writeToolbar = el('div', { class: 'ns-write-toolbar' }, btnExamMode, btnTpl, btnPhrases);
+          const writeToolbar = el('div', { class: 'ns-write-toolbar' }, btnExamMode, btnPhrases);
           const hintDetails309 = el('details', {
             class: 'p309-writing-hint',
             style: 'margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:#fefce8;border:1px solid #fde047;'
           },
             el('summary', { style: 'cursor:pointer;font-size:0.8rem;font-weight:800;color:#854d0e;' }, '💡 書き方ヒント・型を見る'),
             el('div', { style: 'margin-top:6px;font-size:0.78rem;white-space:pre-line;background:#ffffff;border:1px solid #fde68a;border-radius:8px;padding:7px 9px;color:#1e293b;' }, tplText),
-            el('button', {
-              type: 'button', class: 'btn xs soft', style: 'margin-top:6px;',
-              onclick: () => {
-                ta.value = tplText;
-                updateLiveWriteChecks();
-                try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {}
-                sfx.tap();
-              }
-            }, '📝 この型を入力欄に入れる')
+            btnInsertTplSingle
           );
           syncWritingExamMode();
-          body.append(writeToolbar, hintDetails309, phraseBox, liveChkBar);
+          body.append(hintDetails309, phraseBox, liveChkBar);
           const fb = el('div', { class: 'ek-explain', hidden: true });
           ta.addEventListener('input', updateLiveWriteChecks);
           const onlineBox = el('div', { class: 'ek-explain', hidden: true, style: 'background:#f0fdf4;border-color:#86efac;' });
@@ -488,12 +480,21 @@
                 )
               )
             : ta;
+          const optionsDetails556 = el('details', {
+            id: 'p556WritingOptionsAccordion',
+            class: 'p556-writing-options',
+            style: 'margin-top:12px;padding:8px 10px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;'
+          },
+            el('summary', { style: 'min-height:44px;display:flex;align-items:center;font-size:0.84rem;font-weight:800;color:#475569;cursor:pointer;' }, '⚙️ 別の問題・二次面接・本番モードをえらぶ'),
+            el('div', { style: 'margin-top:8px;' }, tabRow, filterRow, probRow, writeToolbar)
+          );
           body.append(writeInputEl, wcEl, el('div', { class: 'row', style: 'margin-bottom:6px;' },
             el('button', { type: 'button', class: 'btn primary sm', onclick: gradeWriting }, '📝 即時採点（文法＋スペル）'),
             btnOnlineLT,
             btnAiGrade
-          ), fb, onlineBox);
+          ), fb, onlineBox, optionsDetails556);
         } else {
+          body.appendChild(tabRow);
           const ivCards = Array.isArray(d.interviewCards) && d.interviewCards.length ? d.interviewCards : [d.interview];
           if (typeof window._p12IvIdx !== 'number') window._p12IvIdx = 0;
           const iv = ivCards[window._p12IvIdx % ivCards.length];
