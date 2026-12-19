@@ -211,8 +211,8 @@
           return { key: 'listening', title: '🎧 リスニングQ&A', desc: `音声で質問に回答 練習${menuLis.length}問（約${estMin}分）`, fn: () => startEikenPart('listening') };
         })(),
         hasWI
-          ? { key: 'writing_interview', title: `⑤ ${gLbl} 英作文＆二次面接`, desc: `意見論述・Eメール自動採点(${d.writing.length}題)＋面接`, fn: () => app.startEikenWritingInterview(app.ekGrade) }
-          : { key: 'speaking', title: `⑤ ${gLbl} 英語即答トレーニング`, desc: `質問に英語で答える練習 ${(d.speaking || []).length}問`, fn: () => app.startEikenSpeaking(app.ekGrade) }
+          ? { key: 'writing_interview', title: `${gLbl} 英作文＆二次面接`, desc: `意見論述・Eメール自動採点(${d.writing.length}題)＋面接`, fn: () => app.startEikenWritingInterview(app.ekGrade) }
+          : { key: 'speaking', title: `${gLbl} 英語即答トレーニング`, desc: `質問に英語で答える練習 ${(d.speaking || []).length}問`, fn: () => app.startEikenSpeaking(app.ekGrade) }
       ];
 
       const grid = $('ekPartGrid');

@@ -51,7 +51,7 @@ const gradingSrc = fs.readFileSync(`${root}/js/core/grading.js`, 'utf8');
       queueLen: 3
     }
   );
-  assert.ok(panels.flowBar.textContent.includes('③ 長文1本・今回3問'), '#778: 3-step guide reflects actual queueLen=3');
+  assert.ok(panels.flowBar.textContent.includes('⑤ 長文1本・今回3問'), '#778: 3-step guide reflects actual queueLen=3');
   assert.ok(!panels.flowBar.textContent.includes('③ 長文1本・5問'), '#778: 3-step guide must not hardcode 5問');
   assert.ok(runSrc.includes('queueLen: app.EK.queue.length'), '#778: app-eiken-run passes queueLen to buildReadingFlowPanels');
   assert.ok(

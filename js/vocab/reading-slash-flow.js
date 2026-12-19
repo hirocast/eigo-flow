@@ -486,7 +486,7 @@
     var preG = !!(ks && ks.bridgeGrammarDone && item.passageId && ks.bridgeGrammarDone[item.passageId]);
     var preSlash = !!(item.passageId && slashDoneMap[item.passageId]);
 
-    // 1. 3-Step Flow Panel (#653/#724/#733): ① 単語・構文 → ② 短文スラッシュ5文（チャンク訳開閉＋進捗保持） → ③ 連動長文
+    // 1. Unified Reading Flow Panel (#653/#724/#733/#135): ①〜③ 単語・構文 → ④ 単文スラッシュ（チャンク訳開閉＋進捗保持） → ⑤ 連動長文
     var slashChecksMap = (ks && ks.readingSlashChecks && typeof ks.readingSlashChecks === 'object') ? ks.readingSlashChecks : {};
     var savedChecks733 = (item.passageId && slashChecksMap[item.passageId] && typeof slashChecksMap[item.passageId] === 'object')
       ? slashChecksMap[item.passageId]
@@ -566,12 +566,12 @@
       style: 'margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#f0f9ff;border:1px solid #7dd3fc;font-size:0.78rem;'
     },
       el('summary', { style: 'cursor:pointer;font-weight:900;color:#0c4a6e;min-height:36px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;' },
-        '🧭 3ステップ学習：',
-        el('span', { style: 'color:' + (preW || preG ? '#15803d' : '#475569') + ';' }, (preW || preG ? '✅' : '①') + ' 単語・構文'),
+        '🧭 長文までの流れ：',
+        el('span', { style: 'color:' + (preW || preG ? '#15803d' : '#475569') + ';' }, (preW || preG ? '✅' : '①〜③') + ' 単語・構文'),
         ' → ',
-        el('span', { style: 'color:#0284c7;' }, '② 短文スラッシュ(' + shortSents.length + '文)'),
+        el('span', { style: 'color:#0284c7;' }, '④ 単文スラッシュ(' + shortSents.length + '文)'),
         ' → ',
-        el('span', { style: 'color:#7c3aed;' }, '③ 長文1本・今回' + ((opts && Number(opts.queueLen) > 0) ? Number(opts.queueLen) : 5) + '問'),
+        el('span', { style: 'color:#7c3aed;' }, '⑤ 長文1本・今回' + ((opts && Number(opts.queueLen) > 0) ? Number(opts.queueLen) : 5) + '問'),
         slashStatusEl
       ),
       el('div', { style: 'margin-top:4px;font-size:0.74rem;color:#334155;' }, 'まず下の短文を「👀 チャンク訳を見る」で確認してから「✔ 前から訳せた」を押し、そのあと長文の設問に進みましょう。'),

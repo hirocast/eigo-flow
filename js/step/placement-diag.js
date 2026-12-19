@@ -19,34 +19,34 @@
   // Phase 120 (K1): Ordered Kumon unit ladder per grade for "Easy 100-Point Start" calculation
   const KUMON_UNIT_LADDER = {
     '5': [
-      { id: 'k5_1', title: '5級① be動詞（I am / You are / He is）' },
-      { id: 'k5_2', title: '5級② 一般動詞の基本（I play / Do you ...?）' },
-      { id: 'k5_3', title: '5級③ 三単現の s（He plays / Does she ...?）' },
-      { id: 'k5_4', title: '5級④ 助動詞 can と命令文' },
-      { id: 'k5_5', title: '5級⑤ 現在進行形（be + -ing）' },
-      { id: 'k5_6', title: '5級⑥ 疑問詞（What / Who / Where / When / How many）' },
-      { id: 'k5_7', title: '5級⑦ 代名詞・複数形・場所の前置詞' },
-      { id: 'k5_8', title: '5級⑧ 日常会話・基礎語彙まとめ' }
+      { id: 'k5_1', title: 'Unit 5-1 be動詞（I am / You are / He is）' },
+      { id: 'k5_2', title: 'Unit 5-2 一般動詞の基本（I play / Do you ...?）' },
+      { id: 'k5_3', title: 'Unit 5-3 三単現の s（He plays / Does she ...?）' },
+      { id: 'k5_4', title: 'Unit 5-4 助動詞 can と命令文' },
+      { id: 'k5_5', title: 'Unit 5-5 現在進行形（be + -ing）' },
+      { id: 'k5_6', title: 'Unit 5-6 疑問詞（What / Who / Where / When / How many）' },
+      { id: 'k5_7', title: 'Unit 5-7 代名詞・複数形・場所の前置詞' },
+      { id: 'k5_8', title: 'Unit 5-8 日常会話・基礎語彙まとめ' }
     ],
     '4': [
-      { id: 'k4_1', title: '4級① 一般動詞の過去形（規則・不規則）' },
-      { id: 'k4_2', title: '4級② 未来表現（will / be going to）' },
-      { id: 'k4_3', title: '4級③ 不定詞（to + 動詞の原形）と動名詞' },
-      { id: 'k4_4', title: '4級④ 比較級・最上級・as...as' },
-      { id: 'k4_5', title: '4級⑤ There is / are と助動詞 must / should' },
-      { id: 'k4_6', title: '4級⑥ 接続詞（when / because / if / that）' },
-      { id: 'k4_7', title: '4級⑦ 重要熟語・会話表現' },
-      { id: 'k4_8', title: '4級⑧ 長文読解（メール・掲示・物語）' }
+      { id: 'k4_1', title: 'Unit 4-1 一般動詞の過去形（規則・不規則）' },
+      { id: 'k4_2', title: 'Unit 4-2 未来表現（will / be going to）' },
+      { id: 'k4_3', title: 'Unit 4-3 不定詞（to + 動詞の原形）と動名詞' },
+      { id: 'k4_4', title: 'Unit 4-4 比較級・最上級・as...as' },
+      { id: 'k4_5', title: 'Unit 4-5 There is / are と助動詞 must / should' },
+      { id: 'k4_6', title: 'Unit 4-6 接続詞（when / because / if / that）' },
+      { id: 'k4_7', title: 'Unit 4-7 重要熟語・会話表現' },
+      { id: 'k4_8', title: 'Unit 4-8 長文読解（メール・掲示・物語）' }
     ],
     '3': [
-      { id: 'k3_1', title: '3級① 受動態（be + 過去分詞）' },
-      { id: 'k3_2', title: '3級② 現在完了（継続 for / since）' },
-      { id: 'k3_3', title: '3級③ 現在完了（経験・完了 ever / already / yet）' },
-      { id: 'k3_4', title: '3級④ 関係代名詞（who / which / that）' },
-      { id: 'k3_5', title: '3級⑤ 分詞の後置修飾（-ing / 過去分詞）' },
-      { id: 'k3_6', title: '3級⑥ 間接疑問文とSVOC（make / tell）' },
-      { id: 'k3_7', title: '3級⑦ 頻出熟語・会話表現まとめ' },
-      { id: 'k3_8', title: '3級⑧ 英検3級長文・英作文仕上げ' }
+      { id: 'k3_1', title: 'Unit 3-1 受動態（be + 過去分詞）' },
+      { id: 'k3_2', title: 'Unit 3-2 現在完了（継続 for / since）' },
+      { id: 'k3_3', title: 'Unit 3-3 現在完了（経験・完了 ever / already / yet）' },
+      { id: 'k3_4', title: 'Unit 3-4 関係代名詞（who / which / that）' },
+      { id: 'k3_5', title: 'Unit 3-5 分詞の後置修飾（-ing / 過去分詞）' },
+      { id: 'k3_6', title: 'Unit 3-6 間接疑問文とSVOC（make / tell）' },
+      { id: 'k3_7', title: 'Unit 3-7 頻出熟語・会話表現まとめ' },
+      { id: 'k3_8', title: 'Unit 3-8 英検3級長文・英作文仕上げ' }
     ]
   };
 
