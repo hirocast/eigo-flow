@@ -32,6 +32,7 @@
       let p104StdMs = 0;
       let p104FsrsBadge = '';
       if (isOk) {
+        app.EK._p586OkStreak = (app.EK._p586OkStreak || 0) + 1;
         if (app.EK._p97InRevenge) {
           if (!app.EK._p97FixedIds) app.EK._p97FixedIds = {};
           app.EK._p97FixedIds[item.id] = true;
@@ -138,6 +139,7 @@
       }
         sfx.ok();
       } else {
+        app.EK._p586OkStreak = 0;
         if (app.EK._p97InRevenge) {
           if (!app.EK._p97RevengeAttempts) app.EK._p97RevengeAttempts = {};
           const att = (app.EK._p97RevengeAttempts[item.id] || 0) + 1;
@@ -282,6 +284,65 @@
           )
         : null;
 
+      const p586ConcreteLabel = (isOk && !app.EK.reviewMode)
+        ? (() => {
+            let lbl = '';
+            if ((item._part === 'vocab' || item._part === 'order') && typeof ekFindRelatedUnit === 'function') {
+              try {
+                const ru586 = ekFindRelatedUnit(app.EK.grade, item);
+                if (ru586 && ru586.title) {
+                  lbl = String(ru586.title).replace(/^Unit\s*[0-9A-Za-z-]+\s*[：:]\s*/i, '').trim();
+                }
+              } catch (_) {}
+            } else if (item._part === 'reading' && item.passageTitle) {
+              lbl = `長文「${String(item.passageTitle).trim().slice(0, 20)}」`;
+            } else if (item._part === 'listening') {
+              lbl = 'リスニング聞き取り';
+            }
+            if (!lbl) {
+              const ansTxt586 = (Array.isArray(item.opts) && typeof item.ans === 'number' && item.opts[item.ans])
+                ? String(item.opts[item.ans]).trim()
+                : '';
+              if (ansTxt586 && ansTxt586.length <= 22) lbl = ansTxt586;
+            }
+            if (lbl) {
+              if (!Array.isArray(app.EK._p586MasteredPoints)) app.EK._p586MasteredPoints = [];
+              if (!app.EK._p586MasteredPoints.includes(lbl) && app.EK._p586MasteredPoints.length < 6) {
+                app.EK._p586MasteredPoints.push(lbl);
+              }
+            }
+            return lbl;
+          })()
+        : '';
+      const p586PraiseText = (isOk && !app.EK.reviewMode)
+        ? (() => {
+            const st586 = app.EK._p586OkStreak || 1;
+            if (conqueredNowTotal > 0) {
+              return p586ConcreteLabel
+                ? `🌟 前に間違えた「${p586ConcreteLabel}」を克服！自分の力になった！`
+                : '🌟 前に間違えた1問を克服！確実に力がついています！';
+            }
+            if (st586 >= 3) {
+              return p586ConcreteLabel
+                ? `🔥 ${st586}問連続正解！「${p586ConcreteLabel}」も迷わずクリア！`
+                : `🔥 ${st586}問連続正解！この調子でバッチリ！`;
+            }
+            if (p586ConcreteLabel) return `👏 「${p586ConcreteLabel}」がバッチリ分かった！`;
+            return '👏 しっかり理解して正解！着実に積み上がっています';
+          })()
+        : '';
+      const p586OkSavedNotice = (isOk && !app.EK.reviewMode)
+        ? (() => {
+            if (isRo743Post) {
+              return '🔒 確認モードのため保存されません（通常なら正解が記録されます）';
+            }
+            const g586 = String(app.EK.grade || (kmState().targetGrade) || '3');
+            const solvedCnt586 = Object.keys(sm || {}).length;
+            const weakCnt586 = typeof countGradeEikenWeak === 'function' ? countGradeEikenWeak(wm, g586) : 0;
+            const weakPart586 = weakCnt586 > 0 ? `／${g586}級苦手あと${weakCnt586}問` : `／${g586}級苦手ゼロ✨`;
+            return `💾 正解を記録しました（累計マスター ${solvedCnt586}問${weakPart586}）`;
+          })()
+        : '';
       const p217SavedNotice = (!isOk && !app.EK.reviewMode)
         ? (() => {
             if (typeof window !== 'undefined' && window.__EIGO_FLOW_READONLY__) {
@@ -406,6 +467,9 @@
         p106LeechEl,
         (() => {
           const chips547 = [];
+          if (p586PraiseText) {
+            chips547.push(el('span', { class: 'p586-praise-chip p547-meta-chip is-ok' }, p586PraiseText));
+          }
           if (conqueredNowTotal > 0) {
             chips547.push(el('span', { class: 'p67-conquer-banner p547-meta-chip' }, `✨ 苦手克服 計${conqueredNowTotal}問`));
           }
@@ -418,6 +482,9 @@
           }
           if (p98SpeedMsg && !mergeFastCorrect49) {
             chips547.push(el('span', { class: 'p547-meta-chip ' + (p98SpeedFast ? 'is-ok' : 'is-warn') }, p98SpeedMsg));
+          }
+          if (p586OkSavedNotice) {
+            chips547.push(el('span', { class: 'p586-ok-saved-notice p547-meta-chip is-info' }, p586OkSavedNotice));
           }
           if (p217SavedNotice) {
             chips547.push(el('span', { class: 'p217-saved-notice' }, p217SavedNotice));

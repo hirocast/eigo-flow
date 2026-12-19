@@ -286,18 +286,43 @@
 
       const gInfo = app.EK._p67Growth || { prevScore: null, diff: null, isNewBest: false, conquered: 0 };
       const gHighlights = [];
+      const masteredPts586 = Array.isArray(app.EK._p586MasteredPoints) ? app.EK._p586MasteredPoints.slice(0, 2) : [];
       if (isPerfect) gHighlights.push('💯 100点満点！この範囲は完全に自分のものになりました！');
       if (gInfo.isNewBest) gHighlights.push(`👑 自己ベスト更新！（${gInfo.prevScore}点 → ${score}点）${isRo743 ? '（プレビュー・記録されません）' : ''}`);
       else if (gInfo.diff !== null && gInfo.diff > 0) gHighlights.push(`📈 前回より +${gInfo.diff}点アップ！（${gInfo.prevScore}点 → ${score}点）`);
       if (gInfo.conquered > 0) gHighlights.push(`✨ 前できなかった ${gInfo.conquered}問 を完全克服！`);
+      if (app.EK.ok > 0) {
+        if (!isPerfect) {
+          gHighlights.push(masteredPts586.length > 0
+            ? `👏 今回クリア：${app.EK.ok}問（「${masteredPts586.join('」「')}」が身についた！）`
+            : `👏 今回 ${app.EK.ok}問クリア！確実に前へ進んでいます！`);
+        } else if (masteredPts586.length > 0) {
+          gHighlights.push(`🌟 身についた内容：「${masteredPts586.join('」「')}」`);
+        }
+      }
       if (gHighlights.length > 0) {
         if (isPerfect || gInfo.isNewBest || gInfo.conquered > 0) p67LaunchConfetti();
         bd.hidden = false;
-        bd.prepend(el('div', { class: 'p67-result-growth' },
+        const growthEl586 = el('div', { class: 'p67-result-growth' },
           el('strong', { style: 'color:#065f46;font-size:0.88rem;display:block;margin-bottom:3px;' }, '🌱 今日の「できた！」成長ハイライト'),
           ...gHighlights.map(txt => el('div', { style: 'font-size:0.82rem;font-weight:800;color:#047857;' }, txt))
-        ));
+        );
+        if (typeof bd.prepend === 'function') bd.prepend(growthEl586);
+        else if (typeof bd.appendChild === 'function') bd.appendChild(growthEl586);
       }
+      const ks586Fin = kmState() || {};
+      const solvedTotal586 = Object.keys(ks586Fin.eikenSolved || {}).length;
+      const weakTotal586 = Object.values(ks586Fin.eikenWeak || {}).filter(v => v > 0).length;
+      const savedText586 = isRo743
+        ? '🔒 確認モード中のため、この回の正解・不正解は保存されません'
+        : `💾 今回の結果（正解 ${app.EK.ok}問・苦手登録 ${app.EK.ng}問）を自動保存しました｜累計マスター ${solvedTotal586}問・苦手リベンジ残り ${weakTotal586}問`;
+      bd.hidden = false;
+      const savedEl586 = el('div', {
+        class: 'p586-saved-assurance',
+        style: 'grid-column:1 / -1;padding:8px 12px;border-radius:10px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-size:0.78rem;font-weight:800;line-height:1.45;'
+      }, savedText586);
+      if (typeof bd.prepend === 'function') bd.prepend(savedEl586);
+      else if (typeof bd.appendChild === 'function') bd.appendChild(savedEl586);
       if (typeof setTimeout === 'function') {
         setTimeout(() => {
           const primaryResBtn = $('ekResActions') && $('ekResActions').querySelector('button.primary, button.p85-main-cta, button');
