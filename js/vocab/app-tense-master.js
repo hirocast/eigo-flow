@@ -331,8 +331,9 @@
       let doneUnits = 0;
       let nextUnitId = '';
       const meta = units.map(u => {
+        const stNames = ['words', 'idioms', 'grammar', 'unit_test'];
         let stDone = 0;
-        for (let st = 1; st <= 4; st++) { if (passedMap[u.id + '_' + st]) stDone++; }
+        for (let st = 1; st <= 4; st++) { if (passedMap[u.id + '_' + stNames[st - 1]] || passedMap[u.id + '_' + st]) stDone++; }
         const isDone = stDone >= 4;
         if (isDone) doneUnits++;
         else if (!nextUnitId) nextUnitId = u.id;
@@ -363,11 +364,15 @@
         btn.textContent = '▶ この単元へ';
         btn.onclick = () => {
           sfx.tap();
+          let opened = false;
           if (typeof window !== 'undefined' && typeof window.openGrammarUnit === 'function') {
-            window.openGrammarUnit(u.id, 1);
+            opened = window.openGrammarUnit(u.id, 1) !== false;
           } else if (app && typeof app.startKumonStage === 'function') {
-            app.startKumonStage(u, 1);
+            if (typeof showView === 'function') showView('viewKumon');
+            app.startKumonStage(u, 'grammar', false);
+            opened = true;
           }
+          if (!opened && app && typeof app.toast === 'function') app.toast('この単元は準備中です');
         };
         row.appendChild(lbl);
         row.appendChild(btn);
