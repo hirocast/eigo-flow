@@ -988,7 +988,6 @@
               : 'ステップ 2/2：1問内容チェックに答えよう';
           }
           quizSection.hidden = !isQuizStep;
-          toolsDetails61.hidden = !isQuizStep;
           const refFold = $('p561StoryRefText') || (card.children && Array.from(card.children).find(c => c && c.id === 'p561StoryRefText'));
           if (refFold) refFold.hidden = !isQuizStep;
           sentHost61.hidden = isQuizStep;
