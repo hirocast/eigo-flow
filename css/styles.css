@@ -5469,3 +5469,40 @@ body.theme-dark .p445-modal-posbar {
   color: #cbd5e1;
   border-color: #475569;
 }
+
+/* Phase 548: Single primary mainline CTA on Kotoba Flow clear screen + Japanese phrase wrap */
+#kfClearTitle,
+#kfClearMsg {
+  word-break: auto-phrase;
+  overflow-wrap: break-word;
+  line-break: strict;
+  text-wrap: balance;
+}
+.p548-kf-more-details {
+  width: 100%;
+  margin-top: 10px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 12px;
+  background: var(--surface-soft, #f8fafc);
+  padding: 6px 10px;
+  box-sizing: border-box;
+  text-align: left;
+}
+.p548-kf-more-summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--muted, #475569);
+  padding: 4px 2px;
+}
+.p548-kf-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding-bottom: 4px;
+}
+.p548-kf-more-body .btn {
+  width: 100%;
+  justify-content: center;
+}

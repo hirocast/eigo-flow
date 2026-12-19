@@ -1003,6 +1003,44 @@
           });
           btnRow.appendChild(btnGrowth);
         }
+        // Phase 548: Keep only the single primary next-step CTA directly visible; fold all secondary options
+        var primaryBtn548 = hasBridge655 ? bridgeBtn : btnNextPrint;
+        var moreDetails548 = document.getElementById('p548KfMoreDetails');
+        if (!moreDetails548 && typeof document.createElement === 'function' && typeof btnRow.appendChild === 'function') {
+          moreDetails548 = document.createElement('details');
+          moreDetails548.id = 'p548KfMoreDetails';
+          moreDetails548.className = 'p548-kf-more-details';
+          var moreSum548 = document.createElement('summary');
+          moreSum548.className = 'p548-kf-more-summary';
+          moreSum548.textContent = 'ほかの操作をえらぶ';
+          var moreBody548 = document.createElement('div');
+          moreBody548.id = 'p548KfMoreBody';
+          moreBody548.className = 'p548-kf-more-body';
+          if (typeof moreDetails548.appendChild === 'function') {
+            moreDetails548.appendChild(moreSum548);
+            moreDetails548.appendChild(moreBody548);
+          }
+          btnRow.appendChild(moreDetails548);
+        }
+        var moreBodyNode548 = document.getElementById('p548KfMoreBody');
+        if (moreDetails548 && moreBodyNode548 && typeof moreBodyNode548.appendChild === 'function') {
+          var backLobby548 = document.getElementById('btnKfClearToLobby');
+          var allBtns548 = [btnNextPrint, bridgeBtn, nextLevelBtn, backLobby548, btnGrowth];
+          for (var b548 = 0; b548 < allBtns548.length; b548++) {
+            var curB548 = allBtns548[b548];
+            if (!curB548 || curB548 === primaryBtn548) continue;
+            if (curB548.parentNode !== moreBodyNode548) {
+              moreBodyNode548.appendChild(curB548);
+            }
+          }
+          if (hasBridge655 && btnNextPrint && btnNextPrint.style) {
+            btnNextPrint.style.cssText = 'width:100%;font-weight:700;padding:9px 12px;';
+          }
+          if (typeof btnRow.prepend === 'function' && primaryBtn548 && btnRow.firstElementChild !== primaryBtn548) {
+            btnRow.prepend(primaryBtn548);
+          }
+          moreDetails548.open = false;
+        }
       } finally {
         syncingKfClear = false;
       }
