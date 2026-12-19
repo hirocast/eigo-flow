@@ -533,7 +533,7 @@
       unitId: 'k5_5',
       label: 'can（〜できる）と禁止の命令文',
       example: 'Students can borrow five books',
-      tip: '1. can＋動詞の原形で「〜できる」。2. 禁止の命令文は Don\'t＋原形（丁寧な掲示では Please do not＋原形）。',
+      tip: '1. can＋動詞の原形で「〜できる」（疑問は Can＋主語＋原形?、否定は cannot＋原形）。2. 禁止の命令文は「Don\'t＋動詞の原形」で「〜してはいけません」（丁寧な掲示では Please do not＋原形＝「〜しないでください」も使います）。',
       points: [
         { label: 'can（〜できる）', example: 'Students can borrow five books', tip: 'can＋動詞の原形で「〜できる」（疑問は Can＋主語＋原形?、否定は cannot＋原形）。' },
         { label: '禁止の命令文（Don\'t / Please do not）', example: 'Please do not eat or drink in the library.', tip: 'Don\'t＋動詞の原形で「〜してはいけません」（丁寧な掲示では Please do not＋原形）。' }
