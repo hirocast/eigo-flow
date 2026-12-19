@@ -458,7 +458,9 @@
                 if (isPlayingReplay) {
                   isPlayingReplay = false;
                   if (replayResetTimer) { clearTimeout(replayResetTimer); replayResetTimer = null; }
-                  if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+                  if (typeof app.stopSpeech === 'function') {
+                    try { app.stopSpeech(); } catch (_) {}
+                  } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
                     try { window.speechSynthesis.cancel(); } catch (_) {}
                   }
                   replayBtn.textContent = idleLabel;
@@ -468,8 +470,19 @@
                 replayBtn.textContent = isListeningItem
                   ? (isLisDialogue ? '■ 止める（A→B 全文を再生中…）' : '■ 止める（全文を再生中…）')
                   : '■ 止める（再生中…）';
-                speakNow(isDialogueSpk ? spkLines : spkText);
-                const estMs = Math.min(18000, Math.max(2500, (isDialogueSpk ? spkLines.join(' ').length : String(spkText).length) * 85));
+                if (isListeningItem && isLisDialogue && typeof app.speakDialogue === 'function') {
+                  app.speakDialogue(spkLines, (st) => {
+                    if (!isPlayingReplay) return;
+                    if (typeof st === 'string' && (st.startsWith('🔊 再生完了') || st.startsWith('⚠'))) {
+                      isPlayingReplay = false;
+                      if (replayResetTimer) { clearTimeout(replayResetTimer); replayResetTimer = null; }
+                      replayBtn.textContent = idleLabel;
+                    }
+                  });
+                } else {
+                  speakNow(isDialogueSpk ? spkLines : spkText);
+                }
+                const estMs = Math.min(28000, Math.max(3000, (isDialogueSpk ? spkLines.join(' ').length : String(spkText).length) * 110 + 2500));
                 replayResetTimer = setTimeout(() => {
                   isPlayingReplay = false;
                   replayBtn.textContent = idleLabel;
