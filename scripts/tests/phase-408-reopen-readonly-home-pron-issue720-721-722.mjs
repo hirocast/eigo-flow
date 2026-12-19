@@ -127,7 +127,7 @@ function loadSrc(rel) {
 {
   const auxSrc = loadSrc('js/eiken/app-eiken-aux.js');
   assert.ok(auxSrc.includes("id: 'p722PronPlaybackGuide'"), '#722: upfront playback guide element present');
-  assert.ok(auxSrc.includes('自動録音され、診断後に自分の声を再生して聞き比べられます（任意）'), '#722: initial guidance explains recording and playback comparison before mic press');
+  assert.ok(auxSrc.includes('録音して聞き比べ可能（任意）'), '#722: initial guidance explains recording and playback comparison before mic press');
   assert.ok(auxSrc.includes('const playMyBtn = (autoAudioUrl || hasRec) ? el('), '#722: playback button rendered upfront even before autoAudioUrl exists');
   assert.ok(auxSrc.includes('🔊 録音を再生（診断後に聞き比べ可）'), '#722: pre-recording playback button label visible on main row');
   console.log('PASS #722: Pronunciation diagnosis upfront playback guidance & front button verified');

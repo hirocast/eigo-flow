@@ -506,6 +506,7 @@
       const stopAll = () => { stopMicRec(); stopAutoRec(); p101StopOverlap(); listening = false; };
       const close = () => { stopAll(); clearAutoAudio(); backdrop.remove(); };
 
+      const MIC_UNAVAILABLE_MSG = '🔇 マイク不可：「声なし完了」でOK';
       const render = () => {
         card.innerHTML = '';
         const cur = list[idx];
@@ -514,7 +515,7 @@
           lastSpoken
             ? `🎙️ 認識結果：「${lastSpoken}」`
             : (SpeechRecAPI
-              ? '💡 マイクを押して読み上げると自動録音され、診断後に自分の声を再生して聞き比べられます（任意）'
+              ? '💡 録音して聞き比べ可能（任意）'
               : '⚠️ このブラウザは音声認識非対応です（Chrome/Safari推奨）。お手本音声と録音再生を活用できます。')
         );
         const micBtn = SpeechRecAPI ? el('button', {
@@ -566,7 +567,7 @@
                 listening = false;
                 app.activeRec = null;
                 stopAutoRec();
-                window._p241PronMicErr = '🔇 マイク音声を取得できませんでした。声を出せない環境でも、下の「声なし完了」チェックだけで完了できます！';
+                window._p241PronMicErr = MIC_UNAVAILABLE_MSG;
                 render();
               };
               rec.onend = () => {
@@ -586,7 +587,7 @@
               listening = false;
               app.activeRec = null;
               stopAutoRec();
-              window._p241PronMicErr = '🔇 マイク音声を取得できませんでした。声を出せない環境でも、下の「声なし完了」チェックだけで完了できます！';
+              window._p241PronMicErr = MIC_UNAVAILABLE_MSG;
               render();
             }
           }
