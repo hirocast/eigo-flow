@@ -595,10 +595,16 @@ async function run() {
       }
     };
 
-    // 10. K11 / K13: Eiken Reading Passage view (top action bar + K13 3-step badge + answer feedback + 390px overflow)
+    // 10. K11 / K13: Eiken Reading Passage view (stage-separated prep -> passage + K13 3-step badge + 390px overflow)
     await ensureHomeDrawerOpen();
     await page.locator('#p50SprintCard .p85-drawer button', { hasText: '3級 長文読解' }).click();
     await page.waitForSelector('#viewEiken:not([hidden])');
+    const revealReadBtn = page.locator('#ekPlayBody .p527-reveal-q-btn');
+    if (await revealReadBtn.count() && await revealReadBtn.first().isVisible()) {
+      const stageHiddenDuringPrep = await page.locator('#ekPlayBody .p583-reading-passage-stage').evaluate((el) => el.hidden);
+      assert(stageHiddenDuringPrep, 'Phase 583: reading passage stage must stay hidden while short-slash prep is open');
+      await revealReadBtn.first().click();
+    }
     await page.waitForSelector('#ekPlayBody .p256-reading-audio-details summary');
     await page.locator('#ekPlayBody .p256-reading-audio-details summary').click();
     await page.waitForSelector('#ekPlayBody .k11-top-action-bar');
