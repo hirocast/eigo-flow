@@ -459,8 +459,9 @@
         else unmasteredOrdered.push(w);
       }
       const orderedPool = unmasteredOrdered.concat(masteredOrdered);
-      // #646: Expand picture-reveal word quiz rounds from 8 -> 12 words per session
-      const sessionWords = orderedPool.slice(0, Math.min(12, orderedPool.length));
+      // #646 / #124: Regular rounds stay 12 words; reading-bridge Lv.1 allows up to 30 words to cover passage vocabulary
+      const isBridgeLv1_604 = !!(cat && String(cat.id || '').startsWith('bridge_') && Number(level) === 1);
+      const sessionWords = orderedPool.slice(0, isBridgeLv1_604 ? Math.min(30, orderedPool.length) : Math.min(12, orderedPool.length));
       const art = kfPickStageArt(cat, level);
       const initField = level === 1 ? 'ja' : 'en';
       KF = {
