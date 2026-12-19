@@ -640,7 +640,26 @@
             onclick: () => {
               const cats = kfGetCategories();
               const cat = Array.isArray(cats) ? cats.find(c => c && c.id === 'bridge_' + passageId) : null;
-              if (cat) app.startKotobaFlowStage(cat, 1);
+              if (!cat) return;
+              const rgc598 = window.EigoFlowReadingGrammarCycle;
+              if (rgc598 && typeof rgc598.setBridgeChain === 'function') {
+                const goBack598 = () => {
+                  if (typeof app.showView === 'function') app.showView('viewEiken');
+                  if (typeof app.startEikenPart === 'function') {
+                    app.startEikenPart('reading', null, { batchSize: 6, targetPassageId: passageId });
+                  }
+                };
+                rgc598.setBridgeChain({
+                  passageId,
+                  grade: String(cat.grade || '5'),
+                  grammarLabel: (gram && gram.label) || '',
+                  onAfterVocab: () => {
+                    if (!preG && gram) p94OpenGrammarBridge(passageId, goBack598);
+                    else goBack598();
+                  }
+                });
+              }
+              app.startKotobaFlowStage(cat, 1);
             }
           }, preW ? `✅ 単語${words.length}語をもう一度確認` : `📝 単語${words.length}語を先にマスター`)
         : null;
