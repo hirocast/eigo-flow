@@ -632,14 +632,19 @@
       const sumTxt = (preW && preG)
         ? `✅ 単語＋文法 予習ずみ！（単語${words.length}語・${gram ? gram.label : ''}）`
         : `💡 この長文の予習（単語${wStat596} ${words.length}語／構文${gStat596} 🔑${gLabel596}）`;
+      const bridgeCat604 = (words && words.length >= 4 && typeof app.startKotobaFlowStage === 'function')
+        ? (kfGetCategories().find(c => c && c.id === 'bridge_' + passageId) || null)
+        : null;
+      const btnWordCnt604 = (bridgeCat604 && Array.isArray(bridgeCat604.items) && bridgeCat604.items.length >= words.length)
+        ? bridgeCat604.items.length
+        : words.length;
       const wordBtn597 = (words && words.length >= 4 && typeof app.startKotobaFlowStage === 'function')
         ? el('button', {
             type: 'button',
             class: preW ? 'btn xs soft p597-bridge-vocab-btn' : 'btn xs primary p597-bridge-vocab-btn',
             style: 'margin-top:6px;',
             onclick: () => {
-              const cats = kfGetCategories();
-              const cat = Array.isArray(cats) ? cats.find(c => c && c.id === 'bridge_' + passageId) : null;
+              const cat = bridgeCat604 || kfGetCategories().find(c => c && c.id === 'bridge_' + passageId) || null;
               if (!cat) return;
               const rgc598 = window.EigoFlowReadingGrammarCycle;
               if (rgc598 && typeof rgc598.setBridgeChain === 'function') {
@@ -661,7 +666,7 @@
               }
               app.startKotobaFlowStage(cat, 1);
             }
-          }, preW ? `✅ 単語${words.length}語をもう一度確認` : `📝 単語${words.length}語を先にマスター`)
+          }, preW ? `✅ 単語${btnWordCnt604}語をもう一度確認` : `📝 単語${btnWordCnt604}語を先にマスター`)
         : null;
       return el('details', { style: 'margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;font-size:0.78rem;' },
         el('summary', { style: 'cursor:pointer;font-weight:900;color:#166534;' }, sumTxt),
@@ -701,13 +706,49 @@
         });
       }
       if (window.EIGO_FLOW_READING_VOCAB_BRIDGE && typeof app.EIKEN_EXAM_DATA !== 'undefined') {
+        const stop604 = new Set(['a','an','the','is','am','are','was','were','be','been','being','in','on','at','to','of','for','with','by','from','as','into','about','and','or','but','so','if','that','this','these','those','i','you','he','she','it','we','they','me','him','her','us','them','my','your','his','its','our','their','do','does','did','have','has','had','will','would','can','could','not','no','yes','very','too','also','here','there','then','now','one','two','three']);
+        const vocabIdx604 = new Map();
+        const regBank604 = (bank, gr) => {
+          if (!Array.isArray(bank)) return;
+          bank.forEach((c) => {
+            (c.items || c.words || []).forEach((w) => {
+              const en = String((w && w[0]) || '').trim();
+              const ja = String((w && w[1]) || '').trim();
+              const k = en.toLowerCase();
+              if (en && ja && !vocabIdx604.has(k)) vocabIdx604.set(k, { en, ja, grade: gr });
+            });
+          });
+        };
+        regBank604(app.EIKEN5_FULL_VOCAB, '5');
+        regBank604(app.EIKEN4_FULL_VOCAB, '4');
+        regBank604(app.EIKEN3_FULL_VOCAB, '3');
         ['5', '4', '3'].forEach((g) => {
           const rArr = (app.EIKEN_EXAM_DATA[g] && Array.isArray(app.EIKEN_EXAM_DATA[g].reading)) ? app.EIKEN_EXAM_DATA[g].reading : [];
           rArr.forEach((p, pi) => {
             const bWords = window.EIGO_FLOW_READING_VOCAB_BRIDGE.getBridgeWords(p.id);
             if (bWords.length >= 4) {
+              const merged604 = bWords.slice();
+              const seen604 = new Set(merged604.map(w => String((w && w.en) || '').trim().toLowerCase()));
+              if (vocabIdx604.size > 0 && p && p.passage) {
+                const toks = String(p.passage).toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
+                for (let ti = 0; ti < toks.length && merged604.length < 30; ti++) {
+                  const tok = toks[ti];
+                  if (tok.length < 3 || stop604.has(tok) || seen604.has(tok)) continue;
+                  let hit = vocabIdx604.get(tok);
+                  if (!hit && tok.endsWith('s') && tok.length > 3) hit = vocabIdx604.get(tok.slice(0, -1));
+                  if (!hit && tok.endsWith('ed') && tok.length > 4) hit = vocabIdx604.get(tok.slice(0, -2)) || vocabIdx604.get(tok.slice(0, -1));
+                  if (!hit && tok.endsWith('ing') && tok.length > 5) hit = vocabIdx604.get(tok.slice(0, -3)) || vocabIdx604.get(tok.slice(0, -3) + 'e');
+                  if (hit) {
+                    const hk = hit.en.toLowerCase();
+                    if (!seen604.has(hk)) {
+                      seen604.add(hk);
+                      merged604.push({ en: hit.en, ja: hit.ja, grade: g });
+                    }
+                  }
+                }
+              }
               const st = String(p.title || p.id).replace(/^【[^】]+】\s*/, '');
-              cats.push({ id: `bridge_${p.id}`, name: `📖 ${g}級長文${pi + 1} 連動単語：${st}`, grade: g, linkedPassageId: p.id, items: bWords, catIdx: catIdx++ });
+              cats.push({ id: `bridge_${p.id}`, name: `📖 ${g}級長文${pi + 1} 連動単語：${st}`, grade: g, linkedPassageId: p.id, items: merged604, catIdx: catIdx++ });
             }
           });
         });
