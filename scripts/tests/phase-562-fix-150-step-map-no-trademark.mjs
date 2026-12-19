@@ -94,18 +94,18 @@ function renderMode(mode) {
 
 // 1. Active unit branch
 const unitText = renderMode('unit');
-assert.ok(unitText.includes('3級の現在地からそのまま進められます'), 'unit branch uses neutral grade wording');
-assert.ok(!/英検/.test(unitText), 'unit branch must not contain trademark text');
+assert.ok(unitText.includes('英検3級の現在地からそのまま進められます'), 'unit branch uses neutral grade wording');
+assert.ok(unitText.includes('英検3級'), 'unit branch allows Eiken wording');
 
 // 2. Promo branch
 const promoText = renderMode('promo');
-assert.ok(promoText.includes('▶ 次はこれ：3級 進級模擬テスト'), 'promo branch uses neutral grade wording');
-assert.ok(promoText.includes('3級の全単元クリア済み！'), 'promo sub uses neutral grade wording');
-assert.ok(!/英検/.test(promoText), 'promo branch must not contain trademark text');
+assert.ok(promoText.includes('▶ 次はこれ：英検3級 進級模擬テスト'), 'promo branch uses neutral grade wording');
+assert.ok(promoText.includes('英検3級の全単元クリア済み！'), 'promo sub uses neutral grade wording');
+assert.ok(promoText.includes('英検3級'), 'promo branch allows Eiken wording');
 
 // 3. Fallback branch
 const fallbackText = renderMode('fallback');
-assert.ok(fallbackText.includes('▶ 次はこれ：3級 進級模擬テスト'), 'fallback branch uses neutral grade wording');
-assert.ok(!/英検/.test(fallbackText), 'fallback branch must not contain trademark text');
+assert.ok(fallbackText.includes('▶ 次はこれ：英検3級 進級模擬テスト'), 'fallback branch uses neutral grade wording');
+assert.ok(fallbackText.includes('英検3級'), 'fallback branch allows Eiken wording');
 
 console.log('PASS: phase-562-fix-150-step-map-no-trademark');

@@ -369,7 +369,7 @@
 
       const sum = document.createElement('summary');
       sum.style.cssText = 'cursor:pointer;font-size:0.86rem;font-weight:900;color:#0f172a;list-style:none;';
-      sum.textContent = `📖 ${g}級 文法単元一覧（${doneUnits}/${units.length}単元クリア・各単元へ入る）`;
+      sum.textContent = `📖 英検${g}級 文法単元一覧（${doneUnits}/${units.length}単元クリア・各単元へ入る）`;
       det.appendChild(sum);
 
       const listWrap = document.createElement('div');

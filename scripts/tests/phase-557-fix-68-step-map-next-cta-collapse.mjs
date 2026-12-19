@@ -139,7 +139,7 @@ assert.equal(nextBtns.length, 1, '#kmNextMainBox has exactly 1 CTA button');
 assert.ok(nextBtns[0].className.includes('primary'), '#btnKmNextMain is primary');
 assert.ok(nextBtns[0].textContent.includes('▶ 次はこれ：Unit 5-1（単語）'), 'top CTA points to active next stage');
 const nextBoxAllText = byId.kmNextMainBox.children.map((c) => String(c.textContent || '')).join('\n');
-assert.ok(!/英検/.test(nextBoxAllText), '#kmNextMainBox must not contain trademark text');
+assert.ok(/英検/.test(nextBoxAllText), '#kmNextMainBox allows Eiken wording');
 
 const directUnitRows = byId.kmUnitList.children.filter((c) => String(c.className || '').includes('kumon-unit-row'));
 assert.ok(directUnitRows.length <= 3, 'shows only active window (<=3 units) directly');
