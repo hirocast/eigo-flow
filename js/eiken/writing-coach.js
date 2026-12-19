@@ -229,7 +229,7 @@
           return { ok: true, method: 'share' };
         }
       } catch (_) {}
-      showMiniToast('📋 添削プロンプトをコピーしました！Museや手持ちのAIアプリへ貼り付けてください');
+      showMiniToast('📋 コピーしました！ChatGPTに貼り付けてください');
       return { ok: true, method: 'copy_fallback' };
     }
     showMiniToast('📋 添削プロンプトをコピーしました！手持ちのAIアプリへ貼り付けてください');
@@ -268,7 +268,7 @@
       if (!sum.total) {
         const empty = document.createElement('div');
         empty.style.cssText = 'padding:16px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;font-size:0.84rem;color:#475569;text-align:center;';
-        empty.textContent = 'まだ間違い・添削履歴がありません。ライティング採点や問題演習を行うと、弱点がここに自動蓄積されます！';
+        empty.textContent = 'まだ履歴なし。演習や採点で自動記録されます';
         wrap.appendChild(empty);
       } else {
         const catCard = document.createElement('div');
@@ -657,7 +657,7 @@
 
   function buildWritingGrowthLine(result, prevIssueCount, isEmail, masteryStats) {
     const s0 = (result && result.originalText) || '';
-    if (((s0.match(/[A-Za-z]+|\b[AI]\b/g) || []).length < 3) || /\.{2,}|…/.test(s0)) return '✏️ まずは英語の文を完成させてから採点しよう（日本語や「...」のままでは採点できません）';
+    if (((s0.match(/[A-Za-z]+|\b[AI]\b/g) || []).length < 3) || /\.{2,}|…/.test(s0)) return '✏️ まずは英語の文を完成させてから採点しよう';
     const cnt = (result && Array.isArray(result.issues)) ? result.issues.length : 0;
     const prev = (typeof prevIssueCount === 'number' && Number.isFinite(prevIssueCount) && prevIssueCount >= 0) ? prevIssueCount : null;
     const label = isEmail ? '3級Eメール' : '3級意見論述';
