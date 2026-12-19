@@ -483,7 +483,22 @@
       pv_hospital: 'pv_hospital.webp',
       pv_letter: 'pv_letter.webp',
       pv_bag: 'pv_bag.webp',
-      pv_sunflower: 'pv_sunflower.webp'
+      pv_sunflower: 'pv_sunflower.webp',
+      pv_present: 'pv_present.webp',
+      pv_crown: 'pv_crown.webp',
+      pv_umbrella: 'pv_umbrella.webp',
+      pv_treasure: 'pv_treasure.webp',
+      pv_grape: 'pv_grape.webp',
+      pv_sheep: 'pv_sheep.webp',
+      pv_mouse: 'pv_mouse.webp',
+      pv_station: 'pv_station.webp',
+      pv_mountain: 'pv_mountain.webp',
+      pv_bridge: 'pv_bridge.webp',
+      pv_key: 'pv_key.webp',
+      pv_map: 'pv_map.webp',
+      pv_shoes: 'pv_shoes.webp',
+      pv_hat: 'pv_hat.webp',
+      pv_soccer: 'pv_soccer.webp'
     };
 
     function appendFallbackVisual(wrap, item) {
