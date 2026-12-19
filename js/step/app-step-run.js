@@ -250,6 +250,40 @@
         b.classList.toggle('primary', b.dataset.kmTarget === ks.targetGrade);
       });
 
+      // Phase 557 (#68): 最上部に「▶ 次はこれ」主ボタン1本を配置
+      const nextBox = $('kmNextMainBox');
+      const nextT = kmFindNextTarget();
+      if (nextBox) {
+        let nextLabel = '';
+        let nextSub = '';
+        let nextFn = null;
+        if (nextT && nextT.kind === 'promo') {
+          nextLabel = `▶ 次はこれ：英検${nextT.grade}級 進級模擬テスト`;
+          nextSub = `英検${nextT.grade}級の全単元クリア済み！仕上げテストへ進めます`;
+          nextFn = () => { sfx.tap(); startKumonPromoTest(nextT.grade); };
+        } else if (nextT && nextT.unit) {
+          const stName = (app.KM_STAGE_NAMES && app.KM_STAGE_NAMES[nextT.stage]) || nextT.stage;
+          nextLabel = `▶ 次はこれ：${nextT.unit.title}（${stName}）`;
+          nextSub = `英検${nextT.unit.grade}級の現在地からそのまま進められます`;
+          nextFn = () => { sfx.tap(); startKumonStage(nextT.unit, nextT.stage, false); };
+        } else {
+          nextLabel = `▶ 次はこれ：英検${app.kmViewGrade}級 進級模擬テスト`;
+          nextSub = '全単元マスター済み！総仕上げに挑戦できます';
+          nextFn = () => { sfx.tap(); startKumonPromoTest(app.kmViewGrade); };
+        }
+        nextBox.replaceChildren(
+          el('div', { style: 'font-size:0.78rem;font-weight:800;color:#065f46;margin-bottom:6px;' }, '⭐ 単元マップの本線（迷ったらこれ1本）'),
+          el('button', {
+            type: 'button',
+            id: 'btnKmNextMain',
+            class: 'btn primary',
+            style: 'width:100%;min-height:48px;font-weight:900;font-size:0.96rem;',
+            onclick: nextFn
+          }, nextLabel),
+          el('div', { style: 'font-size:0.76rem;color:#475569;margin-top:6px;' }, nextSub)
+        );
+      }
+
       // Render Fast-Scan Gap Check launcher buttons with live remaining counts
       const scanBtns = $('kmScanBtns');
       if (scanBtns) {
@@ -327,7 +361,12 @@
 
       const list = $('kmUnitList');
       list.replaceChildren();
-      gs.units.forEach(u => {
+      const activeUnitIdx = gs.units.findIndex(u => !kmIsUnitMastered(u.id));
+      const focusIdx = activeUnitIdx >= 0 ? activeUnitIdx : Math.max(0, gs.units.length - 1);
+      const winStart = Math.max(0, focusIdx - 1);
+      const winEnd = Math.min(gs.units.length - 1, focusIdx + 1);
+      const extraUnitRows = [];
+      gs.units.forEach((u, uIdx) => {
         const unlocked = kmIsUnitUnlocked(u);
         const mastered = kmIsUnitMastered(u.id);
         const stagesRow = el('div', { class: 'kumon-stages' });
@@ -354,7 +393,7 @@
           }, icon + label + (weakCnt > 0 && !passed && !isFastTrack ? ` (苦手${weakCnt})` : '')));
         });
 
-        list.appendChild(el('div', { class: 'kumon-unit-row' + (!unlocked ? ' locked' : '') + (mastered ? ' mastered' : '') },
+        const rowNode = el('div', { class: 'kumon-unit-row' + (!unlocked ? ' locked' : '') + (mastered ? ' mastered' : '') },
           el('div', null,
             el('strong', null, (mastered ? '👑 ' : (!unlocked ? '🔒 ' : '📘 ')) + u.title),
             el('div', { class: 'sub', style: 'font-size:0.76rem;' },
@@ -363,8 +402,19 @@
           ),
           stagesRow,
           (typeof k8BuildUnitEPencilBox === 'function') ? k8BuildUnitEPencilBox(u) : null
-        ));
+        );
+        if (app.kmFreeMode || gs.units.length <= 3 || (uIdx >= winStart && uIdx <= winEnd)) {
+          list.appendChild(rowNode);
+        } else {
+          extraUnitRows.push(rowNode);
+        }
       });
+      if (extraUnitRows.length > 0) {
+        list.appendChild(el('details', { id: 'kmAllUnitsAccordion', class: 'p557-km-all-units' },
+          el('summary', { class: 'p557-km-other-summary' }, `📋 ほかの単元をすべて見る（残り${extraUnitRows.length}単元・全${gs.units.length}単元）`),
+          el('div', { style: 'margin-top:8px;display:grid;gap:8px;' }, ...extraUnitRows)
+        ));
+      }
 
       // Grade Promotion Mock Test Card
       const promo = $('kmPromoCard');
@@ -382,7 +432,7 @@
               : `英検${app.kmViewGrade}級の全8単元（単元テストまで）を100点合格すると解放されます`))
       ));
       promo.appendChild(el('button', {
-        type: 'button', class: 'btn primary sm', disabled: !canTakePromo,
+        type: 'button', class: 'btn soft sm', disabled: !canTakePromo,
         onclick: () => { sfx.tap(); startKumonPromoTest(app.kmViewGrade); }
       }, promoPassed ? '🔄 進級テストをもう一度' : '🎓 進級模擬テストに挑戦'));
     }
