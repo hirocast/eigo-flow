@@ -883,14 +883,24 @@
         };
         btnPreview10.onclick = startPreview10;
 
-        if (app.EK.idx === 0 && !app.EK.answered && !app.EK._p97InRevenge) {
-          body.appendChild(el('div', { class: 'sub p259-listening-intro', style: 'font-size:0.8rem;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;margin-bottom:8px;font-weight:700;' },
-          `🎧 全${app.EK.queue.length}問（まず音声を聞いて${(() => { const cs = new Set(app.EK.queue.map(x => Array.isArray(x.opts) ? x.opts.length : 0).filter(n => n >= 2)); return cs.size === 1 ? [...cs][0] + "択で" : "選択肢から"; })()}答えよう／分からなければ下の「❓ 分からない」でOK）`
-          ));
-        }
+        const lisMetaRow530 = el('div', { class: 'p530-lis-meta-row' });
         const displayPart = (/第3部/.test(it.part || '') && /^A:/m.test(scriptText)) ? '第2部：会話' : (it.part || '');
-        if (displayPart) body.appendChild(el('div', { class: 'p17-part-pill' }, `🎧 ${displayPart}${officialLimit ? `（本番${maxPlays}回）` : ''}`));
-        body.appendChild(el('div', { class: 'p8-preread-tip' }, p8Hint));
+        if (displayPart) lisMetaRow530.appendChild(el('div', { class: 'p17-part-pill' }, `🎧 ${displayPart}${officialLimit ? `（本番${maxPlays}回）` : ''}`));
+        const pickEl530 = typeof body.querySelector === 'function' ? body.querySelector('.p494-pick-reason') : null;
+        if (pickEl530) lisMetaRow530.appendChild(pickEl530);
+        const lisTipsFold530 = el('details', { class: 'p530-lis-tips-fold' },
+          el('summary', { class: 'btn xs soft p530-lis-tips-summary' }, '💡 先読みのコツ・進め方'),
+          el('div', { class: 'p530-lis-tips-body' },
+            (app.EK.idx === 0 && !app.EK.answered && !app.EK._p97InRevenge)
+              ? el('div', { class: 'sub p259-listening-intro' },
+                `🎧 全${app.EK.queue.length}問（まず音声を聞いて${(() => { const cs = new Set(app.EK.queue.map(x => Array.isArray(x.opts) ? x.opts.length : 0).filter(n => n >= 2)); return cs.size === 1 ? [...cs][0] + "択で" : "選択肢から"; })()}答えよう／分からなければ下の「❓ 分からない」でOK）`
+              )
+              : '',
+            el('div', { class: 'p8-preread-tip' }, p8Hint)
+          )
+        );
+        lisMetaRow530.appendChild(lisTipsFold530);
+        body.appendChild(lisMetaRow530);
         const btnLisHelp = el('button', {
           type: 'button', class: 'btn xs soft',
           onclick: () => {
