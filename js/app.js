@@ -17,7 +17,7 @@
     const STORE_KEY = 'relay-town-ultimate-v2-multi';
     const LEGACY_STORE_KEY = 'relay-town-ultimate-v2';
     const CONTENT_VER = '2';
-    window.EIGO_FLOW_VERSION = 'v481';
+    window.EIGO_FLOW_VERSION = 'v482';
     const SRS_DAYS = [1, 3, 7, 14, 30];
     const SPEEDS = [0.7, 0.85, 1.0, 1.15];
     const SVGNS = 'http://www.w3.org/2000/svg';
@@ -751,7 +751,7 @@
     function p65OpenMockReviewModal() { return eikenStudyMod && eikenStudyMod.p65OpenMockReviewModal(); }
     function p96BuildGrammarMiniQuiz(unit, count = 2) { return eikenStudyMod ? eikenStudyMod.p96BuildGrammarMiniQuiz(unit, count) : []; }
     function p94OpenGrammarBridge(passageId, onContinueReading) { return eikenStudyMod && eikenStudyMod.p94OpenGrammarBridge(passageId, onContinueReading); }
-    function p92BuildReadingBridgePanel(passageId) { return eikenStudyMod ? eikenStudyMod.p92BuildReadingBridgePanel(passageId) : null; }
+    function p92BuildReadingBridgePanel(passageId, opts) { return eikenStudyMod ? eikenStudyMod.p92BuildReadingBridgePanel(passageId, opts) : null; }
     function kfGetCategories() { return eikenStudyMod ? eikenStudyMod.kfGetCategories() : []; }
 
     function loadEikenQuestion() { return eikenRunMod && eikenRunMod.loadEikenQuestionBase(); }

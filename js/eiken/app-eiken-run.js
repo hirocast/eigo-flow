@@ -499,7 +499,8 @@
         body.append(orderTapHint, slots, pool, orderWarn, orderActionRow);
       } else if (it._part === 'reading') {
         const split = el('div', { class: 'ek-reading-split' });
-        const bridgePanel = (!isMockReview && typeof p92BuildReadingBridgePanel === 'function') ? p92BuildReadingBridgePanel(it.passageId) : null;
+        const bridgeQs541 = (app.EK && Array.isArray(app.EK.queue)) ? app.EK.queue.filter(q => q && q.passageId && q.passageId === it.passageId) : [];
+        const bridgePanel = (!isMockReview && typeof p92BuildReadingBridgePanel === 'function') ? p92BuildReadingBridgePanel(it.passageId, { passageQuestions: bridgeQs541 }) : null;
         const readingSents11 = String(it.passage || '').split(/\n+|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
         const k13BadgeHost = !isMockReview ? el('div', { class: 'k13-reading-badge-host' }) : null;
         let epPanel = null;
