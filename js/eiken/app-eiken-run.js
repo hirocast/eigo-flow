@@ -821,7 +821,8 @@
         const scriptJaEl = el('div', { class: 'sub p465-script-ja', hidden: true, style: 'margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;font-size:0.84rem;color:#334155;white-space:pre-line;line-height:1.55;' },
           jaGuideText ? ('🇯🇵 和訳・内容ポイント：\n' + jaGuideText) : ''
         );
-        const isPart1Init = /第1部|Part\s*1|応答/i.test(it.part || '');
+        const hasListeningQ602 = (Array.isArray(it.audio) && it.audio.some(a => /^question:/i.test(String((a && (a.text || a.t)) || a || '')))) || /(?:^|\n)\s*Q\s*:/i.test(String(it.script || ''));
+        const isPart1Init = !hasListeningQ602 && /第1部|Part\s*1|応答/i.test(it.part || '');
         const preScript = (isPart1Init && !app.EK.answered) ? String(it.script || '').replace(/(?:\n|\s+)B\s*:[\s\S]*$/i, '\nB: （返答を選ぼう）') : String(it.script || '');
         const scriptBodyEl = el('div', { class: 'p728-script-body', style: 'white-space:pre-line;overflow:visible;max-height:none;text-overflow:clip;' }, '');
         const scriptBox = el('div', { class: 'ek-passage p728-script-box', hidden: true, style: 'margin-bottom:10px;white-space:pre-line;overflow:visible;max-height:none;' },
@@ -886,7 +887,7 @@
         }
         let officialLimit = false;
         try { officialLimit = localStorage.getItem('eigo_flow_ls_official_limit') === '1'; } catch (_) {}
-        const isPart1 = /第1部|Part\s*1/i.test(it.part || '');
+        const isPart1 = !hasListeningQ602 && /第1部|Part\s*1/i.test(it.part || '');
         const maxPlays = isPart1 ? 1 : 2;
         let playCount = 0;
         let isPlayingAudio = false;
@@ -1111,7 +1112,7 @@
           svgBox = el('div', { class: 'ek-svg-box' });
           if (it.scene === 'scarf') svgBox.replaceChildren(el('div', { class: 'sub', style: 'padding:12px;font-size:0.84rem;text-align:center;' }, '🎧 音声を聞いて場面をイメージしよう（解答後にイラストを表示します）'));
           else if (window.EigoFlowEikenScene) window.EigoFlowEikenScene.render(svgBox, it.scene, false, maskListeningSvgSpoilers);
-          else svgBox.innerHTML = maskListeningSvgSpoilers(app.ekBuildSvgScene(it.scene));
+          else svgBox.innerHTML = String(it.scene).startsWith('p30_') ? app.ekBuildSvgScene(it.scene) : maskListeningSvgSpoilers(app.ekBuildSvgScene(it.scene));
           body.appendChild(svgBox);
         }
         body.appendChild(scriptBox);

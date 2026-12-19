@@ -954,7 +954,11 @@
       const ls = app.EIKEN_EXAM_DATA[g] && app.EIKEN_EXAM_DATA[g].listening;
       if (!Array.isArray(ls)) return;
       ls.forEach((item, i) => {
-        if (!item.part) item.part = i < 5 ? '第1部：応答' : (i < 10 ? '第2部：会話' : '第3部：パッセージ');
+        if (!item.part) {
+          const hasQLine = (Array.isArray(item.audio) && item.audio.some(a => /^question:/i.test(String(a || '')))) || /(?:^|\n)\s*Q\s*:/i.test(String(item.script || ''));
+          const hasDlgB = /(?:^|\n)\s*B\s*:/i.test(String(item.script || '')) || (Array.isArray(item.audio) && item.audio.filter(a => !/^question:/i.test(String(a || ''))).length >= 2);
+          item.part = hasQLine ? (hasDlgB ? '第2部：会話' : '第3部：パッセージ') : (i < 5 ? '第1部：応答' : (i < 10 ? '第2部：会話' : '第3部：パッセージ'));
+        }
       });
       (P17_EXTRA_LS[g] || []).forEach(ni => {
         if (!ls.some(x => x.id === ni.id)) ls.push(ni);
