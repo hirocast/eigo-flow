@@ -115,15 +115,28 @@
       return (g === '5' || g === '4' || g === '3') ? g : '5';
     }
 
+    const TM_GRADE_TENSES = {
+      '5': ['pres', 'pres_prog'],
+      '4': ['past', 'future'],
+      '3': ['pres_perf', 'past']
+    };
+    const TM_TENSE_NAME = {
+      pres: '現在形', pres_prog: '現在進行形', past: '過去形',
+      future: '未来', pres_perf: '現在完了', pres_perf_prog: '現在完了進行形', past_perf: '過去完了'
+    };
+
+    function getTmGradeSequence(grade) {
+      return TM_GRADE_TENSES[grade] || TM_GRADE_TENSES['5'];
+    }
+
     function getDefaultTenseForGrade(grade) {
-      if (grade === '5') return 'pres';
-      if (grade === '4') return 'past';
-      return 'pres_perf';
+      return getTmGradeSequence(grade)[0];
     }
 
     function renderTmTimeline() {
       const tg = getTmTargetGrade();
       const tgRank = Number(tg) || 5;
+      const seq = getTmGradeSequence(tg);
       const data = (TM_SCENES[tmCurScene] || TM_SCENES.key)[tmCurTense] || TM_SCENES.key.pres;
       document.querySelectorAll('[data-tm-scene]').forEach(b => b.classList.toggle('active', b.dataset.tmScene === tmCurScene));
       document.querySelectorAll('[data-tm-tense]').forEach(b => {
@@ -135,9 +148,20 @@
           const outOfScope = meta.rank < tgRank;
           b.textContent = `${b.dataset.baseLabel} [${meta.grade}]`;
           b.dataset.tmGrade = meta.grade;
+          b.hidden = outOfScope;
           if (b.style) b.style.opacity = outOfScope ? '0.68' : '1';
         }
       });
+      const wizBtn = $('btnTmWizardNext');
+      if (wizBtn) {
+        const seqIdx = seq.indexOf(tmCurTense);
+        if (seqIdx >= 0 && seqIdx + 1 < seq.length) {
+          const nextKey = seq[seqIdx + 1];
+          wizBtn.textContent = `分かった！次は「${TM_TENSE_NAME[nextKey] || nextKey}」を見る →`;
+        } else {
+          wizBtn.textContent = '分かった！使い分けクイズへ進む →';
+        }
+      }
       const host = $('tmTabTimeline');
       if (host && typeof document !== 'undefined' && typeof document.createElement === 'function') {
         let guide = $('tmGradeGuide');
@@ -296,6 +320,9 @@
         b.classList.toggle('active', on);
         b.setAttribute('aria-selected', String(on));
       });
+      document.querySelectorAll('[data-tm-step]').forEach(s => {
+        s.classList.toggle('active', s.dataset && s.dataset.tmStep === tab);
+      });
       $('tmTabTimeline').hidden = tab !== 'timeline';
       $('tmTabQuiz').hidden = tab !== 'quiz';
       $('tmTabPp').hidden = tab !== 'pp';
@@ -385,6 +412,10 @@
     function openTenseMaster(initialTab) {
       sfx.tap();
       tmCurTense = getDefaultTenseForGrade(getTmTargetGrade());
+      ['tmFreeJumpDetails', 'tmFreeSelectDetails', 'tmQuizFilterDetails'].forEach(id => {
+        const d = $(id);
+        if (d) d.open = false;
+      });
       showView('viewTenseMaster');
       updateTmProgBadge();
       renderTmGrammarUnitList();
@@ -393,6 +424,20 @@
 
     function bindTenseMasterEvents() {
       if ($('btnTmBackHome')) $('btnTmBackHome').addEventListener('click', () => { stopSpeech(); renderHome(); showView('viewHome'); });
+      if ($('btnTmWizardNext')) $('btnTmWizardNext').addEventListener('click', () => {
+        sfx.tap();
+        const seq = getTmGradeSequence(getTmTargetGrade());
+        const idx = seq.indexOf(tmCurTense);
+        if (idx >= 0 && idx + 1 < seq.length) {
+          tmCurTense = seq[idx + 1];
+          renderTmTimeline();
+          const d = (TM_SCENES[tmCurScene] || TM_SCENES.key)[tmCurTense];
+          if (d && d.raw) requestSpeak(d.raw, 0.92);
+        } else {
+          switchTmTab('quiz');
+        }
+      });
+      if ($('btnTmQuizToPp')) $('btnTmQuizToPp').addEventListener('click', () => { sfx.tap(); switchTmTab('pp'); });
       document.querySelectorAll('[data-tm-tab]').forEach(b => b.addEventListener('click', () => { sfx.tap(); switchTmTab(b.dataset.tmTab); }));
       document.querySelectorAll('[data-tm-scene]').forEach(b => b.addEventListener('click', () => {
         sfx.tap(); tmCurScene = b.dataset.tmScene; renderTmTimeline();
