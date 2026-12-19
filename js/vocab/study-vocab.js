@@ -1274,12 +1274,25 @@
                 createEl('div', { style: 'font-size:0.94rem;font-weight:900;color:#0f172a;word-break:break-word;' }, (isMiss ? '❌ ' : '📌 ') + rw.en + ' ＝ ' + rw.ja),
                 exTxt ? createEl('div', { style: 'font-size:0.76rem;color:#475569;margin-top:2px;word-break:break-word;' }, '例: ' + exTxt) : null
               ),
-              canSpeak ? createEl('button', {
-                type: 'button', class: 'btn xs soft p116-speak-btn',
-                style: 'min-height:44px;min-width:44px;font-weight:800;flex-shrink:0;',
-                'aria-label': rw.en + 'の発音を聞く',
-                onclick: function () { sfxTap(); if (speakFn) speakFn(rw.en, 0.95); }
-              }, '🔊') : null
+              createEl('div', { style: 'display:flex;gap:4px;flex-shrink:0;align-items:center;' },
+                canSpeak ? createEl('button', {
+                  type: 'button', class: 'btn xs soft p116-speak-btn',
+                  style: 'min-height:44px;min-width:44px;font-weight:800;',
+                  'aria-label': rw.en + 'の発音を聞く',
+                  onclick: function () { sfxTap(); if (speakFn) speakFn(rw.en, 0.95); }
+                }, '🔊') : null,
+                createEl('button', {
+                  type: 'button', class: 'btn xs soft p610-dismiss-review-btn',
+                  style: 'min-height:44px;padding:4px 8px;font-size:0.72rem;font-weight:800;',
+                  onclick: function () {
+                    sfxTap();
+                    var rwId = rw.id || rw.en;
+                    delete reviewSet116[rwId];
+                    closePanel();
+                    openReviewList591();
+                  }
+                }, '解除')
+              )
             );
           })
         : [createEl('div', { class: 'p116-review-empty', style: 'padding:14px 4px;font-size:0.86rem;color:#0f766e;font-weight:800;text-align:center;' }, '✨ 今回のミス・追加単語はありません（全問クリア！）')];
@@ -1328,25 +1341,23 @@
       ...words.map(function (w) {
         var wid = w.id || w.en;
         var isMiss = !!missedSet[wid];
-        var markBtn = createEl('button', {
-          type: 'button',
-          class: 'btn xs soft p546-mark-weak-btn',
-          style: 'min-height:44px;min-width:44px;padding:4px 8px;font-size:0.72rem;font-weight:800;flex-shrink:0;',
+        var markBtn = o.allowManualMark ? createEl('button', {
+          type: 'button', class: 'btn xs soft p546-mark-weak-btn',
+          style: 'min-height:44px;padding:4px 8px;font-size:0.72rem;font-weight:800;flex-shrink:0;',
           onclick: function () {
             sfxTap();
-            if (typeof window !== 'undefined' && window.__EIGO_FLOW_READONLY__) {
-              if (typeof global.toast === 'function') global.toast('🔒 確認モードのため保存されません');
-              return;
-            }
-            if (typeof global.p104RecordFsrs === 'function') {
-              global.p104RecordFsrs(w.id || ('vocab:' + w.en), false, 0, 0, { domain: 'vocab', label: w.en + '（' + w.ja + '）' });
-            }
+            if (typeof window !== 'undefined' && window.__EIGO_FLOW_READONLY__) return;
+            if (typeof global.p104RecordFsrs === 'function') global.p104RecordFsrs(w.id || ('vocab:' + w.en), false, 0, 0, { domain: 'vocab', label: w.en + '（' + w.ja + '）' });
             reviewSet116[wid] = true;
             markBtn.disabled = true;
             markBtn.textContent = '✅ 追加済';
-            if (typeof global.toast === 'function') global.toast('📌 「' + w.en + '」を復習リストに入れました');
           }
-        }, '📌 復習リストに入れる');
+        }, '📌 復習リストに入れる') : createEl('span', {
+          class: 'p610-auto-review-badge',
+          style: isMiss
+            ? 'display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:0.7rem;font-weight:900;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;white-space:nowrap;'
+            : 'display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:0.7rem;font-weight:800;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;white-space:nowrap;'
+        }, isMiss ? '🔁 自動で復習へ' : '✅ 定着OK');
         var rawEx705 = w && w.ex;
         var exText705 = '';
         if (typeof rawEx705 === 'string') {
