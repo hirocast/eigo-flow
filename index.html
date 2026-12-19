@@ -2237,10 +2237,6 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
         <button type="button" class="btn sm" id="setTheme">☀️ テーマ: ライト</button>
       </div>
       <p class="sub p243-settings-guide" id="settingsChipGuide">※ ボタンはすべて「いまの状態」を表示しています（読み上げ速度＝英語音声の速さ／色覚サポート＝識別しやすい配色／動き軽減＝画面アニメ控えめ）。</p>
-      <label class="row" style="margin-bottom:12px;">
-        <input type="checkbox" id="setPersist" style="width:18px;height:18px;">
-        <span><b>家庭用：このブラウザに記録を保存する</b> <span class="sub">（共有端末はOFF推奨・授業モードは常に非保存）</span></span>
-      </label>
 
       <div style="margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1.5px solid var(--border);" data-dev-only="1" hidden>
         <div style="font-weight:800;font-size:0.86rem;margin-bottom:4px;">🤖 英検3級ライティング AI精密添削設定（任意）</div>
@@ -2251,6 +2247,35 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
           <button type="button" class="btn sm" id="btnClearGeminiKey">削除</button>
         </div>
       </div>
+
+
+      <div style="margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:#f5f3ff;border:1.5px solid #c4b5fd;" data-dev-only="1" hidden>
+        <div style="font-weight:800;font-size:0.86rem;margin-bottom:4px;color:#5b21b6;">☁️ PC・スマホ 続きから自動同期（非公開GitHub連携）</div>
+        <p class="sub" style="margin:0 0 6px;font-size:0.75rem;">非公開リポジトリ（例：<code>hirocast/eigo-flow-logs</code>）へセーブデータ全体を自動保存＆起動時に最新を自動読込！PCでやった続きをそのままスマホで、スマホの続きをPCで遊べます。</p>
+        <div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+          <input type="text" id="setSyncRepo" class="field-input" style="flex:1;min-width:170px;" placeholder="hirocast/eigo-flow-logs" autocomplete="off">
+          <input type="password" id="setSyncToken" class="field-input" style="flex:1;min-width:190px;" placeholder="github_pat_...（非公開ログリポのみ書込可）" autocomplete="off">
+        </div>
+        <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn sm primary" id="btnSaveSync">保存＆同期開始</button>
+          <button type="button" class="btn sm soft" id="btnSyncNow">☁️ 今すぐ同期</button>
+          <button type="button" class="btn sm soft" id="btnCopySyncLink">📱 別端末用URLをコピー</button>
+          <button type="button" class="btn sm" id="btnClearSync">解除</button>
+          <span id="syncStatusText" class="sub" style="font-size:0.74rem;font-weight:700;">未設定</span>
+        </div>
+        <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap;">
+          <input type="text" id="setDevFeedbackNote" class="field-input" style="flex:1;min-width:180px;" placeholder="💬 使いにくい点・気づきメモを送信（任意）" autocomplete="off">
+          <button type="button" class="btn sm" id="btnSendDevFeedback">メモ送信</button>
+        </div>
+      </div>
+
+      <details id="settingsAdvancedDetails" style="margin:12px 0 6px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);">
+        <summary style="cursor:pointer;font-weight:800;font-size:0.86rem;color:#334155;">📦 同期・セーブ管理・引き継ぎ（保護者・別端末向け）</summary>
+        <div style="margin-top:8px;">
+      <label class="row" style="margin-bottom:12px;">
+        <input type="checkbox" id="setPersist" style="width:18px;height:18px;">
+        <span><b>家庭用：このブラウザに記録を保存する</b> <span class="sub">（共有端末はOFF推奨・授業モードは常に非保存）</span></span>
+      </label>
 
       <div style="margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;">
         <div style="font-weight:800;font-size:0.86rem;margin-bottom:4px;color:#065f46;">🔑 GoogleログインでPC・スマホ自動同期（おすすめ）</div>
@@ -2274,30 +2299,6 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
           </div>
         </details>
       </div>
-
-      <div style="margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:#f5f3ff;border:1.5px solid #c4b5fd;" data-dev-only="1" hidden>
-        <div style="font-weight:800;font-size:0.86rem;margin-bottom:4px;color:#5b21b6;">☁️ PC・スマホ 続きから自動同期（非公開GitHub連携）</div>
-        <p class="sub" style="margin:0 0 6px;font-size:0.75rem;">非公開リポジトリ（例：<code>hirocast/eigo-flow-logs</code>）へセーブデータ全体を自動保存＆起動時に最新を自動読込！PCでやった続きをそのままスマホで、スマホの続きをPCで遊べます。</p>
-        <div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:wrap;">
-          <input type="text" id="setSyncRepo" class="field-input" style="flex:1;min-width:170px;" placeholder="hirocast/eigo-flow-logs" autocomplete="off">
-          <input type="password" id="setSyncToken" class="field-input" style="flex:1;min-width:190px;" placeholder="github_pat_...（非公開ログリポのみ書込可）" autocomplete="off">
-        </div>
-        <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap;">
-          <button type="button" class="btn sm primary" id="btnSaveSync">保存＆同期開始</button>
-          <button type="button" class="btn sm soft" id="btnSyncNow">☁️ 今すぐ同期</button>
-          <button type="button" class="btn sm soft" id="btnCopySyncLink">📱 別端末用URLをコピー</button>
-          <button type="button" class="btn sm" id="btnClearSync">解除</button>
-          <span id="syncStatusText" class="sub" style="font-size:0.74rem;font-weight:700;">未設定</span>
-        </div>
-        <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap;">
-          <input type="text" id="setDevFeedbackNote" class="field-input" style="flex:1;min-width:180px;" placeholder="💬 使いにくい点・気づきメモを送信（任意）" autocomplete="off">
-          <button type="button" class="btn sm" id="btnSendDevFeedback">メモ送信</button>
-        </div>
-      </div>
-
-      <details id="settingsAdvancedDetails" style="margin:12px 0 6px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);">
-        <summary style="cursor:pointer;font-weight:800;font-size:0.86rem;color:#334155;">📦 セーブ切替・引き継ぎ・アプリ情報（保護者・別端末向け）</summary>
-        <div style="margin-top:8px;">
       <h3 style="margin:12px 0 6px;font-size:0.98rem;">👤 マルチセーブ管理（個人・家族・周回用）</h3>
       <p class="sub" style="margin-bottom:6px;font-size:0.8rem;">本名・個人情報は入力せず、ラベル名（例: 自分用 / 家族用 / テスト前周回用）で分けて保存できます。</p>
       <p id="p280SaveSlotScopeNote" class="sub" style="margin-bottom:6px;font-size:0.76rem;color:#475569;">※ 進捗%は級別の<strong>本番出題済み率</strong>（ホームの「全体の進捗（復習の予測込み）」とは定義が異なります）。「今日X枚・累計Y問（本番クリア・重複除く）・連続日数・図鑑・道場」は同じセーブ内の全級共通です（成長画面の累計はリベンジ含む全解答数）。</p>
