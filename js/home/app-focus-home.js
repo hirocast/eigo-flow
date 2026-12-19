@@ -760,7 +760,7 @@
           return el('div', { class: 'p67-mastery-bars p85-growth-bars' },
             el('details', { class: 'p196-other-grades-details', style: 'margin-top:4px;' },
               el('summary', { style: 'cursor:pointer;font-size:0.72rem;font-weight:800;color:#64748b;list-style:none;' }, `▸ 級別の出題カバー率・定着率を見る（${tg}級・ほかの級｜復習予測を含まない実数）`),
-              el('div', { class: 'p550-pct-diff-note', style: 'font-size:0.68rem;color:#64748b;margin-top:3px;line-height:1.4;' }, '※上の「全体の進捗（復習の予測込み）」は単語・復習プリントも含むため、下の本番出題カバー率より低く表示されます。'),
+              el('div', { class: 'p550-pct-diff-note', style: 'font-size:0.68rem;color:#64748b;margin-top:3px;line-height:1.4;' }, '※復習込みのため本番出題カバー率より低く表示されます。'),
               el('div', { style: 'margin-top:4px;display:flex;flex-direction:column;gap:4px;' },
                 buildGradeRow(tg),
                 ...otherGrades.map(buildGradeRow)
