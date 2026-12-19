@@ -5328,3 +5328,27 @@ body.theme-dark .p445-modal-posbar {
     gap: 6px;
   }
 }
+
+
+/* Phase 531: Grammar guide 3-step progression, practice CTA & section jump highlight */
+.p531-steps { margin-top: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.7rem; font-weight: 800; color: #475569; }
+.p531-step { padding: 2px 7px; border-radius: 99px; background: #f1f5f9; color: #475569; }
+.p531-step.on { background: #e0e7ff; color: #3730a3; }
+.p531-step.done { background: #dcfce7; color: #166534; }
+.p531-resume { margin-top: 6px; padding: 7px 10px; border-radius: 9px; background: #fffbeb; border: 1.5px solid #f59e0b; gap: 8px; flex-wrap: wrap; }
+.p531-resume span { font-size: 0.74rem; font-weight: 800; color: #92400e; }
+.p531-hl { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45); }
+.p531-btn-pr { background: #059669; color: #fff; border-color: #059669; font-weight: 900; min-height: 44px; padding: 0 14px; }
+.p531-btn-pr.sub { background: #fff; color: #047857; border-color: #6ee7b7; font-weight: 800; }
+.p531-btn-pr.done { background: #f0fdf4; color: #166534; border-color: #86efac; font-weight: 800; }
+.p531-jump { min-height: 40px; font-weight: 800; border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+.p531-post-row { margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.p531-opt-base { text-align: left; padding: 9px 11px; border-radius: 10px; background: #fff; border: 1.5px solid #cbd5e1; font-size: 0.8rem; font-weight: 700; color: #0f172a; cursor: pointer; line-height: 1.45; }
+.p531-opt-ok { background: #ecfdf5; border-color: #10b981; font-weight: 900; color: #065f46; cursor: default; }
+.p531-opt-ng { background: #fff1f2; border-color: #f43f5e; font-weight: 800; color: #9f1239; cursor: default; }
+.p531-opt-dim { background: #f8fafc; border: 1px solid #e2e8f0; font-size: 0.78rem; color: #94a3b8; cursor: default; }
+.p531-box-core { margin-top: 6px; padding: 7px 10px; border-radius: 9px; background: #eef2ff; border-left: 4px solid #4f46e5; font-size: 0.8rem; font-weight: 800; color: #312e81; }
+.p531-box-trap { padding: 6px 9px; border-radius: 8px; background: #fff1f2; color: #9f1239; }
+.p531-box-why { padding: 6px 9px; border-radius: 8px; background: #ecfdf5; color: #065f46; }
+.p531-box-exam { padding: 6px 9px; border-radius: 8px; background: #fffbeb; color: #92400e; font-weight: 700; }
