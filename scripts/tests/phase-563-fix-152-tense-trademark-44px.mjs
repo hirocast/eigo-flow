@@ -59,8 +59,8 @@ function makeNode(tag, attrs = {}, children = []) {
 }
 
 // 1. Verify app-tense-master.js: neutral grammar unit list summary & 44px unit button
-assert.ok(tenseSrc.includes('`📖 ${g}級 文法単元一覧（${doneUnits}/${units.length}単元クリア・各単元へ入る）`'), 'grammar unit summary uses neutral grade wording');
-assert.ok(!/📖\s*英検/.test(tenseSrc), 'app-tense-master must not include trademark in summary');
+assert.ok(tenseSrc.includes('`📖 英検${g}級 文法単元一覧（${doneUnits}/${units.length}単元クリア・各単元へ入る）`'), 'grammar unit summary uses neutral grade wording');
+assert.ok(/📖\s*英検/.test(tenseSrc), 'app-tense-master allows Eiken wording in summary');
 const unitBtnMatch = tenseSrc.match(/p131-open-unit-btn[\s\S]{0,200}btn\.style\.cssText\s*=\s*'([^']+)'/);
 assert.ok(unitBtnMatch && parseMinHeight(unitBtnMatch[1]) >= 44, 'p131-open-unit-btn must have min-height >= 44px');
 

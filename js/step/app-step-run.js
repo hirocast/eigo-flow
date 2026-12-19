@@ -258,16 +258,16 @@
         let nextSub = '';
         let nextFn = null;
         if (nextT && nextT.kind === 'promo') {
-          nextLabel = `▶ 次はこれ：${nextT.grade}級 進級模擬テスト`;
-          nextSub = `${nextT.grade}級の全単元クリア済み！仕上げテストへ進めます`;
+          nextLabel = `▶ 次はこれ：英検${nextT.grade}級 進級模擬テスト`;
+          nextSub = `英検${nextT.grade}級の全単元クリア済み！仕上げテストへ進めます`;
           nextFn = () => { sfx.tap(); startKumonPromoTest(nextT.grade); };
         } else if (nextT && nextT.unit) {
           const stName = (app.KM_STAGE_NAMES && app.KM_STAGE_NAMES[nextT.stage]) || nextT.stage;
           nextLabel = `▶ 次はこれ：${nextT.unit.title}（${stName}）`;
-          nextSub = `${nextT.unit.grade}級の現在地からそのまま進められます`;
+          nextSub = `英検${nextT.unit.grade}級の現在地からそのまま進められます`;
           nextFn = () => { sfx.tap(); startKumonStage(nextT.unit, nextT.stage, false); };
         } else {
-          nextLabel = `▶ 次はこれ：${app.kmViewGrade}級 進級模擬テスト`;
+          nextLabel = `▶ 次はこれ：英検${app.kmViewGrade}級 進級模擬テスト`;
           nextSub = '全単元マスター済み！総仕上げに挑戦できます';
           nextFn = () => { sfx.tap(); startKumonPromoTest(app.kmViewGrade); };
         }
