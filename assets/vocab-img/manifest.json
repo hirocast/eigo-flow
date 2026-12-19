@@ -223,5 +223,80 @@
     "id": "pv_sunflower",
     "file": "pv_sunflower.webp",
     "license": "PDM"
+  },
+  {
+    "id": "pv_present",
+    "file": "pv_present.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_crown",
+    "file": "pv_crown.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_umbrella",
+    "file": "pv_umbrella.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_treasure",
+    "file": "pv_treasure.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_grape",
+    "file": "pv_grape.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_sheep",
+    "file": "pv_sheep.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_mouse",
+    "file": "pv_mouse.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_station",
+    "file": "pv_station.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_mountain",
+    "file": "pv_mountain.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_bridge",
+    "file": "pv_bridge.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_key",
+    "file": "pv_key.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_map",
+    "file": "pv_map.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_shoes",
+    "file": "pv_shoes.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_hat",
+    "file": "pv_hat.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_soccer",
+    "file": "pv_soccer.webp",
+    "license": "CC0"
   }
 ]
