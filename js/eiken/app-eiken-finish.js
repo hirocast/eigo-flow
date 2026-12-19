@@ -116,27 +116,27 @@
         $('ekResBadge').textContent = '🎉 英検合格ライン（60%以上）達成！';
         const useMainlineCta533 = app.EK.kind === 'gap_scan' || app.EK.missed.length === 0;
         $('ekResMsg').textContent = useMainlineCta533
-          ? `${app.EK.ok} / ${total} 問正解！下の「▶ 次のプリントへ進む」から次の問題へ進もう！`
-          : `${app.EK.ok} / ${total} 問正解。下の「🔥 ミスした${app.EK.missed.length}問だけリベンジする」で100点を目指そう！`;
+          ? `${app.EK.ok}/${total}問正解！「▶ 次のプリントへ進む」へ`
+          : `${app.EK.ok}/${total}問正解！ミスした${app.EK.missed.length}問だけリベンジする！`;
       } else if (score >= 40 && score > 50 && ((Number(app.EK.idkCount) || 0) * 2 < total) && app.EK.missed.length > 0 && app.EK.kind !== 'gap_scan') {
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'near_pass');
         sfx.nudge();
         $('ekResBadge').textContent = '🔥 あと少しで合格ライン！苦手をつぶそう';
-        $('ekResMsg').textContent = `下の「🔥 ミスした${app.EK.missed.length}問だけリベンジする」で集中復習しよう！`;
+        $('ekResMsg').textContent = `ミスした${app.EK.missed.length}問だけリベンジするで復習！`;
       } else {
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'review_first');
         sfx.nudge();
         const idkNote = (app.EK.idkCount > 0) ? `（うち「分からない」${app.EK.idkCount}問）` : '';
-        const longNote = total >= 20 ? `${total}問おつかれさま！ ` : '';
+        const longNote = total >= 20 ? `${total}問おつかれさま！` : '';
         if (app.EK.missed.length === 0) {
-          $('ekResBadge').textContent = '📘 おつかれさま！次のプリントへ進もう';
-          $('ekResMsg').textContent = `${longNote}下の「▶ 次のプリントへ進む」から次の問題へ進もう！`;
+          $('ekResBadge').textContent = '📘 おつかれさま！次へ進もう';
+          $('ekResMsg').textContent = `${longNote}「▶ 次のプリントへ進む」へ進もう！`;
         } else if (app.EK.kind === 'gap_scan') {
           $('ekResBadge').textContent = `🎯 未確認チェック完了（${app.EK.ok}/${total}問正解）`;
-          $('ekResMsg').textContent = `${longNote}下の「▶ 次のプリントへ進む」から次の問題へ進もう！（ミスした${app.EK.missed.length}問は詳細からリベンジできます）`;
+          $('ekResMsg').textContent = `「▶ 次のプリントへ進む」へ！（ミス${app.EK.missed.length}問）`;
         } else {
           $('ekResBadge').textContent = `📖 まずはミスした${app.EK.missed.length}問を見直そう`;
-          $('ekResMsg').textContent = `${longNote}${idkNote ? idkNote + ' ' : ''}まずは下の「🔥 ミスした${app.EK.missed.length}問だけリベンジする」から1問ずつ確認しよう！`;
+          $('ekResMsg').textContent = `${idkNote}ミスした${app.EK.missed.length}問だけリベンジする！`;
         }
       }
 
@@ -148,7 +148,7 @@
         bd.appendChild(el('div', {
           class: 'p743-result-readonly-notice',
           style: 'margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#1e293b;color:#f8fafc;font-size:0.78rem;font-weight:800;'
-        }, '🔒 確認モードのため、この結果・今日の枚数・苦手記録は保存されません'));
+        }, '🔒 確認モードのため結果は保存されません'));
       }
       if (app.EK.kind !== 'mock') {
         const elList = Array.isArray(app.EK._p116ElapsedList) ? app.EK._p116ElapsedList : [];
@@ -266,8 +266,8 @@
           const passLine = maxCse === 1650 ? 1103 : Math.round(maxCse * (1103 / 1650));
           const weakest = partRates.filter(x => x.tot > 0).sort((a, b) => a.p - b.p)[0];
           const rxText = weakest && weakest.p < 100
-          ? `🎯 100点への最短ルート：「${weakest.lb}（${weakest.p}%）」を重点復習すると一気に満点に近づきます！`
-          : '👑 全セクション100%！本番100点満点レベルです！';
+          ? `🎯 重点復習：「${weakest.lb}（${weakest.p}%）」`
+          : '👑 全セクション100%！満点レベルです！';
           bd.appendChild(el('div', {
           class: 'ek-bd-card',
           style: 'grid-column: 1 / -1; background: linear-gradient(135deg, #f5f3ff, #ede9fe); border-color: #8b5cf6; text-align: left;'
@@ -314,8 +314,8 @@
       const solvedTotal586 = Object.keys(ks586Fin.eikenSolved || {}).length;
       const weakTotal586 = Object.values(ks586Fin.eikenWeak || {}).filter(v => v > 0).length;
       const savedText586 = isRo743
-        ? '🔒 確認モード中のため、この回の正解・不正解は保存されません'
-        : `💾 今回の結果（正解 ${app.EK.ok}問・苦手登録 ${app.EK.ng}問）を自動保存しました｜累計マスター ${solvedTotal586}問・苦手リベンジ残り ${weakTotal586}問`;
+        ? '🔒 確認モードのため記録は保存されません'
+        : `💾 自動保存しました（正解${app.EK.ok}・累計${solvedTotal586}問）`;
       bd.hidden = false;
       const savedEl586 = el('div', {
         class: 'p586-saved-assurance',
@@ -581,10 +581,10 @@
           const nextNum = tot > 0 ? Math.min(tot, ans + 1) : (ans + 1);
           const canResume = o.canResume !== false;
           const msg = isRo
-            ? `確認モードのため、ここまでの${ans}問は保存されず次回は最初からになります。`
+            ? `確認モード：${ans}問は未保存で次回最初から`
             : (canResume
-                ? `ここまでの${ans}問は保存され、次回 ${nextNum}問目から続きを再開できます。`
-                : `ここまでの${ans}問は保存されず、次回は最初からになります。`);
+                ? `${ans}問保存済み。次回${nextNum}問目から再開できます`
+                : `${ans}問は未保存で次回最初からになります`);
           const backdrop = el('div', {
             id: 'dlgConfirmLeaveSet',
             class: 'p35-modal-backdrop p539-leave-confirm-backdrop',
