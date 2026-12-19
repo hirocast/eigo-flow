@@ -511,7 +511,7 @@
           redrawOrder();
         }
         if (isMockReview) btnCheck.hidden = true;
-        orderTapHint = el('div', { class: 'sub p243-order-hint' }, '💡 下の語句をタップして並べます（全チップ発音🔊対応・並べた語句をタップすると1つずつ取り消せます）。');
+        orderTapHint = el('div', { class: 'sub p243-order-hint' }, '💡 タップで並べる（全チップ発音🔊対応・1つずつ取り消せます）');
         orderActionRow = el('div', { class: 'row ek-order-actions' }, btnCheck, btnReset, btnOrderIdk);
         body.append(orderTapHint, slots, pool, orderWarn, orderActionRow);
       } else if (it._part === 'reading') {
@@ -925,7 +925,7 @@
           el('div', { class: 'p530-lis-tips-body' },
             (app.EK.idx === 0 && !app.EK.answered && !app.EK._p97InRevenge)
               ? el('div', { class: 'sub p259-listening-intro' },
-                `🎧 全${app.EK.queue.length}問（${isSilent ? '「📄 文字で見る（スクリプト）」から英文を見て' : 'まず音声を聞いて'}${(() => { const cs = new Set(app.EK.queue.map(x => Array.isArray(x.opts) ? x.opts.length : 0).filter(n => n >= 2)); return cs.size === 1 ? [...cs][0] + "択で" : "選択肢から"; })()}答えよう${isMockReview ? '' : '／分からなければ下の「❓ 分からない」でOK'}）`
+                `🎧 全${app.EK.queue.length}問（${isSilent ? 'スクリプトを見て' : '音声を聞いて'}回答${isMockReview ? '' : '／❓分からないOK'}）`
               )
               : '',
             el('div', { class: 'p8-preread-tip' }, p8Hint)
