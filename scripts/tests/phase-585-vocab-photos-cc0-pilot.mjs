@@ -23,5 +23,5 @@ for (const item of manifest) {
 }
 assert.ok(picSrc.includes('PHOTO_FILES') && picSrc.includes('./assets/vocab-img/'), 'picture-vocab-game.js must load local vocab photos');
 assert.ok(picSrc.includes('appendFallbackVisual'), 'must keep fallback to pixel-art/emoji');
-assert.ok(appSrc.includes('v525') && swSrc.includes('v525'), 'app.js and sw.js version must match v525');
+assert.ok(appSrc.includes('v526') && swSrc.includes('v526'), 'app.js and sw.js version must match v526');
 console.log('PASS: phase-585-vocab-photos-cc0-pilot (' + manifest.length + ' CC0/PDM photos verified)');

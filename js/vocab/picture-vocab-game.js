@@ -443,7 +443,14 @@
       pv_apple: 'pv_apple.jpg',
       pv_cat: 'pv_cat.jpg',
       pv_dog: 'pv_dog.jpg',
-      pv_flower: 'pv_flower.jpg'
+      pv_flower: 'pv_flower.jpg',
+      pv_duck: 'pv_duck.jpg',
+      pv_fish: 'pv_fish.jpg',
+      pv_house: 'pv_house.jpg',
+      pv_tree: 'pv_tree.jpg',
+      pv_strawberry: 'pv_strawberry.jpg',
+      pv_watermelon: 'pv_watermelon.jpg',
+      pv_snowman: 'pv_snowman.jpg'
     };
 
     function appendFallbackVisual(wrap, item) {

@@ -23,5 +23,40 @@
     "id": "pv_flower",
     "file": "pv_flower.jpg",
     "license": "CC0"
+  },
+  {
+    "id": "pv_duck",
+    "file": "pv_duck.jpg",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_fish",
+    "file": "pv_fish.jpg",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_house",
+    "file": "pv_house.jpg",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_tree",
+    "file": "pv_tree.jpg",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_strawberry",
+    "file": "pv_strawberry.jpg",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_watermelon",
+    "file": "pv_watermelon.jpg",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_snowman",
+    "file": "pv_snowman.jpg",
+    "license": "CC0"
   }
 ]
