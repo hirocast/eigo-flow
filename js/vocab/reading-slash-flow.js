@@ -218,8 +218,26 @@
    * Build up to 5 distinct short slash-reading practice sentences directly grounded in the passage
    * and its linked vocab/grammar so every practiced item reappears in the passage (#653, #657, #724, #733).
    */
-  function buildShortSlashSentences(passage, bridgeWords, bridgeGrammar, passageId) {
-    var sents = splitPassageSentences(passage);
+  function buildShortSlashSentences(passage, bridgeWords, bridgeGrammar, passageId, activeItem) {
+    var rawSents = splitPassageSentences(passage);
+    var ansTokens527 = [];
+    if (activeItem && Array.isArray(activeItem.opts) && typeof activeItem.ans === 'number' && activeItem.opts[activeItem.ans]) {
+      var stopAns = { the: 1, and: 1, for: 1, are: 1, yes: 1, not: 1, his: 1, her: 1, she: 1, you: 1, can: 1, will: 1, from: 1, with: 1, this: 1, that: 1, every: 1, day: 1, books: 1, book: 1 };
+      ansTokens527 = String(activeItem.opts[activeItem.ans]).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (t) { return t.length >= 3 && !stopAns[t]; });
+    }
+    var isSpoiler527 = function (sent) {
+      if (!ansTokens527.length) return false;
+      var wc = String(sent || '').trim().split(/\s+/).filter(Boolean).length;
+      var low = String(sent || '').toLowerCase();
+      if (wc <= 6) {
+        for (var ai = 0; ai < ansTokens527.length; ai++) {
+          if (low.indexOf(ansTokens527[ai]) !== -1) return true;
+        }
+      }
+      return false;
+    };
+    var filteredSents = ansTokens527.length ? rawSents.filter(function (st) { return !isSpoiler527(st); }) : rawSents;
+    var sents = filteredSents.length >= 3 ? filteredSents : rawSents;
     var jaRaw = (global.EIGO_FLOW_READING_PASSAGE_JA && passageId && global.EIGO_FLOW_READING_PASSAGE_JA[passageId])
       ? String(global.EIGO_FLOW_READING_PASSAGE_JA[passageId])
       : '';
@@ -478,7 +496,7 @@
     var bridgeGrammar = (bridgeApi && typeof bridgeApi.getBridgeGrammar === 'function' && item.passageId)
       ? bridgeApi.getBridgeGrammar(item.passageId)
       : null;
-    var shortSents = buildShortSlashSentences(item.passage, bridgeWords, bridgeGrammar, item.passageId);
+    var shortSents = buildShortSlashSentences(item.passage, bridgeWords, bridgeGrammar, item.passageId, item);
     var ks = kmState();
     var slashDoneMap = (ks && ks.readingSlashDone) || {};
     var speedBestMap = (ks && ks.readingSpeedBest) || {};
@@ -576,8 +594,22 @@
       ),
       el('div', { style: 'margin-top:4px;font-size:0.74rem;color:#334155;' }, 'まず下の短文を「👀 チャンク訳を見る」で確認してから「✔ 前から訳せた」を押し、そのあと長文の設問に進みましょう。'),
       el('div', { class: 'p496-slash-purpose-note', style: 'margin-top:3px;font-size:0.72rem;font-weight:700;color:#0369a1;' }, '💡 工程④→⑤：短文を前から区切って訳せるようにしておくと、下の長文も返り読みせずスラスラ読めます。'),
-      el('div', null, ...sentRows)
+      el('div', null, ...sentRows),
+      el('button', {
+        type: 'button',
+        class: 'btn sm primary p527-prep-done-btn',
+        style: 'width:100%;margin-top:8px;min-height:42px;font-weight:900;',
+        onclick: function () {
+          flowBar.open = false;
+          if (opts && typeof opts.onPrepToggle === 'function') opts.onPrepToggle(false);
+        }
+      }, '📖 予習を終えて本文・設問へ進む →')
     );
+    if (flowBar && typeof flowBar.addEventListener === 'function') {
+      flowBar.addEventListener('toggle', function () {
+        if (opts && typeof opts.onPrepToggle === 'function') opts.onPrepToggle(!!flowBar.open);
+      });
+    }
 
     // 2. Slash Display Toggle & Speed Reading (WPM) Bar (#657)
     var slashOn = false;

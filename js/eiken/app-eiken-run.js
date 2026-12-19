@@ -586,6 +586,7 @@
           )
           : null;
         const passageBoxEl = el('div', { class: 'ek-passage' }, it.passage);
+        let syncPrepVisibility527 = () => {};
         const flowPanels402 = (!isMockReview && window.EigoFlowReadingSlashFlow && typeof window.EigoFlowReadingSlashFlow.buildReadingFlowPanels === 'function')
           ? window.EigoFlowReadingSlashFlow.buildReadingFlowPanels(it, passageBoxEl, {
               el,
@@ -595,7 +596,8 @@
               kmState,
               saveData,
               grade: app.EK.grade,
-              queueLen: app.EK.queue.length
+              queueLen: app.EK.queue.length,
+              onPrepToggle: (isOpen) => syncPrepVisibility527(isOpen)
             })
           : { flowBar: null, slashBar: null };
         const left = el('div', null,
@@ -652,7 +654,33 @@
           }, '❓ 分からない（答えと解説を見る）');
           right.appendChild(btnReadIdk);
         }
-        split.append(left, right);
+        const prepHoldCard527 = (!isMockReview && flowPanels402.flowBar) ? el('div', {
+          class: 'p527-prep-hold-card',
+          style: 'padding:14px;border-radius:12px;background:#f0f9ff;border:1px dashed #7dd3fc;color:#0c4a6e;font-size:0.84rem;line-height:1.6;'
+        },
+          el('div', { style: 'font-weight:900;margin-bottom:6px;' }, '📚 予習のあいだ設問とタイマーを待機中です'),
+          el('div', { class: 'sub', style: 'font-size:0.78rem;margin-bottom:10px;' }, '予習を閉じると設問が表示され、本文を読む目安タイマーがスタートします。'),
+          el('button', {
+            type: 'button',
+            class: 'btn sm primary p527-reveal-q-btn',
+            style: 'width:100%;min-height:44px;font-weight:900;',
+            onclick: () => {
+              if (flowPanels402.flowBar) flowPanels402.flowBar.open = false;
+              syncPrepVisibility527(false);
+            }
+          }, '📖 予習を終えて設問を見る →')
+        ) : null;
+        syncPrepVisibility527 = (isOpen) => {
+          const hold = Boolean(isOpen && !isMockReview && !app.EK.answered && prepHoldCard527);
+          right.hidden = hold;
+          if (prepHoldCard527) prepHoldCard527.hidden = !hold;
+          if (!hold && typeof window !== 'undefined' && typeof window.p527StartReadingGauge === 'function') {
+            window.p527StartReadingGauge();
+          }
+        };
+        const rightHost527 = prepHoldCard527 ? el('div', { class: 'p527-reading-q-host' }, prepHoldCard527, right) : right;
+        syncPrepVisibility527(Boolean(flowPanels402.flowBar && flowPanels402.flowBar.open));
+        split.append(left, rightHost527);
         body.appendChild(split);
       } else if (it._part === 'listening') {
         const isSilent = !!(app.DATA && app.DATA.settings && app.DATA.settings.silentMode);

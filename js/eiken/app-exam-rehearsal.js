@@ -732,20 +732,35 @@
     }
 
     function p441MountTargetGauge(body, part) {
+      const item = arguments[2];
       p441StopTargetGauge();
       const prev = $('p441TargetGauge');
       if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
       if (!body || !app.EK || app.EK.kind === 'mock' || app.EK.reviewMode || app.EK.answered) return;
-      const stdMs = (typeof app.p98GetStdTimeMs === 'function')
+      let stdMs = (typeof app.p98GetStdTimeMs === 'function')
         ? app.p98GetStdTimeMs(part)
         : ((part === 'vocab' || part === 'careless') ? 12000 : (part === 'reading' ? 45000 : 20000));
+      if (part === 'reading' && item && item.passage) {
+        const wc527 = (typeof window !== 'undefined' && window.EigoFlowReadingSlashFlow && typeof window.EigoFlowReadingSlashFlow.countEnglishWords === 'function')
+          ? window.EigoFlowReadingSlashFlow.countEnglishWords(item.passage)
+          : String(item.passage).trim().split(/\s+/).filter(Boolean).length;
+        const wpm527 = P37_TARGET_WPM[app.EK.grade] || 80;
+        if (wc527 > 0 && wpm527 > 0) stdMs = Math.max(15, Math.round((wc527 / wpm527) * 60)) * 1000;
+      }
       if (!stdMs || stdMs <= 0) return;
       const targetSec = Math.round(stdMs / 1000);
+      const prefix527 = part === 'reading' ? '本文を読む目安' : '目安';
       const waitForAudio458 = part === 'listening' && (typeof soundAllowed !== 'function' || soundAllowed());
+      const prepPanel527 = (part === 'reading' && typeof body.querySelector === 'function') ? body.querySelector('#p653ShortSlashPanel') : null;
+      const waitForPrep527 = !!(prepPanel527 && prepPanel527.open);
+      const waitStart527 = waitForAudio458 || waitForPrep527;
       if (app.EK) app.EK._p458FrozenElapsedMs = null;
-      let startAt = waitForAudio458 ? null : (app.EK._p98QStartAt || Date.now());
+      let startAt = waitStart527 ? null : (app.EK._p98QStartAt || Date.now());
       let frozen464 = false;
-      const label = el('div', { class: 'p441-tg-label' }, waitForAudio458 ? `目安 ${targetSec}秒（再生開始で計測）` : `目安 ${targetSec}秒（残り ${targetSec}秒）`);
+      const initLabel527 = waitForAudio458
+        ? `${prefix527} ${targetSec}秒（再生開始で計測）`
+        : (waitForPrep527 ? `${prefix527} ${targetSec}秒（予習終了で計測開始）` : `${prefix527} ${targetSec}秒（残り ${targetSec}秒）`);
+      const label = el('div', { class: 'p441-tg-label' }, initLabel527);
       const fill = el('div', { class: 'p441-tg-fill', style: 'width:100%' });
       const track = el('div', { class: 'p441-tg-track' }, fill);
       const gauge = el('div', { id: 'p441TargetGauge', class: 'p441-tg-wrap', 'data-target-sec': String(targetSec) }, label, track);
@@ -759,8 +774,8 @@
           const elMs = Math.max(1000, Date.now() - startAt);
           if (app.EK) app.EK._p458FrozenElapsedMs = elMs;
           const elSec = Math.max(1, Math.round(elMs / 1000));
-          label.textContent = `目安 ${targetSec}秒（解答 ${elSec}秒）`;
-        } else if (waitForAudio458 && app.EK) {
+          label.textContent = `${prefix527} ${targetSec}秒（解答 ${elSec}秒）`;
+        } else if (waitStart527 && app.EK) {
           app.EK._p458FrozenElapsedMs = 0;
         }
       };
@@ -779,11 +794,11 @@
         if (elapsed <= stdMs) {
           gauge.classList.remove('is-over');
           const remSec = Math.max(0, Math.ceil(remMs / 1000));
-          label.textContent = `目安 ${targetSec}秒（残り ${remSec}秒）`;
+          label.textContent = `${prefix527} ${targetSec}秒（残り ${remSec}秒）`;
         } else {
           gauge.classList.add('is-over');
           const elSec = Math.max(targetSec + 1, Math.round(elapsed / 1000));
-          label.textContent = `目安 ${targetSec}秒を過ぎました（経過 ${elSec}秒・ゆっくりOK）`;
+          label.textContent = `${prefix527} ${targetSec}秒を過ぎました（経過 ${elSec}秒・ゆっくりOK）`;
         }
       };
 
@@ -803,8 +818,14 @@
 
       if (typeof window !== 'undefined') {
         window.p458StartListeningGauge = waitForAudio458 ? startTimer458 : null;
+        window.p527StartReadingGauge = waitForPrep527 ? startTimer458 : null;
       }
-      if (!waitForAudio458) startTimer458();
+      if (waitForPrep527 && prepPanel527 && typeof prepPanel527.addEventListener === 'function') {
+        prepPanel527.addEventListener('toggle', () => {
+          if (!prepPanel527.open) startTimer458();
+        });
+      }
+      if (!waitStart527) startTimer458();
       body.querySelectorAll('.ek-choice').forEach(btn => {
         btn.addEventListener('click', () => { freezeAtAnswer458(); }, { once: true });
       });
@@ -818,7 +839,7 @@
           const part = it && (it._part || app.EK.partKey);
           const body = $('ekPlayBody');
           if (!it || !body) { p441StopTargetGauge(); return; }
-          p441MountTargetGauge(body, part);
+          p441MountTargetGauge(body, part, it);
           if (part !== 'reading' || !it.passage) return;
           if ($('p37WpmBar')) return;
           const wc = (window.EigoFlowReadingSlashFlow && typeof window.EigoFlowReadingSlashFlow.countEnglishWords === 'function')
@@ -828,7 +849,8 @@
           const isSamePassage627 = !!(p37LastPassageTitle && p37LastPassageTitle === it.passageTitle);
           p37LastPassageTitle = it.passageTitle;
           p37ReadStartMs = (app.EK && app.EK._p98QStartAt) || Date.now();
-          const wpmStatus = el('span', { id: 'p37WpmStatus' }, `📖 本文 ${wc}語 ｜ 目安ペース：1分あたり約${targetWpm}語`);
+          const targetSec527 = Math.max(15, Math.round((wc / targetWpm) * 60));
+          const wpmStatus = el('span', { id: 'p37WpmStatus' }, `📖 本文 ${wc}語 ｜ 読む目安：約${targetSec527}秒（目安ペース：1分あたり約${targetWpm}語）`);
           const evBtn = el('button', {
             id: 'p37EvBtn',
             type: 'button',
