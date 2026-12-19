@@ -347,7 +347,7 @@
           else if (isFastTrack) { cls += ' skip'; icon = '⚡ '; }
           else if (stUnlocked && weakCnt > 0) { cls += ' weak'; icon = '🔥 '; }
           else if (stUnlocked) { cls += ' next'; icon = (st === 'unit_test' ? '📝 ' : '▶ '); }
-          const label = isFastTrack && !isProv ? '④ 飛び級テスト' : app.KM_STAGE_NAMES[st];
+          const label = isFastTrack && !isProv ? '飛び級テスト' : app.KM_STAGE_NAMES[st];
           stagesRow.appendChild(el('button', {
             type: 'button', class: cls, disabled: !stUnlocked,
             onclick: () => { sfx.tap(); startKumonStage(u, st, false); }
@@ -359,7 +359,7 @@
             el('strong', null, (mastered ? '👑 ' : (!unlocked ? '🔒 ' : '📘 ')) + u.title),
             el('div', { class: 'sub', style: 'font-size:0.76rem;' },
               mastered ? '単語・熟語・文法・記憶単元テストすべて100点合格！'
-                : (unlocked ? '①単語 → ②熟語 → ③文法 → ④単元テスト（記憶再現）を100点合格しよう' : '前の単元を100点合格すると解放されます'))
+                : (unlocked ? '単語 → 熟語 → 文法 → 単元テスト（記憶再現）を100点合格しよう' : '前の単元を100点合格すると解放されます'))
           ),
           stagesRow,
           (typeof k8BuildUnitEPencilBox === 'function') ? k8BuildUnitEPencilBox(u) : null
@@ -379,7 +379,7 @@
         el('div', { class: 'sub', style: 'font-size:0.8rem;' },
           promoPassed ? `100点満点達成！（${nextGradeLabel}）`
             : (canTakePromo ? `60点以上で英検合格圏、100点満点で${nextGradeLabel}（苦手問題が優先出題）`
-              : `英検${app.kmViewGrade}級の全8単元（④単元テストまで）を100点合格すると解放されます`))
+              : `英検${app.kmViewGrade}級の全8単元（単元テストまで）を100点合格すると解放されます`))
       ));
       promo.appendChild(el('button', {
         type: 'button', class: 'btn primary sm', disabled: !canTakePromo,
