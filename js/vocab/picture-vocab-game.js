@@ -438,12 +438,64 @@
       render();
     }
 
+    var PHOTO_FILES = {
+      pv_cactus: 'pv_cactus.jpg',
+      pv_apple: 'pv_apple.jpg',
+      pv_cat: 'pv_cat.jpg',
+      pv_dog: 'pv_dog.jpg',
+      pv_flower: 'pv_flower.jpg'
+    };
+
+    function appendFallbackVisual(wrap, item) {
+      if (item.artId && global.EIGO_FLOW_PIXEL_ART) {
+        var cv = el('canvas', {
+          width: 160,
+          height: 160,
+          'aria-label': item.ja + 'のイラスト',
+          style: 'width:152px;height:152px;border-radius:12px;image-rendering:pixelated;border:1px solid #cbd5e1;background:#ffffff;'
+        });
+        if (renderPixelCanvas(cv, item.artId)) {
+          wrap.appendChild(cv);
+        } else {
+          wrap.appendChild(el('div', { style: 'font-size:4.6rem;line-height:1.1;' }, item.emoji));
+        }
+      } else {
+        wrap.appendChild(el('div', {
+          'aria-label': item.ja + 'のイラスト',
+          style: 'font-size:4.8rem;line-height:1.15;padding:14px 0;'
+        }, item.emoji));
+      }
+    }
+
     function buildVisualBox(item) {
       var wrap = el('div', {
         class: 'p226-visual-box',
         style: 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:10px auto;padding:14px;border-radius:16px;background:#f8fafc;border:1.5px solid #e2e8f0;max-width:260px;'
       });
-      if (item.artId && global.EIGO_FLOW_PIXEL_ART) {
+      var photoFile = item.img || (PHOTO_FILES[item.id] ? './assets/vocab-img/' + PHOTO_FILES[item.id] : '');
+      if (photoFile) {
+        var imgEl = el('img', {
+          src: photoFile,
+          alt: item.ja + 'の写真',
+          class: 'p585-vocab-photo',
+          loading: 'eager',
+          decoding: 'async',
+          style: 'width:176px;height:176px;object-fit:cover;border-radius:12px;border:1px solid #cbd5e1;background:#ffffff;'
+        });
+        imgEl.onerror = function () {
+          try {
+            if (imgEl.parentNode === wrap) {
+              wrap.removeChild(imgEl);
+              appendFallbackVisual(wrap, item);
+              var pill = wrap.querySelector('span');
+              if (pill && wrap.firstChild !== pill) {
+                wrap.insertBefore(wrap.lastChild, pill);
+              }
+            }
+          } catch (_) {}
+        };
+        wrap.appendChild(imgEl);
+      } else if (item.artId && global.EIGO_FLOW_PIXEL_ART) {
         var cv = el('canvas', {
           width: 160,
           height: 160,
