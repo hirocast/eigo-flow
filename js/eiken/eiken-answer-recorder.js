@@ -52,27 +52,70 @@
               : Math.max(0, Date.now() - app.EK._p98QStartAt);
             const elapsedMs = Math.min(300000, Math.round(rawElapsedMs / 100) * 100);
             const stdMs = p98GetStdTimeMs(item._part);
+            const ks98 = kmState();
+            if (!ks98.slowMasterMap) ks98.slowMasterMap = {};
+            const isReviewSession536 = !!(
+              app.EK && (
+                /_fsrs_due$|_leech_review$|weak|revenge|review/i.test(String(app.EK.partKey || '')) ||
+                app.EK.kind === 'weak' ||
+                app.EK.reviewMode ||
+                app.EK._p97InRevenge ||
+                /忘れかけ復習|要復習|リベンジ/.test(String(app.EK.title || ''))
+              )
+            );
+            const hasPriorHistory536 = !!(
+              (sm && sm[item.id] > 0) ||
+              (wm && wm[item.id] > 0) ||
+              (ks98.fsrs && ks98.fsrs['ek:' + item.id]) ||
+              ks98.slowMasterMap[item.id]
+            );
             const isFirstSeen505 = !(sm && sm[item.id] > 0);
+            const isTrulyFirstSeen536 = isFirstSeen505 && !isReviewSession536 && !hasPriorHistory536;
+            const sec588 = Math.max(1, Math.round(elapsedMs / 1000));
+            const stdSec536 = Math.max(1, Math.round(stdMs / 1000));
+            const overSec536 = Math.max(0, sec588 - stdSec536);
+            let okPoint536 = '';
+            if ((item._part === 'vocab' || item._part === 'order') && typeof ekFindRelatedUnit === 'function') {
+              try {
+                const ru536 = ekFindRelatedUnit(app.EK.grade, item);
+                if (ru536 && ru536.title) {
+                  okPoint536 = String(ru536.title).replace(/^Unit\s*[0-9A-Za-z-]+\s*[：:]\s*/i, '').trim();
+                }
+              } catch (_) {}
+            }
+            const pointSuffix536 = okPoint536 ? `｜ポイント：${okPoint536}` : '';
             p104ElapsedMs = elapsedMs;
             p104StdMs = stdMs;
             if (!Array.isArray(app.EK._p116ElapsedList)) app.EK._p116ElapsedList = [];
             app.EK._p116ElapsedList.push({ ms: elapsedMs, stdMs });
-            const ks98 = kmState();
-            if (!ks98.slowMasterMap) ks98.slowMasterMap = {};
             if (app.EK && app.EK._p620UsedScript) {
               p98SpeedMsg = '📖 文字で確認して正解！次は音声だけで聞いてみよう';
+            } else if (isReviewSession536 && elapsedMs < 300000) {
+              if (elapsedMs > stdMs) {
+                ks98.slowMasterMap[item.id] = { ms: elapsedMs, stdMs, part: item._part, grade: app.EK.grade, at: Date.now() };
+                p98SpeedMsg = overSec536 > 0
+                  ? `🧠 ${sec588}秒で思い出せた！（目安${stdSec536}秒まであと${overSec536}秒${pointSuffix536}）`
+                  : `🧠 ${sec588}秒で思い出せた！${okPoint536 ? `（ポイント：${okPoint536}）` : ''}`;
+              } else {
+                if (ks98.slowMasterMap[item.id]) delete ks98.slowMasterMap[item.id];
+                p98SpeedMsg = `🧠 ${sec588}秒で思い出せた！（目安${stdSec536}秒以内・記憶が定着${pointSuffix536}）`;
+              }
             } else if (elapsedMs > stdMs && elapsedMs < 300000) {
-              const sec588 = Math.max(1, Math.round(elapsedMs / 1000));
-              if (isFirstSeen505) {
-                p98SpeedMsg = `⏱ ${sec588}秒・初見クリア！`;
+              if (isTrulyFirstSeen536) {
+                const baseFirst536 = `⏱ ${sec588}秒・初見クリア！`;
+                p98SpeedMsg = overSec536 > 0
+                  ? `${baseFirst536}（目安${stdSec536}秒まであと${overSec536}秒${pointSuffix536}）`
+                  : (okPoint536 ? `${baseFirst536}（ポイント：${okPoint536}）` : baseFirst536);
               } else {
                 ks98.slowMasterMap[item.id] = { ms: elapsedMs, stdMs, part: item._part, grade: app.EK.grade, at: Date.now() };
-                p98SpeedMsg = `⏱ ${sec588}秒（目標${Math.round(stdMs / 1000)}秒）`;
+                p98SpeedMsg = overSec536 > 0
+                  ? `⏱ ${sec588}秒で正解！（目安${stdSec536}秒まであと${overSec536}秒${pointSuffix536}）`
+                  : `⏱ ${sec588}秒（目標${stdSec536}秒）`;
               }
             } else if (ks98.slowMasterMap[item.id]) {
               delete ks98.slowMasterMap[item.id];
               p98SpeedFast = true;
-              p98SpeedMsg = `⚡ ${Math.max(1, Math.round(elapsedMs / 1000))}秒・スラスラ正解！`;
+              p98SpeedMsg = `⚡ ${sec588}秒・スラスラ正解！`;
             }
           }
         }
