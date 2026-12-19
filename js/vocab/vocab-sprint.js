@@ -351,7 +351,58 @@
       dlg.innerHTML = '';
       var touch = getTodayVocabTouch(kmState());
 
-      if (!session) { startSession(null, 1); return; }
+      if (!session) {
+        if (opts && opts.autoStart === true) { startSession(null, 1); return; }
+        dlg.appendChild(
+          el('div', { id: 'p540SprintIntro', style: 'padding:8px 4px;' },
+            el('div', { class: 'between', style: 'gap:8px;margin-bottom:8px;flex-wrap:wrap;' },
+              el('span', { style: 'font-size:0.96rem;font-weight:900;color:#c2410c;' }, '⚡ スピード4択（開始前の設定）'),
+              el('button', { type: 'button', class: 'btn xs soft', 'aria-label': '閉じる', style: 'min-height:44px;padding:6px 12px;font-weight:800;', onclick: function () { sfx.tap(); dlg.close(); } }, '✕ とじる')
+            ),
+            el('div', { style: 'font-size:0.82rem;color:#475569;line-height:1.55;margin-bottom:12px;' },
+              '語数とペースを選んでスタートしましょう（出題中は誤操作防止のため設定ボタンを非表示にします）。今日 ' + touch.todayCount + '/' + touch.goal + '語。'
+            ),
+            el('div', { style: 'margin-bottom:10px;' },
+              el('div', { style: 'font-size:0.76rem;font-weight:900;color:#334155;margin-bottom:5px;' }, '1. 出題する語数'),
+              el('div', { class: 'p540-count-bar', style: 'display:flex;gap:6px;flex-wrap:wrap;' },
+                [30, 50, 20].map(function (sz) {
+                  var active = batchSize === sz;
+                  return el('button', {
+                    type: 'button',
+                    'data-sprint-count': String(sz),
+                    class: active ? 'btn sm primary' : 'btn sm soft',
+                    style: 'min-height:42px;padding:6px 14px;font-weight:800;',
+                    onclick: function () { sfx.tap(); batchSize = sz; render(); }
+                  }, sz + '語');
+                })
+              )
+            ),
+            el('div', { style: 'margin-bottom:14px;' },
+              el('div', { style: 'font-size:0.76rem;font-weight:900;color:#334155;margin-bottom:5px;' }, '2. ペース（制限時間）'),
+              el('div', { class: 'p595-pace-bar', style: 'display:flex;gap:6px;flex-wrap:wrap;' },
+                SPRINT_PACE_MODES.map(function (pm) {
+                  var active = curPace.id === pm.id;
+                  return el('button', {
+                    type: 'button',
+                    'data-sprint-pace': pm.id,
+                    class: active ? 'btn sm primary' : 'btn sm soft',
+                    style: 'min-height:42px;padding:6px 12px;font-weight:800;',
+                    title: pm.desc,
+                    onclick: function () { sfx.tap(); setPace(pm.id); render(); }
+                  }, pm.label);
+                })
+              ),
+              el('div', { style: 'font-size:0.74rem;color:#64748b;margin-top:4px;' }, curPace.desc)
+            ),
+            el('button', {
+              type: 'button', id: 'btnP540SprintStart', class: 'btn primary',
+              style: 'width:100%;min-height:50px;font-size:1rem;font-weight:900;justify-content:center;',
+              onclick: function () { sfx.tap(); startSession(null, 1); }
+            }, '▶ スタート（' + batchSize + '語・' + curPace.label + '）')
+          )
+        );
+        return;
+      }
 
       if (session.done) {
         var totalSec = Math.max(1, Math.round((Date.now() - session.startedAt) / 1000));
@@ -361,8 +412,22 @@
         var nextPace = (accPct >= 85 && curPace.id === 'relaxed')
           ? SPRINT_PACE_MODES[1]
           : ((accPct >= 85 && curPace.id === 'normal') ? SPRINT_PACE_MODES[2] : null);
+        var primaryBtn540 = session.missed.length > 0
+          ? el('button', {
+              type: 'button', id: 'btnP540ResultPrimary', class: 'btn primary', style: 'width:100%;min-height:50px;font-weight:900;font-size:0.98rem;justify-content:center;',
+              onclick: function () { sfx.tap(); startSession(session.missed.slice(), session.round + 1); }
+            }, '🔥 ミスした ' + session.missed.length + '語 だけ即リトライ')
+          : (nextPace
+              ? el('button', {
+                  type: 'button', id: 'btnP540ResultPrimary', class: 'btn primary', style: 'width:100%;min-height:50px;font-weight:900;font-size:0.98rem;justify-content:center;',
+                  onclick: function () { sfx.tap(); setPace(nextPace.id); startSession(null, 1); }
+                }, '▶ 慣れてきた！「' + nextPace.label + '」へスピードUP')
+              : el('button', {
+                  type: 'button', id: 'btnP540ResultPrimary', class: 'btn primary', style: 'width:100%;min-height:50px;font-weight:900;font-size:0.98rem;justify-content:center;',
+                  onclick: function () { sfx.tap(); startSession(null, 1); }
+                }, '⚡ もう' + batchSize + '語スピード4択する'));
         dlg.appendChild(
-          el('div', { style: 'text-align:center;padding:12px 4px;' },
+          el('div', { id: 'p540SprintResult', style: 'text-align:center;padding:12px 4px;' },
             el('div', { style: 'font-size:2.2rem;' }, session.missed.length === 0 ? '⚡' : '🔥'),
             el('div', { style: 'font-size:0.76rem;font-weight:900;color:#c2410c;margin-bottom:4px;' },
               '⚡ スピード4択（' + curPace.label + '）'
@@ -372,31 +437,28 @@
                 ? ('全' + session.queue.length + '語 ノーミス完走！（' + totalSec + '秒・約' + pace + '語/分）')
                 : ('完走！正解 ' + session.okCnt + '/' + session.queue.length + '語（正答率' + accPct + '%・' + totalSec + '秒）')
             ),
-            el('div', { style: 'font-size:0.82rem;color:#0f766e;font-weight:800;margin:6px 0 12px;' },
+            el('div', { style: 'font-size:0.82rem;color:#0f766e;font-weight:800;margin:6px 0 14px;' },
               '📚 今日の単語接触：' + touch.todayCount + ' / ' + touch.goal + '語（達成率 ' + touch.pct + '%）' +
               (remGoal > 0 ? ('｜あと' + remGoal + '語で目標達成') : '｜🎉 今日の100語達成！')
             ),
-            el('div', { style: 'display:flex;flex-direction:column;gap:8px;max-width:340px;margin:0 auto;' },
-              session.missed.length > 0
-                ? el('button', {
-                    type: 'button', class: 'btn primary', style: 'min-height:48px;font-weight:900;',
-                    onclick: function () { sfx.tap(); startSession(session.missed.slice(), session.round + 1); }
-                  }, '🔥 ミスした ' + session.missed.length + '語 だけ即リトライ')
-                : null,
-              nextPace
-                ? el('button', {
-                    type: 'button', class: 'btn primary', style: 'min-height:46px;font-weight:900;',
-                    onclick: function () { sfx.tap(); setPace(nextPace.id); startSession(null, 1); }
-                  }, '▶ 慣れてきた！「' + nextPace.label + '」へスピードUP')
-                : null,
-              el('button', {
-                type: 'button', class: (session.missed.length === 0 && !nextPace) ? 'btn primary' : 'btn soft', style: 'min-height:46px;font-weight:800;',
-                onclick: function () { sfx.tap(); startSession(null, 1); }
-              }, '⚡ もう' + batchSize + '語スピード4択する'),
-              el('button', {
-                type: 'button', class: 'btn xs soft', style: 'min-height:44px;font-weight:800;',
-                onclick: function () { sfx.tap(); dlg.close(); }
-              }, '✕ とじる')
+            el('div', { style: 'max-width:340px;margin:0 auto;' },
+              primaryBtn540,
+              el('div', { class: 'p540-result-secondary', style: 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;' },
+                (session.missed.length > 0 || nextPace)
+                  ? el('button', {
+                      type: 'button', class: 'btn xs soft', style: 'min-height:40px;font-weight:800;',
+                      onclick: function () { sfx.tap(); startSession(null, 1); }
+                    }, 'もう' + batchSize + '語する')
+                  : null,
+                el('button', {
+                  type: 'button', class: 'btn xs soft', style: 'min-height:40px;font-weight:800;',
+                  onclick: function () { sfx.tap(); session = null; render(); }
+                }, '語数・ペース変更'),
+                el('button', {
+                  type: 'button', class: 'btn xs soft', style: 'min-height:40px;font-weight:800;',
+                  onclick: function () { sfx.tap(); dlg.close(); }
+                }, '✕ とじる')
+              )
             )
           )
         );
@@ -431,30 +493,7 @@
             )
           ),
           el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:0.72rem;color:#475569;font-weight:800;' },
-            el('span', null, '今日 ' + touch.todayCount + '/' + touch.goal + '語｜復習期限順 ' + (st.dueCount || 0) + '・学習順新規 ' + (st.unseenCount || 0) + '（網羅 ' + (st.coveragePct || 0) + '%）'),
-            el('div', { style: 'display:flex;gap:4px;flex-wrap:wrap;' },
-              [30, 50, 20].map(function (sz) {
-                var active = batchSize === sz;
-                return el('button', {
-                  type: 'button',
-                  class: active ? 'btn xs primary' : 'btn xs soft',
-                  style: 'min-height:36px;padding:4px 8px;font-size:0.72rem;font-weight:800;',
-                  onclick: function () { sfx.tap(); batchSize = sz; startSession(null, 1); }
-                }, sz + '語');
-              })
-            )
-          ),
-          el('div', { class: 'p595-pace-bar', style: 'display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;' },
-            SPRINT_PACE_MODES.map(function (pm) {
-              var active = curPace.id === pm.id;
-              return el('button', {
-                type: 'button',
-                class: active ? 'btn xs primary' : 'btn xs soft',
-                style: 'min-height:34px;padding:3px 8px;font-size:0.72rem;font-weight:800;',
-                title: pm.desc,
-                onclick: function () { sfx.tap(); setPace(pm.id); startSession(null, 1); }
-              }, pm.label);
-            })
+            el('span', null, '今日 ' + touch.todayCount + '/' + touch.goal + '語｜' + curPace.label + '｜復習期限順 ' + (st.dueCount || 0) + '・新規 ' + (st.unseenCount || 0))
           ),
           el('div', { style: 'height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:10px;' }, barFill),
           el('div', { style: 'padding:18px 12px;border-radius:14px;background:' + (needsPreview ? '#f0f9ff' : '#fff7ed') + ';border:2px solid ' + (needsPreview ? '#7dd3fc' : '#fdba74') + ';text-align:center;margin-bottom:10px;' },
@@ -557,7 +596,7 @@
     if (typeof dlg.showModal === 'function') {
       try { if (!dlg.open) dlg.showModal(); } catch (_) {}
     }
-    startSession(null, 1);
+    render();
   }
 
   global.EigoFlowVocabSprint = {
