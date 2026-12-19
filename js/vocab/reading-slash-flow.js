@@ -218,26 +218,91 @@
    * Build up to 5 distinct short slash-reading practice sentences directly grounded in the passage
    * and its linked vocab/grammar so every practiced item reappears in the passage (#653, #657, #724, #733).
    */
-  function buildShortSlashSentences(passage, bridgeWords, bridgeGrammar, passageId, activeItem) {
-    var rawSents = splitPassageSentences(passage);
-    var ansTokens527 = [];
-    if (activeItem && Array.isArray(activeItem.opts) && typeof activeItem.ans === 'number' && activeItem.opts[activeItem.ans]) {
-      var stopAns = { the: 1, and: 1, for: 1, are: 1, yes: 1, not: 1, his: 1, her: 1, she: 1, you: 1, can: 1, will: 1, from: 1, with: 1, this: 1, that: 1, every: 1, day: 1, books: 1, book: 1 };
-      ansTokens527 = String(activeItem.opts[activeItem.ans]).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (t) { return t.length >= 3 && !stopAns[t]; });
+  function collectSpoilerTokens535(items) {
+    var stopAns = {
+      the: 1, and: 1, for: 1, are: 1, was: 1, were: 1, yes: 1, not: 1, his: 1, her: 1,
+      she: 1, you: 1, can: 1, will: 1, from: 1, with: 1, this: 1, that: 1, every: 1,
+      day: 1, days: 1, books: 1, book: 1, students: 1, student: 1, people: 1, school: 1,
+      library: 1, time: 1, years: 1, year: 1, week: 1, weeks: 1, month: 1, months: 1,
+      they: 1, them: 1, their: 1, have: 1, has: 1, had: 1, been: 1, into: 1, about: 1,
+      very: 1, also: 1, just: 1, only: 1, some: 1, more: 1, most: 1, much: 1, many: 1,
+      because: 1, when: 1, where: 1, what: 1, how: 1, who: 1, does: 1, did: 1, gets: 1,
+      going: 1, plays: 1, play: 1, visits: 1, visit: 1, buys: 1, buy: 1, takes: 1, take: 1,
+      yen: 1
+    };
+    var seen = {};
+    var out = [];
+    (items || []).forEach(function (it) {
+      if (!it || it._p664StepType === 'vocab' || it._p664StepType === 'slash') return;
+      if (!Array.isArray(it.opts) || typeof it.ans !== 'number' || !it.opts[it.ans]) return;
+      var raw = String(it.opts[it.ans]).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/);
+      for (var i = 0; i < raw.length; i++) {
+        var tok = raw[i];
+        if (!tok) continue;
+        var isNum = /^\d+$/.test(tok);
+        if ((isNum || tok.length >= 3) && !stopAns[tok] && !seen[tok]) {
+          seen[tok] = true;
+          out.push(tok);
+        }
+      }
+    });
+    return out;
+  }
+
+  function collectTestedVocab535(items) {
+    var set = {};
+    (items || []).forEach(function (it) {
+      if (!it) return;
+      if (it._p664StepType === 'vocab' || /本文に出てくる「([^」]+)」/.test(String(it.q || ''))) {
+        var m = String(it.q || '').match(/「([^」]+)」/);
+        if (m && m[1]) set[String(m[1]).trim().toLowerCase()] = true;
+      }
+    });
+    return set;
+  }
+
+  function escapeRegex535(str) {
+    return String(str || '').replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+  }
+
+  function maskSpoilerInText535(text, tokens) {
+    var out = String(text || '');
+    for (var i = 0; i < tokens.length; i++) {
+      out = out.replace(new RegExp('\\b' + escapeRegex535(tokens[i]) + '\\b', 'gi'), '(___)');
     }
+    return out;
+  }
+
+  function buildShortSlashSentences(passage, bridgeWords, bridgeGrammar, passageId, activeItem, passageQuestions) {
+    var rawSents = splitPassageSentences(passage);
+    var allQs535 = [];
+    if (Array.isArray(passageQuestions)) {
+      for (var qi = 0; qi < passageQuestions.length; qi++) {
+        if (passageQuestions[qi]) allQs535.push(passageQuestions[qi]);
+      }
+    }
+    if (activeItem && allQs535.indexOf(activeItem) === -1) allQs535.push(activeItem);
+    var ansTokens527 = collectSpoilerTokens535(allQs535);
+    var testedVocab535 = collectTestedVocab535(allQs535);
     var isSpoiler527 = function (sent) {
       if (!ansTokens527.length) return false;
-      var wc = String(sent || '').trim().split(/\s+/).filter(Boolean).length;
       var low = String(sent || '').toLowerCase();
-      if (wc <= 6) {
-        for (var ai = 0; ai < ansTokens527.length; ai++) {
-          if (low.indexOf(ansTokens527[ai]) !== -1) return true;
-        }
+      for (var ai = 0; ai < ansTokens527.length; ai++) {
+        if (new RegExp('\\b' + escapeRegex535(ansTokens527[ai]) + '\\b', 'i').test(low)) return true;
       }
       return false;
     };
     var filteredSents = ansTokens527.length ? rawSents.filter(function (st) { return !isSpoiler527(st); }) : rawSents;
-    var sents = filteredSents.length >= 3 ? filteredSents : rawSents;
+    var maskedFallback535 = false;
+    var sents;
+    if (filteredSents.length >= 3) {
+      sents = filteredSents;
+    } else if (ansTokens527.length) {
+      maskedFallback535 = true;
+      sents = rawSents.map(function (st) { return isSpoiler527(st) ? maskSpoilerInText535(st, ansTokens527) : st; });
+    } else {
+      sents = rawSents;
+    }
     var jaRaw = (global.EIGO_FLOW_READING_PASSAGE_JA && passageId && global.EIGO_FLOW_READING_PASSAGE_JA[passageId])
       ? String(global.EIGO_FLOW_READING_PASSAGE_JA[passageId])
       : '';
@@ -272,12 +337,19 @@
         var mk = normSentKey(matchedSent);
         usedKeys[mk] = true;
         var sl = slashSplitSentence(matchedSent);
+        var hideMeaning535 = !!(w.en && testedVocab535[String(w.en).trim().toLowerCase()]);
+        var rawJa535 = maskedFallback535 && matchedSent.indexOf('(___)') !== -1 ? '（大事な語句は本文を読んで確認しよう）' : (sentToJa[mk] || '');
+        var cJa535 = buildChunkJaLine(sl, rawJa535, words);
+        if (hideMeaning535 && w.ja) {
+          cJa535 = cJa535.split(String(w.ja)).join('（意味は設問で確認）');
+        }
         items.push({
           en: matchedSent,
           slash: sl,
-          chunkJa: buildChunkJaLine(sl, sentToJa[mk] || '', words),
+          chunkJa: cJa535,
           focusEn: w.en,
-          focusJa: w.ja || '',
+          focusJa: hideMeaning535 ? '' : (w.ja || ''),
+          hideFocusMeaning: hideMeaning535,
           kind: 'vocab'
         });
       }
@@ -290,7 +362,7 @@
       var alreadyCovered = isUsedOrSub(gEx) || Object.keys(usedKeys).some(function (ek) {
         return ek.indexOf(gKey) !== -1 || gKey.indexOf(ek) !== -1;
       });
-      if (!alreadyCovered) {
+      if (!alreadyCovered && !isSpoiler527(gEx)) {
         usedKeys[gKey] = true;
         var gsl = slashSplitSentence(gEx);
         items.push({
@@ -310,10 +382,11 @@
         var jk = normSentKey(sents[j]);
         usedKeys[jk] = true;
         var jsl = slashSplitSentence(sents[j]);
+        var sentJa535 = maskedFallback535 && sents[j].indexOf('(___)') !== -1 ? '（大事な語句は本文を読んで確認しよう）' : (sentToJa[jk] || '');
         items.push({
           en: sents[j],
           slash: jsl,
-          chunkJa: buildChunkJaLine(jsl, sentToJa[jk] || '', words),
+          chunkJa: buildChunkJaLine(jsl, sentJa535, words),
           focusEn: '',
           focusJa: 'かたまりごとに前から訳す',
           kind: 'sentence'
@@ -496,13 +569,15 @@
     var bridgeGrammar = (bridgeApi && typeof bridgeApi.getBridgeGrammar === 'function' && item.passageId)
       ? bridgeApi.getBridgeGrammar(item.passageId)
       : null;
-    var shortSents = buildShortSlashSentences(item.passage, bridgeWords, bridgeGrammar, item.passageId, item);
+    var passageQuestions = (opts && Array.isArray(opts.passageQuestions)) ? opts.passageQuestions : null;
+    var prepDoneMap = (opts && opts.prepDoneMap && typeof opts.prepDoneMap === 'object') ? opts.prepDoneMap : null;
+    var shortSents = buildShortSlashSentences(item.passage, bridgeWords, bridgeGrammar, item.passageId, item, passageQuestions);
     var ks = kmState();
     var slashDoneMap = (ks && ks.readingSlashDone) || {};
     var speedBestMap = (ks && ks.readingSpeedBest) || {};
     var preW = !!(ks && ks.kfCleared && item.passageId && ks.kfCleared['bridge_' + item.passageId + '_lv1']);
     var preG = !!(ks && ks.bridgeGrammarDone && item.passageId && ks.bridgeGrammarDone[item.passageId]);
-    var preSlash = !!(item.passageId && slashDoneMap[item.passageId]);
+    var preSlash = !!(item.passageId && (slashDoneMap[item.passageId] || (prepDoneMap && prepDoneMap[item.passageId])));
 
     // 1. Unified Reading Flow Panel (#653/#724/#733/#135): ①〜③ 単語・構文 → ④ 単文スラッシュ（チャンク訳開閉＋進捗保持） → ⑤ 連動長文
     var slashChecksMap = (ks && ks.readingSlashChecks && typeof ks.readingSlashChecks === 'object') ? ks.readingSlashChecks : {};
@@ -572,7 +647,7 @@
         style: 'padding:6px 8px;border-radius:8px;background:#fff;border:1px solid #bae6fd;margin-top:6px;'
       },
         el('div', { style: 'font-size:0.82rem;font-weight:800;color:#0f172a;line-height:1.5;' }, (idx + 1) + '. ' + st.slash),
-        st.focusEn ? el('div', { style: 'font-size:0.74rem;color:#0369a1;margin-top:2px;font-weight:700;' }, '🔑 ' + st.focusEn + (st.focusJa ? '：' + st.focusJa : '') + '（下の長文に再登場）') : null,
+        st.focusEn ? el('div', { style: 'font-size:0.74rem;color:#0369a1;margin-top:2px;font-weight:700;' }, st.hideFocusMeaning ? ('🔑 ' + st.focusEn + '（意味は本文を読んで答えよう）') : ('🔑 ' + st.focusEn + (st.focusJa ? '：' + st.focusJa : '') + '（下の長文に再登場）')) : null,
         chunkJaEl,
         el('div', { style: 'display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;' }, btnSpk, btnJa, btnCheck)
       );
@@ -600,6 +675,15 @@
         class: 'btn sm primary p527-prep-done-btn',
         style: 'width:100%;margin-top:8px;min-height:42px;font-weight:900;',
         onclick: function () {
+          if (item.passageId) {
+            if (prepDoneMap) prepDoneMap[item.passageId] = true;
+            var ksDone = kmState();
+            if (ksDone && typeof ksDone === 'object' && !global.__EIGO_FLOW_READONLY__) {
+              if (!ksDone.readingSlashDone || typeof ksDone.readingSlashDone !== 'object') ksDone.readingSlashDone = {};
+              ksDone.readingSlashDone[item.passageId] = true;
+              try { saveData(); } catch (_) {}
+            }
+          }
           flowBar.open = false;
           if (opts && typeof opts.onPrepToggle === 'function') opts.onPrepToggle(false);
         }
