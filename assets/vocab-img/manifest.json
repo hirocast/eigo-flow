@@ -143,5 +143,60 @@
     "id": "pv_moon",
     "file": "pv_moon.webp",
     "license": "CC0"
+  },
+  {
+    "id": "pv_car",
+    "file": "pv_car.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_star",
+    "file": "pv_star.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_cherry",
+    "file": "pv_cherry.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_toast",
+    "file": "pv_toast.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_pig",
+    "file": "pv_pig.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_crab",
+    "file": "pv_crab.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_candy",
+    "file": "pv_candy.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_ocean",
+    "file": "pv_ocean.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_guitar",
+    "file": "pv_guitar.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_cake",
+    "file": "pv_cake.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_kitchen",
+    "file": "pv_kitchen.webp",
+    "license": "CC-BY"
   }
 ]
