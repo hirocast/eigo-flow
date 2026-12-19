@@ -391,6 +391,8 @@
       }
       const ex = $('ekExplainBox');
       ex.hidden = false;
+      if (ex.classList && typeof ex.classList.add === 'function') ex.classList.add('ek-explain-inplace');
+      if ($('ekStageWrap') && $('ekStageWrap').dataset) $('ekStageWrap').dataset.answered = '1';
       if (ex.style) ex.style.paddingBottom = '92px';
       ex.replaceChildren(
         el('div', { class: 'p268-result-heading', style: 'font-weight:800;margin-bottom:4px;color:' + headingColor + ';' }, headingText),
