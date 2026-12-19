@@ -218,7 +218,7 @@
       else if (/⭕[^「]*正解！/.test(text)) isOk = true;
       // #600: Recognise compact Phase 371 (#588) speed badges (⏱ X秒・初見クリア！ / ⏱ X秒（目標Y秒） / ⚡ X秒・スラスラ正解！)
       // so the answer-feedback plugin never renders a second duplicate time line alongside p98SpeedMsg.
-      if (/解答時間|秒でスラスラ正解|秒・スラスラ正解|秒・初見クリア|秒（目標|^[⏱⚡]\s*\d/.test(text.trim())) hasSpeedLine = true;
+      if (/解答時間|秒でスラスラ正解|秒・スラスラ正解|秒・初見クリア|秒で思い出せた|秒で正解|秒（目標|^[⏱⚡🧠]\s*\d/.test(text.trim())) hasSpeedLine = true;
       if (isFsrsBadgeText(text) && !(kids[i].dataset && kids[i].dataset.answerFeedbackDone)) {
         badge = kids[i];
       }
