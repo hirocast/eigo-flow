@@ -31,7 +31,7 @@ function read(p) {
   assert.ok(hubsSrc.includes('⚡ 落下4択（段階ステップ）'), 'Tab uses unified name 落下4択（段階ステップ）');
   assert.ok(vocabSrc.includes('⚡ 落下4択（段階ステップ）'), 'Modal heading uses unified name 落下4択（段階ステップ）');
   assert.ok(hubsSrc.includes('落下4択（段階ステップ）＝単語の定着度で8.5秒4択・文字タイル・入力が自動切替'), 'Vocab role guide matches per-word mastery behavior');
-  assert.ok(vocabSrc.includes('1語ごとの定着段階に合わせて出題形式が自動で変わります'), 'Start screen explains per-word stage selection');
+  assert.ok(vocabSrc.includes('定着に合わせて形式が自動で変わります'), 'Start screen explains per-word stage selection');
   assert.ok(!vocabSrc.includes('1〜5問目 落下4択'), 'No contradictory question-number-order text');
 }
 

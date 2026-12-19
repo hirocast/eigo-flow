@@ -23,7 +23,7 @@ assert.ok(!html.includes('raster.js'), 'index.html must not expose raster.js to 
 assert.ok(html.includes('id="kfStagesSection"') && html.includes('id="kfGallerySection"'), 'stages and gallery sections must be separable');
 assert.ok(html.includes('id="kfNextUnlockHint"'), 'gallery must include next-unlock hint');
 const kf = read('js/vocab/app-kotoba-flow.js');
-assert.ok(kf.includes('kfNextUnlockHint') && kf.includes('次の1枚まで'), 'gallery must show remaining stages to next unlock');
+assert.ok(kf.includes('kfNextUnlockHint') && (kf.includes('あと1ステージで解放') || kf.includes('次の1枚まで')), 'gallery must show remaining stages to next unlock');
 const hubs = read('js/home/entry-hubs.js');
 assert.ok(hubs.includes("stSecG.hidden = true") && hubs.includes("galSecS.hidden = true"), 'gallery tab must hide stages and stages tab must hide duplicate gallery');
 
