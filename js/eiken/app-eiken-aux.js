@@ -459,6 +459,8 @@
       const backdrop = el('div', { id: 'p102PronModal', class: 'p35-modal-backdrop ef-fullscreen-overlay' });
       const card = el('div', { class: 'p35-modal-card ef-fullscreen-card' });
       let idx = Math.max(0, Math.min(list.length - 1, Number(initialIdx) || 0));
+      let branch = ''; // '' (入口分岐) | 'voice' (声あり) | 'silent' (声なし)
+      let voiceStep = 1; // 1: お手本 | 2: 重ねて言う | 3: マイク診断 | 4: 聞き比べて次文へ
       let listening = false;
       let lastSpoken = '';
       let lastEval = null;
@@ -551,6 +553,7 @@
                   listening = false;
                   app.activeRec = null;
                   stopAutoRec();
+                  voiceStep = 4;
                   if (lastEval.pct === 100) { sfx.ok(); p67LaunchConfetti(); }
                   else if (lastEval.pct >= 70) sfx.ok();
                   else sfx.nudge();
@@ -571,7 +574,10 @@
                 if (listening) {
                   listening = false;
                   app.activeRec = null;
-                  if (lastSpoken && !lastEval) lastEval = evaluatePronunciation(cur, lastSpoken);
+                  if (lastSpoken && !lastEval) {
+                    lastEval = evaluatePronunciation(cur, lastSpoken);
+                    voiceStep = 4;
+                  }
                   render();
                 }
               };
@@ -638,85 +644,257 @@
         }
 
         const quickYgPhrase = cs.links.length ? cs.links[0].replace(' ‿ ', ' ') : '';
-        card.append(
-          el('div', { class: 'between', style: 'margin-bottom:8px;' },
-            el('strong', { style: 'color:#4f46e5;font-size:0.95rem;' }, `🎤 AI発音診断＆リンキング（${idx + 1} / ${list.length}文）`),
+        const modeTag = branch || 'choose';
+        if (card.setAttribute) card.setAttribute('data-pron-branch', modeTag);
+
+        const headerRow = el('div', { class: 'between', style: 'margin-bottom:8px;gap:6px;' },
+          el('strong', { style: 'color:#4f46e5;font-size:0.95rem;' }, `🎤 発音診断ラボ（${idx + 1} / ${list.length}文）`),
+          el('div', { class: 'row', style: 'gap:6px;align-items:center;' },
+            branch ? el('button', {
+              type: 'button',
+              class: 'btn xs soft p554-branch-switch-btn',
+              onclick: () => {
+                stopAll();
+                branch = branch === 'voice' ? 'silent' : 'voice';
+                if (branch === 'voice' && voiceStep < 1) voiceStep = 1;
+                render();
+              }
+            }, branch === 'voice' ? '🤫 声なしに切替' : '🔊 声ありに切替') : null,
             el('button', { type: 'button', class: 'btn xs', onclick: close }, '✕')
-          ),
-          title ? el('div', { style: 'font-size:0.75rem;color:#64748b;margin-bottom:6px;' }, title) : null,
-          window._p241PronMicErr ? el('div', { class: 'mic-fallback-notice', style: 'margin-bottom:8px;' }, window._p241PronMicErr) : null,
-          el('div', { style: 'padding:12px;border-radius:12px;background:#eef2ff;border:1px solid #c7d2fe;margin-bottom:8px;' },
-            el('div', { style: 'font-weight:900;font-size:1rem;color:#1e1b4b;line-height:1.55;' }, cs.linkedText),
-            el('div', { style: 'font-size:0.72rem;color:#4338ca;margin-top:4px;' }, '※「‿」は息を止めずに音をつなげるポイントです')
-          ),
-          csBox,
-          el('div', { class: 'row', style: 'gap:6px;margin-bottom:8px;flex-wrap:wrap;' },
+          )
+        );
+
+        const sentenceCard = el('div', { style: 'padding:12px;border-radius:12px;background:#eef2ff;border:1px solid #c7d2fe;margin-bottom:8px;' },
+          el('div', { style: 'font-weight:900;font-size:1rem;color:#1e1b4b;line-height:1.55;' }, cs.linkedText),
+          el('div', { style: 'font-size:0.72rem;color:#4338ca;margin-top:4px;' }, '※「‿」は息を止めずに音をつなげるポイントです')
+        );
+
+        const navRow = list.length > 1 ? el('div', { class: 'between', style: 'margin-top:12px;padding-top:8px;border-top:1px solid #e2e8f0;' },
+          el('button', { type: 'button', class: 'btn xs soft', disabled: idx === 0, onclick: () => { stopAll(); clearAutoAudio(); idx--; voiceStep = 1; lastSpoken = ''; lastEval = null; render(); } }, '← 前の文'),
+          el('span', { style: 'font-size:0.76rem;color:#64748b;font-weight:700;' }, `${idx + 1} / ${list.length} 文`),
+          el('button', { type: 'button', class: 'btn xs soft', disabled: idx >= list.length - 1, onclick: () => { stopAll(); clearAutoAudio(); idx++; voiceStep = 1; lastSpoken = ''; lastEval = null; render(); } }, '次の文 →')
+        ) : null;
+
+        // 入口: 声あり / 声なしの1回分岐
+        if (!branch) {
+          const preferSilent = !soundAllowed();
+          const chooseBox = el('div', {
+            id: 'p554PronBranchGate',
+            style: 'margin-top:10px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;'
+          },
+            el('div', { style: 'font-weight:900;font-size:0.9rem;color:#0f172a;margin-bottom:4px;' }, 'いまの環境に合わせて練習方法を選んでね'),
+            el('div', { style: 'font-size:0.76rem;color:#475569;margin-bottom:10px;line-height:1.5;' },
+              preferSilent
+                ? 'いま「声なしモード」なので、声なしの黙読チェックがおすすめです。'
+                : '声が出せるときは「声あり」、静かな場所では「声なし」を選べます。'
+            ),
+            el('div', { style: 'display:grid;gap:8px;' },
+              el('button', {
+                type: 'button',
+                class: 'btn ' + (preferSilent ? 'soft' : 'primary'),
+                'data-pron-branch-pick': 'voice',
+                style: 'width:100%;min-height:48px;font-weight:900;font-size:0.92rem;text-align:left;padding:10px 14px;',
+                onclick: () => { branch = 'voice'; voiceStep = soundAllowed() ? 1 : 3; render(); }
+              }, preferSilent ? '🔊 声ありで練習（マイク診断）' : '🔊 声ありで練習（マイク診断） — おすすめ'),
+              el('button', {
+                type: 'button',
+                class: 'btn ' + (preferSilent ? 'primary' : 'soft'),
+                'data-pron-branch-pick': 'silent',
+                style: 'width:100%;min-height:48px;font-weight:900;font-size:0.92rem;text-align:left;padding:10px 14px;',
+                onclick: () => { branch = 'silent'; render(); }
+              }, preferSilent ? '🤫 声なしで練習（黙読チェック） — おすすめ' : '🤫 声なしで練習（黙読チェック）')
+            )
+          );
+          card.append(
+            headerRow,
+            title ? el('div', { style: 'font-size:0.75rem;color:#64748b;margin-bottom:6px;' }, title) : null,
+            sentenceCard,
+            chooseBox
+          );
+          return;
+        }
+
+        // 声なし分岐: 黙読チェック（pron-lab-finish.js）を主軸にし、余計な音声ボタンは折りたたむ
+        if (branch === 'silent') {
+          const silentMoreItems = [
             soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: () => speakNow(cur) }, '👂 お手本') : null,
             soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: () => speakNow(cur, 0.75) }, '🐢 ゆっくり(0.75x)') : null,
-            soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', style: 'background:#ecfdf5;border-color:#6ee7b7;color:#065f46;font-weight:800;', onclick: () => p101PlayOverlapSequence([cur], null) }, '🗣️ 続けて言う(2回)') : null,
             quickYgPhrase ? el('a', { href: p102YouGlishUrl(quickYgPhrase), target: '_blank', rel: 'noopener noreferrer', class: 'btn xs soft', style: 'text-decoration:none;color:#4f46e5;font-weight:800;' }, `🎬 YouGlish: "${quickYgPhrase}" ↗`) : null
-          ),
-          (() => {
-            const hasRec = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined');
-            if (!micBtn && !hasRec) return null;
-            let selfRec = null, selfChunks = [], selfUrl = '';
-            const selfBtn = hasRec ? el('button', {
-              type: 'button', class: 'btn sm soft',
-              onclick: async () => {
-                if (selfRec && selfRec.state === 'recording') {
-                  selfRec.stop();
-                  selfBtn.textContent = '⏺️ 自分の声を録音して聞き比べ';
-                  return;
-                }
-                stopAll();
-                try {
-                  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                  selfChunks = [];
-                  selfRec = new MediaRecorder(stream);
-                  selfRec.ondataavailable = (e) => { if (e.data && e.data.size > 0) selfChunks.push(e.data); };
-                  selfRec.onstop = () => {
-                    stream.getTracks().forEach(t => t.stop());
-                    if (selfUrl) { try { URL.revokeObjectURL(selfUrl); } catch (_) {} }
-                    const blob = new Blob(selfChunks, { type: selfRec.mimeType || 'audio/webm' });
-                    selfUrl = URL.createObjectURL(blob);
-                    const audio = new Audio(selfUrl);
-                    audio.play().catch(() => {});
-                    recLiveEl.textContent = '🔊 自分の録音音声を再生中… お手本と聴き比べてみよう！';
-                  };
-                  selfRec.start();
-                  selfBtn.textContent = '⏹️ 録音終了→すぐ再生';
-                  recLiveEl.textContent = '⏺️ 録音中… 英文を読み終えたら「録音終了→すぐ再生」を押してね';
-                } catch (_) {
-                  recLiveEl.textContent = '⚠️ マイクの許可が必要です（ブラウザ設定を確認してください）';
-                }
-              }
-            }, '⏺️ 録音して聞き比べ') : null;
-            const playMyBtn = (autoAudioUrl || hasRec) ? el('button', {
+          ].filter(Boolean);
+          const silentMore = silentMoreItems.length ? el('details', { class: 'p554-pron-more', style: 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;' },
+            el('summary', { style: 'font-size:0.78rem;font-weight:800;color:#475569;cursor:pointer;' }, '⚙️ その他（お手本・外部動画）'),
+            el('div', { class: 'row', style: 'gap:6px;margin-top:8px;flex-wrap:wrap;' }, ...silentMoreItems)
+          ) : null;
+          card.append(
+            headerRow,
+            title ? el('div', { style: 'font-size:0.75rem;color:#64748b;margin-bottom:6px;' }, title) : null,
+            sentenceCard,
+            csBox,
+            silentMore,
+            navRow
+          );
+          return;
+        }
+
+        // 声あり分岐: 4ステップの1本道ウィザード（お手本 → 重ねて言う → マイク診断 → 聞き比べて次文へ）
+        const hasRec = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined');
+        let selfRec = null, selfChunks = [], selfUrl = '';
+        const selfBtn = hasRec ? el('button', {
+          type: 'button', class: 'btn xs soft',
+          onclick: async () => {
+            if (selfRec && selfRec.state === 'recording') {
+              selfRec.stop();
+              selfBtn.textContent = '⏺️ 自分の声を録音して聞き比べ';
+              return;
+            }
+            stopAll();
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              selfChunks = [];
+              selfRec = new MediaRecorder(stream);
+              selfRec.ondataavailable = (e) => { if (e.data && e.data.size > 0) selfChunks.push(e.data); };
+              selfRec.onstop = () => {
+                stream.getTracks().forEach(t => t.stop());
+                if (selfUrl) { try { URL.revokeObjectURL(selfUrl); } catch (_) {} }
+                const blob = new Blob(selfChunks, { type: selfRec.mimeType || 'audio/webm' });
+                selfUrl = URL.createObjectURL(blob);
+                const audio = new Audio(selfUrl);
+                audio.play().catch(() => {});
+                recLiveEl.textContent = '🔊 自分の録音音声を再生中… お手本と聴き比べてみよう！';
+              };
+              selfRec.start();
+              selfBtn.textContent = '⏹️ 録音終了→すぐ再生';
+              recLiveEl.textContent = '⏺️ 録音中… 英文を読み終えたら「録音終了→すぐ再生」を押してね';
+            } catch (_) {
+              recLiveEl.textContent = '⚠️ マイクの許可が必要です（ブラウザ設定を確認してください）';
+            }
+          }
+        }, '⏺️ 録音して聞き比べ') : null;
+
+        const playMyBtn = (autoAudioUrl || hasRec) ? el('button', {
+          type: 'button',
+          id: 'p633PlayMyVoiceBtn',
+          class: 'btn sm soft',
+          disabled: !autoAudioUrl,
+          style: autoAudioUrl
+            ? 'min-height:44px;background:#ecfdf5;border-color:#10b981;color:#065f46;font-weight:800;'
+            : 'min-height:44px;background:#f8fafc;border-color:#cbd5e1;color:#64748b;font-weight:700;',
+          onclick: () => {
+            if (!autoAudioUrl) return;
+            try {
+              const audio = new Audio(autoAudioUrl);
+              audio.play().catch(() => {});
+              recLiveEl.textContent = '🔊 診断時に録音した自分の声を再生中… お手本と聴き比べてみよう！';
+            } catch (_) {}
+          }
+        }, autoAudioUrl ? '🔊 自分の録音を再生' : '🔊 録音を再生（診断後に聞き比べ可）') : null;
+
+        const stepTitles = {
+          1: 'ステップ 1/4：まずお手本を聞こう',
+          2: 'ステップ 2/4：続けて声に出してみよう',
+          3: 'ステップ 3/4：マイクで発音を診断しよう',
+          4: 'ステップ 4/4：結果を聞き比べて次へ進もう'
+        };
+        const stepBox = el('div', {
+          id: 'p554VoiceWizardStep',
+          'data-voice-step': String(voiceStep),
+          style: 'padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;margin-bottom:8px;'
+        },
+          el('div', { style: 'font-weight:900;font-size:0.86rem;color:#1e293b;margin-bottom:8px;' }, stepTitles[voiceStep] || stepTitles[1])
+        );
+
+        if (voiceStep === 1) {
+          stepBox.append(
+            el('button', {
               type: 'button',
-              id: 'p633PlayMyVoiceBtn',
-              class: 'btn sm soft',
-              disabled: !autoAudioUrl,
-              style: autoAudioUrl
-                ? 'background:#ecfdf5;border-color:#10b981;color:#065f46;font-weight:800;'
-                : 'background:#f8fafc;border-color:#cbd5e1;color:#64748b;font-weight:700;',
+              class: 'btn primary',
+              style: 'width:100%;min-height:46px;font-weight:900;font-size:0.94rem;',
               onclick: () => {
-                if (!autoAudioUrl) return;
-                try {
-                  const audio = new Audio(autoAudioUrl);
-                  audio.play().catch(() => {});
-                  recLiveEl.textContent = '🔊 診断時に録音した自分の声を再生中… お手本と聴き比べてみよう！';
-                } catch (_) {}
+                if (soundAllowed()) speakNow(cur);
+                voiceStep = 2;
+                render();
               }
-            }, autoAudioUrl ? '🔊 自分の録音を再生' : '🔊 録音を再生（診断後に聞き比べ可）') : null;
-            return el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;' }, micBtn, playMyBtn, selfBtn);
-          })(),
-          recLiveEl,
+            }, '👂 お手本を聞く'),
+            el('div', { class: 'row', style: 'justify-content:flex-end;margin-top:6px;' },
+              el('button', { type: 'button', class: 'btn xs soft', onclick: () => { voiceStep = 3; render(); } }, 'すぐマイク診断へ →')
+            )
+          );
+        } else if (voiceStep === 2) {
+          stepBox.append(
+            el('button', {
+              type: 'button',
+              class: 'btn primary',
+              style: 'width:100%;min-height:46px;font-weight:900;font-size:0.94rem;',
+              onclick: () => {
+                if (soundAllowed()) p101PlayOverlapSequence([cur], null);
+                voiceStep = 3;
+                render();
+              }
+            }, '🗣️ 続けて言う（2回）'),
+            el('div', { class: 'between', style: 'margin-top:6px;gap:6px;' },
+              soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: () => speakNow(cur) }, '👂 もう一度お手本') : el('span', null, ''),
+              el('button', { type: 'button', class: 'btn xs soft', onclick: () => { voiceStep = 3; render(); } }, 'マイク診断へ進む →')
+            )
+          );
+        } else if (voiceStep === 3) {
+          if (micBtn) {
+            micBtn.style.width = '100%';
+            micBtn.style.minHeight = '46px';
+            micBtn.style.fontWeight = '900';
+          }
+          stepBox.append(
+            el('div', { style: 'display:grid;gap:8px;' }, micBtn, playMyBtn),
+            recLiveEl,
+            window._p241PronMicErr ? el('div', { class: 'row', style: 'margin-top:6px;' },
+              el('button', { type: 'button', class: 'btn xs soft', onclick: () => { branch = 'silent'; render(); } }, '🤫 声なしチェックに切り替える')
+            ) : null
+          );
+        } else {
+          // Step 4: 診断結果 + 録音再生 + 次の文へ（または再診断）
+          const nextSentenceBtn = idx < list.length - 1 ? el('button', {
+            type: 'button',
+            class: 'btn primary',
+            style: 'width:100%;min-height:46px;font-weight:900;font-size:0.94rem;',
+            onclick: () => { stopAll(); clearAutoAudio(); idx++; voiceStep = 1; lastSpoken = ''; lastEval = null; render(); }
+          }, `次の文へ進む（${idx + 2} / ${list.length}）→`) : null;
+          stepBox.append(
+            el('div', { style: 'display:grid;gap:8px;' },
+              nextSentenceBtn,
+              playMyBtn,
+              el('button', {
+                type: 'button',
+                class: 'btn xs soft',
+                onclick: () => { lastEval = null; lastSpoken = ''; voiceStep = 3; render(); }
+              }, '🎤 もう一度診断する')
+            ),
+            recLiveEl
+          );
+        }
+
+        const moreItems = [
+          soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: () => speakNow(cur, 0.75) }, '🐢 ゆっくり(0.75x)') : null,
+          quickYgPhrase ? el('a', { href: p102YouGlishUrl(quickYgPhrase), target: '_blank', rel: 'noopener noreferrer', class: 'btn xs soft', style: 'text-decoration:none;color:#4f46e5;font-weight:800;' }, `🎬 YouGlish: "${quickYgPhrase}" ↗`) : null,
+          selfBtn
+        ].filter(Boolean);
+
+        const moreDetails = moreItems.length ? el('details', {
+          class: 'p554-pron-more',
+          style: 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;'
+        },
+          el('summary', { style: 'font-size:0.78rem;font-weight:800;color:#475569;cursor:pointer;' }, '⚙️ その他（ゆっくり再生・外部動画・手動録音）'),
+          el('div', { class: 'row', style: 'gap:6px;margin-top:8px;flex-wrap:wrap;' }, ...moreItems)
+        ) : null;
+
+        card.append(
+          headerRow,
+          title ? el('div', { style: 'font-size:0.75rem;color:#64748b;margin-bottom:6px;' }, title) : null,
+          window._p241PronMicErr ? el('div', { class: 'mic-fallback-notice', style: 'margin-bottom:8px;' }, window._p241PronMicErr) : null,
+          sentenceCard,
+          csBox,
+          stepBox,
           diagBox,
-          el('div', { class: 'between', style: 'margin-top:12px;padding-top:8px;border-top:1px solid #e2e8f0;' },
-            el('button', { type: 'button', class: 'btn xs soft', disabled: idx === 0, onclick: () => { stopAll(); clearAutoAudio(); idx--; lastSpoken = ''; lastEval = null; render(); } }, '← 前の文'),
-            el('span', { style: 'font-size:0.76rem;color:#64748b;font-weight:700;' }, `${idx + 1} / ${list.length} 文`),
-            el('button', { type: 'button', class: 'btn xs soft', disabled: idx >= list.length - 1, onclick: () => { stopAll(); clearAutoAudio(); idx++; lastSpoken = ''; lastEval = null; render(); } }, '次の文 →')
-          )
+          moreDetails,
+          navRow
         );
       };
 
