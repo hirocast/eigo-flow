@@ -728,13 +728,29 @@
       galBtn.type = 'button';
       galBtn.className = 'btn xs soft p439-open-gallery-btn';
       galBtn.style.cssText = 'align-self:flex-start;font-weight:800;';
-      var galCnt = 0;
-      try {
-        var st = typeof global.kmState === 'function' ? global.kmState() : (global.DATA && global.DATA.kumon);
-        var doneMap = (st && st.kfArts && typeof st.kfArts === 'object') ? st.kfArts : (st && st.kfArtDone);
-        if (Array.isArray(doneMap)) galCnt = doneMap.length;
-        else if (doneMap && typeof doneMap === 'object') galCnt = Object.keys(doneMap).filter(function (k) { return !!doneMap[k]; }).length;
-      } catch (_) {}
+      var readGalCnt528 = function () {
+        var cnt = 0;
+        try {
+          var st = typeof global.kmState === 'function'
+            ? global.kmState()
+            : ((global.EigoFlowApp && typeof global.EigoFlowApp.kmState === 'function')
+                ? global.EigoFlowApp.kmState()
+                : (global.DATA && global.DATA.kumon));
+          if (!st && typeof global.localStorage !== 'undefined' && global.localStorage && typeof global.localStorage.getItem === 'function') {
+            var rawStore = global.localStorage.getItem('eigo_flow_store_v1');
+            if (rawStore) {
+              var parsed = JSON.parse(rawStore);
+              var ap = parsed && parsed.profiles && parsed.profiles[parsed.activeProfileId];
+              if (ap && ap.kumon) st = ap.kumon;
+            }
+          }
+          var doneMap = (st && st.kfArts && typeof st.kfArts === 'object') ? st.kfArts : (st && st.kfArtDone);
+          if (Array.isArray(doneMap)) cnt = doneMap.length;
+          else if (doneMap && typeof doneMap === 'object') cnt = Object.keys(doneMap).filter(function (k) { return !!doneMap[k]; }).length;
+        } catch (_) {}
+        return cnt;
+      };
+      var galCnt = readGalCnt528();
       galBtn.textContent = '🎨 ごほうび図鑑を開く（' + galCnt + '/144種）';
       galBtn.onclick = function () {
         if (global.EigoFlowEntryHubs && typeof global.EigoFlowEntryHubs.openHub === 'function') {
@@ -746,6 +762,30 @@
       };
       body.appendChild(galBtn);
       moved++;
+    } else if (body && body.querySelector) {
+      var curGalBtn528 = body.querySelector('.p439-open-gallery-btn');
+      if (curGalBtn528) {
+        var latestGalCnt528 = 0;
+        try {
+          var stNow = typeof global.kmState === 'function'
+            ? global.kmState()
+            : ((global.EigoFlowApp && typeof global.EigoFlowApp.kmState === 'function')
+                ? global.EigoFlowApp.kmState()
+                : (global.DATA && global.DATA.kumon));
+          if (!stNow && typeof global.localStorage !== 'undefined' && global.localStorage && typeof global.localStorage.getItem === 'function') {
+            var rawNow = global.localStorage.getItem('eigo_flow_store_v1');
+            if (rawNow) {
+              var pNow = JSON.parse(rawNow);
+              var apNow = pNow && pNow.profiles && pNow.profiles[pNow.activeProfileId];
+              if (apNow && apNow.kumon) stNow = apNow.kumon;
+            }
+          }
+          var dmNow = (stNow && stNow.kfArts && typeof stNow.kfArts === 'object') ? stNow.kfArts : (stNow && stNow.kfArtDone);
+          if (Array.isArray(dmNow)) latestGalCnt528 = dmNow.length;
+          else if (dmNow && typeof dmNow === 'object') latestGalCnt528 = Object.keys(dmNow).filter(function (k) { return !!dmNow[k]; }).length;
+        } catch (_) {}
+        curGalBtn528.textContent = '🎨 ごほうび図鑑を開く（' + latestGalCnt528 + '/144種）';
+      }
     }
     var vtPill = doc.getElementById ? doc.getElementById('p360VocabTouchPill') : null;
     if (vtPill && vtPill.parentNode !== body && card.contains && card.contains(vtPill)) {

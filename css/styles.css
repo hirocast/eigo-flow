@@ -1048,6 +1048,8 @@
     .ek-svg-box svg { max-width: 100%; max-height: 185px; width: auto; height: auto; display: block; margin: 0 auto; border-radius: 10px; }
     .ek-breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; align-items: start; }
     .ek-breakdown > .p116-grade-card, .ek-breakdown > .k13-res-card { grid-column: 1 / -1; align-self: start; }
+    .ek-breakdown > .p310-miss-review-box, .ek-breakdown > .p66-review-sheet { grid-column: 1 / -1; align-self: start; min-width: 0; text-align: left; }
+    .ek-breakdown > .p310-miss-review-box *, .ek-breakdown > .p66-review-sheet * { min-width: 0; overflow-wrap: anywhere; }
     .k13-step-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .k13-step-pill, .k13-master-stamp { white-space: nowrap; word-break: keep-all; }
     #ekResultWrap button, #ekResultWrap .btn.xs, .p141-result-details .btn.xs, .k13-res-card .btn.xs, .k13-res-card button { word-break: keep-all; overflow-wrap: anywhere; }
