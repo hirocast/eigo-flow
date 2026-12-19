@@ -402,19 +402,31 @@
         (window.EigoFlowReadingJa ? window.EigoFlowReadingJa.buildBox(item) : null),
         k13ExpBox,
         (isDupListeningExp || !dedupExplainHtml776) ? null : el('div', { class: 'p268-explain-body' }, dedupExplainHtml776),
-        conqueredNowTotal > 0 ? el('div', { class: 'p67-conquer-banner' }, `✨ 苦手克服 計${conqueredNowTotal}問`) : null,
-        linkedUnitTitle ? el('div', { class: 'p222-review-link-notice', style: 'margin-top:6px;padding:6px 9px;border-radius:8px;background:#fef3c7;border:1px solid #f59e0b;font-size:0.78rem;font-weight:800;color:#92400e;' }, `📌 関連する文法「${(() => {
-          let uLbl = String(linkedUnitTitle).replace(/^Unit\s*[0-9A-Za-z-]+\s*[：:]\s*/i, '').trim() || linkedUnitTitle;
-          if (/how many|複数形/i.test(`${item.q || ''} ${item.exp || ''}`) && !/三単現|三人称単数/.test(`${item.exp || ''}`)) {
-            uLbl = uLbl.replace(/^三単現・/, '');
-          }
-          return uLbl;
-        })()}」は、次のおすすめ復習に追加しました`) : null,
         (typeof p108BuildHiddenCoreBox === 'function' ? p108BuildHiddenCoreBox(item, isOk, chosenText) : null),
         p106LeechEl,
-        (p98SpeedMsg && !mergeFastCorrect49) ? el('div', { style: 'font-size:0.75rem;font-weight:700;margin-top:6px;padding:3px 8px;border-radius:8px;background:' + (p98SpeedFast ? '#ecfdf5;color:#047857;border:1px solid #6ee7b7;' : '#fffbeb;color:#b45309;border:1px solid #fcd34d;') }, p98SpeedMsg) : null,
-        p217SavedNotice ? el('div', { class: 'p217-saved-notice', style: 'font-size:0.74rem;font-weight:700;margin-top:5px;padding:4px 8px;border-radius:8px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;' }, p217SavedNotice) : null,
-        p104FsrsBadge ? el('div', { style: 'font-size:0.72rem;font-weight:700;margin-top:4px;padding:3px 8px;border-radius:8px;background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;' }, p104FsrsBadge) : null
+        (() => {
+          const chips547 = [];
+          if (conqueredNowTotal > 0) {
+            chips547.push(el('span', { class: 'p67-conquer-banner p547-meta-chip' }, `✨ 苦手克服 計${conqueredNowTotal}問`));
+          }
+          if (linkedUnitTitle) {
+            let uLbl = String(linkedUnitTitle).replace(/^Unit\s*[0-9A-Za-z-]+\s*[：:]\s*/i, '').trim() || linkedUnitTitle;
+            if (/how many|複数形/i.test(`${item.q || ''} ${item.exp || ''}`) && !/三単現|三人称単数/.test(`${item.exp || ''}`)) {
+              uLbl = uLbl.replace(/^三単現・/, '');
+            }
+            chips547.push(el('span', { class: 'p222-review-link-notice p547-meta-chip is-warn' }, `📌 関連する文法「${uLbl}」は、次のおすすめ復習に追加しました`));
+          }
+          if (p98SpeedMsg && !mergeFastCorrect49) {
+            chips547.push(el('span', { class: 'p547-meta-chip ' + (p98SpeedFast ? 'is-ok' : 'is-warn') }, p98SpeedMsg));
+          }
+          if (p217SavedNotice) {
+            chips547.push(el('span', { class: 'p217-saved-notice' }, p217SavedNotice));
+          }
+          if (p104FsrsBadge) {
+            chips547.push(el('span', { class: 'p547-meta-chip is-info' }, p104FsrsBadge));
+          }
+          return chips547.length ? el('div', { class: 'p547-meta-notice-row' }, ...chips547) : null;
+        })()
       );
       if (item._part === 'listening' && item.script && typeof p111OpenSentenceDictationModal === 'function') {
         ex.appendChild(el('button', {
@@ -490,6 +502,11 @@
                 if (soundAllowed()) speakNow(spkText);
                 if (typeof window !== 'undefined' && typeof window._p654UnlockEkNext === 'function') {
                   window._p654UnlockEkNext('✨ 正解を入力できたよ！次へ進もう！');
+                }
+                const nextBtn547 = $('btnEkNext');
+                if (nextBtn547) {
+                  if (nextBtn547.classList && typeof nextBtn547.classList.add === 'function') nextBtn547.classList.add('p547-next-ready');
+                  if (typeof nextBtn547.focus === 'function') { try { nextBtn547.focus({ preventScroll: true }); } catch (_) {} }
                 }
               }
             });
