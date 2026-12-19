@@ -281,7 +281,17 @@
     }
     var card = modal.querySelector('.p35-modal-card');
     if (!card) return;
-    if (card.querySelector('#' + PANEL_ID)) return;
+    var branch = typeof card.getAttribute === 'function' ? (card.getAttribute('data-pron-branch') || '') : '';
+    var existing = card.querySelector('#' + PANEL_ID);
+    if (branch === 'choose') {
+      if (existing) existing.remove();
+      return;
+    }
+    if (branch === 'voice' && !session.completed && !hasDiagnosisOnScreen(card)) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing) return;
     renderPanel(modal, card);
   }
 
