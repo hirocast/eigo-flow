@@ -169,44 +169,57 @@
     ['p.m.', '午後']
   ];
 
-  function buildChunkJaLine(slashStr, sentJa, bridgeWords) {
+  function glossSingleChunk538(ch, bw, testedVocabSet) {
+    var low = String(ch || '').toLowerCase();
+    var found = [];
+    for (var i = 0; i < bw.length; i++) {
+      if (bw[i] && bw[i].en && bw[i].ja && hasPhraseInPassage(ch, bw[i].en)) {
+        var keyEn = String(bw[i].en).trim().toLowerCase();
+        var gTxt = (testedVocabSet && testedVocabSet[keyEn]) ? '（本文で確認）' : bw[i].ja;
+        if (found.indexOf(gTxt) === -1) found.push(gTxt);
+      }
+    }
+    if (!found.length) {
+      for (var ti = 0; ti < CHUNK_GLOSS_TERMS.length; ti++) {
+        if (low.indexOf(CHUNK_GLOSS_TERMS[ti][0]) !== -1) {
+          if (found.indexOf(CHUNK_GLOSS_TERMS[ti][1]) === -1) found.push(CHUNK_GLOSS_TERMS[ti][1]);
+        }
+      }
+    }
+    if (found.length) return found.slice(0, 2).join('・');
+    if (/^please\s+do\s+not\b|^don't\b/i.test(low)) return '〜しないでください';
+    if (/^please\b/i.test(low)) return '〜してください';
+    if (/\bcan\s+not\b|\bcannot\b|\bcan't\b/i.test(low)) return '〜できない';
+    if (/\bcan\b/i.test(low)) return '〜できる';
+    if (/^because\b/i.test(low)) return 'なぜなら〜';
+    if (/^when\b/i.test(low)) return '〜のとき';
+    if (/^if\b/i.test(low)) return 'もし〜なら';
+    if (/^before\b/i.test(low)) return '〜の前に';
+    if (/^after\b/i.test(low)) return '〜のあとで';
+    if (/^and\b/i.test(low)) return 'そして〜';
+    if (/^but\b/i.test(low)) return 'しかし〜';
+    if (/^so\b/i.test(low)) return 'だから〜';
+    if (/^for\b/i.test(low)) return '〜のために／〜の間';
+    if (/^from\b/i.test(low)) return '〜から';
+    if (/^with\b/i.test(low)) return '〜と一緒に';
+    if (/^to\b/i.test(low)) return '〜へ／〜すること';
+    if (/^near\b/i.test(low)) return '〜の近くで';
+    if (/^about\b/i.test(low)) return '〜について';
+    if (/^(?:in|on|at)\b/i.test(low)) return '〜で／〜に';
+    return '前から意味をとる';
+  }
+
+  function buildChunkPairs(slashStr, bridgeWords, testedVocabSet) {
     var chunks = String(slashStr || '').split(/\s*\/\s*/).map(function (c) { return c.trim(); }).filter(Boolean);
     var bw = Array.isArray(bridgeWords) ? bridgeWords : [];
-    var chunkHints = chunks.map(function (ch) {
-      var low = ch.toLowerCase();
-      var found = [];
-      for (var i = 0; i < bw.length; i++) {
-        if (bw[i] && bw[i].en && bw[i].ja && hasPhraseInPassage(ch, bw[i].en)) {
-          if (found.indexOf(bw[i].ja) === -1) found.push(bw[i].ja);
-        }
-      }
-      if (!found.length) {
-        for (var ti = 0; ti < CHUNK_GLOSS_TERMS.length; ti++) {
-          if (low.indexOf(CHUNK_GLOSS_TERMS[ti][0]) !== -1) {
-            if (found.indexOf(CHUNK_GLOSS_TERMS[ti][1]) === -1) found.push(CHUNK_GLOSS_TERMS[ti][1]);
-          }
-        }
-      }
-      if (found.length) return found.slice(0, 2).join('・');
-      if (/^please\s+do\s+not\b|^don't\b/i.test(low)) return '〜しないでください';
-      if (/^please\b/i.test(low)) return '〜してください';
-      if (/\bcan\s+not\b|\bcannot\b|\bcan't\b/i.test(low)) return '〜できない';
-      if (/\bcan\b/i.test(low)) return '〜できる';
-      if (/^because\b/i.test(low)) return 'なぜなら〜';
-      if (/^when\b/i.test(low)) return '〜のとき';
-      if (/^if\b/i.test(low)) return 'もし〜なら';
-      if (/^before\b/i.test(low)) return '〜の前に';
-      if (/^after\b/i.test(low)) return '〜のあとで';
-      if (/^and\b/i.test(low)) return 'そして〜';
-      if (/^but\b/i.test(low)) return 'しかし〜';
-      if (/^so\b/i.test(low)) return 'だから〜';
-      if (/^for\b/i.test(low)) return '〜のために／〜の間';
-      if (/^from\b/i.test(low)) return '〜から';
-      if (/^with\b/i.test(low)) return '〜と一緒に';
-      if (/^to\b/i.test(low)) return '〜へ／〜すること';
-      if (/^(?:in|on|at)\b/i.test(low)) return '〜で／〜に';
-      return '';
-    }).filter(Boolean);
+    return chunks.map(function (ch) {
+      return { en: ch, ja: glossSingleChunk538(ch, bw, testedVocabSet) };
+    });
+  }
+
+  function buildChunkJaLine(slashStr, sentJa, bridgeWords, testedVocabSet) {
+    var pairs = buildChunkPairs(slashStr, bridgeWords, testedVocabSet);
+    var chunkHints = pairs.map(function (p) { return p.ja; }).filter(function (j) { return j && j !== '前から意味をとる'; });
     var prefix = chunkHints.length ? chunkHints.join(' ／ ') : '';
     if (sentJa) {
       return prefix ? ('前から訳す目安：' + prefix + ' ｜ 文訳：' + sentJa) : ('文訳：' + sentJa);
@@ -339,13 +352,15 @@
         var sl = slashSplitSentence(matchedSent);
         var hideMeaning535 = !!(w.en && testedVocab535[String(w.en).trim().toLowerCase()]);
         var rawJa535 = maskedFallback535 && matchedSent.indexOf('(___)') !== -1 ? '（大事な語句は本文を読んで確認しよう）' : (sentToJa[mk] || '');
-        var cJa535 = buildChunkJaLine(sl, rawJa535, words);
+        var cJa535 = buildChunkJaLine(sl, rawJa535, words, testedVocab535);
         if (hideMeaning535 && w.ja) {
           cJa535 = cJa535.split(String(w.ja)).join('（意味は設問で確認）');
         }
         items.push({
           en: matchedSent,
           slash: sl,
+          chunkPairs: buildChunkPairs(sl, words, testedVocab535),
+          sentJa: hideMeaning535 && w.ja ? String(rawJa535 || '').split(String(w.ja)).join('（意味は設問で確認）') : rawJa535,
           chunkJa: cJa535,
           focusEn: w.en,
           focusJa: hideMeaning535 ? '' : (w.ja || ''),
@@ -368,7 +383,9 @@
         items.push({
           en: gEx,
           slash: gsl,
-          chunkJa: buildChunkJaLine(gsl, bridgeGrammar.tip || '', words),
+          chunkPairs: buildChunkPairs(gsl, words, testedVocab535),
+          sentJa: bridgeGrammar.tip || '',
+          chunkJa: buildChunkJaLine(gsl, bridgeGrammar.tip || '', words, testedVocab535),
           focusEn: bridgeGrammar.label || '重要構文',
           focusJa: bridgeGrammar.tip || '',
           kind: 'grammar'
@@ -386,7 +403,9 @@
         items.push({
           en: sents[j],
           slash: jsl,
-          chunkJa: buildChunkJaLine(jsl, sentJa535, words),
+          chunkPairs: buildChunkPairs(jsl, words, testedVocab535),
+          sentJa: sentJa535,
+          chunkJa: buildChunkJaLine(jsl, sentJa535, words, testedVocab535),
           focusEn: '',
           focusJa: 'かたまりごとに前から訳す',
           kind: 'sentence'
@@ -591,16 +610,50 @@
     var sentRows = shortSents.map(function (st, idx) {
       var done = !!savedChecks733[idx];
       var jaOpen = false;
+      var pairs538 = (Array.isArray(st.chunkPairs) && st.chunkPairs.length)
+        ? st.chunkPairs
+        : buildChunkPairs(st.slash || st.en, bridgeWords, null);
+      var chunkJaNodes538 = [];
+      var chunkRowKids538 = [
+        el('span', { style: 'font-size:0.82rem;font-weight:900;color:#475569;padding-top:2px;' }, (idx + 1) + '.')
+      ];
+      pairs538.forEach(function (pair, pi) {
+        var jaSpan = el('span', {
+          class: 'p538-chunk-ja',
+          style: 'display:none;font-size:0.72rem;font-weight:700;color:#0369a1;line-height:1.35;margin-top:2px;'
+        }, pair.ja || '前から意味をとる');
+        chunkJaNodes538.push(jaSpan);
+        chunkRowKids538.push(
+          el('span', {
+            class: 'p538-chunk-pair',
+            style: 'display:inline-flex;flex-direction:column;align-items:flex-start;padding:2px 6px;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;'
+          },
+            el('span', { class: 'p538-chunk-en', style: 'font-size:0.83rem;font-weight:800;color:#0f172a;line-height:1.4;' }, pair.en),
+            jaSpan
+          )
+        );
+        if (pi < pairs538.length - 1) {
+          chunkRowKids538.push(el('span', { class: 'p538-chunk-sep', style: 'font-size:0.82rem;font-weight:900;color:#0284c7;padding-top:2px;' }, '/'));
+        }
+      });
+      var chunkRowEl538 = el('div', {
+        class: 'p538-chunk-ruby-row',
+        style: 'display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;'
+      }, ...chunkRowKids538);
+      var sentJaBoxTxt538 = st.sentJa
+        ? ('文訳：' + st.sentJa)
+        : (st.chunkJa || '前からかたまりごとに意味をつなげて訳そう');
       var chunkJaEl = el('div', {
         class: 'p724-chunk-ja-box',
         style: 'display:none;margin-top:5px;padding:5px 8px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;font-size:0.76rem;color:#1e293b;line-height:1.5;'
-      }, st.chunkJa || '前からかたまりごとに意味をつなげて訳そう');
+      }, sentJaBoxTxt538);
       var btnJa = el('button', {
         type: 'button',
         class: 'btn xs soft p724-chunk-ja-btn',
         style: 'min-height:36px;font-weight:800;',
         onclick: function () {
           jaOpen = !jaOpen;
+          chunkJaNodes538.forEach(function (jn) { if (jn && jn.style) jn.style.display = jaOpen ? 'inline' : 'none'; });
           chunkJaEl.style.display = jaOpen ? 'block' : 'none';
           btnJa.textContent = jaOpen ? '🙈 チャンク訳を隠す' : '👀 チャンク訳を見る';
         }
@@ -646,7 +699,7 @@
         class: 'p653-short-slash-row',
         style: 'padding:6px 8px;border-radius:8px;background:#fff;border:1px solid #bae6fd;margin-top:6px;'
       },
-        el('div', { style: 'font-size:0.82rem;font-weight:800;color:#0f172a;line-height:1.5;' }, (idx + 1) + '. ' + st.slash),
+        chunkRowEl538,
         st.focusEn ? el('div', { style: 'font-size:0.74rem;color:#0369a1;margin-top:2px;font-weight:700;' }, st.hideFocusMeaning ? ('🔑 ' + st.focusEn + '（意味は本文を読んで答えよう）') : ('🔑 ' + st.focusEn + (st.focusJa ? '：' + st.focusJa : '') + '（下の長文に再登場）')) : null,
         chunkJaEl,
         el('div', { style: 'display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;' }, btnSpk, btnJa, btnCheck)
@@ -767,6 +820,7 @@
     getTargetWpm: getTargetWpm,
     hasPhraseInPassage: hasPhraseInPassage,
     buildShortSlashSentences: buildShortSlashSentences,
+    buildChunkPairs: buildChunkPairs,
     buildSinglePassageFiveStepQueue: buildSinglePassageFiveStepQueue,
     buildReadingFlowPanels: buildReadingFlowPanels
   };
