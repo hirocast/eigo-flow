@@ -379,11 +379,26 @@
     }
     global.__eigoFlowBeforeTtsSpeak = suspendActxForTts;
 
+    let speakSeqGen = 0;
+    let speakStepTimer = null;
+    let speakWatchTimer = null;
+    let activeUtterances = [];
+
     function stopSpeech() {
+      speakSeqGen++;
       if (speakDelayTimer && typeof clearTimeout === 'function') {
         clearTimeout(speakDelayTimer);
         speakDelayTimer = null;
       }
+      if (speakStepTimer && typeof clearTimeout === 'function') {
+        clearTimeout(speakStepTimer);
+        speakStepTimer = null;
+      }
+      if (speakWatchTimer && typeof clearTimeout === 'function') {
+        clearTimeout(speakWatchTimer);
+        speakWatchTimer = null;
+      }
+      activeUtterances.length = 0;
       if (HAS_TTS) {
         try {
           const guardPending = typeof global.__eigoFlowTtsHasPending === 'function' && global.__eigoFlowTtsHasPending();
@@ -402,28 +417,155 @@
       return remain > 0 ? remain : 0;
     }
 
+    function calcUtteranceWatchMs(text, rate) {
+      const len = String(text || '').length;
+      const r = (typeof rate === 'number' && rate > 0) ? rate : 1.0;
+      return Math.min(18000, Math.max(2600, Math.round((len * 110) / r) + 2200));
+    }
+
+    function playUtteranceQueueSequentially(queue, opts) {
+      const cfg = opts || {};
+      const w = $('playWave');
+      if (!queue.length || !HAS_TTS || !soundAllowed()) {
+        if (w) w.classList.remove('on');
+        return;
+      }
+      const gen = ++speakSeqGen;
+      if (speakStepTimer && typeof clearTimeout === 'function') {
+        clearTimeout(speakStepTimer);
+        speakStepTimer = null;
+      }
+      if (speakWatchTimer && typeof clearTimeout === 'function') {
+        clearTimeout(speakWatchTimer);
+        speakWatchTimer = null;
+      }
+      activeUtterances = [];
+      let playedAny = false;
+      let errorCount = 0;
+      if (w) w.classList.add('on');
+
+      const clearWatch = () => {
+        if (speakWatchTimer && typeof clearTimeout === 'function') {
+          clearTimeout(speakWatchTimer);
+          speakWatchTimer = null;
+        }
+      };
+
+      const finish = (allFailed) => {
+        if (gen !== speakSeqGen) return;
+        clearWatch();
+        if (speakStepTimer && typeof clearTimeout === 'function') {
+          clearTimeout(speakStepTimer);
+          speakStepTimer = null;
+        }
+        activeUtterances = [];
+        if (w) w.classList.remove('on');
+        if (typeof cfg.onComplete === 'function') cfg.onComplete(allFailed);
+      };
+
+      const playAt = (qIdx) => {
+        if (gen !== speakSeqGen || !HAS_TTS || !soundAllowed()) return;
+        if (qIdx >= queue.length) {
+          finish(errorCount > 0 && !playedAny);
+          return;
+        }
+        const item = queue[qIdx];
+        const u = new SpeechSynthesisUtterance(item.text);
+        u.lang = item.voice ? item.voice.lang : 'en-US';
+        if (item.voice) u.voice = item.voice;
+        u.rate = item.rate;
+        u.pitch = item.pitch;
+        u.volume = 1.0;
+        activeUtterances.push(u);
+
+        let settled = false;
+        const advance = (gapMs) => {
+          if (settled || gen !== speakSeqGen) return;
+          settled = true;
+          clearWatch();
+          if (qIdx + 1 >= queue.length) {
+            finish(errorCount > 0 && !playedAny);
+            return;
+          }
+          const delay = (typeof gapMs === 'number' && gapMs > 0) ? gapMs : 0;
+          if (delay > 0 && typeof setTimeout === 'function') {
+            speakStepTimer = setTimeout(() => {
+              speakStepTimer = null;
+              playAt(qIdx + 1);
+            }, delay);
+          } else {
+            playAt(qIdx + 1);
+          }
+        };
+
+        u.onstart = () => {
+          if (gen !== speakSeqGen) return;
+          playedAny = true;
+          if (typeof cfg.onItemStart === 'function') cfg.onItemStart(item, qIdx);
+        };
+        u.onend = () => {
+          if (gen !== speakSeqGen) return;
+          playedAny = true;
+          const nextItem = queue[qIdx + 1];
+          const gapMs = (typeof cfg.getGapMs === 'function' && nextItem) ? cfg.getGapMs(item, nextItem) : 0;
+          advance(gapMs);
+        };
+        u.onerror = (ev) => {
+          if (gen !== speakSeqGen) return;
+          const errType = ev && ev.error ? String(ev.error) : '';
+          if (errType === 'canceled' || errType === 'interrupted') {
+            if (!settled) {
+              settled = true;
+              clearWatch();
+            }
+            return;
+          }
+          errorCount++;
+          advance(40);
+        };
+
+        if (typeof setTimeout === 'function' && (queue.length > 1 || typeof cfg.onComplete === 'function')) {
+          let watchChecks = 0;
+          const armWatch = (delayMs) => {
+            clearWatch();
+            speakWatchTimer = setTimeout(() => {
+              speakWatchTimer = null;
+              if (settled || gen !== speakSeqGen) return;
+              const busy = !!(speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending));
+              if (busy && watchChecks < 12) {
+                watchChecks++;
+                armWatch(900);
+                return;
+              }
+              advance(40);
+            }, delayMs);
+          };
+          armWatch(calcUtteranceWatchMs(item.text, item.rate));
+        }
+
+        try {
+          speechSynthesis.speak(u);
+        } catch (_) {
+          errorCount++;
+          advance(0);
+        }
+      };
+
+      playAt(0);
+    }
+
     function runSpeakNow(list, rateOverride) {
       if (!HAS_TTS || !soundAllowed()) return;
       const voice = app.pickEnVoice();
       const rate = rateOverride || SPEEDS[app.DATA.settings.speedIdx] || 1.0;
-      const w = $('playWave');
-      if (w) w.classList.add('on');
       const queue = [];
       list.forEach((t) => {
-        buildProsodyParts(t, rate, 1.0).forEach((p) => queue.push(p));
+        buildProsodyParts(t, rate, 1.0).forEach((p, pIdx) => {
+          queue.push({ ...p, voice, isFirstOfLine: pIdx === 0 });
+        });
       });
-      queue.forEach((part, idx) => {
-        const u = new SpeechSynthesisUtterance(part.text);
-        u.lang = voice ? voice.lang : 'en-US';
-        if (voice) u.voice = voice;
-        u.rate = part.rate;
-        u.pitch = part.pitch;
-        u.volume = 1.0;
-        if (idx === queue.length - 1) {
-          u.onend = () => { if (w) w.classList.remove('on'); };
-          u.onerror = () => { if (w) w.classList.remove('on'); };
-        }
-        try { speechSynthesis.speak(u); } catch (_) {}
+      playUtteranceQueueSequentially(queue, {
+        getGapMs: (_curr, next) => (next && next.isFirstOfLine ? 80 : 0)
       });
     }
 
@@ -480,8 +622,6 @@
     function runSpeakDialogue(list, onSpeakerChange, rateOverride) {
       const voices = pickDialogueVoices();
       const rate = (typeof rateOverride === 'number' && rateOverride > 0) ? rateOverride : (SPEEDS[app.DATA.settings.speedIdx] || 1.0);
-      const w = $('playWave');
-      if (w) w.classList.add('on');
 
       const queue = [];
       list.forEach((t, idx) => {
@@ -496,25 +636,21 @@
         });
       });
 
-      queue.forEach((item, qIdx) => {
-        const u = new SpeechSynthesisUtterance(item.text);
-        u.lang = item.voice ? item.voice.lang : 'en-US';
-        if (item.voice) u.voice = item.voice;
-        u.rate = item.rate;
-        u.pitch = item.pitch;
-        u.volume = 1.0;
-        if (item.isFirstOfLine) {
-          u.onstart = () => {
-            if (onSpeakerChange) {
-              onSpeakerChange(item.role === 'female' ? '👩 話者A（女性役）発話中...' : (item.role === 'male' ? '👨 話者B（男性役）発話中...' : '🎙 Question 読み上げ中...'));
-            }
-          };
+      playUtteranceQueueSequentially(queue, {
+        onItemStart: (item) => {
+          if (item.isFirstOfLine && onSpeakerChange) {
+            onSpeakerChange(item.role === 'female' ? '👩 話者A（女性役）発話中...' : (item.role === 'male' ? '👨 話者B（男性役）発話中...' : '🎙 Question 読み上げ中...'));
+          }
+        },
+        getGapMs: (_curr, next) => (next && next.isFirstOfLine ? 120 : 20),
+        onComplete: (allFailed) => {
+          if (!onSpeakerChange) return;
+          if (allFailed) {
+            onSpeakerChange('⚠ 音声を再生できませんでした（端末の音声設定を確認するか、「📄 文字で見る（スクリプト）」で進めてください）');
+          } else {
+            onSpeakerChange('🔊 再生完了（もう一度聞くこともできます）');
+          }
         }
-        if (qIdx === queue.length - 1) {
-          u.onend = () => { if (w) w.classList.remove('on'); if (onSpeakerChange) onSpeakerChange('🔊 再生完了（もう一度聞くこともできます）'); };
-          u.onerror = () => { if (w) w.classList.remove('on'); if (onSpeakerChange) onSpeakerChange('⚠ 音声を再生できませんでした（端末の音声設定を確認するか、「📄 文字で見る（スクリプト）」で進めてください）'); };
-        }
-        try { speechSynthesis.speak(u); } catch (_) {}
       });
     }
 
