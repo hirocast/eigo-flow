@@ -17,7 +17,7 @@
     const STORE_KEY = 'relay-town-ultimate-v2-multi';
     const LEGACY_STORE_KEY = 'relay-town-ultimate-v2';
     const CONTENT_VER = '2';
-    window.EIGO_FLOW_VERSION = 'v459';
+    window.EIGO_FLOW_VERSION = 'v460';
     const SRS_DAYS = [1, 3, 7, 14, 30];
     const SPEEDS = [0.7, 0.85, 1.0, 1.15];
     const SVGNS = 'http://www.w3.org/2000/svg';
@@ -1380,8 +1380,19 @@
       const u = typeof unitOrId === "string"
         ? (Array.isArray(KUMON_UNITS) ? KUMON_UNITS.find(x => x && x.id === unitOrId) : null)
         : unitOrId;
-      if (!u) return false;
-      startKumonStage(u, stage || 1);
+      if (!u) {
+        if (typeof toast === "function") toast("この単元は準備中です");
+        return false;
+      }
+      const numMap = { 1: "grammar", 2: "words", 3: "idioms", 4: "unit_test" };
+      const rawStage = (typeof stage === "number" || (typeof stage === "string" && /^[1-4]$/.test(stage)))
+        ? numMap[Number(stage)]
+        : stage;
+      const validStages = Array.isArray(KM_STAGE_ORDER) && KM_STAGE_ORDER.length ? KM_STAGE_ORDER : ["words", "idioms", "grammar", "unit_test"];
+      const resolvedStage = validStages.includes(rawStage) ? rawStage : "grammar";
+      if (u.grade) kmViewGrade = u.grade;
+      if (typeof showView === "function") showView("viewKumon");
+      startKumonStage(u, resolvedStage, false);
       return true;
     };
 

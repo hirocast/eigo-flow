@@ -386,8 +386,9 @@
       for (var ui = 0; ui < gradeUnits126.length; ui++) {
         (function (u) {
           var stDone = 0;
+          var stNames134 = ['words', 'idioms', 'grammar', 'unit_test'];
           for (var st = 1; st <= 4; st++) {
-            if (passedMap126[u.id + '_' + st]) stDone++;
+            if (passedMap126[u.id + '_' + stNames134[st - 1]] || passedMap126[u.id + '_' + st]) stDone++;
           }
           var badgeTxt = stDone >= 4 ? '✅ 定着' : (stDone > 0 ? ('📝 出題済 ' + stDone + '/4') : '未挑戦');
           var row = document.createElement('div');
