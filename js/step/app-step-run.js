@@ -46,7 +46,7 @@
       if (ks.goalMode === '' && tg === '5' && Object.keys(ks.passed).length === 0 && Object.keys(ks.scanned).length === 0) {
         tagEl.textContent = '✨ はじめてガイド';
         titleEl.textContent = 'まずは上の「目標級（5級 / 4級 / 3級）」を選ぼう！';
-        descEl.textContent = '目標級を選ぶだけで、下の級の仮合格スキップや抜け漏れ高速確認を自動セットし、最適な問題を出題します。';
+        descEl.textContent = '目標級を選ぶと最適な問題を自動セットします。';
         btnEl.textContent = '▶ 英検5級から始める！';
         app.todayBestAction = () => { app.kmViewGrade = '5'; showView('viewKumon'); startKumonStage(KUMON_UNITS[0], 'words', false); };
         return;
@@ -55,7 +55,7 @@
       if (due.length > 0) {
         tagEl.textContent = '🧠 今日の復習（最優先）';
         titleEl.textContent = `ちょうど忘れかけの ${due.length}問 を今復習しよう！（約2分）`;
-        descEl.textContent = '1日後→3日後→7日後→14日後のベストタイミングで思い出すと、試験当日まで忘れにくい長期記憶になります。';
+        descEl.textContent = '忘れかけの間隔で復習して長期記憶に定着させます。';
         btnEl.textContent = `🧠 忘れかけ復習を始める（${Math.min(10, due.length)}問）`;
         app.todayBestAction = startKumonSrsReview;
       } else if (weakIds.length > 0) {
@@ -79,7 +79,7 @@
       } else if (next.kind === 'stage') {
         tagEl.textContent = '✨ 今日のベストメニュー';
         titleEl.textContent = `次は「${next.unit.title}（${app.KM_STAGE_NAMES[next.stage]}）」`;
-        descEl.textContent = '100点満点で次のステップが解放されます。経験者は「⚡ 抜け漏れ高速確認」で一気に駆け上がるのもOK！';
+        descEl.textContent = '100点で次を解放。経験者は高速確認もOK！';
         btnEl.textContent = `▶ ${next.unit.title.split('：')[0]} に挑戦！`;
         app.todayBestAction = () => { app.kmViewGrade = next.unit.grade; showView('viewKumon'); startKumonStage(next.unit, next.stage, false); };
       } else if (next.kind === 'promo') {
@@ -107,7 +107,7 @@
         if (remPat > 0) {
           tagEl.textContent = `🔀 英検${tg}級 パターン組み替えフェーズ`;
           titleEl.textContent = `丸暗記を卒業！次は「パターン組み替え」（残り ${remPat} 問）`;
-          descEl.textContent = `肯定・否定・疑問・時制変換を自在に操れるようにして、${tg}級の文法を使いこなそう！`;
+          descEl.textContent = `文の形を変えて${tg}級文法を使いこなそう！`;
           btnEl.textContent = `🔀 パターン組み替えをスタート！`;
           app.todayBestAction = () => { app.setShGrade(tg); showView('viewShunkan'); renderShunkanLobby(); startShunkanDrill('pattern'); };
           return;
@@ -116,7 +116,7 @@
           const nextTopic = tgTopics.find(t => !ks.freeSpeakDone[t.id]);
           tagEl.textContent = `💬 英検${tg}級 自由スピーキング仕上げ`;
           titleEl.textContent = `${tg}級の表現を使って自由に話そう！（残り ${remFree} テーマ）`;
-          descEl.textContent = `5級レベルに逃げず、${tg}級の文法を自分の会話で使いこなして「👑 真の${tg}級マスター」を完成させよう！`;
+          descEl.textContent = `${tg}級文法を会話で使って完全マスター！`;
           btnEl.textContent = `💬 自由スピーキングに挑戦！`;
           app.todayBestAction = () => { app.setShGrade(tg); showView('viewShunkan'); renderShunkanLobby(); if (nextTopic) openShunkanFreeTopic(nextTopic); };
           return;
@@ -804,7 +804,7 @@
         hero.classList.toggle('win', isPerfect || score >= 80);
         $('kmResBadge').textContent = isPerfect ? '🧠 忘れかけ復習 100点！しっかり定着！' : '🧠 忘れかけ復習 完了！';
         $('kmResMsg').textContent = isPerfect
-          ? '全問ノーミスで思い出せました！次回の復習間隔がさらに伸び（1日→3日→7日→14日→30日）、試験当日まで忘れにくくなります。'
+          ? '全問ノーミス！次回の復習間隔が伸びました！'
           : `${app.KM.cleanCount} / ${total} 問ノーミス。ミスした ${app.KM.missedItems.length} 問は復習間隔をリセットしたので、今すぐ集中特訓しておこう！`;
       } else if (app.KM.kind === 'fast_scan') {
         const scannedNow = app.KM.cleanCount + app.KM.missedItems.length;
@@ -839,7 +839,7 @@
         hero.classList.add('win');
         $('kmResBadge').textContent = `🎯 実力診断完了！${skippedCnt}単元を「仮合格（水色）」で飛び級！`;
         $('kmResMsg').textContent = holeCnt === 0
-          ? `代表チェックを通過した${skippedCnt}単元を「仮合格（水色）」にして英検${app.KM.grade}級を解放しました！残りの文法も「抜け漏れ高速確認」で本合格（💯）へ昇格できます。`
+          ? `${skippedCnt}単元を仮合格で英検${app.KM.grade}級を解放！`
           : `${skippedCnt}単元を「仮合格（水色）」で飛び級し、穴が見つかった ${holeCnt} 単元を優先復習対象に絞りました！`;
       } else if (isPerfect) {
         sfx.ok();
@@ -872,11 +872,11 @@
             ? '💯 100点満点合格！（定着確認クリア）'
             : (isInputStepOnly ? '✍️ ステップ1/2：インプット完了！' : '💯 100点満点合格！'));
         $('kmResMsg').textContent = app.KM.kind === 'promo'
-          ? (app.KM.grade === '3' ? 'おめでとう！英検5級〜3級の全範囲を記憶から100点マスターしました！' : `おめでとう！英検${app.KM.grade}級を完全制覇し、英検${app.KM.grade === '5' ? '4' : '3'}級へ昇格しました！`)
+          ? (app.KM.grade === '3' ? '英検5〜3級を全範囲100点マスター達成！' : `英検${app.KM.grade}級制覇！${app.KM.grade === '5' ? '4' : '3'}級へ昇格！`)
           : (app.KM.scaffoldMode
-            ? '頭文字ヒントから全問しっかり思い出せました！記憶が定着したので次のステージへ進みましょう！'
+            ? '頭文字ヒントで全問正解！次へ進もう！'
             : (isInputStepOnly
-              ? '見本を見ながら全問クリア！次は「半自力ステップ（頭文字ヒント）」で記憶から思い出して仕上げよう！'
+              ? '全問クリア！次は頭文字ヒントで挑戦！'
               : '全問ノーミスで完璧にマスターしました！次のステップへ進みましょう！'));
       } else if (app.KM.kind !== 'diagnostic' && app.KM.kind !== 'fast_scan' && app.KM.kind !== 'srs_review' && app.KM.kind === 'promo' && score >= 60) {
         if ($('kmResultBox')) $('kmResultBox').setAttribute('data-p149-band', 'pass');
