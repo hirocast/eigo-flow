@@ -42,7 +42,7 @@
       };
       const summaryEl = el('summary', { style: 'cursor:pointer;font-weight:800;font-size:0.8rem;color:#0369a1;' }, summaryLabel());
       const phaseBanner = el('div', { style: 'font-size:0.74rem;font-weight:800;color:#475569;margin-top:6px;padding:5px 8px;border-radius:8px;background:#fff;border:1px solid #e0f2fe;' },
-        `手順：① 🗣️続けて言いましょう（お手本→小音量重ね読み）→ ② 練習(${practiceCnt}回) → ③ ⏱️${limitSec}秒以内に音読合格！`
+        `手順1 🗣️続けて言いましょう（お手本→小音量重ね読み）→ 手順2 練習(${practiceCnt}回) → 手順3 ⏱️${limitSec}秒以内に音読合格！`
       );
       const highlightSent = (idx, phase) => {
         sentBtns.forEach((b, bi) => {

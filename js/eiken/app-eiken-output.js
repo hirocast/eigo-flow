@@ -576,7 +576,7 @@
             );
           };
           body.appendChild(el('div', { class: 'between', style: 'margin-bottom:6px;' },
-            el('strong', null, '① パッセージ音読カード（20秒黙読→マイクで発音判定！）'),
+            el('strong', null, '手順1 パッセージ音読カード（20秒黙読→マイクで発音判定！）'),
             el('div', { class: 'row' },
               el('button', { type: 'button', class: 'btn sm', onclick: () => speakNow(iv.passage) }, '🔊 お手本音読'),
               el('button', { type: 'button', class: 'btn sm', onclick: () => { if (typeof nsSpeakSlow === 'function') nsSpeakSlow(iv.passage); } }, '🐢 ゆっくり'),

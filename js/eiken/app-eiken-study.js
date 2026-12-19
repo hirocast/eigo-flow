@@ -633,7 +633,7 @@
         el('summary', { style: 'cursor:pointer;font-weight:900;color:#166534;' }, sumTxt),
         gram ? el('div', { style: 'margin-top:6px;padding:6px 8px;border-radius:8px;background:#f5f3ff;border:1px solid #ddd6fe;color:#3b0764;' },
           el('div', { style: 'font-weight:900;' }, `🔑 カギ文法：${gram.label}`),
-          el('div', { style: 'font-size:0.74rem;color:#475569;margin-top:2px;' }, `例：${safeGramEx541} — ${gram.tip}`),
+          el('div', { style: 'font-size:0.74rem;color:#475569;margin-top:2px;' }, `例：${safeGramEx541} — ${(window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.sanitizeBulletCircledNumbers === 'function') ? window.EigoFlowStageReadingGuide.sanitizeBulletCircledNumbers(gram.tip) : gram.tip}`),
           el('button', { type: 'button', class: 'btn xs soft', style: 'margin-top:4px;', onclick: () => p94OpenGrammarBridge(passageId) }, '📘 例文を1分確認')
         ) : null,
         el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;' },

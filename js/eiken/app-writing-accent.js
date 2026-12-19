@@ -412,8 +412,8 @@
               id: 'p168FirstWritingGuide',
               style: 'margin:6px 0;padding:8px 10px;border-radius:10px;background:#f5f3ff;border:1px solid #c4b5fd;color:#4c1d95;font-size:0.78rem;font-weight:800;line-height:1.45;'
             }, isEmail168
-              ? '✉️ はじめてのEメール（3ステップの型）：① あいさつ＋返答 → ② 相手の2つの質問に答える → ③ 結びのひと言（15〜25語目安）'
-              : '✍️ はじめての英作文（3ステップの型）：① I think ...（立場）→ ② First, ...（理由1）→ ③ Second, ...（理由2）の3文で25〜35語を目指そう！');
+              ? '✉️ はじめてのEメール（3ステップの型）：1. あいさつ＋返答 → 2. 相手の2つの質問に答える → 3. 結びのひと言（15〜25語目安）'
+              : '✍️ はじめての英作文（3ステップの型）：1. I think ...（立場）→ 2. First, ...（理由1）→ 3. Second, ...（理由2）の3文で25〜35語を目指そう！');
             if (ta.parentNode) ta.parentNode.insertBefore(guide168, ta);
           }
           const out = el('div', { id: 'p41RubricOut', class: 'p41-rubric-box', hidden: true });

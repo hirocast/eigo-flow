@@ -626,9 +626,9 @@
       intro.id = 'p723TimeAttackIntro';
       intro.style.cssText = 'padding:14px;border-radius:12px;background:#f8fafc;border:1.5px solid #cbd5e1;margin-bottom:14px;font-size:0.86rem;line-height:1.7;color:#1e293b;';
       intro.innerHTML = '<div style="font-weight:900;color:#0f172a;margin-bottom:6px;">📋 3周の流れ（約3分・マイク不要）</div>'
-        + '<div>① <strong>1周目（60秒・' + batch20.length + '問）</strong>：2秒以内で正解なら「🌟得意」、2秒超・ミス・時間切れの未回答はすべて「🔥特訓」へ自動仕訳</div>'
-        + '<div>② <strong>2周目（特訓のみ）</strong>：特訓単語を「2秒以内×2回連続」で完全クリア</div>'
-        + '<div>③ <strong>3周目（60秒・同じ' + batch20.length + '問）</strong>：1周目と成長を比較！</div>';
+        + '<div>手順1 <strong>1周目（60秒・' + batch20.length + '問）</strong>：2秒以内で正解なら「🌟得意」、2秒超・ミス・時間切れの未回答はすべて「🔥特訓」へ自動仕訳</div>'
+        + '<div>手順2 <strong>2周目（特訓のみ）</strong>：特訓単語を「2秒以内×2回連続」で完全クリア</div>'
+        + '<div>手順3 <strong>3周目（60秒・同じ' + batch20.length + '問）</strong>：1周目と成長を比較！</div>';
       shell.appendChild(intro);
 
       var btnStart = document.createElement('button');

@@ -161,6 +161,30 @@
     };
   }
 
+  var CIRCLED_TO_NUM542 = { '①': '1. ', '②': '2. ', '③': '3. ', '④': '4. ', '⑤': '5. ' };
+  function sanitizeBulletCircledNumbers(text) {
+    return String(text || '').replace(/([①②③④⑤])\s*(?!(?:単語|構文|単文|長文|工程|解説|理解確認|実戦確認|〜))/g, function (_m, ch) {
+      return CIRCLED_TO_NUM542[ch] || ch;
+    });
+  }
+
+  function inferHomeActiveStep(opts) {
+    if (opts && Number(opts.currentStep) >= 1 && Number(opts.currentStep) <= 5) {
+      return Number(opts.currentStep);
+    }
+    try {
+      if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+        var heroBtn = document.querySelector('#viewHome .p85-main-cta, #p85FocusHome .btn.primary');
+        var t = heroBtn ? String(heroBtn.textContent || '') : '';
+        if (/長文/.test(t)) return 5;
+        if (/スラッシュ/.test(t)) return 4;
+        if (/並び替え|語順|構文練習/.test(t)) return 3;
+        if (/文法|構文|時制/.test(t)) return 2;
+      }
+    } catch (_) {}
+    return 1;
+  }
+
   function buildStepTrailHtml(activeStep) {
     return READING_STEPS.map(function (st, idx) {
       var isCurrent = activeStep > 0 && st.step === activeStep;
@@ -195,14 +219,15 @@
       box.id = guideId;
       box.className = 'p496-reading-guide';
     }
+    var isHome = vid === 'viewHome';
+    var displayStep542 = isHome ? inferHomeActiveStep(opts) : info.step;
     if (typeof box.setAttribute === 'function') {
       box.setAttribute('data-p496-view', vid);
       box.setAttribute('data-p496-stage', info.key);
-      box.setAttribute('data-p496-step', String(info.step));
+      box.setAttribute('data-p496-step', String(isHome ? displayStep542 : info.step));
       box.setAttribute('role', 'note');
     }
 
-    var isHome = vid === 'viewHome';
     box.style.cssText = isHome
       ? 'margin:0 0 6px;padding:5px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;border-left:3px solid #0284c7;font-size:0.72rem;line-height:1.45;color:#334155;'
       : 'margin:0 0 8px;padding:6px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;border-left:3px solid #0284c7;font-size:0.74rem;line-height:1.45;color:#334155;';
@@ -210,7 +235,7 @@
     box.innerHTML =
       '<div class="p496-guide-steps" style="display:flex;align-items:center;flex-wrap:wrap;gap:3px;font-size:0.68rem;margin-bottom:3px;">' +
         '<span style="font-weight:800;color:#0369a1;margin-right:3px;">📖 ' + info.badge + '</span>' +
-        buildStepTrailHtml(info.step) +
+        buildStepTrailHtml(displayStep542) +
       '</div>' +
       '<div class="p496-guide-text" style="color:#334155;font-weight:600;">' + info.text + '</div>';
 
@@ -237,6 +262,8 @@
   global.EigoFlowStageReadingGuide = {
     READING_STEPS: READING_STEPS,
     STAGE_GUIDES: STAGE_GUIDES,
+    sanitizeBulletCircledNumbers: sanitizeBulletCircledNumbers,
+    inferHomeActiveStep: inferHomeActiveStep,
     getStageGuide: getStageGuide,
     renderForView: renderForView
   };
