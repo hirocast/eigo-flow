@@ -691,21 +691,100 @@
             }
           }
         }
-        // Phase 529 (#137): Hide duplicate overall% & today-count pills inside Home .p67-growth-pills when #globalPosBar shows them
-        if (viewHomeEl.querySelectorAll && overallEl && todayEl) {
-          var gPills529 = viewHomeEl.querySelectorAll('.p67-growth-pills .p67-g-pill');
-          for (var pi529 = 0; pi529 < gPills529.length; pi529++) {
-            var pNode529 = gPills529[pi529];
-            if (!pNode529 || !pNode529.style) continue;
-            var pTxt529 = String(pNode529.textContent || '');
-            var isDupOverall = pTxt529.indexOf('全体の進捗') !== -1 && String(overallEl.textContent || '').indexOf('全体') !== -1;
-            var isDupToday = (/今日のプリント|今日\s*\d+\/\d+枚|今日の目安クリア済み/.test(pTxt529)) && String(todayEl.textContent || '').indexOf('今日') !== -1;
-            if (isDupOverall || isDupToday) pNode529.style.display = 'none';
-          }
-        }
+        // Phase 529 (#137) + Phase 537 (#140): Dedupe Home metrics & clarify population / daily-goal relations
+        dedupeHomeDetailsNumbers537(doc, viewHomeEl, overallEl, todayEl, daysTxt);
       }
     } catch (_) {}
     return true;
+  }
+
+
+  // Phase 537: Dedupe repeated Home numbers (overall %, today count, exam date) & clarify 39 vs 278 review populations
+  function dedupeHomeDetailsNumbers537(doc, viewHomeEl, overallEl, todayEl, daysTxt) {
+    if (!viewHomeEl || !viewHomeEl.querySelectorAll) return 0;
+    var changes = 0;
+    var hasHeaderOverall = !!(overallEl && String(overallEl.textContent || '').indexOf('全体') !== -1);
+    var hasHeaderToday = !!(todayEl && String(todayEl.textContent || '').indexOf('今日') !== -1);
+    var hasHeaderDays = !!(daysTxt && /試験まで\s*\d+日/.test(String(daysTxt)));
+
+    // 1. Hide duplicate overall% and today-count pills in Home growth strip
+    var gPills = viewHomeEl.querySelectorAll('.p67-growth-pills .p67-g-pill');
+    for (var pi = 0; pi < gPills.length; pi++) {
+      var pNode = gPills[pi];
+      if (!pNode || !pNode.style) continue;
+      var pTxt = String(pNode.textContent || '');
+      var isDupOverall = hasHeaderOverall && (/全体の進捗|全体\s*約?\d+%/.test(pTxt));
+      var isDupToday = hasHeaderToday && (/今日のプリント|今日の進み具合|今日\s*\d+\/\d+(?:枚|セット)|今日の目安クリア済み/.test(pTxt));
+      if (isDupOverall || isDupToday) {
+        pNode.style.display = 'none';
+        changes++;
+      }
+    }
+
+    // 2. Simplify pacing banner & hide duplicate today-stack header when #globalPosBar already shows today's count
+    if (hasHeaderToday) {
+      var paceBanners = viewHomeEl.querySelectorAll('.p117-pacing-banner');
+      for (var bi = 0; bi < paceBanners.length; bi++) {
+        var bEl = paceBanners[bi];
+        var bTxt = String(bEl.textContent || '');
+        if (/今日はかるめ/.test(bTxt) && /\d+枚/.test(bTxt)) {
+          setTextIfChanged(bEl, '🛟 今日はかるめペース（無理なく進める日）');
+          changes++;
+        }
+      }
+      var stackHeads = viewHomeEl.querySelectorAll('.p116-print-stack');
+      for (var si = 0; si < stackHeads.length; si++) {
+        var sEl = stackHeads[si];
+        var sTxt = String(sEl.textContent || '');
+        if (/今日のプリント|今日の進み具合/.test(sTxt) && sEl.style) {
+          sEl.style.display = 'none';
+          changes++;
+        }
+      }
+    }
+
+    // 3. Clarify expanded-details memory box: remove duplicate exam date & label broader card population (278 vs 39)
+    var memBoxes = viewHomeEl.querySelectorAll('.p106-mem-box');
+    for (var mi = 0; mi < memBoxes.length; mi++) {
+      var box = memBoxes[mi];
+      if (!box || !box.querySelectorAll) continue;
+      if (hasHeaderDays) {
+        var spans = box.querySelectorAll('span');
+        for (var xi = 0; xi < spans.length; xi++) {
+          var sp = spans[xi];
+          var spTxt = String(sp.textContent || '');
+          if (/試験日\(\d{4}-\d{2}-\d{2}\)目標/.test(spTxt)) {
+            setTextIfChanged(sp, spTxt.replace(/試験日\(\d{4}-\d{2}-\d{2}\)目標/, '本番目標'));
+            changes++;
+          }
+        }
+      }
+      var btns = box.querySelectorAll('button');
+      var hasDueBtn = false;
+      for (var ji = 0; ji < btns.length; ji++) {
+        var bt = btns[ji];
+        var btTxt = String(bt.textContent || '');
+        var dm = btTxt.match(/^🧠\s*忘れかけ\((\d+)問\)$/);
+        if (dm) {
+          setTextIfChanged(bt, '🧠 単語・基礎カード含む忘れかけ(' + dm[1] + '件)');
+          hasDueBtn = true;
+          changes++;
+        } else if (btTxt.indexOf('単語・基礎カード含む忘れかけ(') !== -1) {
+          hasDueBtn = true;
+        }
+      }
+      if (hasDueBtn && doc && doc.createElement && box.querySelector && !box.querySelector('.p537-due-relation-note')) {
+        var note = doc.createElement('div');
+        note.className = 'p537-due-relation-note';
+        if (note.style) note.style.cssText = 'margin-top:5px;font-size:0.7rem;color:#475569;line-height:1.45;';
+        note.textContent = '※ホーム上部の「忘れかけ」＝いまの級の本番問題のみ／ここ＝全級の単語・基礎カードを含む総数です。';
+        if (typeof box.appendChild === 'function') {
+          box.appendChild(note);
+          changes++;
+        }
+      }
+    }
+    return changes;
   }
 
   // Phase 438 (#18): Fold secondary Home growth blocks into one closed <details> without deleting nodes
@@ -913,6 +992,7 @@
     replaceTofuText: replaceTofuText,
     sanitizeTofuGlyphs: sanitizeTofuGlyphs,
     updateGlobalPosBar: updateGlobalPosBar,
+    dedupeHomeDetailsNumbers537: dedupeHomeDetailsNumbers537,
     injectModalPositionBars: injectModalPositionBars,
     compactHomeLayout: compactHomeLayout
   };

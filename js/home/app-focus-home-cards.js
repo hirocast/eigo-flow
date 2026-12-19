@@ -335,7 +335,11 @@
                 hasFsrs: false,
                 silent: !!(s && s.silentMode)
               });
-              const qText597 = '📋 次の5枚：' + slots597.map((it, idx) => `${idx === 0 ? '▶' : ''}${it.index}.${it.label}`).join(' → ');
+              const todayGoal597 = pStats597 ? (Number(pStats597.goal) || 5) : 5;
+              const qPrefix597 = todayGoal597 < 5
+                ? `📋 次の5枚予定（今日の目標は最初の${todayGoal597}枚・${todayGoal597 + 1}枚目以降は任意）：`
+                : `📋 次の5枚（今日の目標${todayGoal597}枚の内訳）：`;
+              const qText597 = qPrefix597 + slots597.map((it, idx) => `${idx === 0 ? '▶' : ''}${it.index}.${it.label}`).join(' → ');
               let qEl = document.getElementById('p597UpcomingQueue');
               if (!qEl) {
                 qEl = el('div', {
