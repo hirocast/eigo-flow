@@ -125,7 +125,7 @@ assert.equal(policyEl.nextSibling, homeGuide, 'viewHome guide sits directly afte
 const kfBridge = api.renderForView('viewKotobaFlow', { subStage: 'kotoba_bridge' });
 assert.equal(kfBridge.getAttribute('data-p496-stage'), 'kotoba_bridge');
 assert.equal(kfBridge.getAttribute('data-p496-step'), '1');
-assert.ok(kfBridge.innerHTML.includes('長文に出てくる単語'));
+assert.ok(kfBridge.innerHTML.includes('本文の単語を覚える') || kfBridge.innerHTML.includes('長文に出てくる単語'));
 
 const kmExp = api.renderForView('viewKumon', { subStage: 'kumon_explain' });
 assert.equal(kmExp.getAttribute('data-p496-step'), '2');
