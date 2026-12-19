@@ -478,7 +478,12 @@
       pv_ocean: 'pv_ocean.webp',
       pv_guitar: 'pv_guitar.webp',
       pv_cake: 'pv_cake.webp',
-      pv_kitchen: 'pv_kitchen.webp'
+      pv_kitchen: 'pv_kitchen.webp',
+      pv_icecream: 'pv_icecream.webp',
+      pv_hospital: 'pv_hospital.webp',
+      pv_letter: 'pv_letter.webp',
+      pv_bag: 'pv_bag.webp',
+      pv_sunflower: 'pv_sunflower.webp'
     };
 
     function appendFallbackVisual(wrap, item) {
