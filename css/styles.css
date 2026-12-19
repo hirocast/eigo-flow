@@ -4206,7 +4206,13 @@ html[data-theme="dark"] .p242-story-tools-summary {
   border: 1px solid #cbd5e1;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.92rem;
+  overflow-x: auto;
 }
+.p243-spell-diff .p243-diff-row { flex-wrap: nowrap; }
+.p608-spell-fb { line-height: 1.35; }
+.p582-spell-kbd { padding-bottom: 10px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.p582-key, .p602-spell-check-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.p602-spell-check-btn { margin-top: 16px !important; }
 .p243-diff-row {
   display: flex;
   flex-wrap: wrap;
