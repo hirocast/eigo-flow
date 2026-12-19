@@ -458,7 +458,7 @@
                 );
               } catch (e) {
                 if (e.message === 'NO_KEY') {
-                  onlineBox.textContent = '💡 AI先生添削を使うには、右上の「⚙️ 設定」からAPIキー（任意）を登録してください。登録不要の「🌐 オンライン精密文法・スペル添削」はそのまま使えます！';
+                  onlineBox.textContent = '💡 AI添削は「⚙️ 設定」でキー登録（精密添削は不要）。';
                 } else {
                   onlineBox.textContent = `⚠ AI添削エラー（${e.message}）。APIキーや通信状態を確認してください。`;
                 }
