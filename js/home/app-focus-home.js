@@ -558,7 +558,7 @@
         ? (todayDoneShown === 0 ? '▶ 今日のプリントをはじめる：' : '▶ 今日の続きをはじめる：')
         : (p116PrintStats.completed
           ? '▶ 追加練習をする：'
-          : `▶ ${p116PrintStats.nextNum}/${p116PrintStats.goal}枚目をはじめる：`);
+          : (p116PrintStats.done === 0 ? '▶ はじめる：' : '▶ つづきをはじめる：'));
       const p196FormatCtaLabel = (prefix, rawCta) => {
         const rawStr = String(rawCta || '');
         const rluResume = (window.EigoFlowStudySuite && typeof window.EigoFlowStudySuite.getReadLookUpResume === 'function')
