@@ -5198,9 +5198,9 @@ body.theme-dark .p445-modal-posbar {
 }
 @media (max-width: 820px) {
   #ekStageWrap[data-part="reading"] .ek-reading-split > :first-child {
-    max-height: min(19vh, 145px);
-    overflow-y: auto;
-    padding-right: 4px;
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
   }
   #ekStageWrap[data-part="reading"] .ek-reading-split .ek-q-box {
     padding: 6px 10px;

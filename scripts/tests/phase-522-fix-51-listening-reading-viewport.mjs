@@ -27,8 +27,8 @@ assert.match(
 );
 assert.match(
   css,
-  /@media\s*\(max-width:\s*820px\)\s*\{[\s\S]*?#ekStageWrap\[data-part="reading"\]\s+\.ek-reading-split\s*>\s*:first-child\s*\{[^}]*overflow-y:\s*auto;/s,
-  "Mobile reading passage column must scroll internally so choices remain visible"
+  /@media\s*\(max-width:\s*820px\)\s*\{[\s\S]*?#ekStageWrap\[data-part="reading"\]\s+\.ek-reading-split\s*>\s*:first-child\s*\{[^}]*max-height:\s*none;[^}]*overflow:\s*visible;/s,
+  "Mobile reading passage column must use single page scroll (no nested scroll box)"
 );
 assert.match(
   css,
