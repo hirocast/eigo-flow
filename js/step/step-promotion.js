@@ -645,8 +645,14 @@
 
     if (extraBtns.length === 0 && detailNodes.length === 0) return;
 
+    var resTitleNode528 = (typeof wrap.querySelector === 'function') ? wrap.querySelector('#ekResTitle, #ekResScore, .kumon-score-big, h2, h3') : null;
+    var resSig528 = [wrapId, resTitleNode528 ? String(resTitleNode528.textContent || '').trim() : '', btns.map(function (b) { return String(b.textContent || '').trim(); }).join('|')].join('::');
     var details = wrap.querySelector('.p141-result-details');
     var inner = details ? details.querySelector('.p141-result-details-body') : null;
+    if (details && details.dataset && details.dataset.p528ResultSig !== resSig528) {
+      details.open = false;
+      details.dataset.p528ResultSig = resSig528;
+    }
     if (!details) {
       details = document.createElement('details');
       details.className = 'p141-result-details';
@@ -657,6 +663,8 @@
       inner = document.createElement('div');
       inner.className = 'p141-result-details-body';
       inner.style.cssText = 'margin-top:8px;display:flex;flex-direction:column;gap:8px;';
+      if (details.dataset) details.dataset.p528ResultSig = resSig528;
+      details.open = false;
       details.appendChild(sum);
       details.appendChild(inner);
       wrap.appendChild(details);

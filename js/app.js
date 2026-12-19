@@ -17,7 +17,7 @@
     const STORE_KEY = 'relay-town-ultimate-v2-multi';
     const LEGACY_STORE_KEY = 'relay-town-ultimate-v2';
     const CONTENT_VER = '2';
-    window.EIGO_FLOW_VERSION = 'v468';
+    window.EIGO_FLOW_VERSION = 'v469';
     const SRS_DAYS = [1, 3, 7, 14, 30];
     const SPEEDS = [0.7, 0.85, 1.0, 1.15];
     const SVGNS = 'http://www.w3.org/2000/svg';
@@ -1356,9 +1356,14 @@
     function openPixelArtGallery() {
       sfx.tap();
       openKotobaFlow(false);
+      const stSec = $('kfStagesSection');
+      const galSec = $('kfGallerySection');
+      if (stSec) stSec.hidden = true;
+      if (galSec) galSec.hidden = false;
+      if (kotobaMod && typeof kotobaMod.renderKfGallery === 'function') kotobaMod.renderKfGallery();
       setTimeout(() => {
-        const g = $('kfArtGallery');
-        if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const g = $('kfGallerySection') || $('kfArtGallery');
+        if (g && typeof g.scrollIntoView === 'function') g.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 80);
     }
 

@@ -448,7 +448,7 @@
 
     var gainParts = [];
     if (snap.todayCount > 0) gainParts.push('今日 +' + snap.todayCount + '問');
-    if (snap.artDone > 0) gainParts.push('図鑑 ' + snap.artDone + '枚');
+    if (snap.artDone > 0) gainParts.push('図鑑 ' + snap.artDone + '種');
     if (snap.streakDays > 0) gainParts.push('連続 ' + snap.streakDays + '日');
     if (gainParts.length > 0) {
       var gainLine = document.createElement('div');
