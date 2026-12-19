@@ -5411,3 +5411,23 @@ body.theme-dark .p445-modal-posbar {
   border-color: #475569;
   color: #cbd5e1;
 }
+
+/* Phase 545: First-view primary CTA on result screens + collapsed mock review sheet */
+#ekResultWrap #ekResActions,
+#kmResultBox #kmResActions {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+.p545-mock-review-details {
+  margin-top: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 8px 10px;
+  background: var(--surface-soft, #f8fafc);
+}
+.p545-mock-review-summary {
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: var(--ink, #1e293b);
+}
