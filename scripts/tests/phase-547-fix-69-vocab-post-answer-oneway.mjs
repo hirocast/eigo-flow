@@ -76,7 +76,7 @@ const ctx = {
 ctx.window = ctx;
 vm.runInNewContext(recJs, ctx);
 
-const ks = { eikenSolved: {}, eikenWeak: {}, eikenPassed: {}, mistakeLog: [] };
+const ks = { eikenSolved: {}, eikenWeak: {}, eikenPassed: {}, mistakeLog: [], weak: {}, scanned: {}, passed: {}, provisional: {} };
 const app = {
   DATA: { settings: { sound: false } },
   EK: { kind: "part", partKey: "vocab", grade: "3", queue: [{ id: "v1", _part: "vocab" }], idx: 0, ok: 0, ng: 0, missed: [], partStats: { vocab: { ok: 0, tot: 0 } } },
@@ -121,7 +121,7 @@ const deps = {
   buildEikenMistakeLogEntry: () => ({}),
   countGradeEikenWeak: () => 1,
   buildPostAnswerSpeakLines: () => [],
-  ekFindRelatedUnit: () => "u3_1",
+  ekFindRelatedUnit: () => ({ id: "u3_1", title: "Unit 3-1：現在完了", grammar: [["g_key_1", "en", "ja"]] }),
   p67LaunchConfetti: () => {},
   p67RecordConquered: () => 0,
   p315BuildListeningQuestionBanner: () => null,
