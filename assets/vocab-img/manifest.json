@@ -1,0 +1,27 @@
+[
+  {
+    "id": "pv_cactus",
+    "file": "pv_cactus.jpg",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_apple",
+    "file": "pv_apple.jpg",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_cat",
+    "file": "pv_cat.jpg",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_dog",
+    "file": "pv_dog.jpg",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_flower",
+    "file": "pv_flower.jpg",
+    "license": "CC0"
+  }
+]
