@@ -13,6 +13,9 @@
     } = deps;
 
     function recordEikenAnswerBase(item, isOk, explainHtml, chosenText) {
+      if (typeof explainHtml === 'string' && typeof window !== 'undefined' && window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.sanitizeBulletCircledNumbers === 'function') {
+        explainHtml = window.EigoFlowStageReadingGuide.sanitizeBulletCircledNumbers(explainHtml);
+      }
       try { if (typeof window !== 'undefined' && typeof window._p458FreezeTargetGauge === 'function') window._p458FreezeTargetGauge(); } catch (_) {}
       app.EK.answered = true;
       if (!isOk && item && window.EigoFlowCoreModals && typeof window.EigoFlowCoreModals.recordPracticeGrammarMiss === 'function') {
