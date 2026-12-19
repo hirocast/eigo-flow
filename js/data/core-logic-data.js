@@ -645,11 +645,353 @@
   ];
 
 
+  const CORE_PRACTICE_QUIZZES = {
+    "present_perfect": [
+      {
+        "q": "I (   ) this book three times so far.\n（これまでこの本を3回読んだことがあります）",
+        "opts": [
+          "have read",
+          "read",
+          "am reading",
+          "will read"
+        ],
+        "ans": 0,
+        "guideSection": "exam",
+        "why": "so far（これまで）は過去から現在までのつながりを表すため、現在完了形 have read を使います。"
+      },
+      {
+        "q": "Ken has lived in Osaka (   ) five years.\n（ケンは5年間大阪に住んでいます）",
+        "opts": [
+          "since",
+          "for",
+          "ago",
+          "in"
+        ],
+        "ans": 1,
+        "guideSection": "trap",
+        "why": "five years のような「期間の長さ」には for を使います（since は起点、ago は過去形とセット）。"
+      }
+    ],
+    "past_distance": [
+      {
+        "q": "My sister (   ) a letter to her friend yesterday.\n（姉はきのう友だちに手紙を書きました）",
+        "opts": [
+          "writes",
+          "has written",
+          "wrote",
+          "is writing"
+        ],
+        "ans": 2,
+        "guideSection": "exam",
+        "why": "yesterday（きのう）は今と切り離された過去の時点なので、過去形 wrote を選びます。"
+      },
+      {
+        "q": "(   ) you open the window, please?\n（窓を開けていただけますか？）",
+        "opts": [
+          "Do",
+          "Are",
+          "Have",
+          "Could"
+        ],
+        "ans": 3,
+        "guideSection": "core",
+        "why": "Could は過去形の「心理的な距離感」を使って、Can よりていねいな依頼を表します。"
+      }
+    ],
+    "to_vs_ing": [
+      {
+        "q": "She enjoys (   ) pictures in the park.\n（彼女は公園で写真を撮ることを楽しんでいます）",
+        "opts": [
+          "taking",
+          "to take",
+          "take",
+          "taken"
+        ],
+        "ans": 0,
+        "guideSection": "trap",
+        "why": "enjoy は「今やっている動作を楽しむ」イメージなので、動名詞 -ing（taking）を後ろに置きます。"
+      },
+      {
+        "q": "I want (   ) a doctor in the future.\n（将来、医者になりたいです）",
+        "opts": [
+          "becoming",
+          "to become",
+          "became",
+          "becomes"
+        ],
+        "ans": 1,
+        "guideSection": "core",
+        "why": "want は「これから〜したい」という未来志向の動詞なので、矢印イメージの to不定詞（to become）を使います。"
+      }
+    ],
+    "modals": [
+      {
+        "q": "You (   ) be quiet in the library.\n（図書館では静かにしなければなりません）",
+        "opts": [
+          "may",
+          "might",
+          "must",
+          "would"
+        ],
+        "ans": 2,
+        "guideSection": "core",
+        "why": "図書館のルールとして「〜しなければならない」という強い義務を表すには must を使います。"
+      },
+      {
+        "q": "You (   ) go to bed early tonight because you look tired.\n（疲れているみたいだから、今夜は早く寝たほうがいいよ）",
+        "opts": [
+          "can",
+          "will",
+          "do",
+          "should"
+        ],
+        "ans": 3,
+        "guideSection": "exam",
+        "why": "相手へのやさしいアドバイス「〜したほうがいいよ」を表す助動詞は should です。"
+      }
+    ],
+    "passive": [
+      {
+        "q": "English (   ) in many countries.\n（英語は多くの国で話されています）",
+        "opts": [
+          "is spoken",
+          "speaks",
+          "speaking",
+          "spoke"
+        ],
+        "ans": 0,
+        "guideSection": "core",
+        "why": "主語 English は「話す」側ではなく「話される」側なので、受動態 be + 過去分詞（is spoken）を使います。"
+      },
+      {
+        "q": "This bridge (   ) built fifty years ago.\n（この橋は50年前に建てられました）",
+        "opts": [
+          "is",
+          "was",
+          "has",
+          "did"
+        ],
+        "ans": 1,
+        "guideSection": "exam",
+        "why": "fifty years ago（50年前）は過去なので、受動態の be動詞も過去形の was を選びます。"
+      }
+    ],
+    "relative": [
+      {
+        "q": "I have a friend (   ) lives in Kyoto.\n（私には京都に住んでいる友だちがいます）",
+        "opts": [
+          "which",
+          "what",
+          "who",
+          "whose"
+        ],
+        "ans": 2,
+        "guideSection": "exam",
+        "why": "後ろから説明する対象（先行詞）が a friend（人）で、主語のはたらきをするので who を使います。"
+      },
+      {
+        "q": "This is the cake (   ) my mother made yesterday.\n（これはきのう母が作ったケーキです）",
+        "opts": [
+          "who",
+          "where",
+          "when",
+          "which"
+        ],
+        "ans": 3,
+        "guideSection": "core",
+        "why": "先行詞が the cake（モノ）なので、後ろから修飾する関係代名詞 which を使います。"
+      }
+    ],
+    "if_when_present": [
+      {
+        "q": "If it (   ) tomorrow, we will stay at home.\n（もし明日雨が降ったら、家にいます）",
+        "opts": [
+          "rains",
+          "will rain",
+          "rained",
+          "is raining"
+        ],
+        "ans": 0,
+        "guideSection": "trap",
+        "why": "if のかたまりの中では未来のことでも現在形を使うルールのため、will rain ではなく rains が正解です。"
+      },
+      {
+        "q": "Please call me when you (   ) at the station.\n（駅に着いたら電話してください）",
+        "opts": [
+          "will arrive",
+          "arrive",
+          "arrived",
+          "arriving"
+        ],
+        "ans": 1,
+        "guideSection": "exam",
+        "why": "「〜するとき（when）」の節でも未来のことに will は使わず、現在形 arrive を選びます。"
+      }
+    ],
+    "articles": [
+      {
+        "q": "I bought a new bag yesterday. (   ) bag is very light.\n（きのう新しいカバンを買いました。そのカバンはとても軽いです）",
+        "opts": [
+          "A",
+          "An",
+          "The",
+          "Some"
+        ],
+        "ans": 2,
+        "guideSection": "core",
+        "why": "2回目に出てきて「どのカバンか」お互いに特定できるので、The を使います。"
+      },
+      {
+        "q": "She ate (   ) apple for breakfast.\n（彼女は朝ごはんにりんごを1つ食べました）",
+        "opts": [
+          "a",
+          "the",
+          "many",
+          "an"
+        ],
+        "ans": 3,
+        "guideSection": "trap",
+        "why": "はじめて登場する1つのりんごで、apple は母音の音で始まるため an を選びます。"
+      }
+    ],
+    "comparison": [
+      {
+        "q": "Ken is (   ) than his brother.\n（ケンは弟より背が高いです）",
+        "opts": [
+          "taller",
+          "tall",
+          "tallest",
+          "more tall"
+        ],
+        "ans": 0,
+        "guideSection": "exam",
+        "why": "後ろに than（〜より）があるので比較級 taller を使います（短い語に more はつけません）。"
+      },
+      {
+        "q": "Mt. Fuji is the (   ) mountain in Japan.\n（富士山は日本でいちばん高い山です）",
+        "opts": [
+          "higher",
+          "highest",
+          "high",
+          "most high"
+        ],
+        "ans": 1,
+        "guideSection": "core",
+        "why": "the + 最上級 + in Japan の形。「いちばん高い」は highest を使います。"
+      }
+    ],
+    "participle": [
+      {
+        "q": "Look at the boy (   ) soccer over there.\n（向こうでサッカーをしている男の子を見て）",
+        "opts": [
+          "played",
+          "plays",
+          "playing",
+          "to play"
+        ],
+        "ans": 2,
+        "guideSection": "core",
+        "why": "男の子が「（今）サッカーをしている」という能動・進行のイメージなので、現在分詞 playing で後ろから説明します。"
+      },
+      {
+        "q": "I read a book (   ) in English.\n（私は英語で書かれた本を読みました）",
+        "opts": [
+          "writing",
+          "writes",
+          "wrote",
+          "written"
+        ],
+        "ans": 3,
+        "guideSection": "trap",
+        "why": "本は「書く」のではなく「書かれる」側なので、過去分詞 written を使って後ろから修飾します。"
+      }
+    ],
+    "five_patterns": [
+      {
+        "q": "My father gave (   ) a nice watch.\n（父は私にすてきな時計をくれました）",
+        "opts": [
+          "me",
+          "to me",
+          "for me",
+          "my"
+        ],
+        "ans": 0,
+        "guideSection": "core",
+        "why": "give + 人 + モノ（SVOO）の語順では、人の前に to や for を入れず me をそのまま置きます。"
+      },
+      {
+        "q": "This music makes me (   ).\n（この音楽は私を幸せな気持ちにします）",
+        "opts": [
+          "happily",
+          "happy",
+          "happiness",
+          "to happy"
+        ],
+        "ans": 1,
+        "guideSection": "exam",
+        "why": "make + O + C（SVOC）で「OをCの状態にする」を表すとき、Cには形容詞 happy を置きます。"
+      }
+    ],
+    "conjunctions": [
+      {
+        "q": "I stayed home (   ) I had a cold.\n（風邪をひいていたので家にいました）",
+        "opts": [
+          "but",
+          "so",
+          "because",
+          "or"
+        ],
+        "ans": 2,
+        "guideSection": "core",
+        "why": "後ろの I had a cold が「家にいた理由」を説明しているので、理由を表す because を使います。"
+      },
+      {
+        "q": "(   ) it was raining, we enjoyed the picnic.\n（雨が降っていたけれど、ピクニックを楽しみました）",
+        "opts": [
+          "Because",
+          "So",
+          "If",
+          "Although"
+        ],
+        "ans": 3,
+        "guideSection": "trap",
+        "why": "「雨だった」と「楽しんだ」は逆の流れ（譲歩）なので、「〜だけれども」の Although を選びます。"
+      }
+    ],
+    "indirect_q": [
+      {
+        "q": "Do you know (   )?\n（彼女がどこに住んでいるか知っていますか？）",
+        "opts": [
+          "where she lives",
+          "where does she live",
+          "does she live where",
+          "where lives she"
+        ],
+        "ans": 0,
+        "guideSection": "trap",
+        "why": "文の中に疑問詞が入る間接疑問文は「疑問詞 + 主語 + 動詞」の語順（where she lives）にします。"
+      },
+      {
+        "q": "I do not know (   ) to use this machine.\n（この機械の使い方が分かりません）",
+        "opts": [
+          "who",
+          "how",
+          "why",
+          "which"
+        ],
+        "ans": 1,
+        "guideSection": "exam",
+        "why": "「〜のしかた（使い方）」を表す定番セットは how to + 動詞の原形（how to use）です。"
+      }
+    ]
+  };
+
   const payload = {
     GRAMMAR_CORES: GRAMMAR_CORES,
     PREPOSITION_CORES: PREPOSITION_CORES,
     VERB_CHARACTERS: VERB_CHARACTERS,
     CORE_QUIZZES: CORE_QUIZZES,
+    CORE_PRACTICE_QUIZZES: CORE_PRACTICE_QUIZZES,
     WORD_EPISODES: WORD_EPISODES,
     PREP_VERB_QUIZZES: PREP_VERB_QUIZZES,
     CONFUSION_PAIRS: CONFUSION_PAIRS

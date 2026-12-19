@@ -19,7 +19,7 @@
       let activeTab = (initialTab === 'prep' || initialTab === 'verb' || initialTab === 'word') ? initialTab : 'grammar';
       const initialFocusWord = (activeTab === 'word' && focusId) ? String(focusId).replace(/^word_/i, '').trim() : '';
       let wordFilter = initialFocusWord;
-      let activeQuiz = null; // Phase 108 (S6): inline 3-question reason quiz state
+      let activeQuiz = null, focusSec = null, pausedPr = null;
       let showAllGrammarList = Boolean(modalOpts.showAll);
       let selectedGrammarId = focusId || null;
       let dlg = $('p107CoreLogicDlg');
@@ -33,6 +33,8 @@
         if (!ks.coreQuizCleared || typeof ks.coreQuizCleared !== 'object') ks.coreQuizCleared = {};
         return ks.coreQuizCleared;
       };
+      const getPrMap = () => { const ks = kmState(); return (ks.corePracticeCleared && typeof ks.corePracticeCleared === 'object') ? ks.corePracticeCleared : (ks.corePracticeCleared = {}); };
+      const SEC_LBL = { core: '核心イメージ', trap: '丸暗記の罠', why: 'なぜそうなるか', exam: '本番の見抜き方' };
 
       const getQuizScoresMap = () => {
         const ks = kmState();
@@ -91,10 +93,12 @@
         const items = shuffleCoreQuizSet(rawQs, lastQuizAnsSeqByTheme[g.id], p90ShuffleChoiceItem);
         lastQuizAnsSeqByTheme[g.id] = items.map(x => x.ans);
         recordCoreQuizSeen(g.id, items, getLocalDateStr(new Date()));
+        focusSec = null; pausedPr = null;
         activeQuiz = {
           themeId: g.id,
           title: g.title,
           grade: g.grade || '3',
+          phase: 'u',
           items,
           origTotal: items.length,
           missed: [],
@@ -106,6 +110,16 @@
           qStartMs: Date.now(),
           done: false
         };
+        render();
+      };
+
+      const startPrQuiz = (g) => {
+        const raw = (CL.CORE_PRACTICE_QUIZZES && CL.CORE_PRACTICE_QUIZZES[g.id]) || [];
+        if (!raw.length) return;
+        const items = shuffleCoreQuizSet(raw, lastQuizAnsSeqByTheme[g.id + ':p'], p90ShuffleChoiceItem);
+        lastQuizAnsSeqByTheme[g.id + ':p'] = items.map(x => x.ans);
+        focusSec = null; pausedPr = null;
+        activeQuiz = { themeId: g.id, title: g.title, grade: g.grade || '3', phase: 'p', items, origTotal: items.length, missed: [], retryingMissed: false, idx: 0, ok: 0, answered: false, chosenIdx: -1, qStartMs: Date.now(), done: false };
         render();
       };
 
@@ -157,7 +171,7 @@
           const retryQuiz = () => {
             sfx.tap();
             const g = CL.GRAMMAR_CORES.find(x => x.id === qz.themeId);
-            if (g) startCoreQuiz(g); else startPrepVerbQuiz(qz.themeId, qz.title);
+            if (g) (qz.phase === 'p' ? startPrQuiz : startCoreQuiz)(g); else startPrepVerbQuiz(qz.themeId, qz.title);
             if (activeQuiz) activeQuiz.isRetry = true;
           };
           const reviewGuide = () => {
@@ -179,17 +193,18 @@
             },
               el('div', { style: 'font-size:1.15rem;font-weight:900;color:' + (allOk ? '#065f46;' : '#92400e;') },
                 allOk
-                  ? (qz.retryingMissed ? `🎉 間違えた問題をすべて解き直し完了！クリア！` : `🎉 ${qz.items.length}/${qz.items.length} 全問正解！理解チェッククリア！`)
+                  ? (qz.phase === 'p' ? '🎉 ①解説 → ②理解確認 → ③実戦確認 すべてクリア！' : (qz.retryingMissed ? '🎉 間違えた問題をすべて解き直し完了！クリア！' : `🎉 ${qz.items.length}/${qz.items.length} 全問正解！理解チェッククリア！`))
                   : `⚡ 結果：${qz.ok} / ${qz.items.length} 問正解（あと${missCnt}問を直してクリアしよう）`
               ),
               el('div', { style: 'font-size:0.74rem;font-weight:800;color:#475569;margin-top:4px;' }, bestLine),
               printNote605 ? el('div', { class: 'p605-print-counted-note', style: 'font-size:0.76rem;font-weight:800;color:#0f766e;margin-top:4px;' }, printNote605) : null,
               el('div', { style: 'font-size:0.78rem;color:#334155;margin-top:6px;line-height:1.5;' },
                 allOk
-                  ? `「${qz.title}」の理解確認クリア！このまま次のシートへ進もう。`
+                  ? (qz.phase === 'p' ? `「${qz.title}」を文中で使いこなせました！次のシートへ進もう。` : `「${qz.title}」の②理解確認クリア！仕上げに③実戦確認（文中4択）へ進もう。`)
                   : `まだ未クリアです。間違えた${missCnt}問を解き直してから完了・次のシートへ進みましょう！`
               ),
               el('div', { style: 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;' },
+                (allOk && qz.phase !== 'p' && CL.CORE_PRACTICE_QUIZZES && CL.CORE_PRACTICE_QUIZZES[qz.themeId]) ? el('button', { type: 'button', class: 'btn xs p531-btn-pr', 'data-quiz-start-practice': '1', onclick: () => { sfx.tap(); const g = CL.GRAMMAR_CORES.find(x => x.id === qz.themeId); if (g) startPrQuiz(g); } }, `🎯 ③ 実戦確認へ（文中4択 ${CL.CORE_PRACTICE_QUIZZES[qz.themeId].length}問）`) : null,
                 allOk
                   ? el('button', {
                       type: 'button', class: 'btn xs',
@@ -232,22 +247,17 @@
         wrap.appendChild(
           el('div', { style: 'padding:12px 14px;border-radius:14px;background:#f8fafc;border:1.5px solid #c7d2fe;' },
             el('div', { class: 'between', style: 'margin-bottom:6px;gap:8px;' },
-              el('span', { style: 'font-size:0.74rem;font-weight:900;color:#4338ca;' }, `⚡ 即3問・理由確認クイズ：${qz.title}`),
+              el('span', { style: 'font-size:0.74rem;font-weight:900;color:#4338ca;' }, (qz.phase === 'p' ? `🎯 ③ 実戦確認（文中4択）：${qz.title}` : `⚡ 即3問・理由確認クイズ：${qz.title}`)),
               el('span', { style: 'font-size:0.72rem;font-weight:800;color:#475569;' }, `Q${qz.idx + 1} / ${qz.items.length}`)
             ),
-            el('div', { style: 'font-weight:900;font-size:0.88rem;color:#0f172a;line-height:1.55;margin-bottom:10px;' }, cur.q),
+            el('div', { style: 'font-weight:900;font-size:0.88rem;color:#0f172a;line-height:1.55;margin-bottom:10px;white-space:pre-line;' }, cur.q),
             el('div', { style: 'display:flex;flex-direction:column;gap:7px;' },
               ...cur.opts.map((opt, oi) => {
-                let st = 'text-align:left;padding:9px 11px;border-radius:10px;background:#fff;border:1.5px solid #cbd5e1;font-size:0.8rem;font-weight:700;color:#0f172a;cursor:pointer;line-height:1.45;';
-                if (qz.answered) {
-                  if (oi === cur.ans) st = 'text-align:left;padding:9px 11px;border-radius:10px;background:#ecfdf5;border:1.5px solid #10b981;font-size:0.8rem;font-weight:900;color:#065f46;line-height:1.45;';
-                  else if (oi === qz.chosenIdx) st = 'text-align:left;padding:9px 11px;border-radius:10px;background:#fff1f2;border:1.5px solid #f43f5e;font-size:0.8rem;font-weight:800;color:#9f1239;line-height:1.45;';
-                  else st = 'text-align:left;padding:9px 11px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:0.78rem;color:#94a3b8;line-height:1.45;';
-                }
+                const cls = 'p531-opt-base' + (qz.answered ? (oi === cur.ans ? ' p531-opt-ok' : (oi === qz.chosenIdx ? ' p531-opt-ng' : ' p531-opt-dim')) : '');
                 return el('button', {
                   type: 'button',
                   disabled: qz.answered,
-                  style: st,
+                  class: cls,
                   onclick: () => {
                     if (qz.answered) return;
                     const isOk = oi === cur.ans;
@@ -283,7 +293,8 @@
                     qz.chosenIdx === cur.ans ? '⭕ 正解！核心イメージが掴めています！' : '❌ おしい！ここが丸暗記ゼロの納得ポイント：'
                   ),
                   el('div', null, `💡 ${cur.why}`),
-                  el('div', { style: 'margin-top:8px;text-align:right;' },
+                  el('div', { class: 'p531-post-row' },
+                    (qz.chosenIdx !== cur.ans && CL.GRAMMAR_CORES.some(x => x.id === qz.themeId)) ? el('button', { type: 'button', class: 'btn xs soft p531-jump', 'data-quiz-jump-section': cur.guideSection || 'core', onclick: () => { sfx.tap(); focusSec = cur.guideSection || 'core'; pausedPr = qz; activeQuiz = null; selectedGrammarId = qz.themeId; showAllGrammarList = false; render(); } }, `📖 解説の「${SEC_LBL[cur.guideSection || 'core']}」へ戻る`) : el('span'),
                     el('button', {
                       type: 'button', class: 'btn xs',
                       style: 'background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:800;',
@@ -297,16 +308,19 @@
                         } else {
                           qz.done = true;
                           const clearedRound = qz.ok === qz.items.length && (!Array.isArray(qz.missed) || qz.missed.length === 0);
-                          if (!qz.retryingMissed) saveCoreQuizResult(qz.themeId, qz.ok, qz.items.length);
-                          if (clearedRound) {
-                            const origTot = Number(qz.origTotal) || qz.items.length;
-                            if (qz.retryingMissed) saveCoreQuizResult(qz.themeId, origTot, origTot);
-                            const cm = getClearedMap();
-                            cm[qz.themeId] = getLocalDateStr(new Date());
-                            sfx.ok();
-                            if (!qz.isRetry && !qz._printCounted && typeof window.__eigoFlowRecordDailyPrintDone === 'function') {
-                              qz._printCounted = true;
-                              try { window.__eigoFlowRecordDailyPrintDone(); } catch (_) {}
+                          if (qz.phase === 'p') {
+                            if (clearedRound) { getPrMap()[qz.themeId] = getLocalDateStr(new Date()); sfx.ok(); }
+                          } else {
+                            if (!qz.retryingMissed) saveCoreQuizResult(qz.themeId, qz.ok, qz.items.length);
+                            if (clearedRound) {
+                              const origTot = Number(qz.origTotal) || qz.items.length;
+                              if (qz.retryingMissed) saveCoreQuizResult(qz.themeId, origTot, origTot);
+                              getClearedMap()[qz.themeId] = getLocalDateStr(new Date());
+                              sfx.ok();
+                              if (!qz.isRetry && !qz._printCounted && typeof window.__eigoFlowRecordDailyPrintDone === 'function') {
+                                qz._printCounted = true;
+                                try { window.__eigoFlowRecordDailyPrintDone(); } catch (_) {}
+                              }
                             }
                           }
                           saveData();
@@ -470,12 +484,14 @@
                     : null
                 )
               ),
-              el('div', { style: 'margin-top:6px;padding:7px 10px;border-radius:9px;background:#eef2ff;border-left:4px solid #4f46e5;font-size:0.8rem;font-weight:800;color:#312e81;' }, `🎯 核心イメージ：${g.core}`),
+              el('div', { class: 'p531-steps' }, el('span', { class: 'p531-step on' }, '① 解説'), '→', el('span', { class: 'p531-step' + (isCleared ? ' done' : '') }, isCleared ? '✅ ② 理解確認' : '② 理解確認'), '→', el('span', { class: 'p531-step' + (getPrMap()[g.id] ? ' done' : '') }, getPrMap()[g.id] ? '✅ ③ 実戦確認' : '③ 実戦確認（文中4択）')),
+              (pausedPr && pausedPr.themeId === g.id) ? el('div', { class: 'between p531-resume' }, el('span', null, `📖 「${SEC_LBL[focusSec || 'core']}」を確認しよう`), el('button', { type: 'button', class: 'btn xs p531-btn-pr', 'data-resume-practice-btn': '1', onclick: () => { sfx.tap(); activeQuiz = pausedPr; pausedPr = null; focusSec = null; render(); } }, '▶ クイズに戻る')) : null,
+              el('div', { 'data-guide-section': 'core', class: 'p531-box-core' + (focusSec === 'core' ? ' p531-hl' : '') }, `🎯 核心イメージ：${g.core}`),
               svgBox,
               el('div', { style: 'display:flex;flex-direction:column;gap:5px;font-size:0.76rem;line-height:1.5;' },
-                el('div', { style: 'padding:6px 9px;border-radius:8px;background:#fff1f2;color:#9f1239;' }, `❌ 丸暗記の罠：${g.trap}`),
-                el('div', { style: 'padding:6px 9px;border-radius:8px;background:#ecfdf5;color:#065f46;' }, `💡 なぜそうなるか：${g.why}`),
-                el('div', { style: 'padding:6px 9px;border-radius:8px;background:#fffbeb;color:#92400e;font-weight:700;' }, `🎯 本番の見抜き方：${g.examTip}`)
+                el('div', { 'data-guide-section': 'trap', class: 'p531-box-trap' + (focusSec === 'trap' ? ' p531-hl' : '') }, `❌ 丸暗記の罠：${g.trap}`),
+                el('div', { 'data-guide-section': 'why', class: 'p531-box-why' + (focusSec === 'why' ? ' p531-hl' : '') }, `💡 なぜそうなるか：${g.why}`),
+                el('div', { 'data-guide-section': 'exam', class: 'p531-box-exam' + (focusSec === 'exam' ? ' p531-hl' : '') }, `🎯 本番の見抜き方：${g.examTip}`)
               ),
               el('div', { style: 'margin-top:8px;display:flex;flex-direction:column;gap:5px;' },
                 ...(g.branches || []).map(b => el('button', {
@@ -492,7 +508,8 @@
                 ))
               ),
               hasQuiz
-                ? el('div', { style: 'margin-top:9px;display:flex;justify-content:flex-end;' },
+                ? el('div', { style: 'margin-top:9px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;' },
+                    (CL.CORE_PRACTICE_QUIZZES && CL.CORE_PRACTICE_QUIZZES[g.id]) ? el('button', { type: 'button', class: 'btn xs p531-btn-pr' + (getPrMap()[g.id] ? ' done' : (isCleared ? '' : ' sub')), 'data-grammar-practice-btn': g.id, onclick: () => { sfx.tap(); startPrQuiz(g); } }, getPrMap()[g.id] ? '✅ ③ 実戦確認クリア済み' : `🎯 ③ 実戦確認（文中4択 ${CL.CORE_PRACTICE_QUIZZES[g.id].length}問）`) : null,
                     el('button', {
                       type: 'button', class: 'btn xs',
                       style: isCleared
