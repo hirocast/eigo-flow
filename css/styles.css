@@ -5244,3 +5244,11 @@ body.theme-dark .p445-modal-posbar {
     font-size: 0.88rem;
   }
 }
+
+/* Phase 523: Hide word-order tap hint, chips, and graded/reset controls once graded */
+.p243-order-hint[hidden],
+.ek-order-slots[hidden],
+.ek-order-pool[hidden],
+.ek-order-actions[hidden] {
+  display: none !important;
+}
