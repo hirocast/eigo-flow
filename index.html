@@ -1129,17 +1129,24 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
       <!-- LOBBY: CATEGORY + 5-LEVEL STEPPER + PIXEL ART COLLECTION -->
       <div id="kfLobby" class="card">
         <div id="kfStagesSection">
-          <div class="between" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <label style="font-weight:800;font-size:0.9rem;">📚 ステージ（単語セット）を選ぶ：
-              <select id="kfCatSelect" style="margin-left:6px;padding:7px 10px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:0.9rem;"></select>
-            </label>
-            <span class="sub" id="kfCatProgressText" style="font-weight:700;"></span>
-          </div>
+          <div class="p558-kf-next-box" id="kfNextMainBox"></div>
 
-          <div class="kf-level-grid" id="kfLevelGrid"></div>
+          <details class="p558-kf-accordion" id="kfStageSelectAccordion">
+            <summary class="p558-kf-accordion-summary">⚙️ ステージ・レベル・タイムアタックをえらぶ</summary>
+            <div style="margin-top:8px;">
+              <div class="between" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <label style="font-weight:800;font-size:0.9rem;">📚 ステージ（単語セット）を選ぶ：
+                  <select id="kfCatSelect" style="margin-left:6px;padding:7px 10px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:0.9rem;"></select>
+                </label>
+                <span class="sub" id="kfCatProgressText" style="font-weight:700;"></span>
+              </div>
+
+              <div class="kf-level-grid" id="kfLevelGrid"></div>
+            </div>
+          </details>
         </div>
 
-        <div id="kfGallerySection" style="padding-top:4px;margin-top:4px;">
+        <div id="kfGallerySection" hidden style="padding-top:4px;margin-top:4px;">
           <div class="between" style="margin-bottom:4px;flex-wrap:wrap;gap:6px;">
             <strong style="font-size:0.92rem;">🎨 ごほうび図鑑（全144種・ステージクリアで1枚解放！）</strong>
             <span class="sub" id="kfGalleryCountText" style="font-size:0.8rem;font-weight:700;"></span>

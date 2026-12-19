@@ -247,6 +247,26 @@
 
       const clearedLvs = [1, 2, 3, 4, 5].filter(lv => !!ks.kfCleared[`${curCat.id}_lv${lv}`]);
       const recLv = [1, 2, 3, 4, 5].find(lv => !ks.kfCleared[`${curCat.id}_lv${lv}`]) || 5;
+      const recInfo = KF_LEVELS[recLv - 1] || KF_LEVELS[0];
+
+      // Phase 558 (#65): ロビー最上部に「▶ 次はこれ」主ボタン1本＋進捗のみを配置
+      const kfNextBox = $('kfNextMainBox');
+      if (kfNextBox) {
+        kfNextBox.replaceChildren(
+          el('div', { class: 'between', style: 'gap:8px;flex-wrap:wrap;margin-bottom:8px;' },
+            el('strong', { style: 'font-size:0.86rem;color:#065f46;' }, `⭐ いまのステージ：${curCat.name}`),
+            el('span', { class: 'badge ok', style: 'font-size:0.76rem;' }, `達成 ${clearedLvs.length} / 5 レベル（全${curCat.items.length}語）`)
+          ),
+          el('button', {
+            type: 'button',
+            id: 'btnKfNextMain',
+            class: 'btn primary',
+            style: 'width:100%;min-height:48px;font-weight:900;font-size:0.96rem;',
+            onclick: () => startKotobaFlowStage(curCat, recLv)
+          }, `▶ 次はこれ：${curCat.name}（${recInfo.name}）`),
+          el('div', { style: 'font-size:0.76rem;color:#475569;margin-top:6px;' }, recInfo.desc || '1セットからそのまま練習を始められます')
+        );
+      }
       if ($('kfCatProgressText')) {
         const vrMix = global.EigoFlowVocabRevenge;
         const covPct = Math.round((clearedLvs.length / 5) * 100);
@@ -356,6 +376,8 @@
       $('kfLobby').hidden = false;
       $('kfPlay').hidden = true;
       $('kfClear').hidden = true;
+      if ($('kfStagesSection')) $('kfStagesSection').hidden = false;
+      if ($('kfGallerySection')) $('kfGallerySection').hidden = true;
       renderKfLobby();
       if (autoStartLv1) {
         const cats = kfGetCategories();
