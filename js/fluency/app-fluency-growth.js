@@ -276,9 +276,50 @@
       if (b) b.textContent = `🗣️ ペラペラ習得 ${cnt}問`;
     }
 
+    const P546_FL_TAB_LABELS = {
+      flash: '⚡ 0.5秒即答',
+      shadow: '🎧 シャドーイング',
+      conv: '💬 言い換え',
+      role: '🎭 会話ロールプレイ',
+      pron: '👄 発音クリニック',
+      rally: '♾️ 雑談ラリー'
+    };
+
+    function syncFluencyDrillFocusChrome() {
+      const tabBar = $('flTabFlash') && $('flTabFlash').parentNode;
+      if (!tabBar) return;
+      tabBar.hidden = true;
+      let focusBar = typeof document !== 'undefined' && document.getElementById ? document.getElementById('p546FlFocusBar') : null;
+      const modeName = P546_FL_TAB_LABELS[app.flTab] || '⚡ 0.5秒即答';
+      if (!focusBar) {
+        const modeSpan = el('span', { id: 'p546FlModeLabel', class: 'badge soft', style: 'font-weight:800;' }, `いま演習中：${modeName}`);
+        const switchBtn = el('button', {
+          type: 'button',
+          id: 'btnP546FlSwitchMode',
+          class: 'btn xs soft p546-fl-switch-btn',
+          onclick: () => {
+            sfx.tap();
+            tabBar.hidden = !tabBar.hidden;
+            switchBtn.textContent = tabBar.hidden ? '📂 演習を終えて種目をえらぶ' : '✕ 種目選択をとじる';
+          }
+        }, '📂 演習を終えて種目をえらぶ');
+        focusBar = el('div', { id: 'p546FlFocusBar', class: 'between p546-fl-focus-bar', style: 'margin:8px 0 6px;gap:8px;flex-wrap:wrap;' }, modeSpan, switchBtn);
+        if (tabBar.parentNode && typeof tabBar.parentNode.insertBefore === 'function') {
+          tabBar.parentNode.insertBefore(focusBar, tabBar);
+        }
+      } else {
+        const lbl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('p546FlModeLabel') : null;
+        if (lbl) lbl.textContent = `いま演習中：${modeName}`;
+        const sw = typeof document !== 'undefined' && document.getElementById ? document.getElementById('btnP546FlSwitchMode') : null;
+        if (sw) sw.textContent = '📂 演習を終えて種目をえらぶ';
+      }
+    }
+    window._p546SyncFlChrome = syncFluencyDrillFocusChrome;
+
     function renderFluencyDojoBase() {
       flStopTimer();
       updateFlBadge();
+      syncFluencyDrillFocusChrome();
       $('flTabFlash').classList.toggle('active', app.flTab === 'flash');
       $('flTabShadow').classList.toggle('active', app.flTab === 'shadow');
       $('flTabConv').classList.toggle('active', app.flTab === 'conv');
@@ -370,6 +411,54 @@
         body.appendChild(card);
       } else if (app.flTab === 'shadow') {
         const it = app.FL_SHADOW_ITEMS[app.flIdx % app.FL_SHADOW_ITEMS.length];
+        const shadowSteps546 = [
+          { rate: 0.75, label: '🐢 1/3 ゆっくり聞く（0.75x）' },
+          { rate: 1.0, label: '🚶 2/3 標準の速さで聞く（1.0x）' },
+          { rate: 1.25, label: '🚀 3/3 実速で聞く（1.25x）' }
+        ];
+        const silent546 = typeof app.soundAllowed === 'function' ? !app.soundAllowed() : false;
+        let shadowStage546 = silent546 ? shadowSteps546.length : 0;
+        const stepBadge546 = el('div', { class: 'sub p546-shadow-step-note', style: 'font-size:0.78rem;font-weight:800;margin-top:8px;color:#0369a1;' },
+          silent546 ? '🤫 声なしモード：英文と音声変化を確認したら次へ進もう' : 'ステップ 1/3：まずはゆっくり聞いてマネしよう');
+        const doneBtn546 = el('button', {
+          type: 'button',
+          id: 'p546ShadowDoneBtn',
+          class: 'btn primary',
+          style: 'width:100%;margin-top:10px;',
+          hidden: !silent546,
+          onclick: () => {
+            const ks = kmState();
+            if (!ks.fluencySolved) ks.fluencySolved = {};
+            ks.fluencySolved[it.id] = true;
+            saveData();
+            updateFlBadge();
+            sfx.ok();
+            app.flIdx++;
+            app.renderFluencyDojo();
+          }
+        }, '✅ シャドーイング完了！次へ →');
+        const playStepBtn546 = el('button', {
+          type: 'button',
+          id: 'p546ShadowPlayBtn',
+          class: silent546 ? 'btn sm soft' : 'btn primary',
+          style: 'width:100%;margin-top:8px;',
+          hidden: silent546,
+          onclick: () => {
+            const cur = shadowSteps546[Math.min(shadowStage546, shadowSteps546.length - 1)];
+            app.flSpeakRate(it.en, cur.rate);
+            if (shadowStage546 < shadowSteps546.length) shadowStage546++;
+            if (shadowStage546 >= shadowSteps546.length) {
+              stepBadge546.textContent = '✨ 3段階スピード完了！仕上げたら下のボタンで次へ進もう';
+              playStepBtn546.className = 'btn sm soft';
+              playStepBtn546.textContent = '🔁 実速（1.25x）でもう1回聞く';
+              doneBtn546.hidden = false;
+            } else {
+              const nxt = shadowSteps546[shadowStage546];
+              stepBadge546.textContent = `ステップ ${shadowStage546 + 1}/3：次は${nxt.rate === 1.0 ? '標準' : '実速'}スピードでマネしよう`;
+              playStepBtn546.textContent = nxt.label;
+            }
+          }
+        }, shadowSteps546[0].label);
         const card = el('div', { class: 'fl-card' },
           el('div', { class: 'between', style: 'margin-bottom:6px;' },
             el('span', { class: 'fl-scene-tag' }, `${it.title}（${(app.flIdx % app.FL_SHADOW_ITEMS.length) + 1}/${app.FL_SHADOW_ITEMS.length}）`),
@@ -378,24 +467,9 @@
           el('div', { class: 'fl-en-big', style: 'margin-top:8px;' }, it.en),
           el('div', { class: 'sub', style: 'font-size:0.84rem;font-weight:700;' }, it.ja),
           el('div', { class: 'fl-link-tip' }, `🎧 音声変化ポイント：${it.link}`),
-          el('div', { class: 'fl-speed-row' },
-            el('button', { type: 'button', class: 'btn sm', onclick: () => app.flSpeakRate(it.en, 0.75) }, '🐢 ゆっくり(0.75x)'),
-            el('button', { type: 'button', class: 'btn sm soft', onclick: () => app.flSpeakRate(it.en, 1.0) }, '🚶 標準(1.0x)'),
-            el('button', { type: 'button', class: 'btn sm primary', onclick: () => app.flSpeakRate(it.en, 1.25) }, '🚀 実速(1.25x)')
-          ),
-          el('button', {
-            type: 'button', class: 'btn primary', style: 'width:100%;margin-top:12px;',
-            onclick: () => {
-              const ks = kmState();
-              if (!ks.fluencySolved) ks.fluencySolved = {};
-              ks.fluencySolved[it.id] = true;
-              saveData();
-              updateFlBadge();
-              sfx.ok();
-              app.flIdx++;
-              app.renderFluencyDojo();
-            }
-          }, '✅ シャドーイング完了！次へ →')
+          stepBadge546,
+          playStepBtn546,
+          doneBtn546
         );
         body.appendChild(card);
       } else {
