@@ -198,5 +198,30 @@
     "id": "pv_kitchen",
     "file": "pv_kitchen.webp",
     "license": "CC-BY"
+  },
+  {
+    "id": "pv_icecream",
+    "file": "pv_icecream.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_hospital",
+    "file": "pv_hospital.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_letter",
+    "file": "pv_letter.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_bag",
+    "file": "pv_bag.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_sunflower",
+    "file": "pv_sunflower.webp",
+    "license": "PDM"
   }
 ]
