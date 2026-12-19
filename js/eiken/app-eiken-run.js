@@ -57,6 +57,7 @@
       const staleFp129 = typeof document !== 'undefined' && document.getElementById ? document.getElementById('ekFixPromptBanner') : null;
       if (staleFp129 && typeof staleFp129.remove === 'function') staleFp129.remove();
       $('ekExplainBox').hidden = true;
+      if ($('ekStageWrap') && $('ekStageWrap').dataset) $('ekStageWrap').dataset.answered = '0';
       $('ekExplainBox').replaceChildren?.();
       $('btnEkNext').hidden = true;
       $('btnEkNext').disabled = false;
@@ -375,7 +376,7 @@
           orderWarn.hidden = true;
           orderWarn.textContent = '';
         };
-        const lockOrderAfterGrading = () => {
+        const lockOrderAfterGrading = (answeredText, isOkAns) => {
           hideOrderWarn();
           slots.classList.add('ek-order-locked');
           pool.classList.add('ek-order-locked');
@@ -404,6 +405,22 @@
           slots.hidden = true;
           pool.hidden = true;
           if (orderActionRow) orderActionRow.hidden = true;
+          if (body && typeof body.appendChild === 'function') {
+            const prevEcho = typeof body.querySelector === 'function' ? body.querySelector('.ek-order-answered-echo') : null;
+            if (prevEcho && typeof prevEcho.remove === 'function') prevEcho.remove();
+            const txt544 = String(answeredText || '').trim();
+            const echoEl = el('div', {
+              class: 'ek-order-answered-echo ' + (isOkAns ? 'is-ok' : 'is-idk'),
+              role: 'status'
+            }, isOkAns && txt544
+              ? `✓ あなたの並べた英文：${txt544}`
+              : '❓ 「分からない」を選択（下の解説で語順を確認しよう）');
+            if (typeof body.insertBefore === 'function' && slots.parentNode === body) {
+              body.insertBefore(echoEl, slots);
+            } else {
+              body.appendChild(echoEl);
+            }
+          }
         };
         const btnCheck = el('button', {
           type: 'button', class: 'btn primary sm',
@@ -425,7 +442,7 @@
             if (isOk) {
               p654OrderFixMode = false;
               if (app.EK) { app.EK._p654FixedIds = app.EK._p654FixedIds || {}; if (it && it.id) app.EK._p654FixedIds[it.id] = true; }
-              lockOrderAfterGrading();
+              lockOrderAfterGrading(built, true);
               if (soundAllowed()) speakNow(it.ans);
               if (typeof window !== 'undefined' && typeof window._p654UnlockEkNext === 'function') {
                 window._p654UnlockEkNext('✨ 正しい語順で並べ直せたよ！次へ進もう！');
@@ -460,7 +477,7 @@
           }
           app.recordEikenAnswer(it, isOk, `正解：${it.ans}（${it.exp}）`, built);
           if (isOk) {
-            lockOrderAfterGrading();
+            lockOrderAfterGrading(built, true);
           } else {
             p654OrderFixMode = true;
             btnCheck.textContent = '✔ 直しを確認';
@@ -478,7 +495,7 @@
           onclick: () => {
             if (app.EK.answered) return;
             app.EK._p654NeedFix = false;
-            lockOrderAfterGrading();
+            lockOrderAfterGrading('', false);
             btnOrderIdk.hidden = true;
             app.EK.idkCount = (app.EK.idkCount || 0) + 1;
             app.recordEikenAnswer(it, false, `正解：${it.ans}（${it.exp}）`, '（分からない）');
