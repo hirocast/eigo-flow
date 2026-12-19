@@ -217,7 +217,7 @@
     return {
       el,
       $: (id) => (typeof document !== 'undefined' ? document.getElementById(id) : null),
-      sfx: { tap: () => {}, ok: () => {} },
+      sfx: { tap: () => {}, ok: () => {}, nudge: () => {}, ng: () => {} },
       toast: () => {},
       soundAllowed,
       speakNow,

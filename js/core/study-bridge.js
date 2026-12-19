@@ -446,8 +446,14 @@
   }
 
   // Phase 133 / 155 Modal: Z-kai / Studysapuri Grade 3 Writing Bridge (Cloze -> Free Writing)
+  function safeSfx607(sfxObj, kind) {
+    if (sfxObj && typeof sfxObj[kind] === 'function') {
+      try { sfxObj[kind](); } catch (_) {}
+    }
+  }
+
   function openWritingBridgeModal(ctx, initialType) {
-    var el = ctx.el, $ = ctx.$, sfx = ctx.sfx, toast = ctx.toast;
+    var el = ctx.el, $ = ctx.$, sfx = ctx.sfx || {}, toast = ctx.toast;
     var soundAllowed = ctx.soundAllowed, speakNow = ctx.speakNow;
     var saveData = ctx.saveData, p104RecordFsrs = ctx.p104RecordFsrs;
     var actions = ctx.actions || null;
@@ -493,12 +499,12 @@
               ? '✍️ この型で本番3級英作文へ！'
               : (typeof global.p116RunNextPrint === 'function' ? '▶ 次のプリントへ進む' : '閉じる'));
         var wbPrimaryAction = hasMissed
-          ? function () { sfx.tap(); restart(selType, missedItems); }
+          ? function () { safeSfx607(sfx, 'tap'); restart(selType, missedItems); }
           : (typeof runWriting === 'function'
-              ? function () { sfx.tap(); dlg.close(); runWriting(); }
+              ? function () { safeSfx607(sfx, 'tap'); dlg.close(); runWriting(); }
               : (typeof global.p116RunNextPrint === 'function'
-                  ? function () { sfx.tap(); dlg.close(); global.p116RunNextPrint(); }
-                  : function () { sfx.tap(); dlg.close(); }));
+                  ? function () { safeSfx607(sfx, 'tap'); dlg.close(); global.p116RunNextPrint(); }
+                  : function () { safeSfx607(sfx, 'tap'); dlg.close(); }));
         var growthText = hasMissed
           ? ('📈 今回 ' + okCnt + '/' + queue.length + '型自力クリア｜残り' + missedItems.length + '型をその場で0ミス定着しよう！')
           : (revengeOvercameCnt > 0
@@ -514,7 +520,7 @@
             ),
             wbPrimaryLabel !== '閉じる'
               ? el('div', { style: 'margin-top:10px;' },
-                  el('button', { type: 'button', 'data-secondary-close': '1', style: 'background:transparent;border:none;color:#64748b;font-size:0.78rem;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 8px;', onclick: function () { sfx.tap(); dlg.close(); } }, '閉じる')
+                  el('button', { type: 'button', 'data-secondary-close': '1', style: 'background:transparent;border:none;color:#64748b;font-size:0.78rem;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 8px;', onclick: function () { safeSfx607(sfx, 'tap'); dlg.close(); } }, '閉じる')
                 )
               : null
           )
@@ -535,7 +541,7 @@
       var nextBtn = el('button', {
         type: 'button', class: 'btn xs primary', style: 'font-weight:900;display:none;',
         onclick: function () {
-          sfx.tap();
+          safeSfx607(sfx, 'tap');
           if (!passedThisItem && missedItems.indexOf(cur) === -1) missedItems.push(cur);
           idx++;
           revealed = false;
@@ -551,7 +557,7 @@
       var giveUpBtn = el('button', {
         type: 'button', class: 'btn xs soft', 'data-bridge-giveup': '1', style: 'min-height:38px;',
         onclick: function () {
-          sfx.nudge();
+          safeSfx607(sfx, 'nudge');
           revealed = true;
           judgedThisItem = true;
           if (!attemptedThisItem) {
@@ -607,7 +613,7 @@
               }
               saveData();
             }
-            sfx.ok();
+            safeSfx607(sfx, 'ok');
             if (typeof soundAllowed === 'function' && soundAllowed() && typeof speakNow === 'function') {
               speakNow(fullModel, 0.95);
             }
@@ -627,9 +633,22 @@
             }
             saveData();
           }
-          sfx.nudge();
+          safeSfx607(sfx, 'nudge');
+          var fixes607 = [];
+          for (var fi = 0; fi < ev.results.length; fi++) {
+            var fr = ev.results[fi];
+            if (fr && !fr.ok) {
+              var typed607 = String((vals[fi] || '')).trim();
+              fixes607.push((typed607 ? ('「' + typed607 + '」') : '（未入力）') + '→「' + fr.expected + '」');
+            }
+          }
+          var fixNote607 = fixes607.length ? ('｜💡 模範修正：' + fixes607.join(' / ')) : '';
+          var isRo607 = typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__;
+          var recNote607 = isRo607 ? '（確認モード）' : '（初回ミスとして復習リストに記録済み）';
           statusDiv.style.color = '#be123c';
-          statusDiv.textContent = '❌ ' + ev.correct + ' / ' + ev.total + ' 正解 — 赤い空欄を直してもう一度「決定」を押すか、「分からない」で答えを確認しよう';
+          statusDiv.textContent = '❌ ' + ev.correct + ' / ' + ev.total + ' 正解' + recNote607 + fixNote607;
+          tipBox.style.display = 'block';
+          nextBtn.style.display = '';
         }
       }
 
@@ -675,7 +694,7 @@
         el('div', null,
           el('div', { class: 'between', style: 'gap:8px;margin-bottom:10px;' },
             el('div', { style: 'font-weight:900;font-size:0.92rem;color:#1e1b4b;' }, (isRevengeRound ? '🔁 リベンジ・' : '✍️ ') + 'ライティング型（' + (idx + 1) + ' / ' + queue.length + '）'),
-            el('button', { type: 'button', class: 'btn xs soft', onclick: function () { sfx.tap(); dlg.close(); } }, '✕')
+            el('button', { type: 'button', class: 'btn xs soft', onclick: function () { safeSfx607(sfx, 'tap'); dlg.close(); } }, '✕')
           ),
           el('div', { style: 'display:none;' }, cur.title),
           el('div', { style: 'padding:12px 14px;border-radius:12px;background:#eef2ff;border:1px solid #c7d2fe;margin-bottom:10px;' },
@@ -688,15 +707,15 @@
           el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;' },
             submitBtn,
             giveUpBtn,
-            soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: function () { sfx.tap(); speakNow(fullModel, 0.95); } }, '🔊 お手本') : null,
+            soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: function () { safeSfx607(sfx, 'tap'); speakNow(fullModel, 0.95); } }, '🔊 お手本') : null,
             nextBtn
           ),
           el('details', { style: 'margin-top:10px;' },
             el('summary', { style: 'cursor:pointer;font-size:0.72rem;font-weight:700;color:#64748b;list-style:none;' }, '⚙️ 出題ジャンル切替'),
             el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;' },
-              el('button', { type: 'button', class: 'btn xs' + (selType === 'all' ? '' : ' soft'), style: selType === 'all' ? 'background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:800;' : '', onclick: function () { sfx.tap(); restart('all'); } }, '全ミックス'),
-              el('button', { type: 'button', class: 'btn xs' + (selType === 'email' ? '' : ' soft'), style: selType === 'email' ? 'background:#0284c7;color:#fff;border-color:#0284c7;font-weight:800;' : '', onclick: function () { sfx.tap(); restart('email'); } }, '📧 Eメール'),
-              el('button', { type: 'button', class: 'btn xs' + (selType === 'opinion' ? '' : ' soft'), style: selType === 'opinion' ? 'background:#059669;color:#fff;border-color:#059669;font-weight:800;' : '', onclick: function () { sfx.tap(); restart('opinion'); } }, '💡 意見論述')
+              el('button', { type: 'button', class: 'btn xs' + (selType === 'all' ? '' : ' soft'), style: selType === 'all' ? 'background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:800;' : '', onclick: function () { safeSfx607(sfx, 'tap'); restart('all'); } }, '全ミックス'),
+              el('button', { type: 'button', class: 'btn xs' + (selType === 'email' ? '' : ' soft'), style: selType === 'email' ? 'background:#0284c7;color:#fff;border-color:#0284c7;font-weight:800;' : '', onclick: function () { safeSfx607(sfx, 'tap'); restart('email'); } }, '📧 Eメール'),
+              el('button', { type: 'button', class: 'btn xs' + (selType === 'opinion' ? '' : ' soft'), style: selType === 'opinion' ? 'background:#059669;color:#fff;border-color:#059669;font-weight:800;' : '', onclick: function () { safeSfx607(sfx, 'tap'); restart('opinion'); } }, '💡 意見論述')
             )
           )
         )
@@ -710,7 +729,7 @@
 
   // Phase 135 / 155 / 168 Modal: Eiken Grade 3 Secondary Interview Silent-Safe Instant-Response Bridge
   function openInterviewBridgeModal(ctx, initialType) {
-    var el = ctx.el, $ = ctx.$, sfx = ctx.sfx, toast = ctx.toast;
+    var el = ctx.el, $ = ctx.$, sfx = ctx.sfx || {}, toast = ctx.toast;
     var soundAllowed = ctx.soundAllowed, speakNow = ctx.speakNow;
     var saveData = ctx.saveData, p104RecordFsrs = ctx.p104RecordFsrs;
     var actions = ctx.actions || null;
@@ -757,12 +776,12 @@
               ? '▶ 次のプリントへ進む'
               : ((soundAllowed() && typeof runInterview === 'function') ? '🎙️ この型で本番3級二次面接へ！' : '閉じる'));
         var ivPrimaryAction = hasMissed
-          ? function () { sfx.tap(); restart(selType, missedItems); }
+          ? function () { safeSfx607(sfx, 'tap'); restart(selType, missedItems); }
           : (typeof global.p116RunNextPrint === 'function'
-              ? function () { sfx.tap(); dlg.close(); global.p116RunNextPrint(); }
+              ? function () { safeSfx607(sfx, 'tap'); dlg.close(); global.p116RunNextPrint(); }
               : ((soundAllowed() && typeof runInterview === 'function')
-                  ? function () { sfx.tap(); dlg.close(); runInterview(); }
-                  : function () { sfx.tap(); dlg.close(); }));
+                  ? function () { safeSfx607(sfx, 'tap'); dlg.close(); runInterview(); }
+                  : function () { safeSfx607(sfx, 'tap'); dlg.close(); }));
         var ivGrowthText = hasMissed
           ? ('📈 今回 ' + okCnt + '/' + queue.length + '型自力クリア｜残り' + missedItems.length + '型をその場で即答定着しよう！')
           : (isRehearsalDone
@@ -782,7 +801,7 @@
             ),
             ivPrimaryLabel !== '閉じる'
               ? el('div', { style: 'margin-top:10px;' },
-                  el('button', { type: 'button', 'data-secondary-close': '1', style: 'background:transparent;border:none;color:#64748b;font-size:0.78rem;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 8px;', onclick: function () { sfx.tap(); dlg.close(); } }, '閉じる')
+                  el('button', { type: 'button', 'data-secondary-close': '1', style: 'background:transparent;border:none;color:#64748b;font-size:0.78rem;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 8px;', onclick: function () { safeSfx607(sfx, 'tap'); dlg.close(); } }, '閉じる')
                 )
               : null
           )
@@ -803,7 +822,7 @@
       var nextBtn = el('button', {
         type: 'button', class: 'btn xs primary', style: 'font-weight:900;display:none;',
         onclick: function () {
-          sfx.tap();
+          safeSfx607(sfx, 'tap');
           if (!passedThisItem && missedItems.indexOf(cur) === -1) missedItems.push(cur);
           idx++;
           revealed = false;
@@ -819,7 +838,7 @@
       var giveUpBtn = el('button', {
         type: 'button', class: 'btn xs soft', 'data-bridge-giveup': '1', style: 'min-height:38px;',
         onclick: function () {
-          sfx.nudge();
+          safeSfx607(sfx, 'nudge');
           revealed = true;
           judgedThisItem = true;
           if (!attemptedThisItem) {
@@ -875,7 +894,7 @@
               }
               saveData();
             }
-            sfx.ok();
+            safeSfx607(sfx, 'ok');
             if (typeof soundAllowed === 'function' && soundAllowed() && typeof speakNow === 'function') {
               speakNow(fullModel, 0.95);
             }
@@ -895,7 +914,7 @@
             }
             saveData();
           }
-          sfx.nudge();
+          safeSfx607(sfx, 'nudge');
           statusDiv.style.color = '#be123c';
           statusDiv.textContent = '❌ ' + ev.correct + ' / ' + ev.total + ' 正解 — 赤い空欄を直してもう一度「決定」を押すか、「分からない」で答えを確認しよう';
         }
@@ -948,7 +967,7 @@
         el('div', null,
           el('div', { class: 'between', style: 'gap:8px;margin-bottom:10px;' },
             el('div', { style: 'font-weight:900;font-size:0.92rem;color:#0c4a6e;' }, headerTitle),
-            el('button', { type: 'button', class: 'btn xs soft', onclick: function () { sfx.tap(); dlg.close(); } }, '✕')
+            el('button', { type: 'button', class: 'btn xs soft', onclick: function () { safeSfx607(sfx, 'tap'); dlg.close(); } }, '✕')
           ),
           el('div', { style: 'display:none;' }, cur.title),
           el('div', { style: 'padding:12px 14px;border-radius:12px;background:#f0f9ff;border:1px solid #bae6fd;margin-bottom:10px;' },
@@ -961,17 +980,17 @@
           el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;' },
             submitBtn,
             giveUpBtn,
-            soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: function () { sfx.tap(); speakNow(fullModel, 0.95); } }, '🔊 お手本') : null,
+            soundAllowed() ? el('button', { type: 'button', class: 'btn xs soft', onclick: function () { safeSfx607(sfx, 'tap'); speakNow(fullModel, 0.95); } }, '🔊 お手本') : null,
             nextBtn
           ),
           el('details', { style: 'margin-top:10px;' },
             el('summary', { style: 'cursor:pointer;font-size:0.72rem;font-weight:700;color:#64748b;list-style:none;' }, '⚙️ 出題ジャンル切替'),
             el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;' },
-              el('button', { type: 'button', class: 'btn xs' + (selType === 'all' ? '' : ' soft'), style: selType === 'all' ? 'background:#0284c7;color:#fff;border-color:#0284c7;font-weight:800;' : '', onclick: function () { sfx.tap(); restart('all'); } }, '全ミックス'),
-              el('button', { type: 'button', class: 'btn xs' + (selType === 'rehearsal' ? '' : ' soft'), style: selType === 'rehearsal' ? 'background:#0f766e;color:#fff;border-color:#0f766e;font-weight:800;' : '', onclick: function () { sfx.tap(); restart('rehearsal'); } }, '🎯 本番5問リハーサル'),
-              el('button', { type: 'button', class: 'btn xs' + (selType === 'passage' ? '' : ' soft'), style: selType === 'passage' ? 'background:#d97706;color:#fff;border-color:#d97706;font-weight:800;' : '', onclick: function () { sfx.tap(); restart('passage'); } }, '📖 パッセージQ1'),
-              el('button', { type: 'button', class: 'btn xs' + (selType === 'picture' ? '' : ' soft'), style: selType === 'picture' ? 'background:#059669;color:#fff;border-color:#059669;font-weight:800;' : '', onclick: function () { sfx.tap(); restart('picture'); } }, '🖼️ イラストQ2/Q3'),
-              el('button', { type: 'button', class: 'btn xs' + (selType === 'personal' ? '' : ' soft'), style: selType === 'personal' ? 'background:#7c3aed;color:#fff;border-color:#7c3aed;font-weight:800;' : '', onclick: function () { sfx.tap(); restart('personal'); } }, '💬 個人質問Q4/Q5')
+              el('button', { type: 'button', class: 'btn xs' + (selType === 'all' ? '' : ' soft'), style: selType === 'all' ? 'background:#0284c7;color:#fff;border-color:#0284c7;font-weight:800;' : '', onclick: function () { safeSfx607(sfx, 'tap'); restart('all'); } }, '全ミックス'),
+              el('button', { type: 'button', class: 'btn xs' + (selType === 'rehearsal' ? '' : ' soft'), style: selType === 'rehearsal' ? 'background:#0f766e;color:#fff;border-color:#0f766e;font-weight:800;' : '', onclick: function () { safeSfx607(sfx, 'tap'); restart('rehearsal'); } }, '🎯 本番5問リハーサル'),
+              el('button', { type: 'button', class: 'btn xs' + (selType === 'passage' ? '' : ' soft'), style: selType === 'passage' ? 'background:#d97706;color:#fff;border-color:#d97706;font-weight:800;' : '', onclick: function () { safeSfx607(sfx, 'tap'); restart('passage'); } }, '📖 パッセージQ1'),
+              el('button', { type: 'button', class: 'btn xs' + (selType === 'picture' ? '' : ' soft'), style: selType === 'picture' ? 'background:#059669;color:#fff;border-color:#059669;font-weight:800;' : '', onclick: function () { safeSfx607(sfx, 'tap'); restart('picture'); } }, '🖼️ イラストQ2/Q3'),
+              el('button', { type: 'button', class: 'btn xs' + (selType === 'personal' ? '' : ' soft'), style: selType === 'personal' ? 'background:#7c3aed;color:#fff;border-color:#7c3aed;font-weight:800;' : '', onclick: function () { safeSfx607(sfx, 'tap'); restart('personal'); } }, '💬 個人質問Q4/Q5')
             )
           )
         )
