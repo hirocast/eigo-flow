@@ -24,6 +24,8 @@
       const retV539 = lg539 && lg539.captureReturnView ? lg539.captureReturnView() : null;
       const closeDlg539 = () => { dlg.close(); if (lg539 && retV539) lg539.restoreReturnView(retV539); };
       let showAllGrammarList = Boolean(modalOpts.showAll);
+      const isRec = Boolean(modalOpts.fromMainline || modalOpts.fromRecommend);
+      let showAllPrep = false, showAllVerb = false;
       let selectedGrammarId = focusId || null;
       let dlg = $('p107CoreLogicDlg');
       if (!dlg) {
@@ -532,7 +534,7 @@
       if (isFocus) focusedCard = card;
       body.appendChild(card);
           });
-          if (!showAllGrammarList && CL.GRAMMAR_CORES.length > 1) {
+          if (!isRec && !showAllGrammarList && CL.GRAMMAR_CORES.length > 1) {
       body.appendChild(
        el('div', { style: 'display:flex;justify-content:center;margin-top:2px;' },
         el('button', {
@@ -545,18 +547,13 @@
           }
         } else if (activeTab === 'prep') {
           const pCleared = !!clearedMap.prep_core;
-          body.appendChild(
-      el('div', { class: 'between', style: 'padding:8px 11px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;gap:8px;flex-wrap:wrap;' },
-       el('span', { style: 'font-size:0.76rem;font-weight:800;color:#312e81;' }, pCleared ? '✅ 前置詞コア6問クイズ クリア済み！' : '⚡ 前置詞12語の核イメージを6問クイズで即定着'),
-       el('button', {
-        type: 'button', class: 'btn xs',
-        style: 'background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:800;',
-        onclick: () => { sfx.tap(); startPrepVerbQuiz('prep_core', '前置詞イメージ6問'); }
-       }, pCleared ? '🔁 もう1回6問クイズ' : '⚡ 前置詞コア6問クイズ')
-      )
-          );
+          const pAll = CL.PREPOSITION_CORES || [];
+          const pFocus = focusId && pAll.find(x => x.p.toLowerCase() === focusId.toLowerCase());
+          const pPick = pFocus || pAll[new Date().getDate() % Math.max(1, pAll.length)];
+          const pList = (showAllPrep || !pPick) ? pAll : [pPick];
+          if (!showAllPrep && pPick) body.appendChild(el('div', { class: 'p550-today-banner' }, `🎯 今日の前置詞「${pPick.p}」を読んでからクイズへ進もう`));
           const grid = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:10px;' });
-          CL.PREPOSITION_CORES.forEach(p => {
+          pList.forEach(p => {
       const isFocus = focusId && focusId.toLowerCase() === p.p.toLowerCase();
       const svgBox = el('div', { style: 'margin:6px 0;background:#ffffff;border:1px solid #e2e8f0;border-radius:9px;padding:4px;' });
       svgBox.innerHTML = p.svg || '';
@@ -584,6 +581,10 @@
       grid.appendChild(card);
           });
           body.appendChild(grid);
+          body.appendChild(el('div', { class: 'p550-wizard-cta' },
+            el('button', { type: 'button', class: 'btn primary', 'data-prep-quiz-cta': '1', onclick: () => { sfx.tap(); startPrepVerbQuiz('prep_core', '前置詞イメージ6問'); } }, pCleared ? '🔁 前置詞コア6問クイズをもう1回' : '⚡ 前置詞コア6問クイズへ進む →'),
+            pAll.length > 1 ? el('button', { type: 'button', class: 'btn xs soft', 'data-prep-toggle-all': '1', onclick: () => { sfx.tap(); showAllPrep = !showAllPrep; render(); } }, showAllPrep ? '← 今日の1語だけ表示' : `📋 ほかの前置詞一覧（全${pAll.length}語）`) : null
+          ));
         } else if (activeTab === 'word') {
           const allEps = Array.isArray(CL.WORD_EPISODES) ? CL.WORD_EPISODES : [];
           const targetWordLow = (initialFocusWord || '').toLowerCase();
@@ -683,17 +684,12 @@
           renderWordResults();
         } else {
           const vCleared = !!clearedMap.verb_core;
-          body.appendChild(
-      el('div', { class: 'between', style: 'padding:8px 11px;border-radius:10px;background:#ecfdf5;border:1px solid #86efac;gap:8px;flex-wrap:wrap;' },
-       el('span', { style: 'font-size:0.76rem;font-weight:800;color:#065f46;' }, vCleared ? '✅ 10大動詞キャラ6問クイズ クリア済み！' : '⚡ 10大動詞キャラの核を6問クイズで即定着'),
-       el('button', {
-        type: 'button', class: 'btn xs',
-        style: 'background:#059669;color:#fff;border-color:#059669;font-weight:800;',
-        onclick: () => { sfx.tap(); startPrepVerbQuiz('verb_core', '10大動詞キャラ6問'); }
-       }, vCleared ? '🔁 もう1回6問クイズ' : '⚡ 10大動詞キャラ6問クイズ')
-      )
-          );
-          CL.VERB_CHARACTERS.forEach(v => {
+          const vAll = CL.VERB_CHARACTERS || [];
+          const vFocus = focusId && vAll.find(x => x.v.toLowerCase() === focusId.toLowerCase());
+          const vPick = vFocus || vAll[new Date().getDate() % Math.max(1, vAll.length)];
+          const vList = (showAllVerb || !vPick) ? vAll : [vPick];
+          if (!showAllVerb && vPick) body.appendChild(el('div', { class: 'p550-today-banner' }, `🎯 今日の動詞「${vPick.v.toUpperCase()}」を読んでからクイズへ進もう`));
+          vList.forEach(v => {
       const isFocus = focusId && focusId.toLowerCase() === v.v.toLowerCase();
       const card = el('div', {
        style: 'padding:12px 14px;border-radius:14px;background:#f8fafc;border:1.5px solid ' + (isFocus ? '#f59e0b' : '#e2e8f0') + ';' + (isFocus ? 'box-shadow:0 0 0 3px rgba(245,158,11,0.22);' : '')
@@ -722,8 +718,13 @@
       if (isFocus) focusedCard = card;
       body.appendChild(card);
           });
+          body.appendChild(el('div', { class: 'p550-wizard-cta' },
+            el('button', { type: 'button', class: 'btn primary', 'data-verb-quiz-cta': '1', onclick: () => { sfx.tap(); startPrepVerbQuiz('verb_core', '10大動詞キャラ6問'); } }, vCleared ? '🔁 10大動詞キャラ6問クイズをもう1回' : '⚡ 10大動詞キャラ6問クイズへ進む →'),
+            vAll.length > 1 ? el('button', { type: 'button', class: 'btn xs soft', 'data-verb-toggle-all': '1', onclick: () => { sfx.tap(); showAllVerb = !showAllVerb; render(); } }, showAllVerb ? '← 今日の1語だけ表示' : `📋 ほかの動詞一覧（全${vAll.length}語）`) : null
+          ));
         }
 
+        const tabSlot = (activeQuiz || isRec) ? null : el('details', Object.assign({ class: 'p550-other-guides', 'data-core-other-guides': '1' }, (activeTab !== 'grammar' || modalOpts.showAll) ? { open: '' } : {}), el('summary', { class: 'p550-other-summary' }, '📚 ほかの図鑑を見る（文法・前置詞・10大動詞・単語）'), tabBar);
         dlg.innerHTML = '';
         dlg.appendChild(
           el('div', null,
@@ -735,7 +736,7 @@
        )
       ),
       el('div', { style: 'font-size:0.73rem;color:#475569;margin-top:4px;line-height:1.45;' }, '「丸暗記の罠 → なぜそうなるか → 本番の見抜き方 → 即3問クイズ」で1つの核から全部つなげて定着。例文タップで音声再生できます。'),
-      tabBar,
+      tabSlot,
       body,
       el('div', { style: 'margin-top:12px;text-align:right;' },
        el('button', { type: 'button', class: 'btn xs soft', 'aria-label': '閉じる', style: 'min-height:44px;padding:6px 12px;font-weight:800;', onclick: () => { sfx.tap(); dlg.close(); } }, '✕ とじる')
