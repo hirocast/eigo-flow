@@ -262,12 +262,16 @@
     return out;
   }
 
+  var WEEKDAY_RE541 = /\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b/i;
+  var WEEKDAY_RANGE_RE541 = /\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b\s*(?:[-–—~]|to|through)\s*\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b/i;
+
   function collectTestedVocab535(items) {
     var set = {};
     (items || []).forEach(function (it) {
       if (!it) return;
-      if (it._p664StepType === 'vocab' || /本文に出てくる「([^」]+)」/.test(String(it.q || ''))) {
-        var m = String(it.q || '').match(/「([^」]+)」/);
+      var qStr = String(it.q || '');
+      if (it._p664StepType === 'vocab' || /本文に出てくる「([^」]+)」/.test(qStr) || /What does\s+["“']([^"”']+)["”']\s+mean/i.test(qStr)) {
+        var m = qStr.match(/「([^」]+)」/) || qStr.match(/What does\s+["“']([^"”']+)["”']\s+mean/i);
         if (m && m[1]) set[String(m[1]).trim().toLowerCase()] = true;
       }
     });
@@ -297,9 +301,11 @@
     if (activeItem && allQs535.indexOf(activeItem) === -1) allQs535.push(activeItem);
     var ansTokens527 = collectSpoilerTokens535(allQs535);
     var testedVocab535 = collectTestedVocab535(allQs535);
+    var hasWeekdayAns541 = ansTokens527.some(function (t) { return WEEKDAY_RE541.test(t); });
     var isSpoiler527 = function (sent) {
       if (!ansTokens527.length) return false;
       var low = String(sent || '').toLowerCase();
+      if (hasWeekdayAns541 && WEEKDAY_RANGE_RE541.test(low)) return true;
       for (var ai = 0; ai < ansTokens527.length; ai++) {
         if (new RegExp('\\b' + escapeRegex535(ansTokens527[ai]) + '\\b', 'i').test(low)) return true;
       }
@@ -819,6 +825,9 @@
     computeWpm: computeWpm,
     getTargetWpm: getTargetWpm,
     hasPhraseInPassage: hasPhraseInPassage,
+    collectSpoilerTokens: collectSpoilerTokens535,
+    collectTestedVocab: collectTestedVocab535,
+    maskSpoilerInText: maskSpoilerInText535,
     buildShortSlashSentences: buildShortSlashSentences,
     buildChunkPairs: buildChunkPairs,
     buildSinglePassageFiveStepQueue: buildSinglePassageFiveStepQueue,

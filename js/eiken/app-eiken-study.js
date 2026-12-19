@@ -608,27 +608,40 @@
       const aux = global.EigoFlowEikenAux && global.EigoFlowEikenAux.create(app, { p96BuildGrammarMiniQuiz });
       return aux ? aux.p94OpenGrammarBridge(passageId, onContinueReading) : (onContinueReading && onContinueReading());
     }
-    function p92BuildReadingBridgePanel(passageId) {
+    function p92BuildReadingBridgePanel(passageId, opts) {
       if (!passageId || !window.EIGO_FLOW_READING_VOCAB_BRIDGE) return null;
       const words = window.EIGO_FLOW_READING_VOCAB_BRIDGE.getBridgeWords(passageId);
       const gram = typeof window.EIGO_FLOW_READING_VOCAB_BRIDGE.getBridgeGrammar === 'function'
         ? window.EIGO_FLOW_READING_VOCAB_BRIDGE.getBridgeGrammar(passageId) : null;
       if ((!words || !words.length) && !gram) return null;
+      const qs541 = (opts && Array.isArray(opts.passageQuestions))
+        ? opts.passageQuestions
+        : ((app.EK && Array.isArray(app.EK.queue)) ? app.EK.queue.filter(q => q && q.passageId === passageId) : []);
+      const rsf541 = window.EigoFlowReadingSlashFlow;
+      const spoilerToks541 = (rsf541 && typeof rsf541.collectSpoilerTokens === 'function') ? rsf541.collectSpoilerTokens(qs541) : [];
+      const testedVocab541 = (rsf541 && typeof rsf541.collectTestedVocab === 'function') ? rsf541.collectTestedVocab(qs541) : {};
+      const safeGramEx541 = (gram && gram.example && spoilerToks541.length && rsf541 && typeof rsf541.maskSpoilerInText === 'function')
+        ? rsf541.maskSpoilerInText(gram.example, spoilerToks541)
+        : (gram ? gram.example : '');
       const ksB = kmState();
       const preW = !!(ksB.kfCleared && ksB.kfCleared['bridge_' + passageId + '_lv1']);
       const preG = !!(ksB.bridgeGrammarDone && ksB.bridgeGrammarDone[passageId]);
       const sumTxt = (preW && preG)
-        ? `✅ 単語＋文法 予習ずみ！（単語${words.length}語・${gram ? gram.label : ''})`
+        ? `✅ 単語＋文法 予習ずみ！（単語${words.length}語・${gram ? gram.label : ''}）`
         : `💡 この長文の予習（単語${words.length}語＋🔑${gram ? gram.label : '文法'}）`;
       return el('details', { style: 'margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;font-size:0.78rem;' },
         el('summary', { style: 'cursor:pointer;font-weight:900;color:#166534;' }, sumTxt),
         gram ? el('div', { style: 'margin-top:6px;padding:6px 8px;border-radius:8px;background:#f5f3ff;border:1px solid #ddd6fe;color:#3b0764;' },
           el('div', { style: 'font-weight:900;' }, `🔑 カギ文法：${gram.label}`),
-          el('div', { style: 'font-size:0.74rem;color:#475569;margin-top:2px;' }, `例：${gram.example} — ${gram.tip}`),
+          el('div', { style: 'font-size:0.74rem;color:#475569;margin-top:2px;' }, `例：${safeGramEx541} — ${gram.tip}`),
           el('button', { type: 'button', class: 'btn xs soft', style: 'margin-top:4px;', onclick: () => p94OpenGrammarBridge(passageId) }, '📘 例文を1分確認')
         ) : null,
         el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;' },
-          ...words.map(w => el('button', { type: 'button', class: 'btn xs', style: 'background:#fff;border:1px solid #bbf7d0;color:#0f172a;font-weight:700;', onclick: () => { if (soundAllowed()) speakNow(w.en); } }, `${w.en}：${w.ja}`))
+          ...words.map(w => {
+            const hideMean541 = !!(w && w.en && testedVocab541[String(w.en).trim().toLowerCase()]);
+            const lbl541 = hideMean541 ? `${w.en}（意味は設問で確認）` : `${w.en}：${w.ja}`;
+            return el('button', { type: 'button', class: 'btn xs', style: 'background:#fff;border:1px solid #bbf7d0;color:#0f172a;font-weight:700;', onclick: () => { if (soundAllowed()) speakNow(w.en); } }, lbl541);
+          })
         )
       );
     }
