@@ -369,7 +369,7 @@
 
       const sum = document.createElement('summary');
       sum.style.cssText = 'cursor:pointer;font-size:0.86rem;font-weight:900;color:#0f172a;list-style:none;';
-      sum.textContent = `📖 英検${g}級 文法単元一覧（${doneUnits}/${units.length}単元クリア・各単元へ入る）`;
+      sum.textContent = `📖 ${g}級 文法単元一覧（${doneUnits}/${units.length}単元クリア・各単元へ入る）`;
       det.appendChild(sum);
 
       const listWrap = document.createElement('div');
@@ -387,7 +387,7 @@
         btn.type = 'button';
         btn.className = 'btn xs soft p131-open-unit-btn';
         if (btn.dataset) btn.dataset.unitId = u.id;
-        btn.style.cssText = 'min-height:40px;padding:4px 10px;font-size:0.74rem;font-weight:800;flex-shrink:0;';
+        btn.style.cssText = 'min-height:44px;padding:4px 10px;font-size:0.74rem;font-weight:800;flex-shrink:0;';
         btn.textContent = '▶ この単元へ';
         btn.onclick = () => {
           sfx.tap();
