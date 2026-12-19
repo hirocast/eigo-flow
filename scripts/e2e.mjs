@@ -687,6 +687,10 @@ async function run() {
     const emailZkaiText = await page.locator('#p41RubricOut').innerText();
     assert(emailZkaiText.includes('減点ゼロ5項目チェック') && emailZkaiText.includes('返信構成'), `E-mail Z-kai check failed: "${emailZkaiText}"`);
     await page.locator('#btnEkBackMenu').click();
+    const leaveWritingBtn = page.locator('button', { hasText: '形式選択へ戻る' });
+    if (await leaveWritingBtn.count() && await leaveWritingBtn.first().isVisible()) {
+      await leaveWritingBtn.first().click();
+    }
     await page.waitForSelector('#btnEkHome:not([hidden])');
     await page.locator('#btnEkHome').click();
     await page.waitForSelector('#viewHome:not([hidden])');
