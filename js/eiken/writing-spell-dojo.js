@@ -303,6 +303,8 @@
           autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false'
         });
         const fb = el('div', { class: 'p608-spell-fb', style: 'font-size:0.84rem;font-weight:800;min-height:44px;margin-top:8px;' });
+        const tipHost = el('div', { class: 'p705-spell-tip', hidden: true });
+        const showTip705 = () => { const fn = typeof window !== 'undefined' && window.EigoFlowBuildSpellMemoryTip; const t = typeof fn === 'function' ? fn(cur.w) : ''; if (t) { tipHost.textContent = t; tipHost.hidden = false; } };
         const diffHost = el('div', { class: 'p243-spell-diff', hidden: true });
         const btnAction = el('button', { type: 'button', class: 'btn primary p602-spell-check-btn', style: 'width:100%;min-height:44px;margin-top:8px;' }, '✅ スペル判定する');
         const btnNextWord = el('button', {
@@ -398,6 +400,8 @@
               fb.style.color = '#15803d';
               fb.textContent = `⭕ 書き直し成功！ ${cur.w}（${cur.ja}）`;
             }
+            showTip705();
+            kbdWrap582.hidden = true;
             btnAction.disabled = true;
             btnAction.hidden = true;
             btnNextWord.hidden = false;
@@ -418,6 +422,7 @@
             }
             fb.style.color = '#dc2626';
             fb.textContent = `❌ おしい！ 正解：${cur.w} — 下のキーボードで正しく書き直して覚えよう！`;
+            showTip705();
             renderSpellCharDiff(val, cur.w);
             inp.value = '';
             inp.placeholder = `もう一度「${cur.w[0]}${'_'.repeat(Math.max(1, cur.w.length - 1))}」を入力してね`;
@@ -458,7 +463,6 @@
           class: 'p582-spell-kbd',
           role: 'group',
           'aria-label': 'スペル入力キーボード',
-          style: 'display:flex;flex-direction:column;gap:5px;margin-top:8px;width:100%;user-select:none;-webkit-user-select:none;'
         },
           ...kbdRows582.map((rowStr, rIdx) => {
             const rowKids = rowStr.split('').map((ch) => {
@@ -466,7 +470,6 @@
                 type: 'button',
                 class: 'btn soft p582-key',
                 'data-spell-key': ch,
-                style: 'flex:1;min-width:0;min-height:44px;padding:0;font-size:0.95rem;font-weight:800;text-transform:lowercase;',
                 onpointerdown: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); }, onclick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); lastTap608 = Date.now(); sfx.tap(); appendSpellChar(ch); }
               }, ch);
               kbdLetterBtns.push(b);
@@ -478,7 +481,6 @@
                 class: 'btn soft p582-key p582-key-del',
                 'data-spell-key': 'backspace',
                 'aria-label': '1文字削除',
-                style: 'flex:1.45;min-width:0;min-height:44px;padding:0;font-size:0.95rem;font-weight:900;',
                 onpointerdown: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); }, onclick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); lastTap608 = Date.now(); sfx.tap(); deleteSpellChar(); }
               }, '⌫');
               kbdLetterBtns.push(delBtn);
@@ -508,7 +510,7 @@
               onclick: () => speakNow(fullSentence)
             }, hasRealExample693 ? '🔊 例文を発音' : '🔊 単語を発音') : null
           ),
-          inp, fb, diffHost, kbdWrap582, btnAction, btnNextWord, btnSkipNext
+          inp, fb, tipHost, diffHost, kbdWrap582, btnAction, btnNextWord, btnSkipNext
         );
       };
       render();

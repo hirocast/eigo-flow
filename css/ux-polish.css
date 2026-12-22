@@ -1059,3 +1059,9 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
 /* Phase 703: Grammar guide action row & Step 2 primary vs Step 3 primary hierarchy */
 .p703-guide-acts { margin-top: 9px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; align-items: center; }
 .p703-guide-pri2 { background: #4f46e5; color: #fff; border-color: #4f46e5; font-weight: 800; min-height: 44px; }
+
+/* Phase 705: Spell Dojo memory tip and keyboard layout */
+.p705-spell-tip { margin-top: 6px; padding: 7px 10px; border-radius: 9px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 0.78rem; font-weight: 700; line-height: 1.5; }
+.p582-spell-kbd { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; width: 100%; user-select: none; -webkit-user-select: none; }
+.p582-key { flex: 1; min-width: 0; min-height: 44px; padding: 0; font-size: 0.95rem; font-weight: 800; text-transform: lowercase; }
+.p582-key-del { flex: 1.45; font-weight: 900; }
