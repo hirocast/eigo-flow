@@ -139,7 +139,7 @@
               actions.vocabTile();
             }
           }
-        }, '⚡ 高速単語スプリント（30語）', el('span', null, `英検${tg}級・約1分｜3秒4択連続・復習期限順`)),
+        }, '⚡ 高速単語スプリント（30語）', el('span', null, `英検${tg}級・約1分｜4択連続（制限なし〜1秒で選択）・復習期限順`)),
         el('button', { type: 'button', class: 'p85-quick-btn', onclick: openSpeakModeForTargetGrade }, '🗣️ スピーキング・英会話', el('span', null, '瞬間英作文・基礎英会話・ペラペラ（約2〜3分）／3級二次面接（約5分）・声なしOK')),
         el('button', { type: 'button', class: 'p85-quick-btn', onclick: actions.exam }, '📝 英検テスト（5級〜3級）', el('span', null, '4択・語順・長文・リスニング・英作文')),
         el('button', { type: 'button', class: 'p85-quick-btn', onclick: () => actions.openStoryLibrary(tg, { openList: true }) }, '📖 多読ライブラリー（読解）', el('span', null, '5〜3級36編・対訳＆音声付き')),
