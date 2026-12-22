@@ -659,36 +659,89 @@
       scheduleSpeakAfterAudioSettle(() => runSpeakDialogue(list, onSpeakerChange, rateOverride));
     }
 
+    const P641_FEMALE_NAMES = /\b(lisa|mary|emma|yuki|anna|amy|sara|sarah|kate|meg|mika|yui|rina|hana|naomi|nancy|susan|jane|lucy|emily|mia|olivia|chloe|nina|may|keiko|ayaka|haruka|sakura|aoi|mio|karen|linda|helen|mom|mother|mrs\.|ms\.|miss)\b/i;
+    const P641_MALE_NAMES = /\b(tom|ken|mike|bob|sam|ben|dan|tim|jim|jack|john|paul|peter|mark|rick|alex|nick|chris|david|kevin|ryan|eric|takumi|kenta|daiki|ren|sora|hiro|taro|kenji|ryo|sho|yuji|dad|father|mr\.)\b/i;
+
+    function detectVocativeGender641(line) {
+      const s = String(line || '').trim();
+      if (!s) return null;
+      const mEnd = s.match(/,\s*((?:mr\.|mrs\.|ms\.|miss\s+)?[a-z]+)\s*[?.!]*$/i);
+      const mStart = s.match(/^((?:mr\.|mrs\.|ms\.|miss\s+)?[a-z]+)\s*,/i);
+      const cand = (mEnd && mEnd[1]) || (mStart && mStart[1]) || '';
+      if (!cand) return null;
+      if (P641_FEMALE_NAMES.test(cand)) return 'female';
+      if (P641_MALE_NAMES.test(cand)) return 'male';
+      return null;
+    }
+
+    function detectDialogueRoles641(list) {
+      const roles = list.map((t, idx) => {
+        if (/^question:/i.test(t)) return 'narrator';
+        return idx % 2 === 0 ? 'female' : 'male';
+      });
+      const dlgIdx = [];
+      list.forEach((t, idx) => { if (!/^question:/i.test(t)) dlgIdx.push(idx); });
+      if (dlgIdx.length >= 2) {
+        const iA = dlgIdx[0], iB = dlgIdx[1];
+        const gBFromA = detectVocativeGender641(list[iA]);
+        const gAFromB = detectVocativeGender641(list[iB]);
+        if (gBFromA) {
+          roles[iB] = gBFromA;
+          roles[iA] = gBFromA === 'female' ? 'male' : 'female';
+        } else if (gAFromB) {
+          roles[iA] = gAFromB;
+          roles[iB] = gAFromB === 'female' ? 'male' : 'female';
+        }
+        dlgIdx.forEach((i, k) => {
+          if (k >= 2) roles[i] = k % 2 === 0 ? roles[iA] : roles[iB];
+        });
+      }
+      return roles;
+    }
+
     function runSpeakDialogue(list, onSpeakerChange, rateOverride) {
       const voices = pickDialogueVoices();
       const rate = (typeof rateOverride === 'number' && rateOverride > 0) ? rateOverride : (SPEEDS[app.DATA.settings.speedIdx] || 1.0);
+      const roles = detectDialogueRoles641(list);
 
       const queue = [];
+      let dlgTurn = 0;
       list.forEach((t, idx) => {
         const isQ = /^question:/i.test(t);
-        const role = isQ ? 'narrator' : (idx % 2 === 0 ? 'female' : 'male');
+        const role = roles[idx] || (isQ ? 'narrator' : 'female');
+        const speakerLabel = isQ ? 'narrator' : (dlgTurn % 2 === 0 ? 'A' : 'B');
+        if (!isQ) dlgTurn++;
         const v = voices[role] || app.pickEnVoice();
         const baseRate = isQ ? Math.max(0.85, rate * 0.95) : rate;
         const basePitch = role === 'female' ? 1.12 : (role === 'male' ? 0.84 : 1.0);
         const parts = buildProsodyParts(t, baseRate, basePitch);
         parts.forEach((p, pIdx) => {
-          queue.push({ ...p, voice: v, role, isFirstOfLine: pIdx === 0 });
+          queue.push({ ...p, voice: v, role, speakerLabel, isFirstOfLine: pIdx === 0 });
         });
       });
 
       playUtteranceQueueSequentially(queue, {
         onItemStart: (item) => {
           if (item.isFirstOfLine && onSpeakerChange) {
-            onSpeakerChange(item.role === 'female' ? '👩 話者A（女性役）発話中...' : (item.role === 'male' ? '👨 話者B（男性役）発話中...' : '🎙 Question 読み上げ中...'));
+            if (item.role === 'narrator') {
+              onSpeakerChange('🎙 Question 読み上げ中...');
+            } else {
+              const icon = item.role === 'female' ? '👩' : '👨';
+              const gLbl = item.role === 'female' ? '女性役' : '男性役';
+              onSpeakerChange(`${icon} 話者${item.speakerLabel || 'A'}（${gLbl}）発話中...`);
+            }
           }
         },
-        getGapMs: (_curr, next) => (next && next.isFirstOfLine ? 120 : 20),
+        getGapMs: (_curr, next) => {
+          if (!next || !next.isFirstOfLine) return 20;
+          return next.role === 'narrator' ? 2000 : 350;
+        },
         onComplete: (allFailed) => {
           if (!onSpeakerChange) return;
           if (allFailed) {
             onSpeakerChange('⚠ 音声を再生できませんでした（端末の音声設定を確認するか、「📄 文字で見る（スクリプト）」で進めてください）');
           } else {
-            onSpeakerChange('🔊 再生完了（もう一度聞くこともできます）');
+            onSpeakerChange('🔊 再生完了');
           }
         }
       });
