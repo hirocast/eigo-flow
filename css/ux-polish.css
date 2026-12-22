@@ -1055,3 +1055,7 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
   min-height: 44px;
   padding: 0 14px;
 }
+
+/* Phase 703: Grammar guide action row & Step 2 primary vs Step 3 primary hierarchy */
+.p703-guide-acts { margin-top: 9px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; align-items: center; }
+.p703-guide-pri2 { background: #4f46e5; color: #fff; border-color: #4f46e5; font-weight: 800; min-height: 44px; }
