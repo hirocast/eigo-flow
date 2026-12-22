@@ -717,10 +717,14 @@
       if (bestIdx >= 0 && bestScore > 0) {
         const target = sentences[bestIdx].trim();
         if (target.length > 5 && item.passage.includes(target)) {
-          const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          const safeFull = esc(item.passage);
-          const safeTarget = esc(target);
-          passageEl.innerHTML = safeFull.replace(safeTarget, `<span class="p37-ev-mark">🔍 ${safeTarget}</span>`);
+          if (typeof window !== 'undefined' && window.EigoFlowReadingSlashFlow && typeof window.EigoFlowReadingSlashFlow.highlightEvidenceInPassage === 'function') {
+            window.EigoFlowReadingSlashFlow.highlightEvidenceInPassage(passageEl, item.passage, target);
+          } else {
+            const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const safeFull = esc(item.passage);
+            const safeTarget = esc(target);
+            passageEl.innerHTML = safeFull.replace(safeTarget, `<span class="p37-ev-mark">🔍 ${safeTarget}</span>`);
+          }
         }
       }
     }
@@ -766,6 +770,7 @@
       const targetSec = Math.round(stdMs / 1000);
       const relaxedSec583 = relaxedMs583 > stdMs ? Math.round(relaxedMs583 / 1000) : 0;
       const prefix527 = part === 'reading' ? (isFollowupReadingQ656 ? '根拠を探す目安' : '本文を読む目安') : '目安';
+      const prefixDisp662 = isFollowupReadingQ656 ? `${prefix527}（設問ごと）` : prefix527;
       const waitForAudio458 = part === 'listening' && (typeof soundAllowed !== 'function' || soundAllowed());
       const prepPanel527 = (part === 'reading' && typeof body.querySelector === 'function') ? body.querySelector('#p653ShortSlashPanel') : null;
       const waitForPrep527 = !!(prepPanel527 && prepPanel527.open);
@@ -775,12 +780,12 @@
       let frozen464 = false;
       const tierPair583 = relaxedSec583 ? `本番${targetSec}秒／ゆったり${relaxedSec583}秒` : `${targetSec}秒`;
       const initLabel527 = waitForAudio458
-        ? `${prefix527} ${targetSec}秒（再生開始で計測）`
+        ? `${prefixDisp662} ${targetSec}秒（再生開始で計測）`
         : (waitForPrep527
-          ? `${prefix527} ${tierPair583}（予習終了で計測開始）`
+          ? `${prefixDisp662} ${tierPair583}（予習終了で計測開始）`
           : (relaxedSec583
-            ? `${prefix527} 本番${targetSec}秒（残り ${targetSec}秒）｜ゆったり${relaxedSec583}秒`
-            : `${prefix527} ${targetSec}秒（残り ${targetSec}秒）`));
+            ? `${prefixDisp662} 本番${targetSec}秒（残り ${targetSec}秒）｜ゆったり${relaxedSec583}秒`
+            : `${prefixDisp662} ${targetSec}秒（残り ${targetSec}秒）`));
       const label = el('div', { class: 'p441-tg-label' }, initLabel527);
       const fill = el('div', { class: 'p441-tg-fill', style: 'width:100%' });
       const track = el('div', { class: 'p441-tg-track' }, fill);
@@ -923,7 +928,8 @@
               const isUnrealisticPace649 = rawWpm > 300 || isSamePassage627;
               const clearGaugePraise612 = () => {
                 const tgEl = body.querySelector && body.querySelector('#p441TargetGauge .p441-tg-label');
-                if (tgEl) tgEl.textContent = `本文を読む目安（解答 ${Math.max(1, Math.round(elapsedMs / 1000))}秒）`;
+                const pfx662 = isSamePassage627 ? '根拠を探す目安（設問ごと）' : '本文を読む目安';
+                if (tgEl) tgEl.textContent = `${pfx662}（解答 ${Math.max(1, Math.round(elapsedMs / 1000))}秒）`;
               };
               if (isChoiceWrong612) {
                 clearGaugePraise612();

@@ -824,8 +824,13 @@
         if (slashKey656) slashStateMap656[slashKey656] = slashOn;
         btnSlash.textContent = slashOn ? '📄 通常表示に戻す' : '／ スラッシュ表示';
         if (passageEl) {
-          renderPassageLines651(passageEl, slashOn ? slashSplitPassage(item.passage) : item.passage, slashOn);
           passageEl.dataset.slashMode = slashOn ? '1' : '0';
+          var evT662 = passageEl.dataset && passageEl.dataset.p662EvTarget;
+          if (evT662) {
+            highlightEvidenceInPassage(passageEl, item.passage, evT662);
+          } else {
+            renderPassageLines651(passageEl, slashOn ? slashSplitPassage(item.passage) : item.passage, slashOn);
+          }
         }
       }
     }, slashOn ? '📄 通常表示に戻す' : '／ スラッシュ表示');
@@ -877,6 +882,52 @@
     return { flowBar: flowBar, slashBar: slashBar, speedBtn: btnSpeed, speedStatus: speedStatus, setSpeedVisible: setSpeedVisible };
   }
 
+  // Phase 662: Highlight evidence sentence while preserving active slash display mode & line boundaries
+  function highlightEvidenceInPassage(passageEl, passageText, targetSentence) {
+    if (!passageEl || !passageText || !targetSentence) return false;
+    var esc = function (s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    };
+    if (passageEl.dataset) passageEl.dataset.p662EvTarget = String(targetSentence);
+    var isSlash = Boolean(passageEl.dataset && passageEl.dataset.slashMode === '1');
+    if (!isSlash) {
+      var safeFull = esc(passageText);
+      var safeTarget = esc(targetSentence);
+      if (passageEl.style) passageEl.style.whiteSpace = 'pre-line';
+      passageEl.innerHTML = safeFull.replace(safeTarget, '<span class="p37-ev-mark">🔍 ' + safeTarget + '</span>');
+      return true;
+    }
+    var slashedFull = slashSplitPassage(passageText).replace(/\r\n?/g, '\n');
+    var slashedTarget = slashSplitSentence(targetSentence).trim();
+    var lines = slashedFull.split('\n');
+    var htmlParts = [];
+    var matched = false;
+    var normWords = function (s) {
+      return String(s || '').toLowerCase().replace(/\s*\/\s*/g, ' ').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    };
+    var targetNorm = normWords(targetSentence);
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      if (!ln) {
+        htmlParts.push('<div class="p651-slash-line p651-slash-blank" aria-hidden="true" style="display:block;height:0.6em;"></div>');
+        continue;
+      }
+      var safeLn = esc(ln);
+      if (!matched && slashedTarget && ln.indexOf(slashedTarget) !== -1) {
+        var safeSlashedTarget = esc(slashedTarget);
+        safeLn = safeLn.replace(safeSlashedTarget, '<span class="p37-ev-mark">🔍 ' + safeSlashedTarget + '</span>');
+        matched = true;
+      } else if (!matched && targetNorm && normWords(ln).indexOf(targetNorm) !== -1) {
+        safeLn = '<span class="p37-ev-mark">🔍 ' + safeLn + '</span>';
+        matched = true;
+      }
+      htmlParts.push('<div class="p651-slash-line" style="display:block;margin:0;">' + safeLn + '</div>');
+    }
+    if (passageEl.style) passageEl.style.whiteSpace = 'normal';
+    passageEl.innerHTML = htmlParts.join('\n');
+    return matched;
+  }
+
   global.EigoFlowReadingSlashFlow = {
     splitPassageSentences: splitPassageSentences,
     alignPassageJaMap: alignPassageJaMap,
@@ -892,6 +943,7 @@
     buildShortSlashSentences: buildShortSlashSentences,
     buildChunkPairs: buildChunkPairs,
     buildSinglePassageFiveStepQueue: buildSinglePassageFiveStepQueue,
-    buildReadingFlowPanels: buildReadingFlowPanels
+    buildReadingFlowPanels: buildReadingFlowPanels,
+    highlightEvidenceInPassage: highlightEvidenceInPassage
   };
 })(typeof window !== 'undefined' ? window : globalThis);
