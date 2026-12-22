@@ -434,7 +434,7 @@
               el('button', { type: 'button', class: 'btn xs soft', 'aria-label': '閉じる', style: 'min-height:44px;padding:6px 12px;font-weight:800;', onclick: function () { sfx.tap(); closeAndRestore(); } }, '✕ とじる')
             ),
             el('div', { style: 'font-size:0.82rem;color:#475569;line-height:1.55;margin-bottom:12px;' },
-              '語数とペースを選んでスタートしましょう（出題中は誤操作防止のため設定ボタンを非表示にします）。今日 ' + touch.todayCount + '/' + touch.goal + '語。'
+              '語数とペースを選んでスタートしましょう（出題中は誤操作防止のため設定ボタンを非表示にします。正解時は自動で次へ、不正解時だけ「次へ ▶」で確認できます）。今日 ' + touch.todayCount + '/' + touch.goal + '語。'
             ),
             el('div', { style: 'margin-bottom:10px;' },
               el('div', { style: 'font-size:0.76rem;font-weight:900;color:#334155;margin-bottom:5px;' }, '1. 出題する語数'),
