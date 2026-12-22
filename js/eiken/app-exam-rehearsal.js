@@ -216,7 +216,7 @@
         tb.hidden = false;
         tb.classList.remove('warn');
         const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-        tb.textContent = `⏱ ${fmt(app.EK.remainSec)}`;
+        tb.textContent = `⏱ 残り時間 ${fmt(app.EK.remainSec)}`;
         app.ekTimerId = setInterval(() => {
           if (!app.EK || app.EK.kind !== 'mock') { stopEikenTimer(); return; }
           app.EK.remainSec = Math.max(0, app.EK.remainSec - 1);
@@ -224,7 +224,7 @@
           if (curItem && curItem._part && app.EK.partTimeSec && typeof app.EK.partTimeSec[curItem._part] === 'number') {
             app.EK.partTimeSec[curItem._part] += 1;
           }
-          tb.textContent = `⏱ ${fmt(app.EK.remainSec)}`;
+          tb.textContent = `⏱ 残り時間 ${fmt(app.EK.remainSec)}`;
           tb.classList.toggle('warn', app.EK.remainSec <= 180);
           if (app.EK.remainSec === 0) {
             stopEikenTimer();
@@ -258,6 +258,7 @@
             }, `🏆 ${spec.label}（${spec.mins}分）`)
           ),
           el('div', { class: 'sub', style: 'font-size:0.76rem;margin-top:4px;' }, spec.desc),
+          el('div', { class: 'sub p701-mock-notice', style: 'font-size:0.75rem;margin-top:3px;color:#475569;' }, '※ 本番形式のため、解答してもその場で正誤は出ません。最後にまとめて採点します。'),
           gradeHist.length ? el('div', { class: 'p33-hist-strip' },
             el('span', { style: 'color:#475569;font-weight:800;' }, '📈 直近模試：'),
             ...gradeHist.map(h => el('span', { class: 'p33-hist-chip' },

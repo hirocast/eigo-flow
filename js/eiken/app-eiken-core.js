@@ -410,14 +410,14 @@
       const tb = $('ekTimerBadge');
       if (tb) {
         tb.hidden = false;
-        tb.textContent = `⏱ 残り ${fmtMmSs(app.EK.remainSec)}`;
+        tb.textContent = `⏱ 残り時間 ${fmtMmSs(app.EK.remainSec)}`;
         tb.classList.remove('urgent');
       }
       app.ekTimerId = setInterval(() => {
         if (!app.EK || app.EK.kind !== 'mock') { stopEikenTimer(); return; }
         app.EK.remainSec--;
         if (tb) {
-          tb.textContent = `⏱ 残り ${fmtMmSs(app.EK.remainSec)}`;
+          tb.textContent = `⏱ 残り時間 ${fmtMmSs(app.EK.remainSec)}`;
           tb.classList.toggle('urgent', app.EK.remainSec <= 180);
         }
         if (app.EK.remainSec <= 0) {
