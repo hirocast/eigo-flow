@@ -109,7 +109,7 @@
           $('ekResMsg').textContent = `初回 ${app.EK.ok}/${total}問（${score}点）→ ミスした${p97FixedCnt}問をその場で訂正して100点達成！`;
         } else {
           $('ekResBadge').textContent = '✨ 全問正解でクリア！';
-          $('ekResMsg').textContent = `${app.EK.title} を全問正解で突破しました！`;
+          $('ekResMsg').textContent = `${app.EK.title}（${total}問）をやりきりました！`;
         }
       } else if (score >= 60) {
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'pass');
