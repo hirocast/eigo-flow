@@ -51,7 +51,7 @@
               <text x="${x + 14}" y="${y - 6}" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">${val}</text>
               <text x="${x + 14}" y="108" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">${d.lbl || ''}</text>`;
     }).join('');
-    return `<svg viewBox="0 0 360 116" style="width:100%;height:auto;display:block;">${bars}</svg>`;
+    return `<svg viewBox="0 0 360 116" role="img" aria-label="過去7日に解いた問題数（単位：問）" style="width:100%;height:auto;display:block;"><text x="354" y="11" text-anchor="end" font-size="9" font-weight="700" fill="#64748b">単位：問</text>${bars}</svg>`;
   }
 
   function create(app) {
@@ -693,9 +693,20 @@
       if (chartBox) {
         const todayS = (typeof getTodayStr === 'function') ? getTodayStr() : getLocalDateStr(new Date());
         const tot272 = p272ComputeQuestionTotals(app.DATA, ks, todayS);
-        chartBox.innerHTML = buildGrowthChartSvg(tot272.days) +
+        const isRo625 = (() => {
+          try {
+            return !!(window && window.EIGO_FLOW_READONLY) || (typeof location !== 'undefined' && /[?&]readonly=1(?:&|$)/.test(String(location.search || '')));
+          } catch (_) { return false; }
+        })();
+        const roNote625 = isRo625
+          ? `<div class="sub p625-chart-readonly-note" style="margin-top:4px;font-size:0.74rem;font-weight:700;color:#b45309;text-align:center;">🔒 確認モード中：今日ここで解いた分は記録に反映されません</div>`
+          : '';
+        chartBox.innerHTML =
+          `<div class="sub p625-chart-unit-cap" style="margin-bottom:4px;font-size:0.73rem;font-weight:700;color:#475569;text-align:right;">単位：1日に解いた問題数（問・全級合計）</div>` +
+          buildGrowthChartSvg(tot272.days) +
           `<div class="sub p272-chart-totals" style="margin-top:6px;font-size:0.76rem;font-weight:800;color:#475569;text-align:center;">今日 ${tot272.todayQuestions}問 ／ 直近7日合計 ${tot272.sevenDayTotal}問 ／ 累計 ${tot272.cumulativeTotal}問（全級合計）</div>` +
-          `<div class="sub p524-unit-legend" style="margin-top:3px;font-size:0.72rem;color:#64748b;text-align:center;">※ 単位のめやす：1枚＝1セット（約10問）／「語」は単語練習でふれた語数（問題数とは別カウント）</div>`;
+          `<div class="sub p524-unit-legend" style="margin-top:3px;font-size:0.72rem;color:#64748b;text-align:center;">※ 単位のめやす：1枚＝1セット（約10問）／「語」は単語練習でふれた語数（問題数とは別カウント）</div>` +
+          roNote625;
       }
 
       // CEFR A1 -> C1 Ladder
