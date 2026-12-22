@@ -593,8 +593,24 @@
                 el('div', { class: 'sub', style: 'font-size:0.78rem;margin:4px 0;' }, `認識された英文：${tr}`),
                 el('div', null, ...ev.details.map(d => el('span', { class: 'pron-word ' + (d.ok ? 'hit' : 'miss') }, d.w)))
               );
+            }, () => {
+              passPronBox.hidden = false;
+              passPronBox.replaceChildren(
+                el('div', { class: 'sub', style: 'font-size:0.8rem;color:#0f766e;font-weight:700;' }, '🔇 マイクが使えないときは「🔇 声なしで黙読完了」ボタンで次へ進めます。')
+              );
             })
           }, '🎤 マイクで音読・発音判定');
+          const btnPassSilent678 = el('button', {
+            type: 'button', class: 'btn sm soft p678-iv-pass-silent-btn',
+            onclick: () => {
+              sfx.ok();
+              passPronBox.hidden = false;
+              passPronBox.replaceChildren(
+                el('strong', { style: 'color:#15803d;' }, '✅ 声なしで黙読確認完了！下の Q1〜Q5 に進もう')
+              );
+              btnPassSilent678.textContent = '✅ 黙読完了';
+            }
+          }, '🔇 声なしで黙読完了');
           const p318BuildInterviewIllustBox = (cardObj) => {
             let rawSvg = (cardObj && typeof cardObj.svg === 'string' && cardObj.svg.includes('<svg'))
               ? cardObj.svg.trim()
@@ -603,7 +619,10 @@
             if (!/xmlns=/.test(rawSvg)) {
               rawSvg = rawSvg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
             }
-            const altText = (cardObj && (cardObj.title || cardObj.shortTitle)) ? `${cardObj.title || cardObj.shortTitle} のイラスト` : '二次面接カードのイラスト';
+            rawSvg = rawSvg.replace(/<text\b[^>]*>[^<]*イラストを見て[^<]*<\/text>/gi, '');
+            const cardLabel678 = (cardObj && (cardObj.title || cardObj.shortTitle)) ? String(cardObj.title || cardObj.shortTitle) : '';
+            const altText = cardLabel678 ? `${cardLabel678} のイラスト` : '二次面接カードのイラスト';
+            const captionText678 = cardLabel678 ? `🖼️ ${cardLabel678}（上のイラストを見て No.2・No.3 に答えよう）` : '🖼️ 上のイラストを見て No.2・No.3 に答えよう';
             const dataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rawSvg);
             return el('figure', { class: 'ek-svg-box p318-iv-illust-box', style: 'margin:0 0 12px 0;text-align:center;' },
               el('img', {
@@ -612,7 +631,7 @@
                 alt: altText,
                 style: 'width:100%;max-width:420px;height:auto;display:block;margin:0 auto;border-radius:10px;'
               }),
-              el('figcaption', { class: 'sub', style: 'font-size:0.78rem;margin-top:4px;' }, '🖼️ 上のイラストを見て No.2・No.3 に答えよう')
+              el('figcaption', { class: 'sub p678-iv-caption', style: 'font-size:0.78rem;margin-top:6px;line-height:1.4;' }, captionText678)
             );
           };
           body.appendChild(el('div', { class: 'between', style: 'margin-bottom:6px;' },
@@ -645,7 +664,8 @@
                 }, '⏱ 20秒黙読');
                 return bT;
               })(),
-              btnPassMic
+              btnPassMic,
+              btnPassSilent678
             )
           ));
           body.appendChild(passPronBox);
@@ -669,6 +689,51 @@
                 if (!ansBox.hidden && soundAllowed()) speakNow(q.model);
               }
             }, '👀 模範解答を見る（声に出してから）');
+            const silentInput678 = el('input', {
+              type: 'text',
+              class: 'p678-iv-text-input',
+                            placeholder: '⌨️ 声なしで英語を入力（Enterで模範解答と比較）',
+              autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false',
+              style: 'flex:1;min-width:180px;min-height:40px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:0.84rem;background:#fff;'
+            });
+            const submitSilentInput678 = () => {
+              const typed = String(silentInput678.value || '').trim();
+              ansBox.hidden = false;
+              syncModelBtn();
+              const prev = ansBox.querySelector ? ansBox.querySelector('.mic-iv-res') : null;
+              if (prev && typeof prev.remove === 'function') prev.remove();
+              if (typed) {
+                const ev = evaluatePronunciation(q.model.split('/')[0], typed);
+                ansBox.prepend(el('div', { class: 'mic-iv-res p678-iv-typed-res', style: 'margin-bottom:6px;padding:6px 8px;border-radius:8px;background:#f0fdf4;border:1px solid #86efac;' },
+                  el('strong', null, `⌨️ あなたの入力：「${typed}」`),
+                  el('span', { style: 'margin-left:8px;font-weight:800;color:#15803d;' }, `一致度 ${ev.pct}%`)
+                ));
+              } else {
+                ansBox.prepend(el('div', { class: 'mic-iv-res p678-iv-silent-done', style: 'margin-bottom:6px;padding:6px 8px;border-radius:8px;background:#f0fdfa;border:1px solid #5eead4;color:#0f766e;font-weight:700;' },
+                  '✅ 声なしで自己確認完了（模範解答と見比べて次へ進もう）'
+                ));
+              }
+              btnSilentDone678.textContent = '✅ 声なしで完了済み';
+              sfx.ok();
+            };
+            if (typeof silentInput678.addEventListener === 'function') {
+              silentInput678.addEventListener('keydown', (e) => {
+                if (e && e.key === 'Enter') {
+                  if (typeof e.preventDefault === 'function') e.preventDefault();
+                  submitSilentInput678();
+                }
+              });
+            }
+            const btnSilentDone678 = el('button', {
+              type: 'button',
+              class: 'btn sm soft p678-iv-silent-done-btn',
+              style: 'min-height:40px;font-weight:700;',
+              onclick: submitSilentInput678
+            }, '🔇 声なしで完了');
+            const silentRow678 = el('div', {
+              class: 'row p678-iv-silent-row',
+              style: 'margin-top:8px;gap:6px;flex-wrap:wrap;align-items:center;'
+            }, silentInput678, btnSilentDone678);
             const card = el('div', { class: 'ek-q-box', style: 'margin-bottom:8px;font-size:0.94rem;' },
               el('div', { class: 'between' },
                 el('span', null, q.q),
@@ -681,12 +746,16 @@
                         const ev = evaluatePronunciation(q.model.split('/')[0], tr);
                         ansBox.hidden = false;
                         syncModelBtn();
-                        const prev = ansBox.querySelector('.mic-iv-res');
-                        if (prev) prev.remove();
+                        const prev = ansBox.querySelector ? ansBox.querySelector('.mic-iv-res') : null;
+                        if (prev && typeof prev.remove === 'function') prev.remove();
                         ansBox.prepend(el('div', { class: 'mic-iv-res', style: 'margin-bottom:6px;padding:6px 8px;border-radius:8px;background:#f0fdf4;border:1px solid #86efac;' },
                           el('strong', null, `🎤 あなたの回答：「${tr}」`),
                           el('span', { style: 'margin-left:8px;font-weight:800;color:#15803d;' }, `一致度 ${ev.pct}%`)
                         ));
+                      }, () => {
+                        if (typeof silentInput678.focus === 'function') {
+                          try { silentInput678.focus(); } catch (_) {}
+                        }
                       })
                     }, '🎤 声で答える');
                     return bm;
@@ -694,6 +763,7 @@
                   btnModel
                 )
               ),
+              silentRow678,
               ansBox
             );
             body.appendChild(card);
