@@ -134,13 +134,19 @@
       });
       const queue = all.slice(0, 15);
       const gradeInQueue = queue.filter(x => x._grade === pref).length;
-      return { queue, totalAll: all.length, gradeCount, gradeInQueue };
+      return { queue, sheetCount: queue.length, totalAll: all.length, gradeCount, gradeInQueue };
+    }
+    function p611SafeCount(v) {
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
     }
     function p641FormatWeakBtnLabel(gLbl, info) {
-      const n = info.queue.length;
+      const n = (info && Array.isArray(info.queue)) ? info.queue.length : p611SafeCount(info && info.sheetCount);
+      if (n === null) return `🔥 ${gLbl} 苦手リベンジ`;
       if (n <= 0) return `🔥 ${gLbl} 苦手リベンジ（0問）`;
-      if (info.gradeInQueue === n) return `🔥 ${gLbl} 苦手リベンジ（${n}問）`;
-      return `🔥 苦手リベンジ（${n}問・うち${gLbl} ${info.gradeInQueue}問）`;
+      const gInQ = p611SafeCount(info && info.gradeInQueue);
+      if (gInQ === null || gInQ === n) return `🔥 ${gLbl} 苦手リベンジ（${n}問）`;
+      return `🔥 苦手リベンジ（${n}問・うち${gLbl} ${gInQ}問）`;
     }
 
     function updateEikenHomeBadge() {
@@ -320,7 +326,8 @@
           recSub = `問${(pausedMock.idx || 0) + 1}/${pausedMock.queue.length}からそのまま続きを進めます`;
           recFn = () => { sfx.tap(); if (typeof window._p242ResumePausedMock === 'function') window._p242ResumePausedMock(); };
         } else if (gInfoMenu.queue.length > 0) {
-          recLabel = `▶ 今日の次はこれ：苦手リベンジ（${gInfoMenu.sheetCount}問）`;
+          const recCnt611 = p611SafeCount(gInfoMenu.sheetCount != null ? gInfoMenu.sheetCount : gInfoMenu.queue.length);
+          recLabel = recCnt611 !== null && recCnt611 > 0 ? `▶ 今日の次はこれ：苦手リベンジ（${recCnt611}問）` : '▶ 今日の次はこれ：苦手リベンジ';
           recSub = '間違えた問題を優先してつぶすと合格に一番近づきます';
           recFn = () => { sfx.tap(); startEikenGlobalWeakDrill(app.ekGrade); };
         } else {

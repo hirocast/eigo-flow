@@ -29,10 +29,11 @@
         return Math.max(1, Number(eff) || baseSz);
       };
 
+      const _rm = d => d && Number.isFinite(d.total - d.done) ? `残り ${Math.max(0, d.total - d.done)}${d.unit || '問'}｜` : '';
       if (tg !== '3') {
         const bG0 = ctx.g54Breakdown || { domains: [], completedDomains: 0, totalDomains: 0, nextBridgePair: null, weakCount: 0 };
         const gPreview = (window._p259 && typeof window._p259.buildWeakRevengeQueue === 'function') ? window._p259.buildWeakRevengeQueue(tg) : null;
-        const bG = gPreview ? { ...bG0, weakCount: gPreview.sheetCount, weakTotal: typeof gPreview.totalWeak === 'number' ? gPreview.totalWeak : (Number(gPreview.totalWeakCount || gPreview.sheetCount) || 0) } : { ...bG0, weakTotal: Number(bG0.weakCount) || 0 };
+        const bG = gPreview ? { ...bG0, weakCount: gPreview.sheetCount ?? (gPreview.queue ? gPreview.queue.length : 0), weakTotal: typeof gPreview.totalWeak === 'number' ? gPreview.totalWeak : (Number(gPreview.totalWeakCount || gPreview.sheetCount) || 0) } : { ...bG0, weakTotal: Number(bG0.weakCount) || 0 };
         const listenAudioG = !!(pm[`${tg}_listening_silent`] && !pm[`${tg}_listening_audio`]);
         const nVocabG = p611EffPartSize(tg, 'vocab', 10);
         const nOrderG = p611EffPartSize(tg, 'order', 10);
@@ -91,7 +92,7 @@
             pG = { badge: `✨ ${tg}級 Step 3/3 全部入りの長文に挑戦！（${nextG.done}/${nextG.total}問）`, urgent: false, title: `単語も文法も準備OK！長文「${bpG.passageTitle}」を攻略！`, desc: `予習した${bpG.wordCount}語と文法がそのまま登場します。実戦の中で完全定着させよう！`, cta: 'Step 3：この長文（連動セット）を解く', run: () => actions.gReadingTarget(tg, bpG.passageId) };
           } else if (nextG && metaG[nextG.id]) {
             const m = metaG[nextG.id];
-            pG = { badge: `★ おすすめ本線｜${tg}級 ${nextG.label}`, urgent: false, title: m.title, desc: `残り ${nextG.total - nextG.done}${nextG.unit}｜${m.desc}`, cta: m.cta, run: m.run };
+            pG = { badge: `★ おすすめ本線｜${tg}級 ${nextG.label}`, urgent: false, title: m.title, desc: _rm(nextG) + m.desc, cta: m.cta, run: m.run };
           } else {
             pG = { badge: `👑 ${tg}級全${bG.totalDomains || 5}領域100%制覇！仕上げステージ`, urgent: false, title: silent ? `${tg}級 筆記本番模試にチャレンジ！` : `${tg}級 本番完全模試（CSE換算）にチャレンジ！`, desc: '全領域マスター完了！本番と同じ構成で100点満点をチェックしよう！', cta: `${tg}級 本番模試をはじめる`, run: () => actions.gMock(tg) };
           }
@@ -209,7 +210,7 @@
             badge: `★ おすすめ本線｜3級 ${nextDom.label}`,
             urgent: false,
             title: meta.title,
-            desc: `残り ${nextDom.total - nextDom.done}${nextDom.unit}｜${meta.desc}`,
+            desc: _rm(nextDom) + meta.desc,
             cta: meta.cta,
             run: meta.run
           };
