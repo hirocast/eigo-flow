@@ -285,8 +285,13 @@
           )
         : null;
 
+      const p617ScriptAssisted = !!(isOk && !app.EK.reviewMode && item._part === 'listening' && (item._p617ViewedScriptBeforeAnswer || (app.DATA && app.DATA.settings && app.DATA.settings.silentMode)));
       const p586ConcreteLabel = (isOk && !app.EK.reviewMode)
         ? (() => {
+            if (p617ScriptAssisted) {
+              app.EK._p617ScriptAssistedOk = (Number(app.EK._p617ScriptAssistedOk) || 0) + 1;
+              return '';
+            }
             let lbl = '';
             if ((item._part === 'vocab' || item._part === 'order') && typeof ekFindRelatedUnit === 'function') {
               try {
@@ -317,6 +322,7 @@
         : '';
       const p586PraiseText = (isOk && !app.EK.reviewMode)
         ? (() => {
+            if (p617ScriptAssisted) return '📖 スクリプトを見て正解！（次は音だけで挑戦しよう）';
             const st586 = app.EK._p586OkStreak || 1;
             if (conqueredNowTotal > 0) {
               return p586ConcreteLabel

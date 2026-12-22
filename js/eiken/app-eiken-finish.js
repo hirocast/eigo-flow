@@ -291,13 +291,24 @@
       if (gInfo.isNewBest) gHighlights.push(`👑 自己ベスト更新！（${gInfo.prevScore}点 → ${score}点）${isRo743 ? '（プレビュー・記録されません）' : ''}`);
       else if (gInfo.diff !== null && gInfo.diff > 0) gHighlights.push(`📈 前回より +${gInfo.diff}点アップ！（${gInfo.prevScore}点 → ${score}点）`);
       if (gInfo.conquered > 0) gHighlights.push(`✨ 前できなかった ${gInfo.conquered}問 を完全克服！`);
+      const scriptAssisted617 = Number(app.EK._p617ScriptAssistedOk) || 0;
       if (app.EK.ok > 0) {
         if (!isPerfect) {
-          gHighlights.push(masteredPts586.length > 0
-            ? `👏 今回クリア：${app.EK.ok}問（「${masteredPts586.join('」「')}」が身についた！）`
-            : `👏 今回 ${app.EK.ok}問クリア！確実に前へ進んでいます！`);
-        } else if (masteredPts586.length > 0) {
-          gHighlights.push(`🌟 身についた内容：「${masteredPts586.join('」「')}」`);
+          if (masteredPts586.length > 0) {
+            gHighlights.push(`👏 今回クリア：${app.EK.ok}問（「${masteredPts586.join('」「')}」が身についた！）`);
+            if (scriptAssisted617 > 0) gHighlights.push(`📖 うち${scriptAssisted617}問はスクリプトを見て正解（次は音だけで挑戦）`);
+          } else if (scriptAssisted617 > 0) {
+            gHighlights.push(`📖 今回クリア：${app.EK.ok}問（うち${scriptAssisted617}問はスクリプトを見て正解・次は音だけで挑戦）`);
+          } else {
+            gHighlights.push(`👏 今回 ${app.EK.ok}問クリア！確実に前へ進んでいます！`);
+          }
+        } else {
+          if (masteredPts586.length > 0) {
+            gHighlights.push(`🌟 身についた内容：「${masteredPts586.join('」「')}」`);
+          }
+          if (scriptAssisted617 > 0) {
+            gHighlights.push(`📖 リスニング${scriptAssisted617}問はスクリプトを見て正解（次は音だけで挑戦）`);
+          }
         }
       }
       if (gHighlights.length > 0) {
