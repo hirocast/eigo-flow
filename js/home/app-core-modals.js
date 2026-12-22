@@ -440,6 +440,7 @@
                 },
                   el('div', { style: 'line-height:1.4;' },
                     el('span', { style: 'font-weight:900;color:#1e1b4b;margin-right:6px;' }, `${c.icon} ${c.title}`),
+                    ' ',
                     el('span', { style: 'color:#475569;font-size:0.72rem;' }, c.core)
                   ),
                   el('span', { style: 'font-size:0.7rem;font-weight:800;color:#4f46e5;flex-shrink:0;' }, '図解 →')

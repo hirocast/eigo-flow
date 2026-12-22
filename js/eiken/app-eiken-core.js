@@ -298,6 +298,7 @@
           }, '破棄')
         )
       ) : null;
+      mc.hidden = false;
       mc.replaceChildren(
         resumeBanner,
         el('div', null,
@@ -342,6 +343,7 @@
           recSub = nextPart.desc || `${gLbl}のおすすめパートを1セット練習します`;
           recFn = () => { sfx.tap(); nextPart.fn(); };
         }
+        recBox.hidden = false;
         recBox.replaceChildren(
           el('div', { style: 'font-size:0.78rem;font-weight:800;color:#065f46;margin-bottom:6px;' }, `⭐ ${gLbl}のおすすめ本線（迷ったらこれ1本）`),
           el('button', {
