@@ -213,10 +213,10 @@
          : `まだ未クリアです。間違えた${missCnt}問を解き直してから完了・次のシートへ進みましょう！`
        ),
        el('div', { style: 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;' },
-        (allOk && qz.phase !== 'p' && CL.CORE_PRACTICE_QUIZZES && CL.CORE_PRACTICE_QUIZZES[qz.themeId]) ? el('button', { type: 'button', class: 'btn xs p531-btn-pr', 'data-quiz-start-practice': '1', onclick: () => { sfx.tap(); const g = CL.GRAMMAR_CORES.find(x => x.id === qz.themeId); if (g) startPrQuiz(g); } }, `🎯 ③ 実戦確認へ（文中4択 ${CL.CORE_PRACTICE_QUIZZES[qz.themeId].length}問）`) : null,
+        (allOk && qz.phase !== 'p' && CL.CORE_PRACTICE_QUIZZES && CL.CORE_PRACTICE_QUIZZES[qz.themeId]) ? el('button', { type: 'button', class: 'btn xs p531-btn-pr p699-single-primary', 'data-quiz-start-practice': '1', onclick: () => { sfx.tap(); const g = CL.GRAMMAR_CORES.find(x => x.id === qz.themeId); if (g) startPrQuiz(g); } }, `🎯 ③ 実戦確認へ（文中4択 ${CL.CORE_PRACTICE_QUIZZES[qz.themeId].length}問）`) : null,
         allOk
          ? el('button', {
-           type: 'button', class: 'btn xs',
+           type: 'button', class: 'btn xs' + ((qz.phase !== 'p' && CL.CORE_PRACTICE_QUIZZES && CL.CORE_PRACTICE_QUIZZES[qz.themeId]) ? ' soft p699-demoted-next' : ''),
            'data-quiz-primary-cta': 'next',
            style: 'background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:800;min-height:44px;padding:0 16px;',
            onclick: goNextSheet
@@ -520,15 +520,13 @@
        ),
        hasQuiz
         ? el('div', { style: 'margin-top:9px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;' },
-          (CL.CORE_PRACTICE_QUIZZES && CL.CORE_PRACTICE_QUIZZES[g.id]) ? el('button', { type: 'button', class: 'btn xs p531-btn-pr' + (getPrMap()[g.id] ? ' done' : (isCleared ? '' : ' sub')), 'data-grammar-practice-btn': g.id, onclick: () => { sfx.tap(); startPrQuiz(g); } }, getPrMap()[g.id] ? '✅ ③ 実戦確認クリア済み' : `🎯 ③ 実戦確認（文中4択 ${CL.CORE_PRACTICE_QUIZZES[g.id].length}問）`) : null,
+          (CL.CORE_PRACTICE_QUIZZES && CL.CORE_PRACTICE_QUIZZES[g.id]) ? el('button', { type: 'button', class: 'btn xs p531-btn-pr' + (getPrMap()[g.id] ? ' done' : (isCleared ? ' p699-guide-primary-pr' : ' sub')), 'data-grammar-practice-btn': g.id, onclick: () => { sfx.tap(); startPrQuiz(g); } }, getPrMap()[g.id] ? '✅ ③ 実戦確認クリア済み' : `🎯 ③ 実戦確認（文中4択 ${CL.CORE_PRACTICE_QUIZZES[g.id].length}問）`) : null,
           el('button', {
-           type: 'button', class: 'btn xs',
-           style: isCleared
-            ? 'background:#f0fdf4;color:#166534;border-color:#86efac;font-weight:800;min-height:44px;'
-            : 'background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:800;min-height:44px;',
+           type: 'button', class: 'btn xs' + (isCleared ? ' soft p699-guide-retry-sub' : ''),
+           style: isCleared ? '' : 'background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:800;min-height:44px;',
            onclick: () => { sfx.tap(); startCoreQuiz(g); }
           }, isCleared
-           ? `🔁 もう1回${qTotal}問クイズ（復習）`
+           ? `🔁 もう1回${qTotal}問クイズ（復習用）`
            : (sr && typeof sr.lastOk === 'number'
             ? `🔁 もう1回${qTotal}問に挑戦（前回 ${sr.lastOk}/${sr.total || qTotal}）`
             : `⚡ 即${qTotal}問・理解チェック（全問正解でクリア）`))
