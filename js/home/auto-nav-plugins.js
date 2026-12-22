@@ -852,7 +852,7 @@
     const isRo685 = !!(global && global.__EIGO_FLOW_READONLY__);
     const targetMap685 = isRo685 ? zkaiRoEvalMap : zkaiPrevEvalMap;
     const rawPrev = targetMap685[key] || null;
-    const samePrompt = !!(rawPrev && !isGenericKey && promptSig && rawPrev.promptSig && rawPrev.promptSig === promptSig);
+    const samePrompt = !!(rawPrev && !isGenericKey && (promptSig ? rawPrev.promptSig === promptSig : !rawPrev.promptSig));
     const sameText685 = !!(rawPrev && typeof rawPrev.text === 'string' && rawPrev.text.trim() === currEval.text.trim());
     let prevEval = (rawPrev && samePrompt && !sameText685 && !rawPrev.isUnscored && typeof rawPrev.text === 'string' && rawPrev.text.trim().length > 0) ? rawPrev : null;
     if (prevEval && grading && typeof grading.evaluateWritingZkaiChecklist === 'function') {
