@@ -1015,3 +1015,16 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
   flex: 0 0 auto !important;
   padding-bottom: 4px !important;
 }
+
+/* Phase 673: Keep Vocab Sprint post-answer Next button fully visible without scroll on PC & mobile */
+.p17-sprint-review-box {
+  margin-top: 8px !important;
+  padding: 10px 12px 6px !important;
+}
+.p673-sprint-next-wrap {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  background: #fef2f2;
+  padding: 6px 0 max(4px, env(safe-area-inset-bottom));
+}
