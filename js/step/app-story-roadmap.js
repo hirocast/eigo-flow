@@ -455,11 +455,14 @@
           } catch (_) {}
           const nextSt = findNextStory();
           const isAudioFallbackOnly649 = Boolean(curRec.audioFallback && !curRec.heard);
+          const isQuizHintOnly650 = Boolean(curRec.quizHintAssisted);
           doneBox.append(
             el('div', { style: 'font-size:0.9rem;font-weight:900;color:#065f46;' },
               isAudioFallbackOnly649
                 ? `📖 本文で確認完了！（音声なしで全${st.sentences.length}文・${wc}語を確認しました）`
-                : `✅ 読了！全${st.sentences.length}文・${wc}語を読みました`),
+                : (isQuizHintOnly650
+                  ? `📖 ヒントありで完了！（全${st.sentences.length}文・${wc}語｜次はヒントなしで挑戦しよう）`
+                  : `✅ 読了！全${st.sentences.length}文・${wc}語を読みました`)),
             (encInfo559 && encInfo559.words && encInfo559.words.length)
               ? el('div', { class: 'p559-story-encounter-note', style: 'font-size:0.75rem;font-weight:800;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:5px 8px;' }, (p445IsReadonly() ? `👀 出会った語彙 ${encInfo559.words.length}語・構文「${st.theme}」（閲覧モードのため記録されません）` : `📝 出会った語彙 ${encInfo559.words.length}語・構文「${st.theme}」を復習リストへ記録`))
               : null,
@@ -890,6 +893,23 @@
         }
         if (typeof window !== "undefined") window.p455FindStoryEvidence = p455FindStoryEvidence;
 
+        function p650MaskHintSpoiler(text, ansText) {
+          let out = String(text || '');
+          const stop650 = new Set(['the','and','for','that','this','with','from','have','are','was','were','she','her','his','they','you','your','its','our','not','but','into','about','at','in','on','to','of','by','a','an','is','it','he','we']);
+          const ansWords = String(ansText || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w && (w.length >= 3 || /^\d+$/.test(w)) && !stop650.has(w));
+          const numMap650 = { zero:'0', one:'1', two:'2', three:'3', four:'4', five:'5', six:'6', seven:'7', eight:'8', nine:'9', ten:'10', eleven:'11', twelve:'12' };
+          for (const w of ansWords) {
+            const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            out = out.replace(new RegExp(`\\b${esc}\\b`, 'gi'), '＿＿＿');
+            if (numMap650[w]) {
+              out = out.replace(new RegExp(`(?<!\\d)${numMap650[w]}(?!\\d)`, 'g'), '＿＿');
+            }
+          }
+          return out;
+        }
+        if (typeof window !== "undefined") window.p650MaskHintSpoiler = p650MaskHintSpoiler;
+        let qUsedHint650 = false;
+
         renderQuizSection596 = (curRec) => {
           quizSection.innerHTML = '';
           const unlocked = isQuizUnlocked596(curRec);
@@ -918,28 +938,34 @@
                       silentDone: isSil ? true : prev.silentDone,
                       readAloudMaster: isSil ? prev.readAloudMaster : true,
                       quizPassed: true,
+                      quizHintAssisted: qUsedHint650 ? true : false,
                       words: wc,
                       bestWpm: prevBest,
                       at: Date.now()
                     };
                     saveData();
                     qAnswered = true;
-                    if (!isSil) p67LaunchConfetti();
+                    if (!isSil && !qUsedHint650) p67LaunchConfetti();
                     updatePrimaryButton();
                     qFeedback.innerHTML = '';
-                    qFeedback.appendChild(el('div', { style: 'color:#047857;font-weight:900;' }, '⭕ クイズ正解！'));
+                    qFeedback.appendChild(el('div', { style: qUsedHint650 ? 'color:#0369a1;font-weight:900;' : 'color:#047857;font-weight:900;' },
+                      qUsedHint650 ? '📖 ヒントを見て正解！（次はヒントなしで挑戦しよう）' : '⭕ クイズ正解！'));
                     qFeedback.appendChild(el('div', { style: 'color:#334155;margin-top:2px;' }, qShuffled.exp));
                     renderDoneBox(true);
                   } else {
                     sfx.ng();
                     qAnswered = false;
+                    qUsedHint650 = true;
                     qFeedback.innerHTML = '';
-                    qFeedback.appendChild(el('div', { style: 'color:#b45309;font-weight:900;' }, '❌ おしい！本文のヒントを見て、もう一回選んでみよう'));
+                    qFeedback.appendChild(el('div', { style: 'color:#b45309;font-weight:900;' }, '❌ おしい！答えのキーワードを隠したヒントを見て、もう一回選んでみよう'));
                     const ev455 = p455FindStoryEvidence(st, qShuffled);
                     if (ev455) {
+                      const ansTxt650 = (qShuffled.opts && qShuffled.opts[qShuffled.ans]) || '';
+                      const maskedEn = p650MaskHintSpoiler(ev455.en, ansTxt650);
+                      const maskedJa = ev455.ja ? p650MaskHintSpoiler(ev455.ja, ansTxt650) : '';
                       qFeedback.appendChild(el('div', { class: 'p455-story-wrong-hint', style: 'margin-top:4px;padding:6px 8px;border-radius:8px;background:#fffbeb;border:1px solid #fcd34d;color:#78350f;line-height:1.5;' },
-                        el('div', { style: 'font-weight:800;' }, `📖 本文のヒント：${ev455.en}`),
-                        ev455.ja ? el('div', { style: 'font-size:0.76rem;color:#92400e;margin-top:2px;' }, `（訳）${ev455.ja}`) : null
+                        el('div', { style: 'font-weight:800;' }, `📖 本文のヒント：${maskedEn}`),
+                        maskedJa ? el('div', { style: 'font-size:0.76rem;color:#92400e;margin-top:2px;' }, `（訳）${maskedJa}`) : null
                       ));
                     }
                   }
