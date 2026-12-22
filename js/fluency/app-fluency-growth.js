@@ -348,7 +348,18 @@
       body.replaceChildren();
 
       if (app.flTab === 'flash') {
-        const it = app.FL_FLASH_ITEMS[app.flIdx % app.FL_FLASH_ITEMS.length];
+        const ksInit = kmState();
+        const totalLen = Math.max(1, app.FL_FLASH_ITEMS.length);
+        if (app.flIdx === 0 && Number.isFinite(Number(ksInit.flFlashIdx)) && Number(ksInit.flFlashIdx) > 0) {
+          app.flIdx = Number(ksInit.flFlashIdx) % totalLen;
+        }
+        const FL_FLASH_SET_SIZE = 20;
+        const setSize = Math.min(FL_FLASH_SET_SIZE, totalLen);
+        const curPos = ((app.flIdx % totalLen) + totalLen) % totalLen;
+        const posInSet = (curPos % setSize) + 1;
+        const setNo = Math.floor(curPos / setSize) + 1;
+        const totalSets = Math.ceil(totalLen / setSize);
+        const it = app.FL_FLASH_ITEMS[curPos];
         flRevealed = false;
         app.flStartMs = Date.now();
         const timerEl = el('span', { class: 'fl-timer-pill' }, '⏱ 0.0 秒');
@@ -396,7 +407,17 @@
               : `反応タイム：${elapsed}秒 ｜ ${rank}`);
           const nextHandler = typeof opts.nextFn === 'function'
             ? opts.nextFn
-            : () => { app.flIdx++; sfx.tap(); app.renderFluencyDojo(); };
+            : () => {
+                app.flIdx = (curPos + 1) % totalLen;
+                const ksNext = kmState();
+                ksNext.flFlashIdx = app.flIdx;
+                saveData();
+                if (posInSet === setSize && typeof toast === 'function') {
+                  toast(`🎉 セット${setNo}（${setSize}問）完了！いつでも中断して続きから再開できます`);
+                }
+                sfx.tap();
+                app.renderFluencyDojo();
+              };
           ansBox.hidden = false;
           ansBox.replaceChildren(
             el('div', { class: 'fl-reveal-status', style: `font-size:0.78rem;font-weight:900;color:${statusColor};margin-bottom:4px;` }, statusText),
@@ -410,7 +431,7 @@
             el('button', {
               type: 'button', class: 'btn primary fl-next-btn', style: 'width:100%;margin-top:10px;',
               onclick: nextHandler
-            }, '次のフレーズへ →')
+            }, posInSet === setSize ? `セット${setNo}完了！次の${setSize}問へ →` : '次のフレーズへ →')
           );
         };
         revealBtn = el('button', {
@@ -419,11 +440,11 @@
         }, '🎤 言えた！答えとネイティブ音声を確認');
         card = el('div', { class: 'fl-card fl-card-compact' },
           el('div', { class: 'between' },
-            el('span', { class: 'fl-scene-tag' }, `${it.scene}（${(app.flIdx % app.FL_FLASH_ITEMS.length) + 1}/${app.FL_FLASH_ITEMS.length}）`),
+            el('span', { class: 'fl-scene-tag' }, `${it.scene}（${posInSet}/${setSize}問目｜セット${setNo}/${totalSets}・全${totalLen}問）`),
             timerEl
           ),
           el('div', { class: 'fl-prompt-ja' }, `「${it.ja}」`),
-          el('div', { class: 'sub fl-prompt-guide', style: 'font-size:0.76rem;margin-bottom:8px;' }, '日本語を訳さずパッと声に出してみよう（目標1.5秒 → 0.5秒）'),
+          el('div', { class: 'sub fl-prompt-guide', style: 'font-size:0.76rem;margin-bottom:8px;' }, `1セット${setSize}問（約2〜3分・途中再開OK）｜日本語を訳さず声に出そう（目標1.5秒 → 0.5秒）`),
           revealBtn,
           ansBox
         );
