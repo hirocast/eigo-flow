@@ -488,5 +488,45 @@
     "id": "pv_instrument",
     "file": "pv_instrument.webp",
     "license": "CC0"
+  },
+  {
+    "id": "pv_magazine",
+    "file": "pv_magazine.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_plant",
+    "file": "pv_plant.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_receipt",
+    "file": "pv_receipt.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_meal",
+    "file": "pv_meal.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_storm",
+    "file": "pv_storm.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_fog",
+    "file": "pv_fog.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_countryside",
+    "file": "pv_countryside.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_hall",
+    "file": "pv_hall.webp",
+    "license": "CC-BY"
   }
 ]
