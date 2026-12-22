@@ -5710,3 +5710,6 @@ body.theme-dark .p445-modal-posbar {
 
 /* Phase 627: Keep Fluency Dojo active drill single-focus (hide extra drills/badges until mode picker opens) */
 .p42-ta-banner[hidden], .p34-box[hidden], .p496-reading-guide[hidden], .p21-srs-row[hidden], .p21-srs-pill[hidden], #flProgBadge[hidden] { display: none !important; }
+
+/* Phase 628: Hide empty Eiken menu boxes before content populates */
+.p555-ek-rec-box:empty, .ek-mock-card:empty, .p557-km-next-box:empty, .eiken-part-grid:empty, .p555-ek-rec-box[hidden], .ek-mock-card[hidden] { display: none !important; }
