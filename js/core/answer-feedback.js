@@ -450,7 +450,7 @@
     return { isBlank: false, userTokens: userTokens, expectedTokens: expectedTokens, diffs: diffs };
   }
 
-  function buildOrderDiffAndGlossaryBox(elFn, item, isOk, chosenText, explainText) {
+  function buildOrderDiffAndGlossaryBox(elFn, item, isOk, chosenText, explainText, opts) {
     if (typeof elFn !== 'function' || !item || item._part !== 'order' || isOk) return null;
     var diff = computeOrderWordDiff(chosenText, item.ans, item.chunks, item._p665PickedChips);
     var combinedExp = [item.exp || '', explainText || ''].join(' ');
@@ -499,7 +499,7 @@
       children.push(elFn('div', { class: 'p659-order-diff-summary', style: 'font-size:0.78rem;color:#991b1b;font-weight:700;margin-top:2px;' }, '🔍 違う位置：' + diffSummary));
     }
 
-    if (glossary.length) {
+    if (glossary.length && !(opts && opts.omitGlossary)) {
       children.push(elFn('div', { class: 'p659-grammar-glossary', style: 'margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;font-size:0.78rem;color:#1e3a8a;line-height:1.5;' },
         elFn('div', { style: 'font-weight:800;margin-bottom:2px;' }, '📘 用語の1行メモ'),
         ...glossary.map(function (g) {
@@ -526,7 +526,19 @@
     renumberWrongReasonsForDisplay: renumberWrongReasonsForDisplay,
     extractGrammarGlossaryNotes: extractGrammarGlossaryNotes,
     computeOrderWordDiff: computeOrderWordDiff,
-    buildOrderDiffAndGlossaryBox: buildOrderDiffAndGlossaryBox
+    buildOrderDiffAndGlossaryBox: buildOrderDiffAndGlossaryBox,
+    buildOrderGlossaryBox: function buildOrderGlossaryBox(elFn, item, isOk, explainText) {
+      if (typeof elFn !== 'function' || !item || item._part !== 'order' || isOk) return null;
+      var combinedExp = [item.exp || '', explainText || ''].join(' ');
+      var glossary = extractGrammarGlossaryNotes(combinedExp, 3);
+      if (!glossary.length) return null;
+      return elFn('div', { class: 'p659-grammar-glossary p698-order-glossary', style: 'margin:6px 0;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:0.78rem;color:#1e3a8a;line-height:1.5;' },
+        elFn('div', { style: 'font-weight:800;margin-bottom:2px;' }, '📘 用語の1行メモ'),
+        ...glossary.map(function (g) {
+          return elFn('div', { class: 'p659-glossary-item' }, '・' + g.term + '＝' + g.note);
+        })
+      );
+    }
   };
 
   attachAnswerFeedbackObserver();

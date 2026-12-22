@@ -511,8 +511,16 @@
         ex.style.scrollMarginTop = '72px';
       }
       const p659OrderDiffBox = (typeof window !== 'undefined' && window.EigoFlowAnswerFeedback && typeof window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox === 'function')
-        ? window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox(el, item, isOk, chosenText, dedupExplainHtml776)
+        ? window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox(el, item, isOk, chosenText, dedupExplainHtml776, { omitGlossary: true })
         : null;
+      const p698OrderGlossaryBox = (typeof window !== 'undefined' && window.EigoFlowAnswerFeedback && typeof window.EigoFlowAnswerFeedback.buildOrderGlossaryBox === 'function')
+        ? window.EigoFlowAnswerFeedback.buildOrderGlossaryBox(el, item, isOk, dedupExplainHtml776)
+        : null;
+      if (item._part === 'order' && p659OrderDiffBox && dedupExplainHtml776 && typeof item.ans === 'string' && item.ans.trim()) {
+        const ansEsc698 = item.ans.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const stripped698 = String(dedupExplainHtml776).replace(new RegExp('^(?:✅\\s*)?正解[：:]\\s*' + ansEsc698 + '[\\s。．.]*'), '').trim();
+        if (stripped698) dedupExplainHtml776 = stripped698;
+      }
       const p689OrderJaBox = (item._part === 'order' && item.ja && !String(dedupExplainHtml776 || '').includes('日本語訳：'))
         ? el('div', { class: 'p689-order-ja-line', style: 'margin:4px 0 6px;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;font-size:0.84rem;color:#0f172a;font-weight:700;line-height:1.5;' }, `🇯🇵 日本語訳：${String(item.ja).trim()}`)
         : null;
@@ -526,6 +534,7 @@
         (window.EigoFlowReadingJa ? window.EigoFlowReadingJa.buildBox(item) : null),
         k13ExpBox,
         (isDupListeningExp || !dedupExplainHtml776) ? null : el('div', { class: 'p268-explain-body' }, dedupExplainHtml776),
+        p698OrderGlossaryBox,
         (typeof p108BuildHiddenCoreBox === 'function' ? p108BuildHiddenCoreBox(item, isOk, chosenText) : null),
         p106LeechEl,
         (() => {
