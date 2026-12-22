@@ -500,13 +500,15 @@
             wrongWords.push(`${pos + 1}番目「${fmtTok779(userTok)}」→ 正しくは「${fmtTok779(expTok)}」`);
           }
           });
-          if (!isOk && wrongWords.length) {
+          const hasUnifiedDiff665 = !!(window.EigoFlowAnswerFeedback && typeof window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox === 'function');
+          if (!isOk && wrongWords.length && !hasUnifiedDiff665) {
           const diffBox = el('div', { class: 'p243-order-diff', role: 'status' },
             el('strong', null, '🔍 ずれた語句の位置：'),
             el('span', null, wrongWords.join(' ／ '))
           );
           if (typeof slots.insertAdjacentElement === 'function') slots.insertAdjacentElement('afterend', diffBox); else if (body && typeof body.appendChild === 'function') body.appendChild(diffBox);
           }
+          it._p665PickedChips = picked.map(p => fmtTok779(p.t));
           app.recordEikenAnswer(it, isOk, `正解：${it.ans}（${it.exp}）`, builtDisp);
           if (isOk) {
             lockOrderAfterGrading(builtDisp, true);

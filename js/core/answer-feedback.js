@@ -344,10 +344,47 @@
   }
 
   function normOrderToken659(tok) {
-    return String(tok || '').trim().toLowerCase().replace(/^[.,!?;:'"]+|[.,!?;:'"]+$/g, '');
+    return String(tok || '').trim().toLowerCase()
+      .replace(/^[.,!?;:'"]+|[.,!?;:'"]+$/g, '')
+      .replace(/\s+/g, ' ');
   }
 
-  function computeOrderWordDiff(chosenText, correctAns, chunks) {
+  function splitChosenByChunks665(rawChosen, expectedTokens) {
+    var words = String(rawChosen || '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    var multiPool = [];
+    for (var c = 0; c < expectedTokens.length; c++) {
+      var nw = normOrderToken659(expectedTokens[c]).split(' ').filter(Boolean);
+      if (nw.length >= 2) multiPool.push({ len: nw.length, norm: nw.join(' '), used: false });
+    }
+    if (!multiPool.length) return words;
+    multiPool.sort(function (a, b) { return b.len - a.len; });
+    var out = [];
+    var i = 0;
+    while (i < words.length) {
+      var matchedLen = 0;
+      for (var p = 0; p < multiPool.length; p++) {
+        var cand = multiPool[p];
+        if (cand.used || i + cand.len > words.length) continue;
+        var seg = words.slice(i, i + cand.len).join(' ');
+        if (normOrderToken659(seg) === cand.norm) {
+          cand.used = true;
+          matchedLen = cand.len;
+          out.push(seg);
+          break;
+        }
+      }
+      if (matchedLen > 0) {
+        i += matchedLen;
+      } else {
+        out.push(words[i]);
+        i += 1;
+      }
+    }
+    return out;
+  }
+
+  function computeOrderWordDiff(chosenText, correctAns, chunks, userChips) {
     var rawChosen = String(chosenText || '').trim();
     var isBlank = !rawChosen || /分からない|わからない|未選択/.test(rawChosen);
     var expectedTokens = (Array.isArray(chunks) && chunks.length)
@@ -356,7 +393,9 @@
     if (isBlank) {
       return { isBlank: true, userTokens: [], expectedTokens: expectedTokens, diffs: [] };
     }
-    var userTokens = rawChosen.split(/\s+/).filter(Boolean);
+    var userTokens = (Array.isArray(userChips) && userChips.length)
+      ? userChips.map(function (c) { return String(c || '').trim(); }).filter(Boolean)
+      : splitChosenByChunks665(rawChosen, expectedTokens);
     var maxLen = Math.max(userTokens.length, expectedTokens.length);
     var diffs = [];
     for (var i = 0; i < maxLen; i++) {
@@ -371,7 +410,7 @@
 
   function buildOrderDiffAndGlossaryBox(elFn, item, isOk, chosenText, explainText) {
     if (typeof elFn !== 'function' || !item || item._part !== 'order' || isOk) return null;
-    var diff = computeOrderWordDiff(chosenText, item.ans, item.chunks);
+    var diff = computeOrderWordDiff(chosenText, item.ans, item.chunks, item._p665PickedChips);
     var combinedExp = [item.exp || '', explainText || ''].join(' ');
     var glossary = extractGrammarGlossaryNotes(combinedExp, 3);
     var children = [];
