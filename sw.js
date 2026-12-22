@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eigo-flow-v587';
+const CACHE_NAME = 'eigo-flow-v588';
 const ASSETS = [
   './',
   './index.html',
