@@ -1035,3 +1035,23 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
   background: #fef2f2;
   padding: 6px 0 max(4px, env(safe-area-inset-bottom));
 }
+
+/* Phase 699: single primary CTA in grammar guide & quiz result (#282 / #284) */
+#p107CoreLogicDlg .p699-single-primary,
+#p107CoreLogicDlg .p699-guide-primary-pr {
+  background: #059669 !important;
+  color: #fff !important;
+  border-color: #059669 !important;
+  font-weight: 900 !important;
+  min-height: 44px;
+  padding: 0 16px;
+}
+#p107CoreLogicDlg .p699-demoted-next,
+#p107CoreLogicDlg .p699-guide-retry-sub {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+  font-weight: 700 !important;
+  min-height: 44px;
+  padding: 0 14px;
+}
