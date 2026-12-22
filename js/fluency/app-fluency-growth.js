@@ -289,6 +289,11 @@
       const tabBar = $('flTabFlash') && $('flTabFlash').parentNode;
       if (!tabBar) return;
       tabBar.hidden = true;
+      const getFlHubBar = () => (typeof document !== 'undefined' && typeof document.querySelector === 'function')
+        ? document.querySelector('#viewFluencyDojo .entry-hub-bar[data-entry-hub="speaking-fluency"]')
+        : null;
+      const hubBar = getFlHubBar();
+      if (hubBar) hubBar.hidden = true;
       let focusBar = typeof document !== 'undefined' && document.getElementById ? document.getElementById('p546FlFocusBar') : null;
       const modeName = P546_FL_TAB_LABELS[app.flTab] || '⚡ 0.5秒即答';
       if (!focusBar) {
@@ -299,8 +304,11 @@
           class: 'btn xs soft p546-fl-switch-btn',
           onclick: () => {
             sfx.tap();
-            tabBar.hidden = !tabBar.hidden;
-            switchBtn.textContent = tabBar.hidden ? '📂 演習を終えて種目をえらぶ' : '✕ 種目選択をとじる';
+            const nextHidden = !tabBar.hidden;
+            tabBar.hidden = nextHidden;
+            const curHub = getFlHubBar();
+            if (curHub) curHub.hidden = nextHidden;
+            switchBtn.textContent = nextHidden ? '📂 演習を終えて種目をえらぶ' : '✕ 種目選択をとじる';
           }
         }, '📂 演習を終えて種目をえらぶ');
         focusBar = el('div', { id: 'p546FlFocusBar', class: 'between p546-fl-focus-bar', style: 'margin:8px 0 6px;gap:8px;flex-wrap:wrap;' }, modeSpan, switchBtn);

@@ -5442,6 +5442,10 @@ body.theme-dark .p445-modal-posbar {
 .fl-tabs[hidden] {
   display: none !important;
 }
+/* Phase 622: Hide speaking hub bar when hidden attribute is set */
+.entry-hub-bar[hidden] {
+  display: none !important;
+}
 
 /* Phase 547: Consolidate post-answer notices & badges into a single compact strip */
 .p547-meta-notice-row {

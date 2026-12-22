@@ -699,7 +699,11 @@
           fb,
           dictBox
         );
-        body.appendChild(lBox);
+        const lDetails = el('details', { class: 'p622-shadow-extra-details', style: 'margin-top:10px;' },
+          el('summary', { class: 'btn xs soft', style: 'cursor:pointer;list-style:none;display:inline-block;' }, '🎧 追加練習：音声変化（リンキング）耳トレをひらく'),
+          lBox
+        );
+        body.appendChild(lDetails);
       });
 
     // Inject Live 5-Pinnacle-Target Mastery Meter into Growth Hub
