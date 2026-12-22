@@ -157,13 +157,46 @@
             ));
           }
           const isMailPrompt = w.type === 'email';
+          const P667_PROMPT_JA = {
+            'do you like to travel to foreign countries?': '外国へ旅行するのは好きですか？',
+            'do you think students should read more books?': '生徒はもっと本を読むべきだと思いますか？',
+            'do you think students should use tablets or computers at school?': '生徒は学校でタブレットやパソコンを使うべきだと思いますか？',
+            'which do you like better, summer or winter?': '夏と冬では、どちらのほうが好きですか？',
+            'do you like to cook for your family?': '家族のために料理をするのは好きですか？',
+            'do you want to live in a big city in the future?': '将来、大都市に住みたいですか？',
+            'do you think students should read e-books instead of paper books?': '生徒は紙の本のかわりに電子書籍を読むべきだと思いますか？',
+            'do you think junior high school students should wear school uniforms?': '中学生は学校の制服を着るべきだと思いますか？',
+            'do you think it is important for students to learn english?': '生徒が英語を学ぶことは大切だと思いますか？',
+            'which do you like better, studying alone or studying with friends?': '1人で勉強するのと友だちと勉強するのでは、どちらが好きですか？',
+            'do you like to visit zoos or aquariums?': '動物園や水族館へ行くのは好きですか？',
+            'do you think students should help with housework at home?': '生徒は家で家事を手伝うべきだと思いますか？',
+            'what is your favorite season of the year?': '1年の中で一番好きな季節は何ですか？',
+            'do you think people should use bicycles more often?': '人々はもっとひんぱんに自転車を使うべきだと思いますか？',
+            'do you prefer watching movies at a theater or at home?': '映画館と家では、どちらで映画を見るほうが好きですか？',
+            'do you think high school students should use smartphones during class for studying?': '高校生は授業中に勉強のためスマートフォンを使うべきだと思いますか？',
+            'do you think it is better for people to live in a big city or in the countryside?': '人々は都会と田舎のどちらに住むほうがよいと思いますか？'
+          };
+          const qLine667 = String(w.prompt || '').split('\n')[0].replace(/^QUESTION:\s*/i, '').trim().toLowerCase();
+          const promptJa667 = w.promptJa || P667_PROMPT_JA[qLine667] || '';
           body.appendChild(el('div', {
             class: 'p309-writing-intro',
             style: 'font-size:0.78rem;font-weight:800;color:#334155;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;margin-bottom:8px;'
           }, isMailPrompt
-            ? '📝 1回1題・目安15分・返信メール本文（逆質問2つ・タイマーは押さなくても書けます）'
-            : '📝 1回1題・目安15分・意見＋理由2つ（タイマーは押さなくても書けます）'));
+            ? '📝 1回1題・目安15〜25語・15分・返信メール本文（逆質問2つ・タイマーは押さなくても書けます）'
+            : '📝 1回1題・目安25〜35語・15分・意見＋理由2つ（タイマーは押さなくても書けます）'));
+          if (!isMailPrompt) {
+            body.appendChild(el('div', {
+              class: 'p667-writing-how-guide',
+              style: 'font-size:0.76rem;color:#1e3a8a;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:6px 10px;margin-bottom:8px;line-height:1.5;'
+            }, '✏️ 書き方の型：① 主張（I think ... / Yes, I do. で自分の考え）→ ② First, ...（理由1）→ ③ Second, ...（理由2）'));
+          }
           body.appendChild(el('div', { class: 'ek-q-box', style: 'white-space:pre-line;' }, w.prompt));
+          if (promptJa667) {
+            body.appendChild(el('div', {
+              class: 'p667-writing-prompt-ja',
+              style: 'font-size:0.82rem;font-weight:800;color:#0f172a;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:6px 10px;margin:-4px 0 8px;'
+            }, `🇯🇵 お題の訳：${promptJa667}`));
+          }
           if (isMailPrompt) {
             body.appendChild(el('div', {
               class: 'sub p250-reverse-q-guide',

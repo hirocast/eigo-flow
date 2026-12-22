@@ -1081,6 +1081,12 @@
       weakReminderEl.id = 'p161WeakReminder';
       weakReminderEl.style.cssText = 'margin:0 0 6px;padding:4px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;font-size:0.72rem;font-weight:800;color:#92400e;';
       refreshWeakReminder = () => {
+        const isRo667 = typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__;
+        if (isRo667) {
+          weakReminderEl.hidden = true;
+          weakReminderEl.textContent = '';
+          return;
+        }
         const rem = buildTopWeaknessReminder(detectIsMailNow());
         if (!rem) {
           weakReminderEl.hidden = true;
