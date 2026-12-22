@@ -729,7 +729,7 @@
         dlg.innerHTML = '';
         dlg.appendChild(
           el('div', null,
-      el('div', { class: 'between', style: 'gap:8px;flex-wrap:wrap;' },
+      el('div', { class: 'between p640-cl-sticky-hdr', style: 'gap:8px;flex-wrap:wrap;' },
        el('div', { style: 'font-weight:900;font-size:0.98rem;color:#1e1b4b;' }, '🧠 文法イメージ図鑑（丸暗記ゼロ）'),
        el('div', { style: 'display:flex;align-items:center;gap:6px;' },
         el('span', { style: 'font-size:0.7rem;font-weight:800;padding:2px 8px;border-radius:99px;background:#dcfce7;color:#166534;' }, `🏆 神授業 ${clearedCnt}/${CL.GRAMMAR_CORES.length}`),

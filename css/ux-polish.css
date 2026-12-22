@@ -920,3 +920,33 @@ button.is-speaking,
   pointer-events: none;
   cursor: progress;
 }
+
+/* Phase 640: Core Logic / Word Encyclopedia modal sticky top header + non-clipping focused card */
+#p107CoreLogicDlg.ef-fullscreen-sheet[open] {
+  max-height: min(92dvh, 92vh) !important;
+  padding-top: 0 !important;
+  overflow-y: auto !important;
+}
+#p107CoreLogicDlg .p640-cl-sticky-hdr {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: #ffffff;
+  padding: 14px 0 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
+  background: #0f172a;
+  border-bottom-color: #334155;
+}
+#p107CoreLogicDlg .p574-word-focused,
+#p107CoreLogicDlg [data-word] {
+  scroll-margin-top: 116px;
+}
+@media (max-width: 760px) {
+  #p107CoreLogicDlg.ef-fullscreen-sheet[open] {
+    max-height: 100dvh !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+  }
+}
