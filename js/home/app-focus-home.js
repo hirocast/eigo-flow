@@ -492,8 +492,7 @@
             onclick: () => {
               sfx.tap();
               const changed = tg !== g;
-              kmState().targetGrade = g;
-              app.DATA.settings.homeTargetGrade = g;
+              kmState().targetGrade = app.DATA.settings.homeTargetGrade = app.ekGrade = g;
               saveData();
               renderHome();
               if (changed && typeof app.toast === 'function') {

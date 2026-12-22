@@ -835,7 +835,23 @@
           else app.finishEikenSession();
         });
         document.querySelectorAll('[data-ek-grade]').forEach(btn => {
-          btn.addEventListener('click', () => { app.ekGrade = btn.dataset.ekGrade; app.renderEikenMenu(); });
+          btn.addEventListener('click', () => {
+            const nextG = btn.dataset.ekGrade;
+            const prevG = app.ekGrade;
+            app.ekGrade = nextG;
+            if (nextG === '5' || nextG === '4' || nextG === '3') {
+              const ks704 = typeof kmState === 'function' ? kmState() : null;
+              if (ks704) ks704.targetGrade = nextG;
+              if (app.DATA && app.DATA.settings) app.DATA.settings.homeTargetGrade = nextG;
+              if (typeof saveData === 'function') saveData();
+            }
+            app.renderEikenMenu();
+            if (typeof renderHome === 'function') { try { renderHome(); } catch (_) {} }
+            if (nextG !== prevG && typeof toast === 'function') {
+              const lbl = nextG === '2p' ? '準2級' : `${nextG}級`;
+              toast(`英検${lbl}に切り替えました（おすすめ・進捗%も${lbl}用に切り替わります）`);
+            }
+          });
         });
     }
 
