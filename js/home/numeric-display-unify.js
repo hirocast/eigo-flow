@@ -814,7 +814,7 @@
       details = doc.createElement('details');
       details.className = 'p438-home-details';
       var sum = doc.createElement('summary');
-      sum.textContent = '📊 くわしい進捗・級別カバー率・学習ツール';
+      sum.textContent = '📈 成長を見る（できるようになったこと・級別カバー率・学習ツール）';
       body = doc.createElement('div');
       body.className = 'p438-home-details-body';
       var legend = doc.createElement('p');

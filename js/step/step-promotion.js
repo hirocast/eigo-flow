@@ -399,12 +399,17 @@
         details.style.cssText = 'margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.75);border:1px solid #cbd5e1;';
         var summary = document.createElement('summary');
         summary.style.cssText = 'cursor:pointer;font-size:0.78rem;font-weight:800;color:#334155;list-style:none;';
-        summary.textContent = '📊 くわしい学習データ・個別メニューを見る（復習・多読・図鑑・ペース）';
+        summary.textContent = '📈 成長を見る・くわしい学習データ・個別メニューを見る（復習・多読・図鑑・ペース）';
         details.appendChild(summary);
 
         var inner = document.createElement('div');
         inner.className = 'p138-home-details-body';
         inner.style.cssText = 'margin-top:8px;';
+        var growthLead674 = document.createElement('div');
+        growthLead674.className = 'p674-growth-lead';
+        growthLead674.style.cssText = 'font-size:0.86rem;font-weight:900;color:#065f46;margin:2px 0 6px;';
+        growthLead674.textContent = '📈 あなたの成長（できるようになったこと・積み上げ）';
+        inner.appendChild(growthLead674);
         for (var k = 0; k < toFold.length; k++) {
           inner.appendChild(toFold[k]);
         }
