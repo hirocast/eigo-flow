@@ -907,7 +907,7 @@ if (existsSync('js/step/placement-diag.js')) {
   }
   const masked111 = SS111.makeMask('I have lived in Tokyo.');
   if (!masked111.includes('T____.')) fail('Phase 111 makeMask failed: ' + masked111);
-  for (const sym of ['function p111OpenReadAndLookUpModal(', 'function p111OpenSentenceDictationModal(', 'function p111OpenRapidVocabModal(', '👀 リード＆ルックアップ', '✍️ 1文ディクテーション（音声変化チェック）', '⚡ 1語1秒・高速単語回転']) {
+  for (const sym of ['function p111OpenReadAndLookUpModal(', 'function p111OpenSentenceDictationModal(', 'function p111OpenRapidVocabModal(', '👀 リード＆ルックアップ', '✍️ 1文ディクテーション（音声変化チェック）', '⚡ 落下4択（段階ステップ）']) {
     if (!appSrc87.includes(sym)) fail('Phase 111 integration missing in js/app.js: ' + sym);
   }
   console.log('PASS: Phase 111 Studysapuri/Seki Masao S9/S10/S11 verified (js/fluency/study-suite.js + Read & Look Up + post-listening dictation + rapid vocab rotation)');

@@ -799,7 +799,7 @@
               type: 'button', class: 'btn xs soft',
               style: 'color:#065f46;border-color:#86efac;background:#ecfdf5;font-weight:800;',
               onclick: () => { sfx.tap(); p111OpenRapidVocabModal(tg); }
-            }, '⚡ 1語1秒・高速単語回転'),
+            }, '⚡ 落下4択（段階ステップ）'),
             el('button', {
               type: 'button',
               style: 'background:none;border:none;padding:0;color:#047857;font-size:0.74rem;font-weight:800;text-decoration:underline;cursor:pointer;',

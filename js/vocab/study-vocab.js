@@ -385,6 +385,7 @@
             el('div', { style: 'font-size:1.12rem;font-weight:900;color:#4338ca;' }, '⚡ 落下4択（段階ステップ）'),
             el('div', { style: 'font-size:0.84rem;color:#334155;margin-top:10px;line-height:1.6;text-align:left;' },
               '全10語。定着に合わせて形式が自動で変わります。'),
+            el('div', { class: 'p679-rapid-meta', style: 'font-size:0.78rem;color:#475569;margin-top:4px;text-align:left;' }, '⏱ 約1分・🔇 声なしOK｜4択・文字タイル・入力が自動切替'),
             el('div', { style: 'display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:16px;' },
               el('button', {
                 type: 'button', id: 'btnFallStart', class: 'btn primary',
