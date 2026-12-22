@@ -970,3 +970,8 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
   box-sizing: border-box;
   flex: 0 1 auto;
 }
+
+/* Phase 647: Keep Fluency Dojo drill focused by hiding duplicate global summary counters */
+.global-pos-bar.is-fluency-drill #gposOverall {
+  display: none !important;
+}
