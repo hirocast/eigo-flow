@@ -719,7 +719,7 @@
           if (isIdk701 && ex && !ex.hidden && typeof ex.scrollIntoView === 'function') {
             try { ex.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
           } else if (isLisWrong104 && ex && !ex.hidden) {
-            const reasonTarget = typeof ex.querySelector === 'function' ? (ex.querySelector('.ek-compare-card') || ex) : ex;
+            const reasonTarget = ex;
             if (reasonTarget && typeof reasonTarget.scrollIntoView === 'function') {
               try { reasonTarget.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
             }

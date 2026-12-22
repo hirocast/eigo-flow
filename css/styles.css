@@ -5269,6 +5269,11 @@ body.theme-dark .p445-modal-posbar {
 }
 #ekStageWrap[data-part="listening"] {
   padding: 10px 16px 14px;
+  min-height: 0;
+}
+#ekStageWrap[data-part="listening"] #ekPlayBody {
+  flex: 0 0 auto;
+  padding-bottom: 4px;
 }
 #ekStageWrap[data-part="listening"] #ekStageStickyHdr {
   margin-bottom: 4px !important;
