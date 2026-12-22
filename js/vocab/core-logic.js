@@ -206,6 +206,39 @@
   }
 
 
+  function isTautologyCue(txt, w, ja) {
+    var s = String(txt || '').trim();
+    if (!s) return true;
+    var norm = function (v) {
+      return String(v || '').replace(/[\s　・：:＝=→\-－（）()「」『』、。!！?？]/g, '').toLowerCase();
+    };
+    var ns = norm(s);
+    if (!ns) return true;
+    var nw = norm(w);
+    var nja = norm(ja);
+    if (ns === nw || ns === nja || ns === nw + nja || ns === nja + nw) return true;
+    var stripped = s
+      .replace(/^(?:覚え方|成り立ち|ヒント|ポイント)[：:\s]*/i, '')
+      .replace(/(?:の意味|という意味|のこと|を表す|を指す)[。！!]?$/g, '')
+      .trim();
+    var nst = norm(stripped);
+    return !nst || nst === nw || nst === nja || nst === nw + nja || nst === nja + nw;
+  }
+
+  function formatWordMemoryCue(ep) {
+    if (!ep) return { root: '', hook: '', hasCue: false };
+    var rawRoot = String(ep.root || '').trim();
+    var rawHook = String(ep.memoryHook || '')
+      .replace(/Stock記憶フック[：:]?/g, '覚え方')
+      .replace(/Stock単語として、?/g, '')
+      .replace(/Stock単語/g, '重要単語')
+      .trim();
+    var root = isTautologyCue(rawRoot, ep.w, ep.ja) ? '' : rawRoot;
+    var hook = isTautologyCue(rawHook, ep.w, ep.ja) ? '' : rawHook;
+    if (root && hook && root === hook) hook = '';
+    return { root: root, hook: hook, hasCue: !!(root || hook) };
+  }
+
   global.EIGO_FLOW_CORE_LOGIC = {
     VERSION: '1.0.0',
     GRAMMAR_CORES: GRAMMAR_CORES,
@@ -217,6 +250,7 @@
     findCoreByText: findCoreByText,
     PREP_VERB_QUIZZES: PREP_VERB_QUIZZES,
     findWordEpisode: findWordEpisode,
+    formatWordMemoryCue: formatWordMemoryCue,
     compareWrongVsRight: compareWrongVsRight
   };
 })(typeof window !== 'undefined' ? window : globalThis);

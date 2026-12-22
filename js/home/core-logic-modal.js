@@ -629,6 +629,7 @@
       filtered.forEach(ep => {
        const epLow = ep.w.toLowerCase();
        const isFocus = Boolean(targetWordLow && epLow === targetWordLow);
+       const cue = typeof CL.formatWordMemoryCue === 'function' ? CL.formatWordMemoryCue(ep) : { root: ep.root, hook: ep.memoryHook };
        const card = el('div', {
         'data-word': ep.w,
         class: isFocus ? 'p574-word-focused' : '',
@@ -642,8 +643,8 @@
          }, `${ep.w} ${soundAllowed() ? '🔊' : '🤫'}`),
          el('span', { style: 'font-size:0.72rem;font-weight:800;color:#166534;background:#dcfce7;padding:2px 8px;border-radius:99px;' }, ep.ja)
         ),
-        el('div', { style: 'margin-top:5px;padding:5px 8px;border-radius:8px;background:#ecfdf5;border-left:3px solid #10b981;font-size:0.73rem;font-weight:800;color:#065f46;line-height:1.4;' }, `🧩 ${ep.root}`),
-        el('div', { style: 'margin-top:4px;font-size:0.72rem;color:#334155;line-height:1.45;' }, `💡 ${ep.memoryHook}`),
+        cue.root ? el('div', { style: 'margin-top:5px;padding:5px 8px;border-radius:8px;background:#ecfdf5;border-left:3px solid #10b981;font-size:0.73rem;font-weight:800;color:#065f46;line-height:1.4;' }, `🧩 ${cue.root}`) : null,
+        cue.hook ? el('div', { style: 'margin-top:4px;font-size:0.72rem;color:#334155;line-height:1.45;' }, `💡 ${cue.hook}`) : null,
         el('div', { style: 'margin-top:6px;display:flex;flex-direction:column;gap:4px;' },
          ...(ep.collocations || []).map(c => el('button', {
           type: 'button',
