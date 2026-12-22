@@ -286,32 +286,43 @@
         : null;
 
       const p617ScriptAssisted = !!(isOk && !app.EK.reviewMode && item._part === 'listening' && (item._p617ViewedScriptBeforeAnswer || app.EK._p620UsedScript || (app.DATA && app.DATA.settings && app.DATA.settings.silentMode)));
+      const p643GetTopicLabel = () => {
+        let lbl = '';
+        if ((item._part === 'vocab' || item._part === 'order') && typeof ekFindRelatedUnit === 'function') {
+          try {
+            const ru586 = ekFindRelatedUnit(app.EK.grade, item);
+            if (ru586 && ru586.title) {
+              lbl = String(ru586.title).replace(/^Unit\s*[0-9A-Za-z-]+\s*[：:]\s*/i, '').trim();
+            }
+          } catch (_) {}
+        } else if (item._part === 'reading' && item.passageTitle) {
+          lbl = `長文「${String(item.passageTitle).trim().slice(0, 20)}」`;
+        } else if (item._part === 'listening') {
+          lbl = 'リスニング聞き取り';
+        }
+        if (!lbl) {
+          const ansTxt586 = (Array.isArray(item.opts) && typeof item.ans === 'number' && item.opts[item.ans])
+            ? String(item.opts[item.ans]).trim()
+            : '';
+          if (ansTxt586 && ansTxt586.length <= 22) lbl = ansTxt586;
+        }
+        return lbl;
+      };
+      if (!isOk && !app.EK.reviewMode) {
+        const missLbl643 = p643GetTopicLabel();
+        if (missLbl643) {
+          if (!app.EK._p643MissedLabels || typeof app.EK._p643MissedLabels !== 'object') app.EK._p643MissedLabels = {};
+          app.EK._p643MissedLabels[missLbl643] = true;
+        }
+      }
       const p586ConcreteLabel = (isOk && !app.EK.reviewMode)
         ? (() => {
             if (p617ScriptAssisted) {
               app.EK._p617ScriptAssistedOk = (Number(app.EK._p617ScriptAssistedOk) || 0) + 1;
               return '';
             }
-            let lbl = '';
-            if ((item._part === 'vocab' || item._part === 'order') && typeof ekFindRelatedUnit === 'function') {
-              try {
-                const ru586 = ekFindRelatedUnit(app.EK.grade, item);
-                if (ru586 && ru586.title) {
-                  lbl = String(ru586.title).replace(/^Unit\s*[0-9A-Za-z-]+\s*[：:]\s*/i, '').trim();
-                }
-              } catch (_) {}
-            } else if (item._part === 'reading' && item.passageTitle) {
-              lbl = `長文「${String(item.passageTitle).trim().slice(0, 20)}」`;
-            } else if (item._part === 'listening') {
-              lbl = 'リスニング聞き取り';
-            }
-            if (!lbl) {
-              const ansTxt586 = (Array.isArray(item.opts) && typeof item.ans === 'number' && item.opts[item.ans])
-                ? String(item.opts[item.ans]).trim()
-                : '';
-              if (ansTxt586 && ansTxt586.length <= 22) lbl = ansTxt586;
-            }
-            if (lbl) {
+            const lbl = p643GetTopicLabel();
+            if (lbl && !(app.EK._p643MissedLabels && app.EK._p643MissedLabels[lbl])) {
               if (!Array.isArray(app.EK._p586MasteredPoints)) app.EK._p586MasteredPoints = [];
               if (!app.EK._p586MasteredPoints.includes(lbl) && app.EK._p586MasteredPoints.length < 6) {
                 app.EK._p586MasteredPoints.push(lbl);
@@ -320,9 +331,12 @@
             return lbl;
           })()
         : '';
+      const p643HadRecentMiss = !!(isOk && !app.EK.reviewMode && p586ConcreteLabel && app.EK._p643MissedLabels && app.EK._p643MissedLabels[p586ConcreteLabel]);
+      if (p643HadRecentMiss) delete app.EK._p643MissedLabels[p586ConcreteLabel];
       const p586PraiseText = (isOk && !app.EK.reviewMode)
         ? (() => {
             if (p617ScriptAssisted) return '📖 スクリプトを見て正解！（次は音だけで挑戦しよう）';
+            if (p643HadRecentMiss) return `🌱 さっき間違えた「${p586ConcreteLabel}」、今回はできたね！`;
             const st586 = app.EK._p586OkStreak || 1;
             if (conqueredNowTotal > 0) {
               return p586ConcreteLabel
