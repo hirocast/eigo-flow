@@ -439,7 +439,7 @@
       const correctNum = (typeof item.ans === 'number') ? (item.ans + 1) : '';
       const correctOpt = (Array.isArray(item.opts) && typeof item.ans === 'number' && item.opts[item.ans]) ? String(item.opts[item.ans]) : '';
       const headingColor = isOk ? 'var(--ok)' : (isIdk ? '#0369a1' : 'var(--danger)');
-      const mergeFastCorrect49 = !!(isOk && p98SpeedFast && p98SpeedMsg);
+      const mergeFastCorrect49 = !!(isOk && p98SpeedFast && p98SpeedMsg && !p617ScriptAssisted && item._part !== 'listening');
       const headingText = isOk
         ? (app.EK._p97InRevenge
             ? (mergeFastCorrect49 ? `⭕ リベンジ正解！ ${p98SpeedMsg}` : '⭕ リベンジ正解！その場で克服！')
@@ -492,6 +492,13 @@
       let dedupExplainHtml776 = (!isDupListeningExp && item._part === 'listening' && !!p465LisFullJaBox && rawExpTrim776.length >= 6 && explainTrim776.startsWith(rawExpTrim776))
         ? explainTrim776.slice(rawExpTrim776.length).replace(/^[\s\n／/]+/, '').trim()
         : explainHtml;
+      if (item._part === 'listening' && dedupExplainHtml776 && item.script) {
+        const scrNorm675 = String(item.script).replace(/\s+/g, ' ').trim();
+        const expNorm675 = String(dedupExplainHtml776).replace(/\s+/g, ' ').trim();
+        if (scrNorm675.length >= 16 && expNorm675 === scrNorm675) {
+          dedupExplainHtml776 = '';
+        }
+      }
       if (dedupExplainHtml776 && typeof window !== 'undefined' && window.EigoFlowAnswerFeedback && typeof window.EigoFlowAnswerFeedback.renumberWrongReasonsForDisplay === 'function') {
         dedupExplainHtml776 = window.EigoFlowAnswerFeedback.renumberWrongReasonsForDisplay(dedupExplainHtml776, item && item.opts);
       }
@@ -533,7 +540,10 @@
             chips547.push(el('span', { class: 'p222-review-link-notice p547-meta-chip is-warn' }, `📌 関連する文法「${uLbl}」は、次のおすすめ復習に追加しました`));
           }
           if (p98SpeedMsg && !mergeFastCorrect49) {
-            chips547.push(el('span', { class: 'p547-meta-chip ' + (p98SpeedFast ? 'is-ok' : 'is-warn') }, p98SpeedMsg));
+            const isDupLisPraise675 = !!(item._part === 'listening' && isOk && p586PraiseText && (p617ScriptAssisted || /スラスラ正解|初見クリア|正解！/.test(p98SpeedMsg)));
+            if (!isDupLisPraise675) {
+              chips547.push(el('span', { class: 'p547-meta-chip ' + (p98SpeedFast ? 'is-ok' : 'is-warn') }, p98SpeedMsg));
+            }
           }
           if (p586OkSavedNotice) {
             chips547.push(el('span', { class: 'p586-ok-saved-notice p547-meta-chip is-info' }, p586OkSavedNotice));
