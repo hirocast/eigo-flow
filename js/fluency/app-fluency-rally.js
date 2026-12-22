@@ -273,7 +273,7 @@
           const autoCount = app.FL_FLASH_ITEMS.filter(x => ks.flSrs[x.id] && ks.flSrs[x.id].box >= 1).length;
           const modeBar = body.querySelector('.p18-mode-bar');
           if (modeBar) {
-            modeBar.appendChild(el('span', { class: 'p21-srs-pill' }, `⚡ 0.5秒自動化：${autoCount}/${app.FL_FLASH_ITEMS.length}`));
+            modeBar.appendChild(el('span', { class: 'p21-srs-pill', hidden: true }, `⚡ 0.5秒自動化：${autoCount}/${app.FL_FLASH_ITEMS.length}`));
             modeBar.appendChild(el('button', {
               type: 'button', class: 'btn xs',
               onclick: () => { app.flIdx = p21GetDueFlashIndex(); sfx.tap(); app.renderFluencyDojo(); }
@@ -281,7 +281,7 @@
           }
           const card = body.querySelector('.fl-card');
           if (card && it) {
-            const srsRow = el('div', { class: 'row p21-srs-row', style: 'gap:6px;margin-top:6px;flex-wrap:wrap;' },
+            const srsRow = el('div', { class: 'row p21-srs-row', hidden: true, style: 'gap:6px;margin-top:6px;flex-wrap:wrap;' },
               el('button', {
                 type: 'button', class: 'btn xs primary',
                 onclick: () => {

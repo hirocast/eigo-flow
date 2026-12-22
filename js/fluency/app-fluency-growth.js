@@ -294,6 +294,17 @@
         : null;
       const hubBar = getFlHubBar();
       if (hubBar) hubBar.hidden = true;
+      const syncExtras = (hideExtras) => {
+        const taBanner = $('p42TaBanner');
+        if (taBanner) taBanner.hidden = hideExtras;
+        const slotBox = $('p34SlotBox');
+        if (slotBox) slotBox.hidden = hideExtras;
+        const guideBox = typeof document !== 'undefined' && document.getElementById ? document.getElementById('p496StageReadingGuide_viewFluencyDojo') : null;
+        if (guideBox) guideBox.hidden = hideExtras;
+        const progBadge = $('flProgBadge');
+        if (progBadge) progBadge.hidden = hideExtras;
+      };
+      syncExtras(true);
       let focusBar = typeof document !== 'undefined' && document.getElementById ? document.getElementById('p546FlFocusBar') : null;
       const modeName = P546_FL_TAB_LABELS[app.flTab] || '⚡ 0.5秒即答';
       if (!focusBar) {
@@ -308,6 +319,7 @@
             tabBar.hidden = nextHidden;
             const curHub = getFlHubBar();
             if (curHub) curHub.hidden = nextHidden;
+            syncExtras(nextHidden);
             switchBtn.textContent = nextHidden ? '📂 演習を終えて種目をえらぶ' : '✕ 種目選択をとじる';
           }
         }, '📂 演習を終えて種目をえらぶ');

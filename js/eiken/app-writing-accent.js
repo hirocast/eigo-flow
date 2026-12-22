@@ -639,7 +639,7 @@
         const body = $('flBody');
         if (!body || app.flTab !== 'flash' || $('p42TaBanner')) return;
         const best = kmState().flashBestAvgMs;
-        const banner = el('div', { id: 'p42TaBanner', class: 'p42-ta-banner' },
+        const banner = el('div', { id: 'p42TaBanner', class: 'p42-ta-banner', hidden: true },
           el('div', { class: 'between', style: 'flex-wrap:wrap;gap:8px;' },
             el('div', null,
               el('strong', { style: 'color:#92400e;font-size:0.88rem;' }, '🏆 10問連続 0.5秒英語脳タイムアタック検定'),
