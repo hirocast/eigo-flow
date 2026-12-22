@@ -547,15 +547,49 @@
         ? window.EigoFlowDistractorWhy.distractorNote(chosen) : null;
       if (dw && dw.note) return `「${chosen}」は「${dw.note}」を表すときに使う表現です。`;
       if (item && item._part === 'listening') {
-        const rawScript = String(item.script || item.dialogue || item.audio || item.q || '').replace(/\s+/g, ' ').trim();
-        const sents = rawScript.split(/(?<=[.?!])\s+|\n+/).map(s => s.replace(/^[A-Z]:\s*/, '').trim()).filter(Boolean);
-        const corrTokens = String(correct || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length >= 2);
-        let cue = sents.find(s => corrTokens.some(t => s.toLowerCase().includes(t)))
-          || sents.find(s => /\b(?:how many|how much|what|where|when|who|why|which|can you|do you|does|did|is there|are there)\b/i.test(s))
-          || sents[0] || '';
+        const rawScript646 = String(item.script || item.dialogue || (Array.isArray(item.audio) ? item.audio.join('\n') : item.audio) || item.q || '').trim();
+        const stop646 = new Set(['the','and','for','with','from','that','this','are','was','were','have','has','had','will','would','can','could','does','did','you','your','his','her','they','she','him','its','our','not','but','how','what','where','when','who','why','which','please','excuse','sorry']);
+        const rawLines646 = rawScript646.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        const candSents646 = [];
+        for (const ln of rawLines646) {
+          if (/^(?:q|question)\s*:/i.test(ln)) continue;
+          const spkMatch = ln.match(/^([A-Z])\s*:\s*/);
+          const isB = !!(spkMatch && spkMatch[1] !== 'A');
+          const cleanLn = ln.replace(/^[A-Z]\s*:\s*/, '').trim();
+          const sub = cleanLn.replace(/\b(a|p)\.m\./gi, m => m.replace(/\./g, '\u0000')).split(/(?<=[.?!])\s+/).map(s => s.replace(/\u0000/g, '.').trim()).filter(Boolean);
+          for (const s of sub) candSents646.push({ text: s, isB, isQ: /\?$/.test(s) });
+        }
+        const tok646 = (str) => String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length >= 2 && !stop646.has(w));
+        const corrToks646 = tok646(correct);
+        const chosenToks646 = new Set(tok646(chosen));
+        const diffCorr646 = corrToks646.filter(t => !chosenToks646.has(t));
+        const diffChosen646 = [...chosenToks646].filter(t => !corrToks646.includes(t));
+        let best646 = null, bestSc646 = -1;
+        for (const cObj of candSents646) {
+          const low = cObj.text.toLowerCase();
+          let sc = 0;
+          for (const t of diffCorr646) if (new RegExp(`\\b${t}\\b`).test(low)) sc += 6;
+          for (const t of corrToks646) if (new RegExp(`\\b${t}\\b`).test(low)) sc += 2;
+          if (cObj.isB) sc += 2;
+          if (cObj.isQ) sc -= 3;
+          if (sc > bestSc646) { bestSc646 = sc; best646 = cObj; }
+        }
+        let cue = (best646 && bestSc646 > 0)
+          ? best646.text
+          : ((candSents646.find(c => /\b(?:how many|how much|what|where|when|who|why|which|can you|do you|does|did|is there|are there)\b/i.test(c.text)) || candSents646[0] || {}).text || '');
         if (cue.length > 76) cue = cue.slice(0, 75) + '…';
+        const gloss646 = { left: '左', right: '右', straight: 'まっすぐ', up: '上', down: '下', open: '開いている', closed: '閉まっている', morning: '朝・午前', afternoon: '午後', evening: '夕方', night: '夜', today: '今日', tomorrow: '明日', yesterday: '昨日', before: '〜の前', after: '〜の後', always: 'いつも', never: '決して〜ない', more: 'もっと多い', less: 'もっと少ない', hot: '暑い・熱い', cold: '寒い・冷たい', big: '大きい', small: '小さい', early: '早い', late: '遅い', sunny: '晴れ', rainy: '雨', cloudy: 'くもり' };
         if (cue) {
-          return `音声では「${cue}」と話しているため、答えは「${correct}」になります（「${chosen}」とは内容が合いません）。`;
+          const cueLow646 = cue.toLowerCase();
+          const keyGood = diffCorr646.find(t => gloss646[t] && new RegExp(`\\b${t}\\b`).test(cueLow646));
+          const keyBad = diffChosen646.find(t => gloss646[t]);
+          if (keyGood && keyBad) {
+            return `音声では「${cue}」と話しています。「${keyBad}」（${gloss646[keyBad]}）ではなく「${keyGood}」（${gloss646[keyGood]}）と言っているのが聞き分けのポイントです。`;
+          }
+          if (keyGood) {
+            return `音声では「${cue}」と話しています。聞き取りのポイントは「${keyGood}」（${gloss646[keyGood]}）です。`;
+          }
+          return `音声では「${cue}」と話しているため、答えは「${correct}」になります（選んだ「${chosen}」とはここが違います）。`;
         }
         const evRaw = String(itemExp || '').replace(/\s*\d+\.\s*[\s\S]*$/, '').split(/[。！？]/)[0].trim();
         const evClip = evRaw.length > 64 ? (evRaw.slice(0, 63) + '…') : evRaw;
