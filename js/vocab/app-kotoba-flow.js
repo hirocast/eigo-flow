@@ -694,7 +694,10 @@
         : (q._isRetry
           ? `習得 ${KF.solvedCnt} / ${KF.totalOrig} 語（あと${remWords}語・再出題）`
           : `習得 ${KF.solvedCnt} / ${KF.totalOrig} 語（あと${remWords}語）`);
-      $('kfComboBadge').textContent = `🔥 ${KF.combo} COMBO`;
+      if ($('kfComboBadge')) {
+        $('kfComboBadge').textContent = KF.combo >= 2 ? `🔥 ${KF.combo}連続正解` : '';
+        $('kfComboBadge').hidden = KF.combo < 2;
+      }
       $('kfLiveCombo').textContent = KF.combo >= 2 ? `🔥 ${KF.combo} 連続正解！` : '';
       $('kfFeedback').textContent = '';
       if (typeof p109RenderKfStockTip === 'function') p109RenderKfStockTip('');
@@ -961,7 +964,10 @@
         $('kfProgText').textContent = isRo720Ok
           ? `🔒 確認モード ${KF.solvedCnt} / ${KF.totalOrig} 語（記録は保存されません）`
           : `習得 ${KF.solvedCnt} / ${KF.totalOrig} 語（あと${remAfter}語）`;
-        $('kfComboBadge').textContent = `🔥 ${KF.combo} COMBO`;
+        if ($('kfComboBadge')) {
+          $('kfComboBadge').textContent = KF.combo >= 2 ? `🔥 ${KF.combo}連続正解` : '';
+          $('kfComboBadge').hidden = KF.combo < 2;
+        }
         $('kfLiveCombo').textContent = KF.combo >= 2 ? `🔥 ${KF.combo} 連続正解！` : '✨ ナイス！';
         $('kfFeedback').style.color = '#15803d';
         $('kfFeedback').textContent = `⭕ 正解！ ${q.en} ＝ ${q.ja}`;
@@ -987,7 +993,10 @@
         KF.combo = 0;
         sfx.nudge();
         requestSpeak(q.en, 0.8);
-        $('kfComboBadge').textContent = '🔥 0 COMBO';
+        if ($('kfComboBadge')) {
+          $('kfComboBadge').textContent = '';
+          $('kfComboBadge').hidden = true;
+        }
         $('kfLiveCombo').textContent = '';
         $('kfFeedback').style.color = '#b91c1c';
         const exText = q.ex || q.example || '';

@@ -237,20 +237,29 @@
       const eps = CL.findWordEpisode(textOrWord);
       if (!eps || !eps.length) return null;
       const ep = eps[0];
+      const rawRoot = String(ep.root || '').trim();
+      const normRoot = rawRoot.replace(/[\s　・：:＝=→\-－]/g, '').toLowerCase();
+      const normPair = `${String(ep.w || '').trim()}${String(ep.ja || '').trim()}`.replace(/[\s　・：:＝=→\-－]/g, '').toLowerCase();
+      const hasUsefulRoot = !!rawRoot && normRoot !== normPair;
+      const cleanHook = String(ep.memoryHook || '')
+        .replace(/Stock記憶フック[：:]?/g, '覚え方')
+        .replace(/Stock単語として、?/g, '')
+        .replace(/Stock単語/g, '重要単語')
+        .trim();
       return el('div', {
         class: 'p109-word-ep-box',
         style: 'margin-top:7px;padding:' + (compact ? '7px 9px;' : '9px 11px;') + 'border-radius:10px;background:#f0fdf4;border:1px solid #86efac;font-size:0.75rem;color:#14532d;text-align:left;'
       },
         el('div', { class: 'between', style: 'gap:6px;flex-wrap:wrap;margin-bottom:3px;' },
-          el('span', { style: 'font-weight:900;color:#166534;' }, `📖 Stock記憶フック：${ep.w}（${ep.ja}）`),
+          el('span', { style: 'font-weight:900;color:#166534;' }, `💡 覚え方：${ep.w}（${ep.ja}）`),
           el('button', {
             type: 'button',
             style: 'background:none;border:none;padding:0;font-size:0.7rem;font-weight:800;color:#15803d;text-decoration:underline;cursor:pointer;',
             onclick: () => { sfx.tap(); p107OpenCoreLogicModal('word', ep.w); }
           }, '図鑑で詳しく →')
         ),
-        el('div', { style: 'line-height:1.45;color:#166534;' }, `🧩 語源の核：${ep.root}`),
-        el('div', { style: 'line-height:1.45;color:#334155;margin-top:2px;' }, `💡 ${ep.memoryHook}`),
+        hasUsefulRoot ? el('div', { style: 'line-height:1.45;color:#166534;' }, `🧩 成り立ち：${rawRoot}`) : null,
+        cleanHook ? el('div', { style: 'line-height:1.45;color:#334155;margin-top:2px;' }, `💡 ${cleanHook}`) : null,
         el('div', { style: 'display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;' },
           ...(ep.collocations || []).map(c => {
             const idleChipTxt = `🤝 ${c.en}（${c.ja}）${soundAllowed() ? ' 🔊' : ''}`;
