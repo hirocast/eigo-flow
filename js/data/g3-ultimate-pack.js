@@ -10,7 +10,7 @@
   const g3Order = [
     { id: 'eo3_19', ja: '英語は世界中の多くの国で話されています。', chunks: ['English', 'is spoken', 'in many', 'countries', 'around the world.'], ans: 'English is spoken in many countries around the world.', exp: '受動態：be動詞(is)＋過去分詞(spoken)。' },
     { id: 'eo3_20', ja: 'このお城は約400年前に建てられました。', chunks: ['This castle', 'was built', 'about 400', 'years', 'ago.'], ans: 'This castle was built about 400 years ago.', exp: '過去の受動態：was + built（buildの過去分詞）。' },
-    { id: 'eo3_21', ja: '私はもう宿題を終えてしまいました。', chunks: ['I have', 'already', 'finished', 'my', 'homework.'], ans: 'I have already finished my homework.', exp: '現在完了（完了）：have + already + 過去分詞。' },
+    { id: 'eo3_21', ja: '私はもう宿題を終えてしまいました。', chunks: ['I have', 'already', 'finished', 'my', 'homework.'], ans: 'I have already finished my homework.', exp: '現在完了（完了）：have + already + 過去分詞。副詞 already（もう）は助動詞 have と過去分詞 finished の間に置きます。' },
     { id: 'eo3_22', ja: 'あなたは今までに京都を訪れたことがありますか？', chunks: ['Have you', 'ever', 'visited', 'Kyoto', 'before?'], ans: 'Have you ever visited Kyoto before?', exp: '現在完了（経験）：Have you ever + 過去分詞？' },
     { id: 'eo3_23', ja: '彼は10年間ずっと東京に住んでいます。', chunks: ['He has', 'lived', 'in Tokyo', 'for', 'ten years.'], ans: 'He has lived in Tokyo for ten years.', exp: '現在完了（継続）：has + lived + for 期間。' },
     { id: 'eo3_24', ja: '駅へ行く方法を教えていただけますか？', chunks: ['Could you', 'tell me', 'how to', 'get to', 'the station?'], ans: 'Could you tell me how to get to the station?', exp: '疑問詞＋to不定詞：how to get to 〜（〜への行き方）。' },
@@ -133,7 +133,7 @@
   const g4Order = [
     { id: 'eo4_19', ja: '明日雨が降ったら家にいましょう。', chunks: ['If it', 'rains', 'tomorrow,', 'let\'s stay', 'at home.'], ans: 'If it rains tomorrow, let\'s stay at home.', exp: '条件の接続詞 If（「もし〜なら」）の節の中は未来のことでも現在形（rains）を使います（「〜かどうか」のifとは区別）。' },
     { id: 'eo4_20', ja: '私は友達と英語を勉強するのが好きです。', chunks: ['I like', 'studying', 'English', 'with my', 'friends.'], ans: 'I like studying English with my friends.', exp: 'like + 動名詞（studying）。' },
-    { id: 'eo4_21', ja: 'あなたは今夜早く寝なければなりません。', chunks: ['You have', 'to go', 'to bed', 'early', 'tonight.'], ans: 'You have to go to bed early tonight.', exp: 'have to + 動詞の原形（〜しなければならない）。' },
+    { id: 'eo4_21', ja: 'あなたは今夜早く寝なければなりません。', chunks: ['You have', 'to go', 'to bed', 'early', 'tonight.'], ans: 'You have to go to bed early tonight.', exp: 'have to + 動詞の原形（〜しなければならない）。副詞 early（早く）は動詞句 go to bed の後ろに置き、時を表す tonight（今夜）は文末に置きます。' },
     { id: 'eo4_22', ja: 'この部屋には机が3つあります。', chunks: ['There are', 'three', 'desks', 'in this', 'room.'], ans: 'There are three desks in this room.', exp: '複数なので There are 〜。' },
     { id: 'eo4_23', ja: '私は本を買うために本屋へ行きました。', chunks: ['I went', 'to the', 'bookstore', 'to buy', 'a book.'], ans: 'I went to the bookstore to buy a book.', exp: '目的を表す不定詞（to buy）。' },
     { id: 'eo4_24', ja: 'ケンはクラスで一番背が高いです。', chunks: ['Ken is', 'the tallest', 'boy in', 'my', 'class.'], ans: 'Ken is the tallest boy in my class.', exp: '最上級：the + tallest + in 場所・範囲。' },
