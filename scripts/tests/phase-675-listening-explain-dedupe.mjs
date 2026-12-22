@@ -124,6 +124,6 @@ assert.equal(fsrsBadge.textContent, '', 'Suppressed FSRS badge text must be empt
 
 // 4. Behavioral check of eiken-answer-recorder.js: listening correct keeps 1 praise (no heading fast-merge + no duplicate speed praise chip)
 assert.ok(recSrc.includes("item._part !== 'listening'"), 'eiken-answer-recorder must not merge fast-praise into heading on listening');
-assert.ok(recSrc.includes('isDupLisPraise675'), 'eiken-answer-recorder must suppress duplicate praise-like speed chip on listening');
+assert.ok(recSrc.includes('isDupPraise683'), 'eiken-answer-recorder must suppress duplicate praise-like speed chip on listening');
 
 console.log('phase-675-listening-explain-dedupe: PASS');

@@ -540,8 +540,8 @@
             chips547.push(el('span', { class: 'p222-review-link-notice p547-meta-chip is-warn' }, `📌 関連する文法「${uLbl}」は、次のおすすめ復習に追加しました`));
           }
           if (p98SpeedMsg && !mergeFastCorrect49) {
-            const isDupLisPraise675 = !!(item._part === 'listening' && isOk && p586PraiseText && (p617ScriptAssisted || /スラスラ正解|初見クリア|正解！/.test(p98SpeedMsg)));
-            if (!isDupLisPraise675) {
+            const isDupPraise683 = !!(isOk && p586PraiseText && (p617ScriptAssisted || (item._part === 'listening' ? /スラスラ正解|初見クリア|正解！/ : /スラスラ正解|すごい！正解/).test(p98SpeedMsg)));
+            if (!isDupPraise683) {
               chips547.push(el('span', { class: 'p547-meta-chip ' + (p98SpeedFast ? 'is-ok' : 'is-warn') }, p98SpeedMsg));
             }
           }
