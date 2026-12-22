@@ -387,7 +387,11 @@
           correctAnsText = it.opts && it.opts[it.ans] != null ? `${it.ans + 1}. ${it.opts[it.ans]}` : String(it.ans || '');
         } else if (it._part === 'order') {
           isOk = !!(d && d.built && d.built.trim() === String(it.ans || '').trim());
-          userAnsText = (d && d.built && d.built.trim()) ? d.built.trim() : '（未回答）';
+          const og389 = typeof window !== 'undefined' ? window.EigoFlowGrading : null;
+          const dispOrder = (d && Array.isArray(d.pickedIdx) && Array.isArray(it.chunks) && og389 && typeof og389.formatOrderSentence === 'function')
+            ? og389.formatOrderSentence(d.pickedIdx.map(idx => it.chunks[idx]), it.ans)
+            : ((d && d.built) ? d.built.trim() : '');
+          userAnsText = dispOrder || '（未回答）';
           correctAnsText = String(it.ans || '');
         } else if (it._part === 'writing') {
           const isEmail = it._wType === 'email' || it.type === 'email';

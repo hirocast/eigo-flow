@@ -592,6 +592,12 @@
     return s;
   }
 
+  function formatOrderSentence(chunks, fullAns) {
+    const arr = Array.isArray(chunks) ? chunks.filter(c => String(c || '').trim().length > 0) : [];
+    if (!arr.length) return '';
+    return arr.map((c, i) => formatOrderSlotText(c, i, arr.length, arr.length, fullAns)).join(' ');
+  }
+
   function buildOfflineSpellingCoachIssues(text) {
     const raw = String(text || '');
     const out = [];
@@ -630,6 +636,7 @@
     compareWritingRevision,
     formatOrderChipText,
     formatOrderSlotText,
+    formatOrderSentence,
     buildOfflineSpellingCoachIssues,
     COMMON_SPELLING_TRAPS,
     PARAPHRASE_SUGGESTIONS
