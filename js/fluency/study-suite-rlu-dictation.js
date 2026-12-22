@@ -260,7 +260,7 @@
       total += Number(r.total) || 0;
       correct += Number(r.correct) || 0;
       if (r.missedWords && r.missedWords.length) {
-        missedLines.push({ line: r.line || '', missedWords: r.missedWords.slice(), revealed: !!r.revealed });
+        missedLines.push({ line: r.line || '', ja: r.ja || '', missedWords: r.missedWords.slice(), pairs: Array.isArray(r.pairs) ? r.pairs.slice() : [], revealed: !!r.revealed });
       }
     });
     return {
@@ -329,37 +329,56 @@
       var line = lines[lineIdx];
       var st = lineStates[lineIdx];
       var cl = buildCloze(line);
-      var total = 0, correct = 0, missedWords = [];
+      var total = 0, correct = 0, missedWords = [], pairs = [];
       cl.tokens.forEach(function (tk, ti) {
         if (!cl.blankMap[ti]) return;
         var m = tk.match(/^([^A-Za-z]*)([A-Za-z]+)([^A-Za-z]*)$/);
         if (!m) return;
         total++;
-        var v = String(st.values[ti] || '').trim().toLowerCase();
+        var rawInput = String(st.values[ti] || '').trim();
+        var v = rawInput.toLowerCase();
         var ok = v === m[2].toLowerCase() && (!st.revealed || !!st.correctAtReveal[ti]);
         if (ok) correct++; else missedWords.push(m[2]);
+        pairs.push({ target: m[2], userInput: rawInput, ok: ok });
       });
-      results[lineIdx] = { line: line, total: total, correct: correct, missedWords: missedWords, revealed: st.revealed };
+      results[lineIdx] = { line: line, ja: findDictationLineJa(line), total: total, correct: correct, missedWords: missedWords, pairs: pairs, revealed: st.revealed };
     }
 
     function findDictationLineJa(enLine) {
       var norm = String(enLine || '').replace(/\s+/g, ' ').trim().toLowerCase();
       if (!norm) return '';
+      function scanStories(arr) {
+        if (!Array.isArray(arr)) return '';
+        for (var si = 0; si < arr.length; si++) {
+          var sents = arr[si] && Array.isArray(arr[si].sentences) ? arr[si].sentences : [];
+          for (var li = 0; li < sents.length; li++) {
+            var sEn = String((sents[li] && sents[li].en) || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            if (sEn && (sEn === norm || sEn.indexOf(norm) !== -1 || norm.indexOf(sEn) !== -1)) {
+              if (sents[li].ja) return String(sents[li].ja);
+            }
+          }
+        }
+        return '';
+      }
       try {
+        var readers = (typeof window !== 'undefined' && window.EIGO_FLOW_STORY_READERS) ? window.EIGO_FLOW_STORY_READERS : (typeof global !== 'undefined' ? global.EIGO_FLOW_STORY_READERS : null);
+        if (readers) {
+          var hitR = scanStories(readers.STORIES);
+          if (hitR) return hitR;
+          if (typeof readers.getStoriesByGrade === 'function') {
+            var gList = ['5', '4', '3'];
+            for (var gi0 = 0; gi0 < gList.length; gi0++) {
+              var hitG = scanStories(readers.getStoriesByGrade(gList[gi0]));
+              if (hitG) return hitG;
+            }
+          }
+        }
         var stories = (typeof window !== 'undefined' && window.EIGO_FLOW_STORIES) ? window.EIGO_FLOW_STORIES : null;
         if (stories && typeof stories === 'object') {
           var grades = Object.keys(stories);
           for (var gi = 0; gi < grades.length; gi++) {
-            var arr = Array.isArray(stories[grades[gi]]) ? stories[grades[gi]] : [];
-            for (var si = 0; si < arr.length; si++) {
-              var sents = arr[si] && Array.isArray(arr[si].sentences) ? arr[si].sentences : [];
-              for (var li = 0; li < sents.length; li++) {
-                var sEn = String((sents[li] && sents[li].en) || '').replace(/\s+/g, ' ').trim().toLowerCase();
-                if (sEn && (sEn === norm || sEn.indexOf(norm) !== -1 || norm.indexOf(sEn) !== -1)) {
-                  return String(sents[li].ja || '');
-                }
-              }
-            }
+            var hitS = scanStories(stories[grades[gi]]);
+            if (hitS) return hitS;
           }
         }
       } catch (_) {}
@@ -368,17 +387,39 @@
 
     function buildBlankListeningHints(cl) {
       var hints = [];
+      var syllabicMap = { ple: 'プル', ble: 'ブル', tle: 'トル', dle: 'ドル', gle: 'グル', kle: 'クル' };
       cl.tokens.forEach(function (tk, ti) {
         if (!cl.blankMap[ti]) return;
         var m = tk.match(/^([^A-Za-z]*)([A-Za-z]+)([^A-Za-z]*)$/);
         if (!m) return;
         var w = m[2];
         var lw = w.toLowerCase();
-        var note = '語頭「' + w[0] + '」と母音の強弱を意識して聞き取ろう';
-        if (/(ed|d|t)$/.test(lw)) note = '語尾の t/d は弱く発音されやすいので前後のつながりで捉えよう';
-        else if (/(ing|in)$/.test(lw)) note = '語尾の -ing は軽く抜けるため語幹の強い音に注目しよう';
-        else if (/th/.test(lw)) note = 'th の摩擦音は弱くなりやすいので文脈とセットで聞き取ろう';
-        else if (/(r|l)/.test(lw)) note = 'r/l の音と直後の母音のつながりをゆっくり再生で確認しよう';
+        var note = '';
+        var sylM = lw.match(/(ple|ble|tle|dle|gle|kle)$/);
+        var digM = lw.match(/(oo|ee|ea|ai|oa|ou|ow)/);
+        if (/(ted|ded)$/.test(lw) && lw.length >= 5) {
+          note = '語尾 -ed は「イド（/ɪd/）」と1音節はっきり発音される点に注目';
+        } else if (/(p|k|f|s|sh|ch|x)ed$/.test(lw) && lw.length >= 5) {
+          note = '語尾 -ed は息だけの「ト（/t/）」で軽く終わる音';
+        } else if (/ed$/.test(lw) && lw.length >= 5) {
+          note = '語尾 -ed は「ド（/d/）」で次の語とつながると弱くなりやすい';
+        } else if (sylM) {
+          note = '語尾 -' + sylM[1] + ' は母音が弱く「' + syllabicMap[sylM[1]] + '」と短くまとまる音';
+        } else if (/ing$/.test(lw) && lw.length >= 5) {
+          note = '語尾 -ing は軽く抜けやすいため、語幹「' + w.slice(0, -3) + '」の強い音から捉えよう';
+        } else if (/(tion|sion)$/.test(lw)) {
+          note = '語尾は「ション（/ʃən/）」と軽く落ち、直前の音節が強く読まれる';
+        } else if (/gh/.test(lw) || /^(kn|wr)/.test(lw) || /mb$/.test(lw)) {
+          note = '読まない文字（黙字）や特殊な読みを含むため、音とつづりをセットで確認';
+        } else if (/th/.test(lw)) {
+          note = 'th は舌先を歯に軽く当てて息を漏らす音（サ行・ザ行より柔らかい）';
+        } else if (digM) {
+          note = '母音のまとまり「' + digM[1] + '」の伸びと強勢の位置を手がかりに聞き取ろう';
+        } else if (/^(r|l)/.test(lw) || /(br|cr|fr|gr|pr|tr|bl|cl|fl|gl|pl)/.test(lw)) {
+          note = '語頭・子音連続の「' + w.slice(0, 2) + '」の立ち上がりをゆっくり再生で確認';
+        } else {
+          note = '語頭「' + w[0] + '」から語尾「' + w.slice(-2) + '」までの強勢のまとまりを捉えよう';
+        }
         hints.push(w + '：' + note);
       });
       return hints;
@@ -440,10 +481,14 @@
       var sum = summarizeDictationResults(results);
       var missedEls = sum.missedLines.length
         ? sum.missedLines.map(function (r) {
+            var diffParts = (Array.isArray(r.pairs) ? r.pairs.filter(function (p) { return !p.ok; }) : []).map(function (p) {
+              return p.target + '（' + (p.userInput ? 'あなたの入力：' + p.userInput : '未入力') + '）';
+            });
             return el('div', { style: 'text-align:left;padding:8px 10px;border-radius:10px;background:#fff1f2;border:1px solid #fecdd3;margin-top:6px;' },
               el('div', { style: 'font-size:0.82rem;font-weight:800;color:#0f172a;line-height:1.5;' }, r.line),
-              el('div', { style: 'font-size:0.74rem;font-weight:800;color:#be123c;margin-top:2px;' },
-                '聞き漏らし：' + r.missedWords.join(' / ') + (r.revealed ? '（答えを見た文）' : ''))
+              r.ja ? el('div', { style: 'font-size:0.75rem;color:#334155;margin-top:2px;line-height:1.45;' }, '🇯🇵 ' + r.ja) : null,
+              el('div', { style: 'font-size:0.74rem;font-weight:800;color:#be123c;margin-top:3px;' },
+                '聞き漏らし：' + (diffParts.length ? diffParts.join(' ／ ') : r.missedWords.join(' / ')) + (r.revealed ? '（答えを確認した文）' : ''))
             );
           })
         : [el('div', { style: 'font-size:0.84rem;font-weight:800;color:#065f46;margin-top:8px;' }, '間違えた文はありません。全ての空欄を自力で聞き取れました。')];
@@ -550,14 +595,41 @@
         style: isReadyNext526 ? '' : 'background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:800;',
         onclick: function () { sfx.tap(); speakNow(line, 1.0); }
       }, '🔊 聞く (1.0x)') : null;
+      function checkAndReveal702() {
+        var st = lineStates[lineIdx];
+        var anyEmpty = false;
+        inputs.forEach(function (ent) {
+          var raw = String(ent.inp.value || '').trim();
+          st.values[ent.ti] = raw;
+          if (!raw) anyEmpty = true;
+          if (raw.toLowerCase() === ent.target.toLowerCase()) st.correctAtReveal[ent.ti] = true;
+        });
+        st.allEmptyAtCheck = inputs.length > 0 && inputs.every(function (ent) { return !String(ent.inp.value || '').trim(); });
+        if (inputs.some(function (ent) { return !st.correctAtReveal[ent.ti]; })) st.revealed = true;
+        revealed = true;
+        if (!st.revealed) {
+          sfx.ok();
+          if (typeof p104RecordFsrs === 'function') p104RecordFsrs('dict:' + line.slice(0, 32).toLowerCase(), true, 0, 0, { domain: 'dictation', label: line.slice(0, 40) });
+          saveData();
+        } else if (typeof sfx.ng === 'function') {
+          sfx.ng();
+        }
+        render();
+      }
+      var nextLabel702 = lineIdx < lines.length - 1 ? '次の文へ →' : '結果を見る →';
       var btnDictNext526 = el('button', {
         type: 'button',
         class: (isReadyNext526 ? 'btn xs primary' : 'btn xs soft') + ' p526-dict-next-btn',
         style: isReadyNext526
           ? 'min-height:44px;width:100%;margin-top:8px;background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:900;'
           : 'min-height:40px;margin-top:8px;font-weight:700;',
-        onclick: function () { sfx.tap(); advance(); }
-      }, lineIdx < lines.length - 1 ? '次の文へ →' : '結果を見る →');
+        onclick: function () {
+          sfx.tap();
+          var allOkNow = inputs.length > 0 && inputs.every(function (x) { return x.inp.value.trim().toLowerCase() === x.target.toLowerCase(); });
+          if (revealed || allOkNow) advance();
+          else checkAndReveal702();
+        }
+      }, isReadyNext526 ? nextLabel702 : '✅ 答え合わせをする');
       var syncDictPrimary526 = function (doneNow) {
         var ready = Boolean(doneNow || revealed);
         if (btnDictPlay526) {
@@ -568,6 +640,7 @@
         btnDictNext526.style = ready
           ? 'min-height:44px;width:100%;margin-top:8px;background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:900;'
           : 'min-height:40px;margin-top:8px;font-weight:700;';
+        btnDictNext526.textContent = ready ? nextLabel702 : '✅ 答え合わせをする';
       };
       inputs.forEach(function (ent) {
         ent.inp.addEventListener('input', function () {
@@ -606,16 +679,28 @@
           statusDiv,
           btnDictNext526,
           revealed
-            ? el('div', { class: 'p521-dict-reveal-box', style: 'margin-top:8px;padding:9px 11px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;font-size:0.76rem;color:#1e1b4b;line-height:1.55;' },
-                el('div', { style: 'font-weight:900;margin-bottom:3px;' }, '📖 全文：' + line),
-                lineJa521 ? el('div', { style: 'color:#334155;margin-bottom:4px;' }, '🇯🇵 和訳：' + lineJa521) : null,
-                (linkingNote && linkingNote.items && linkingNote.items.length)
-                  ? el('div', { style: 'color:#312e81;font-weight:800;' }, '🔗 音声変化：' + linkingNote.items.slice(0, 3).map(function (x) { return x.label; }).join(' ／ '))
-                  : null,
-                blankHints521.length
-                  ? el('div', { style: 'color:#4338ca;margin-top:3px;' }, '🎧 聞き取りポイント：' + blankHints521.join(' ／ '))
-                  : null
-              )
+            ? (function () {
+                var stCur = lineStates[lineIdx];
+                var cmpItems = inputs.map(function (ent) {
+                  var raw = String(stCur.values[ent.ti] || '').trim();
+                  var isOk = raw.toLowerCase() === ent.target.toLowerCase() && (!stCur.revealed || !!stCur.correctAtReveal[ent.ti]);
+                  return isOk
+                    ? ('⭕ ' + ent.target + '（正解）')
+                    : ('❌ 正解：' + ent.target + '（' + (raw ? 'あなたの入力：' + raw : '未入力') + '）');
+                });
+                return el('div', { class: 'p521-dict-reveal-box', style: 'margin-top:8px;padding:9px 11px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;font-size:0.76rem;color:#1e1b4b;line-height:1.55;' },
+                  cmpItems.length ? el('div', { class: 'p702-dict-compare', style: 'font-weight:900;margin-bottom:4px;color:#0f172a;' }, cmpItems.join(' ／ ')) : null,
+                  stCur.allEmptyAtCheck ? el('div', { style: 'font-size:0.72rem;color:#64748b;margin-bottom:3px;' }, '※ 未入力のため「分からない」扱いで答えを表示しました。確認したら下から次へ進めます。') : null,
+                  el('div', { style: 'font-weight:900;margin-bottom:3px;' }, '📖 全文：' + line),
+                  lineJa521 ? el('div', { style: 'color:#334155;margin-bottom:4px;' }, '🇯🇵 日本語訳：' + lineJa521) : null,
+                  (linkingNote && linkingNote.items && linkingNote.items.length)
+                    ? el('div', { style: 'color:#312e81;font-weight:800;' }, '🔗 音声変化：' + linkingNote.items.slice(0, 3).map(function (x) { return x.label; }).join(' ／ '))
+                    : null,
+                  blankHints521.length
+                    ? el('div', { style: 'color:#4338ca;margin-top:3px;' }, '🎧 聞き取りポイント：' + blankHints521.join(' ／ '))
+                    : null
+                );
+              })()
             : null
         )
       );
