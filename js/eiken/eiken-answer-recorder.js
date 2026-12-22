@@ -477,7 +477,10 @@
       ex.hidden = false;
       if (ex.classList && typeof ex.classList.add === 'function') ex.classList.add('ek-explain-inplace');
       if ($('ekStageWrap') && $('ekStageWrap').dataset) $('ekStageWrap').dataset.answered = '1';
-      if (ex.style) ex.style.paddingBottom = '92px';
+      if (ex.style) {
+        ex.style.paddingBottom = '92px';
+        ex.style.scrollMarginTop = '72px';
+      }
       const p659OrderDiffBox = (typeof window !== 'undefined' && window.EigoFlowAnswerFeedback && typeof window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox === 'function')
         ? window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox(el, item, isOk, chosenText, dedupExplainHtml776)
         : null;
@@ -692,12 +695,14 @@
         setTimeout(() => {
           const isLisWrong104 = !isOk && item && item._part === 'listening';
           if (isIdk701 && ex && !ex.hidden && typeof ex.scrollIntoView === 'function') {
-            try { ex.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+            try { ex.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
           } else if (isLisWrong104 && ex && !ex.hidden) {
             const reasonTarget = typeof ex.querySelector === 'function' ? (ex.querySelector('.ek-compare-card') || ex) : ex;
             if (reasonTarget && typeof reasonTarget.scrollIntoView === 'function') {
               try { reasonTarget.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
             }
+          } else if (ex && !ex.hidden && typeof ex.scrollIntoView === 'function') {
+            try { ex.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
           }
           const nb = $('btnEkNext');
           if (nb && !nb.hidden && typeof nb.focus === 'function') {
