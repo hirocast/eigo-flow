@@ -570,7 +570,7 @@
             el('span', null, '今日 ' + touch.todayCount + '/' + touch.goal + '語｜' + curPace.label + '｜復習期限順 ' + (st.dueCount || 0) + '・新規 ' + (st.unseenCount || 0))
           ),
           el('div', { style: 'height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:10px;' }, barFill),
-          el('div', { style: 'padding:18px 12px;border-radius:14px;background:' + (needsPreview ? '#f0f9ff' : '#fff7ed') + ';border:2px solid ' + (needsPreview ? '#7dd3fc' : '#fdba74') + ';text-align:center;margin-bottom:10px;' },
+          el('div', { class: 'p673-sprint-word-card' + (session.feedback ? ' is-answered' : ''), style: 'padding:' + (session.feedback ? '10px 12px' : '18px 12px') + ';border-radius:14px;background:' + (needsPreview ? '#f0f9ff' : '#fff7ed') + ';border:2px solid ' + (needsPreview ? '#7dd3fc' : '#fdba74') + ';text-align:center;margin-bottom:' + (session.feedback ? '6px' : '10px') + ';' },
             needsPreview ? el('div', { style: 'font-size:0.74rem;font-weight:900;color:#0369a1;margin-bottom:4px;' }, '🌱 はじめての単語：まず意味と例文を見てから4択へ！') : null,
             el('div', { style: 'font-size:1.75rem;font-weight:900;color:#0f172a;letter-spacing:0.02em;' }, cur.en),
             needsPreview ? el('div', { style: 'font-size:1.1rem;font-weight:900;color:#0f766e;margin-top:6px;' }, cur.ja) : null,
@@ -595,7 +595,7 @@
                 }
               }, '覚えた！4択で確認する →')
             : el('div', null,
-                el('div', { style: 'display:grid;grid-template-columns:1fr;gap:8px;' },
+                el('div', { class: 'p673-sprint-choices' + (session.feedback ? ' is-answered' : ''), style: session.feedback ? 'display:grid;grid-template-columns:1fr 1fr;gap:6px;' : 'display:grid;grid-template-columns:1fr;gap:8px;' },
                   qRound.options.map(function (opt) {
                     var isAns = opt === qRound.correctJa;
                     var bg = '#ffffff', bd = '#cbd5e1', col = '#0f172a';
@@ -607,7 +607,7 @@
                       type: 'button',
                       class: 'btn',
                       disabled: !!session.feedback,
-                      style: 'min-height:48px;font-size:0.96rem;font-weight:800;text-align:left;padding:10px 14px;background:' + bg + ';border:2px solid ' + bd + ';color:' + col + ';',
+                      style: (session.feedback ? 'min-height:38px;font-size:0.86rem;padding:6px 10px;' : 'min-height:48px;font-size:0.96rem;padding:10px 14px;') + 'font-weight:800;text-align:left;background:' + bg + ';border:2px solid ' + bd + ';color:' + col + ';',
                       onclick: function () {
                         var elapsed = Date.now() - session.qStartAt;
                         finishAnswer(cur, isAns, opt, elapsed, false);
@@ -641,12 +641,14 @@
                         el('div', { style: 'font-weight:800;color:#0f172a;' }, '📝 ' + exEn),
                         exJa ? el('div', { style: 'color:#475569;margin-top:2px;' }, exJa) : null
                       ) : null,
-                      el('button', {
-                        type: 'button',
-                        class: 'btn primary p17-sprint-next-btn',
-                        style: 'width:100%;min-height:48px;margin-top:8px;font-size:0.94rem;font-weight:900;justify-content:center;',
-                        onclick: function () { sfx.tap(); advanceNext(); }
-                      }, '次の語へ →')
+                      el('div', { class: 'p673-sprint-next-wrap', style: 'position:sticky;bottom:0;z-index:5;background:#fef2f2;padding:8px 0 2px;margin-top:6px;' },
+                        el('button', {
+                          type: 'button',
+                          class: 'btn primary p17-sprint-next-btn',
+                          style: 'width:100%;min-height:46px;font-size:0.94rem;font-weight:900;justify-content:center;',
+                          onclick: function () { sfx.tap(); advanceNext(); }
+                        }, '次の語へ →')
+                      )
                     )
                   : null
               )
