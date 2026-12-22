@@ -189,9 +189,12 @@
       }
       render();
           };
-          const printNote605 = (allOk && qz._printCounted)
-      ? '✅ 今日のプリント +1枚完了（ホームの枚数に反映済み）'
-      : (allOk && qz.isRetry ? '🔁 復習完了（再挑戦のため今日の枚数には重複加算しません）' : '');
+          const isRo696 = typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__;
+          const printNote605 = (allOk && isRo696)
+      ? '🔒 確認モードのため、今日の枚数には反映されません（通常なら +1枚完了）'
+      : ((allOk && qz._printCounted)
+        ? '✅ 今日のプリント +1枚完了（ホームの枚数に反映済み）'
+        : (allOk && qz.isRetry ? '🔁 復習完了（再挑戦のため今日の枚数には重複加算しません）' : ''));
           const missCnt = Array.isArray(qz.missed) ? qz.missed.length : Math.max(0, qz.items.length - qz.ok);
           wrap.appendChild(
       el('div', {
@@ -323,7 +326,8 @@
                if (qz.retryingMissed) saveCoreQuizResult(qz.themeId, origTot, origTot);
                getClearedMap()[qz.themeId] = getLocalDateStr(new Date());
                sfx.ok();
-               if (!qz.isRetry && !qz._printCounted && typeof window.__eigoFlowRecordDailyPrintDone === 'function') {
+               const isRo696Rec = typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__;
+               if (!isRo696Rec && !qz.isRetry && !qz._printCounted && typeof window.__eigoFlowRecordDailyPrintDone === 'function') {
                 qz._printCounted = true;
                 try { window.__eigoFlowRecordDailyPrintDone(); } catch (_) {}
                }
