@@ -10,6 +10,7 @@
     } = app;
 
     function startEikenSpeaking(grade) {
+      app.EK = null;
       const items = app.EIKEN_EXAM_DATA[grade].speaking;
       let idx = 0;
       $('ekMenuWrap').hidden = true;
@@ -69,6 +70,7 @@
     }
 
     function startEikenWritingInterviewBase(grade, initialTab, opts) {
+      app.EK = null;
       const d = app.EIKEN_EXAM_DATA[grade];
       $('ekMenuWrap').hidden = true;
       $('ekStageWrap').hidden = false;

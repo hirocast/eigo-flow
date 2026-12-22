@@ -17,6 +17,7 @@
 
     function finishEikenSessionBase() {
       stopEikenTimer();
+      if (app.EK) app.EK._p636Finished = true;
       if (app.EK && app.EK.kind === 'mock' && typeof window._p619ClearPausedMock === 'function') window._p619ClearPausedMock();
       if (window._p259) window._p259.clearPartResume();
       if (typeof window !== 'undefined' && typeof window.eigoFlowClearEkStickyBar === 'function') window.eigoFlowClearEkStickyBar();
@@ -713,7 +714,7 @@
           p242OpenLeaveMockModal();
           return;
           }
-          if (app.EK && app.EK.answered && Array.isArray(app.EK.queue) && app.EK.idx + 1 >= app.EK.queue.length && app.EK.kind !== 'mock' && !app.EK.reviewMode) {
+          if (app.EK && app.EK.answered && Array.isArray(app.EK.queue) && app.EK.idx + 1 >= app.EK.queue.length && app.EK.kind !== 'mock' && !app.EK.reviewMode && !app.EK._p636Finished) {
           stopEikenTimer();
           app.finishEikenSession();
           return;
