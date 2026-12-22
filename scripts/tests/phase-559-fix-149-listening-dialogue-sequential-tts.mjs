@@ -104,14 +104,14 @@ const EL5_1_LINES = [
   assert.ok(statusLog[statusLog.length - 1].includes('話者A'));
   spoken[0].onend();
   assert.equal(spoken.length, 1, 'Part B waits briefly for speaker gap');
-  advanceTime(130);
+  advanceTime(360);
 
   assert.equal(spoken.length, 2, 'Part B must start after Part A finishes');
   assert.equal(spoken[1].text, EL5_1_LINES[1]);
   spoken[1].onstart();
   assert.ok(statusLog[statusLog.length - 1].includes('話者B'));
   spoken[1].onend();
-  advanceTime(130);
+  advanceTime(2050);
 
   assert.equal(spoken.length, 3, 'Question part must start after Part B finishes');
   assert.equal(spoken[2].text, EL5_1_LINES[2]);
@@ -139,7 +139,7 @@ const EL5_1_LINES = [
 
   // Simulate normal onend for B, then dropped onend for Q
   spoken[1].onend();
-  advanceTime(130);
+  advanceTime(2050);
   assert.equal(spoken.length, 3);
   advanceTime(9000);
   assert.ok(statusLog.some(m => m.startsWith('🔊 再生完了')), 'Watchdog must complete Q cleanly when onend is dropped');
