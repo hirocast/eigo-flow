@@ -825,6 +825,7 @@
   }
 
   const zkaiPrevEvalMap = loadZkaiPrevMap();
+  const zkaiRoEvalMap = {};
 
   function evaluateAndCompareWriting(promptKey, text, score, isEmail, item) {
     const promptSig = String((item && (item.id || item.q || item.prompt)) || '').trim().slice(0, 80);
@@ -848,9 +849,12 @@
       } : null,
       text: String(text || '')
     };
-    const rawPrev = zkaiPrevEvalMap[key] || null;
-    const samePrompt = !!(rawPrev && (!isGenericKey || (promptSig && rawPrev.promptSig === promptSig)) && (!promptSig || !rawPrev.promptSig || rawPrev.promptSig === promptSig));
-    let prevEval = (rawPrev && samePrompt && !rawPrev.isUnscored && typeof rawPrev.text === 'string' && rawPrev.text.trim().length > 0) ? rawPrev : null;
+    const isRo685 = !!(global && global.__EIGO_FLOW_READONLY__);
+    const targetMap685 = isRo685 ? zkaiRoEvalMap : zkaiPrevEvalMap;
+    const rawPrev = targetMap685[key] || null;
+    const samePrompt = !!(rawPrev && !isGenericKey && (promptSig ? rawPrev.promptSig === promptSig : !rawPrev.promptSig));
+    const sameText685 = !!(rawPrev && typeof rawPrev.text === 'string' && rawPrev.text.trim() === currEval.text.trim());
+    let prevEval = (rawPrev && samePrompt && !sameText685 && !rawPrev.isUnscored && typeof rawPrev.text === 'string' && rawPrev.text.trim().length > 0) ? rawPrev : null;
     if (prevEval && grading && typeof grading.evaluateWritingZkaiChecklist === 'function') {
       const rePrevZkai = grading.evaluateWritingZkaiChecklist(prevEval.text, !!isEmail, item || null);
       if (rePrevZkai) {
@@ -869,8 +873,8 @@
       ? grading.compareWritingRevision(prevEval, currEval)
       : null;
     if (!isUnscored && !isGenericKey) {
-      zkaiPrevEvalMap[key] = currEval;
-      saveZkaiPrevMap(zkaiPrevEvalMap);
+      targetMap685[key] = currEval;
+      if (!isRo685) saveZkaiPrevMap(zkaiPrevEvalMap);
     }
     return { current: currEval, comparison };
   }
@@ -879,6 +883,7 @@
     evaluateAndCompareWriting,
     resetHistory: () => {
       for (const k of Object.keys(zkaiPrevEvalMap)) delete zkaiPrevEvalMap[k];
+      for (const k of Object.keys(zkaiRoEvalMap)) delete zkaiRoEvalMap[k];
       try { if (typeof localStorage !== 'undefined') localStorage.removeItem(LS_ZKAI_PREV_KEY); } catch (_) {}
     }
   };
