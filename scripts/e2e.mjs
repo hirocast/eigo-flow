@@ -599,7 +599,7 @@ async function run() {
     await ensureHomeDrawerOpen();
     await page.locator('#p50SprintCard .p85-drawer button', { hasText: '3級 長文読解' }).click();
     await page.waitForSelector('#viewEiken:not([hidden])');
-    const revealReadBtn = page.locator('#ekPlayBody .p527-reveal-q-btn');
+    const revealReadBtn = page.locator('#ekPlayBody .p527-prep-done-btn');
     if (await revealReadBtn.count() && await revealReadBtn.first().isVisible()) {
       const stageHiddenDuringPrep = await page.locator('#ekPlayBody .p583-reading-passage-stage').evaluate((el) => el.hidden);
       assert(stageHiddenDuringPrep, 'Phase 583: reading passage stage must stay hidden while short-slash prep is open');

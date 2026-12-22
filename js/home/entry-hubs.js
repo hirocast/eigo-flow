@@ -403,7 +403,10 @@
     var viewFluencyDojo = doc.getElementById('viewFluencyDojo');
     if (viewFluencyDojo) {
       var flCard = viewFluencyDojo.querySelector('.card') || viewFluencyDojo;
-      upsertBarAfterHeader(flCard, 'speaking-fluency', buildBar(doc, 'speaking-fluency', speakingItems(), 'fluency'));
+      var flHubBar = buildBar(doc, 'speaking-fluency', speakingItems(), 'fluency');
+      var flTabsEl = doc.getElementById('flTabFlash') && doc.getElementById('flTabFlash').parentNode;
+      flHubBar.hidden = !flTabsEl || Boolean(flTabsEl.hidden);
+      upsertBarAfterHeader(flCard, 'speaking-fluency', flHubBar);
     }
 
     var viewTenseMaster = doc.getElementById('viewTenseMaster');
