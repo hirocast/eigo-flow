@@ -962,8 +962,10 @@
           if (elB) elB.textContent = isInitialAutoFail132 ? '🎧 下の「🔊 音声を聞く」を押して再生しよう' : (safeMsg132 || defSpkLbl);
           const rescue132 = $('p132ScriptRescueBtn');
           if (rescue132) {
-            if (isErrMsg118 && !isInitialAutoFail132) rescue132.hidden = false;
-            else if (!isErrMsg118) rescue132.hidden = true;
+            const scriptHidden624 = typeof scriptBox === 'undefined' || !scriptBox || scriptBox.hidden;
+            const helpAlreadyScript = typeof btnLisHelp !== 'undefined' && btnLisHelp && /スクリプト/.test(String(btnLisHelp.textContent || ''));
+            if (isErrMsg118 && !isInitialAutoFail132 && scriptHidden624 && !helpAlreadyScript) rescue132.hidden = false;
+            else if (!isErrMsg118 || !scriptHidden624 || helpAlreadyScript) rescue132.hidden = true;
           }
           if (!isDoneMsg460 && !countedThisCall) { playCount++; countedThisCall = true; if (typeof window !== 'undefined' && typeof window.p458StartListeningGauge === 'function') window.p458StartListeningGauge(); }
           if (isDoneMsg460 && p460PlayResetTimer) { clearTimeout(p460PlayResetTimer); p460PlayResetTimer = null; }
@@ -1032,12 +1034,17 @@
           helpTipEl.textContent = '🐢 ゆっくり再生しました。まだ聞き取りにくい時はもう一度押すと文字が出ます';
           helpTipEl.hidden = false;
           btnLisHelp.textContent = '📄 文字で見る（スクリプト）';
+          const r624 = $('p132ScriptRescueBtn');
+          if (r624) r624.hidden = true;
           } else if (helpStage <= 1) {
           helpStage = 2;
           scriptBodyEl.textContent = app.EK.answered ? String(it.script || '') : (isSilent ? ('🔇 声なしモード中（英文スクリプトを読んで答えを選ぼう）\n\n' + preScript) : preScript);
           scriptBox.hidden = false;
+          if (!app.EK.answered) it._p617ViewedScriptBeforeAnswer = true;
           if (app.EK) app.EK._p620UsedScript = true;
           if ($('ekExplainBox') && $('ekExplainBox').dataset) $('ekExplainBox').dataset.scriptUsed = '1';
+          const r624 = $('p132ScriptRescueBtn');
+          if (r624) r624.hidden = true;
           btnToggleScript.hidden = false;
           btnToggleScript.textContent = '🙈 スクリプトを隠す';
           helpTipEl.textContent = '💡 文字で確認してから、もう一度聞いてみよう';
@@ -1047,8 +1054,11 @@
           helpStage = 3;
           scriptBodyEl.textContent = app.EK.answered ? String(it.script || '') : (isSilent ? ('🔇 声なしモード中（英文スクリプトを読んで答えを選ぼう）\n\n' + preScript) : preScript);
           scriptBox.hidden = false;
+          if (!app.EK.answered) it._p617ViewedScriptBeforeAnswer = true;
           if (app.EK) app.EK._p620UsedScript = true;
           if ($('ekExplainBox') && $('ekExplainBox').dataset) $('ekExplainBox').dataset.scriptUsed = '1';
+          const r624 = $('p132ScriptRescueBtn');
+          if (r624) r624.hidden = true;
           scriptJaEl.hidden = false;
           helpTipEl.textContent = '🇯🇵 内容ポイントを表示しました。答えを選んでみよう';
           helpTipEl.hidden = false;
@@ -1071,8 +1081,11 @@
               helpStage = 2;
               scriptBodyEl.textContent = app.EK.answered ? String(it.script || '') : (isSilent ? ('🔇 声なしモード中（英文スクリプトを読んで答えを選ぼう）\n\n' + preScript) : preScript);
               scriptBox.hidden = false;
+              if (!app.EK.answered) it._p617ViewedScriptBeforeAnswer = true;
               if (app.EK) app.EK._p620UsedScript = true;
               if ($('ekExplainBox') && $('ekExplainBox').dataset) $('ekExplainBox').dataset.scriptUsed = '1';
+              const r624 = $('p132ScriptRescueBtn');
+              if (r624) r624.hidden = true;
               btnToggleScript.hidden = false;
               btnToggleScript.textContent = '🙈 スクリプトを隠す';
               helpTipEl.textContent = '💡 文字で確認して答えを選んでみよう';
