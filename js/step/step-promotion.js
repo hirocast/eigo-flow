@@ -524,10 +524,14 @@
     var toolbar = body.querySelector('.ns-write-toolbar');
     var phraseBox = body.querySelector('.ns-phrase-box');
     var checksBar = body.querySelector('.ns-write-checks');
+    var p309Hint = body.querySelector('.p309-writing-hint');
+    var p168Guide = body.querySelector('#p168FirstWritingGuide');
 
     var needMoveHint = (toolbar && (!hintInner || toolbar.parentNode !== hintInner)) ||
       (phraseBox && (!hintInner || phraseBox.parentNode !== hintInner)) ||
-      (checksBar && (!hintInner || checksBar.parentNode !== hintInner));
+      (checksBar && (!hintInner || checksBar.parentNode !== hintInner)) ||
+      (p309Hint && p309Hint.parentNode === body) ||
+      (p168Guide && (!hintInner || p168Guide.parentNode !== hintInner));
 
     if (needMoveHint) {
       if (!hintDetails) {
@@ -550,6 +554,17 @@
         hintInner.appendChild(iosTip);
       }
       var tipNode = hintInner.querySelector('.p140-ios-tip');
+      if (p168Guide && p168Guide.parentNode !== hintInner) hintInner.insertBefore(p168Guide, tipNode);
+      if (p309Hint && p309Hint.parentNode === body) {
+        var kids309 = Array.prototype.slice.call(p309Hint.children || []);
+        for (var k309 = 0; k309 < kids309.length; k309++) {
+          var ch309 = kids309[k309];
+          if (!ch309 || String(ch309.tagName || '').toUpperCase() === 'SUMMARY') continue;
+          hintInner.insertBefore(ch309, tipNode);
+        }
+        if (typeof p309Hint.remove === 'function') p309Hint.remove();
+        else if (p309Hint.parentNode && typeof p309Hint.parentNode.removeChild === 'function') p309Hint.parentNode.removeChild(p309Hint);
+      }
       if (toolbar && toolbar.parentNode !== hintInner) hintInner.insertBefore(toolbar, tipNode);
       if (phraseBox && phraseBox.parentNode !== hintInner) hintInner.insertBefore(phraseBox, tipNode);
       if (checksBar && checksBar.parentNode !== hintInner) hintInner.insertBefore(checksBar, tipNode);
