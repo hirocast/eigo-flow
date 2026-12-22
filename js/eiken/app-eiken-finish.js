@@ -105,20 +105,20 @@
         if (typeof sfx.fanfare === 'function') sfx.fanfare(); else sfx.ok();
         if (typeof p67LaunchConfetti === 'function') p67LaunchConfetti();
         if (p97AllFixed) {
-          $('ekResBadge').textContent = '💯 リベンジ成功で100点！（全ミス克服）';
+          $('ekResBadge').textContent = '✨ 全ミスをその場で克服！';
           $('ekResMsg').textContent = `初回 ${app.EK.ok}/${total}問（${score}点）→ ミスした${p97FixedCnt}問をその場で訂正して100点達成！`;
         } else {
-          $('ekResBadge').textContent = '💯 100点満点！完璧です！';
+          $('ekResBadge').textContent = '✨ 全問正解でクリア！';
           $('ekResMsg').textContent = `${app.EK.title} を全問正解で突破しました！`;
         }
       } else if (score >= 60) {
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'pass');
         if (typeof sfx.fanfare === 'function') sfx.fanfare(); else sfx.ok();
-        $('ekResBadge').textContent = '🎉 英検合格ライン（60%以上）達成！';
+        $('ekResBadge').textContent = '🎉 合格ライン達成！';
         const useMainlineCta533 = app.EK.kind === 'gap_scan' || app.EK.missed.length === 0;
         $('ekResMsg').textContent = useMainlineCta533
-          ? `${app.EK.ok}/${total}問正解！「▶ 次のプリントへ進む」へ`
-          : `${app.EK.ok}/${total}問正解！ミスした${app.EK.missed.length}問だけリベンジする！`;
+          ? '「▶ 次のプリントへ進む」へ進もう！'
+          : `ミスした${app.EK.missed.length}問だけリベンジする！`;
       } else if (score >= 40 && score > 50 && ((Number(app.EK.idkCount) || 0) * 2 < total) && app.EK.missed.length > 0 && app.EK.kind !== 'gap_scan') {
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'near_pass');
         sfx.nudge();
@@ -133,12 +133,29 @@
           $('ekResBadge').textContent = '📘 おつかれさま！次へ進もう';
           $('ekResMsg').textContent = `${longNote}「▶ 次のプリントへ進む」へ進もう！`;
         } else if (app.EK.kind === 'gap_scan') {
-          $('ekResBadge').textContent = `🎯 未確認チェック完了（${app.EK.ok}/${total}問正解）`;
+          $('ekResBadge').textContent = '🎯 未確認チェック完了';
           $('ekResMsg').textContent = `「▶ 次のプリントへ進む」へ！（ミス${app.EK.missed.length}問）`;
         } else {
           $('ekResBadge').textContent = `📖 まずはミスした${app.EK.missed.length}問を見直そう`;
           $('ekResMsg').textContent = `${idkNote}ミスした${app.EK.missed.length}問だけリベンジする！`;
         }
+      }
+
+      let roNote676 = $('ekResRoNote');
+      if (isRo743) {
+        if (!roNote676 && hero && typeof hero.appendChild === 'function') {
+          roNote676 = el('div', {
+            id: 'ekResRoNote',
+            class: 'p676-result-ro-note',
+            style: 'margin-top:6px;font-size:0.76rem;font-weight:700;color:#475569;background:rgba(241,245,249,0.9);border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px;display:inline-block;'
+          }, '🔒 確認モードのため、今日の枚数・進捗には加算されません');
+          hero.appendChild(roNote676);
+        } else if (roNote676) {
+          roNote676.hidden = false;
+          roNote676.textContent = '🔒 確認モードのため、今日の枚数・進捗には加算されません';
+        }
+      } else if (roNote676) {
+        roNote676.hidden = true;
       }
 
       const bd = $('ekResBreakdown');
