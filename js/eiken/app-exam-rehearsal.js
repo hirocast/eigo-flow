@@ -991,7 +991,7 @@
       ];
 
       let step = 0;
-      let scores = { read: 0, qTotal: 0, qCount: 0, qAnswered: 0, attitude: 0 };
+      let scores = { read: 0, readViaMic: false, qTotal: 0, qCount: 0, qAnswered: 0, attitude: 0 };
       let silentTimer = null;
 
       const backdrop = el('div', { id: 'p38IvModal', class: 'p35-modal-backdrop ef-fullscreen-overlay' });
@@ -1034,8 +1034,11 @@
               el('div', { style: 'font-weight:900;margin-bottom:10px;color:' + (pass ? '#166534' : '#b45309') + ';' },
                 total33 >= 30 ? '💯 満点レベル！本番一発合格確実！' : (pass ? '🎉 二次試験 合格ライン（19点）突破！' : '💪 あと少し！模範解答を声に出してリベンジしよう！')
               ),
-              el('div', { class: 'sub', style: 'font-size:0.84rem;margin-bottom:12px;' },
-                `音読：${scores.read}/5点 ｜ Q&A：${scores.qTotal}/25点 ｜ アティチュード：${scores.attitude}/3点`
+              el('div', { class: 'sub', style: 'font-size:0.84rem;margin-bottom:4px;' },
+                `音読：${scores.read}/5点${scores.read > 0 && !scores.readViaMic ? '（自己採点）' : ''} ｜ Q&A：${scores.qTotal}/25点 ｜ アティチュード：${scores.attitude}/3点`
+              ),
+              el('div', { class: 'sub', style: 'font-size:0.74rem;margin-bottom:12px;color:#64748b;' },
+                '※アティチュード＝音読＋Q&A回答数で算出 ／ CSE＝英検共通スコア（3級二次550点満点・合格目安353点前後）'
               ),
               el('button', { type: 'button', class: 'btn primary', style: 'width:100%;', onclick: close }, '面接画面へ戻る')
             )
@@ -1135,6 +1138,7 @@
                 const wpm = Math.round((wc / elapsedSec) * 60);
                 const pts = ev.pct >= 85 ? 5 : (ev.pct >= 65 ? 4 : (ev.pct >= 45 ? 3 : (ev.pct >= 20 ? 2 : 1)));
                 micReadPts = Math.max(micReadPts, pts);
+                scores.readViaMic = true;
                 scores.read = Math.max(scores.read, micReadPts);
                 nextBtn.disabled = false;
                 fb.textContent = `🎤 音読判定：${pts}/5点（一致率 ${ev.pct}% ・ ${wpm} WPM${wpm >= 100 ? ' 🚀 自然なテンポ！' : ''}）`;

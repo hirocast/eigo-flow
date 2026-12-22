@@ -161,6 +161,22 @@
       return { pts: 1, reason: 'Yes/Noのみ（1点）：文で続けて理由や詳細を話そう！' };
     }
 
+    // Phase 663: exact/normalized match against any slash-separated model answer earns full 5/5
+    const normIv663 = (s) => cleanEn(s).toLowerCase()
+      .replace(/\b(i)'m\b/g, '$1 am')
+      .replace(/\b(he|she|it|that|there|where)'s\b/g, '$1 is')
+      .replace(/\b(you|we|they)'re\b/g, '$1 are')
+      .replace(/\bcan't\b/g, 'cannot')
+      .replace(/\bwon't\b/g, 'will not')
+      .replace(/\b(isn|aren|wasn|weren|don|doesn|didn)'t\b/g, '$1 not')
+      .replace(/[.,!?;:"'()]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    const userNorm663 = normIv663(clean);
+    const modelAlts663 = String(modelText || '').split(/[\/\n]/).map(normIv663).filter(Boolean);
+    if (userNorm663 && modelAlts663.some(a => a === userNorm663)) {
+      return { pts: 5, reason: '模範解答どおりにしっかり答えられました！（満点）' };
+    }
+
     if (qIndex === 0) {
       // Q1: passage Why/How question
       const needsWhy = /\bwhy\b/.test(qLow);
@@ -174,12 +190,21 @@
     }
 
     if (qIndex === 1 || qIndex === 2) {
-      // Q2/Q3: picture description (progressive or future)
-      const hasProgOrFuture = /\b(am|is|are)\s+[a-z]+ing\b|\bgoing\s+to\b|\bwill\b|[a-z]{3,}ing\b/.test(low);
-      if (wc >= 4 && hasProgOrFuture && pct >= 45) return { pts: 5, reason: 'イラスト描写OK（時制・文構造クリア）' };
-      if (wc >= 4 && (hasProgOrFuture || pct >= 45)) return { pts: 4, reason: '伝わる回答！主語＋is/are ~ing（または be going to）を意識すると満点！' };
-      if (wc >= 2) return { pts: 3, reason: '主語＋動詞（He is ~ing / She is going to ~）のフル文で答えよう' };
-      return { pts: 2, reason: 'もう少し詳しくイラストの動作を文で説明しよう' };
+      // Q2/Q3: picture description (progressive/future when model uses it; state/location otherwise)
+      const mLow663 = String(modelText || '').toLowerCase();
+      const modelNeedsProgOrFuture663 = !mLow663 || /\b(am|is|are)\s+[a-z]+ing\b|\bgoing\s+to\b|\bwill\b|[a-z]{3,}ing\b/.test(mLow663);
+      if (modelNeedsProgOrFuture663) {
+        const hasProgOrFuture = /\b(am|is|are)\s+[a-z]+ing\b|\bgoing\s+to\b|\bwill\b|[a-z]{3,}ing\b/.test(low);
+        if (wc >= 4 && hasProgOrFuture && pct >= 45) return { pts: 5, reason: 'イラスト描写OK（時制・文構造クリア）' };
+        if (wc >= 4 && (hasProgOrFuture || pct >= 45)) return { pts: 4, reason: '伝わる回答！主語＋is/are ~ing（または be going to）を意識すると満点！' };
+        if (wc >= 2) return { pts: 3, reason: '主語＋動詞（He is ~ing / She is going to ~）のフル文で答えよう' };
+        return { pts: 2, reason: 'もう少し詳しくイラストの動作を文で説明しよう' };
+      }
+      const hasStateVerb663 = /\b(am|is|are|was|were|have|has|there\s+(?:is|are)|can|do|does)\b/.test(low);
+      if (wc >= 4 && hasStateVerb663 && pct >= 45) return { pts: 5, reason: 'イラスト描写OK（位置・状態の文構造クリア）' };
+      if (wc >= 4 && (hasStateVerb663 || pct >= 45)) return { pts: 4, reason: '伝わる回答！主語＋be動詞＋位置・状態（in / on / under など）を正確に言うと満点！' };
+      if (wc >= 2) return { pts: 3, reason: '主語＋be動詞（They are ... / It is ...）のフル文で答えよう' };
+      return { pts: 2, reason: 'もう少し詳しくイラストの様子を文で説明しよう' };
     }
 
     // Q4/Q5: card-closed personal questions (including follow-up combined text)
