@@ -478,11 +478,15 @@
       if (ex.classList && typeof ex.classList.add === 'function') ex.classList.add('ek-explain-inplace');
       if ($('ekStageWrap') && $('ekStageWrap').dataset) $('ekStageWrap').dataset.answered = '1';
       if (ex.style) ex.style.paddingBottom = '92px';
+      const p659OrderDiffBox = (typeof window !== 'undefined' && window.EigoFlowAnswerFeedback && typeof window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox === 'function')
+        ? window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox(el, item, isOk, chosenText, dedupExplainHtml776)
+        : null;
       ex.replaceChildren(
         el('div', { class: 'p268-result-heading', style: 'font-weight:800;margin-bottom:4px;color:' + headingColor + ';' }, headingText),
         p315LisQBanner,
         p465LisFullJaBox,
         p256ReadPointBox,
+        p659OrderDiffBox,
         (window.EigoFlowReadingJa ? window.EigoFlowReadingJa.buildBox(item) : null),
         k13ExpBox,
         (isDupListeningExp || !dedupExplainHtml776) ? null : el('div', { class: 'p268-explain-body' }, dedupExplainHtml776),
