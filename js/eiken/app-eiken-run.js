@@ -80,6 +80,8 @@
       }
 
       const isMockReview = !!(app.EK && app.EK.reviewMode && !app.EK.submitted);
+      const backBtn701 = $('btnEkBackMenu');
+      if (backBtn701) backBtn701.textContent = (app.EK && app.EK.kind === 'mock' && !app.EK.submitted) ? '⏸ 中断して戻る（自動保存）' : '← 形式選択へ';
       let p65MapBtn = null;
       const p65SyncReviewBar = () => {
         if (!p65MapBtn || !app.EK) return;
@@ -88,7 +90,7 @@
           if (p65IsDraftAnswered(i)) aCnt++;
           if (app.EK.flags && app.EK.flags[i]) fCnt++;
         }
-        p65MapBtn.textContent = `📋 一覧・見直し (${aCnt}/${app.EK.queue.length}${fCnt ? ` 🚩${fCnt}` : ''})`;
+        p65MapBtn.textContent = `📋 一覧（解答済み ${aCnt}/${app.EK.queue.length}${fCnt ? ` 🚩${fCnt}` : ''}）`;
       };
       if (isMockReview) {
         const isFlagged = !!(app.EK.flags && app.EK.flags[app.EK.idx]);
@@ -112,7 +114,7 @@
         p65MapBtn = el('button', {
           type: 'button', class: 'btn xs soft',
           onclick: () => { sfx.tap(); p65OpenMockReviewModal(); }
-        }, '📋 一覧・見直し');
+        }, '📋 一覧（解答済み）');
         const btnNextM = el('button', {
           type: 'button', class: 'btn xs primary',
           onclick: () => {
@@ -125,7 +127,7 @@
         body.appendChild(el('div', { class: 'p65-mock-bar' }, btnPrev, btnFlag, p65MapBtn, btnNextM));
       }
 
-      const isRevenge168 = !!(app.EK && (app.EK.kind === 'weak' || app.EK.reviewMode || app.EK._p97InRevenge || app.EK.partKey === 'weak'));
+      const isRevenge168 = !!(app.EK && !isMockReview && app.EK.kind !== 'mock' && (app.EK.kind === 'weak' || app.EK._p97InRevenge || app.EK.partKey === 'weak'));
       const solvedMap168 = (typeof kmState === 'function' && kmState() && kmState().eikenSolved) || {};
       const miniHint168 = buildUnseenRevengeMiniHint(it, solvedMap168, isRevenge168);
       if (miniHint168) {

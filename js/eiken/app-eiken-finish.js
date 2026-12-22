@@ -498,7 +498,7 @@
           const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
           if (tb) {
           tb.hidden = false;
-          tb.textContent = app.EK.isOfficialFull ? `⏱ ${fmt(app.EK.remainSec)}` : `⏱ 残り ${fmt(app.EK.remainSec)}`;
+          tb.textContent = `⏱ 残り時間 ${fmt(app.EK.remainSec)}`;
           tb.classList.toggle('urgent', app.EK.remainSec <= 180);
           }
           app.ekTimerId = setInterval(() => {
@@ -509,7 +509,7 @@
           app.EK.partTimeSec[curItem._part] += 1;
           }
           if (tb) {
-          tb.textContent = app.EK.isOfficialFull ? `⏱ ${fmt(app.EK.remainSec)}` : `⏱ 残り ${fmt(app.EK.remainSec)}`;
+          tb.textContent = `⏱ 残り時間 ${fmt(app.EK.remainSec)}`;
           tb.classList.toggle('urgent', app.EK.remainSec <= 180);
           }
           if (app.EK.remainSec <= 0) {
