@@ -1036,7 +1036,8 @@
     .ek-order-locked .ek-chip.picked { opacity: 0.82; background: #e2e8f0; border-color: #94a3b8; color: #475569; }
     .ek-graded-done, .ek-order-actions button:disabled { opacity: 0.58; background: #e2e8f0 !important; color: #64748b !important; border-color: #cbd5e1 !important; cursor: not-allowed; pointer-events: none; }
     .ek-write-area { width: 100%; min-height: 110px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); font-family: inherit; font-size: 0.98rem; line-height: 1.55; }
-    .ek-explain { padding: 12px 14px; border-radius: 12px; background: #eff6ff; border: 1.5px solid #bfdbfe; font-size: 0.88rem; line-height: 1.55; margin-top: 10px; margin-bottom: 16px; }
+    .ek-explain { padding: 12px 14px 108px; border-radius: 12px; background: #eff6ff; border: 1.5px solid #bfdbfe; font-size: 0.88rem; line-height: 1.55; margin-top: 10px; margin-bottom: 16px; scroll-margin-top: 72px; scroll-margin-bottom: 108px; }
+    .ek-explain.ek-explain-inplace { padding-bottom: calc(108px + env(safe-area-inset-bottom)) !important; }
     #ekStageWrap { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
     .ek-next-sticky-bar { position: sticky; bottom: 0; z-index: 20; margin-top: 12px; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(255,255,255,0) 0%, var(--surface, #fff) 24%, var(--surface, #fff) 100%); box-sizing: border-box; }
     .ek-next-sticky-bar:has(#btnEkNext[hidden]):not(:has(#btnEkSkipFix)) { display: none; }
