@@ -513,12 +513,16 @@
       const p659OrderDiffBox = (typeof window !== 'undefined' && window.EigoFlowAnswerFeedback && typeof window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox === 'function')
         ? window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox(el, item, isOk, chosenText, dedupExplainHtml776)
         : null;
+      const p689OrderJaBox = (item._part === 'order' && item.ja && !String(dedupExplainHtml776 || '').includes('日本語訳：'))
+        ? el('div', { class: 'p689-order-ja-line', style: 'margin:4px 0 6px;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;font-size:0.84rem;color:#0f172a;font-weight:700;line-height:1.5;' }, `🇯🇵 日本語訳：${String(item.ja).trim()}`)
+        : null;
       ex.replaceChildren(
         el('div', { class: 'p268-result-heading', style: 'font-weight:800;margin-bottom:4px;color:' + headingColor + ';' }, headingText),
         p315LisQBanner,
         p465LisFullJaBox,
         p256ReadPointBox,
         p659OrderDiffBox,
+        p689OrderJaBox,
         (window.EigoFlowReadingJa ? window.EigoFlowReadingJa.buildBox(item) : null),
         k13ExpBox,
         (isDupListeningExp || !dedupExplainHtml776) ? null : el('div', { class: 'p268-explain-body' }, dedupExplainHtml776),
