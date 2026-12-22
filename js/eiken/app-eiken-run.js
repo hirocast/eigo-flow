@@ -456,14 +456,18 @@
             btnCheck.setAttribute('aria-busy', 'true');
             btnCheck.setAttribute('aria-disabled', 'true');
           }
-          const built = picked.map(p => p.t).join(' ');
+          const pickedTexts = picked.map(p => p.t);
+          const built = pickedTexts.join(' ');
+          const builtDisp = (og && typeof og.formatOrderSentence === 'function')
+            ? og.formatOrderSentence(pickedTexts, it.ans)
+            : built;
           const isOk = built.trim() === it.ans.trim();
           try {
           if (p654OrderFixMode) {
             if (isOk) {
               p654OrderFixMode = false;
               if (app.EK) { app.EK._p654FixedIds = app.EK._p654FixedIds || {}; if (it && it.id) app.EK._p654FixedIds[it.id] = true; }
-              lockOrderAfterGrading(built, true);
+              lockOrderAfterGrading(builtDisp, true);
               deferOrderSpeak(it.ans);
               if (typeof window !== 'undefined' && typeof window._p654UnlockEkNext === 'function') {
                 window._p654UnlockEkNext('✨ 正しい語順で並べ直せたよ！次へ進もう！');
@@ -503,9 +507,9 @@
           );
           if (typeof slots.insertAdjacentElement === 'function') slots.insertAdjacentElement('afterend', diffBox); else if (body && typeof body.appendChild === 'function') body.appendChild(diffBox);
           }
-          app.recordEikenAnswer(it, isOk, `正解：${it.ans}（${it.exp}）`, built);
+          app.recordEikenAnswer(it, isOk, `正解：${it.ans}（${it.exp}）`, builtDisp);
           if (isOk) {
-            lockOrderAfterGrading(built, true);
+            lockOrderAfterGrading(builtDisp, true);
           } else {
             p654OrderFixMode = true;
             btnCheck.disabled = false;
