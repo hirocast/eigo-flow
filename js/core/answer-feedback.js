@@ -303,6 +303,136 @@
     return (head + tail).replace(/\s{2,}/g, ' ').trim();
   }
 
+  // Phase 659: Beginner-friendly 1-line grammar glossary & order answer diff card
+  var GRAMMAR_TERM_GLOSSARY_659 = [
+    ['原形', '辞書に載っているそのままの形（-s や -ed をつけない）'],
+    ['助動詞', '動詞の前に置いて「〜するつもり（will）」「〜できる（can）」などの意味を足す語'],
+    ['動名詞', '動詞に -ing をつけて「〜すること」にする形'],
+    ['不定詞', 'to＋動詞の原形で「〜すること／〜するために／〜するための」を表す形'],
+    ['三単現', '主語が「私・あなた以外の1人（1つ）」で現在の文のとき、動詞に -s/-es をつけるルール'],
+    ['過去分詞', 'have＋過去分詞や be＋過去分詞（受け身）で使う動詞の3番目の形'],
+    ['受動態', '「be動詞＋過去分詞」で「〜される」を表す形'],
+    ['現在進行形', '「be動詞＋動詞の-ing形」で「いま〜しているところ」を表す形'],
+    ['現在完了', '「have/has＋過去分詞」で「ずっと〜している／〜したことがある／〜したところ」を表す形'],
+    ['比較級', '「2つのもの」を比べて「より〜」を表す形（-er や more）'],
+    ['最上級', '「3つ以上の中」で「いちばん〜」を表す形（the -est や the most）'],
+    ['関係代名詞', 'who / which / that などで後ろから前の名詞をくわしく説明するつなぎの語'],
+    ['過去形', '「〜した」と過去のことを表す動詞の形（-ed をつけるか不規則に変化）'],
+    ['前置詞', 'in / on / at / for など、場所や時を表す名詞の前に置く語'],
+    ['疑問詞', 'what / who / where / when / why / how など、質問の先頭に置く語'],
+    ['接続詞', 'and / but / because / when / if など、文と文をつなぐ語'],
+    ['副詞', 'always / often / very など、動詞や形容詞をくわしくする語'],
+    ['形容詞', 'big / happy / interesting など、名詞の様子を説明する語'],
+    ['主語', '文の主役（「〜は」「〜が」にあたる語）'],
+    ['目的語', '動詞の動作を受ける対象（「〜を」「〜に」にあたる語）']
+  ];
+
+  function extractGrammarGlossaryNotes(text, maxItems) {
+    var s = String(text || '');
+    if (!s) return [];
+    var limit = typeof maxItems === 'number' && maxItems > 0 ? maxItems : 3;
+    var found = [];
+    for (var i = 0; i < GRAMMAR_TERM_GLOSSARY_659.length; i++) {
+      var term = GRAMMAR_TERM_GLOSSARY_659[i][0];
+      var note = GRAMMAR_TERM_GLOSSARY_659[i][1];
+      if (s.indexOf(term) === -1) continue;
+      if (s.indexOf(term + '＝') !== -1 || s.indexOf(term + '（') !== -1) continue;
+      found.push({ term: term, note: note });
+      if (found.length >= limit) break;
+    }
+    return found;
+  }
+
+  function normOrderToken659(tok) {
+    return String(tok || '').trim().toLowerCase().replace(/^[.,!?;:'"]+|[.,!?;:'"]+$/g, '');
+  }
+
+  function computeOrderWordDiff(chosenText, correctAns, chunks) {
+    var rawChosen = String(chosenText || '').trim();
+    var isBlank = !rawChosen || /分からない|わからない|未選択/.test(rawChosen);
+    var expectedTokens = (Array.isArray(chunks) && chunks.length)
+      ? chunks.map(function (c) { return String(c || '').trim(); }).filter(Boolean)
+      : String(correctAns || '').trim().split(/\s+/).filter(Boolean);
+    if (isBlank) {
+      return { isBlank: true, userTokens: [], expectedTokens: expectedTokens, diffs: [] };
+    }
+    var userTokens = rawChosen.split(/\s+/).filter(Boolean);
+    var maxLen = Math.max(userTokens.length, expectedTokens.length);
+    var diffs = [];
+    for (var i = 0; i < maxLen; i++) {
+      var u = userTokens[i] || '';
+      var e = expectedTokens[i] || '';
+      if (normOrderToken659(u) !== normOrderToken659(e)) {
+        diffs.push({ pos: i + 1, user: u || '（なし）', expected: e || '（なし）' });
+      }
+    }
+    return { isBlank: false, userTokens: userTokens, expectedTokens: expectedTokens, diffs: diffs };
+  }
+
+  function buildOrderDiffAndGlossaryBox(elFn, item, isOk, chosenText, explainText) {
+    if (typeof elFn !== 'function' || !item || item._part !== 'order' || isOk) return null;
+    var diff = computeOrderWordDiff(chosenText, item.ans, item.chunks);
+    var combinedExp = [item.exp || '', explainText || ''].join(' ');
+    var glossary = extractGrammarGlossaryNotes(combinedExp, 3);
+    var children = [];
+
+    if (diff.isBlank) {
+      children.push(elFn('div', { class: 'p659-order-yours', style: 'margin-bottom:4px;color:#475569;font-weight:700;' }, '📝 あなたの並び：（分からない／未並べ）'));
+    } else {
+      var userSpans = diff.userTokens.map(function (tok, idx) {
+        var expTok = diff.expectedTokens[idx] || '';
+        var same = normOrderToken659(tok) === normOrderToken659(expTok);
+        return elFn('span', {
+          class: same ? 'p659-tok is-same' : 'p659-tok is-diff',
+          style: same
+            ? 'display:inline-block;margin:2px 4px 2px 0;padding:1px 6px;border-radius:6px;background:#dcfce7;color:#166534;font-weight:700;'
+            : 'display:inline-block;margin:2px 4px 2px 0;padding:1px 6px;border-radius:6px;background:#fee2e2;color:#991b1b;font-weight:800;text-decoration:underline;'
+        }, (idx + 1) + '. ' + tok);
+      });
+      children.push(elFn('div', { class: 'p659-order-yours', style: 'margin-bottom:4px;' },
+        elFn('span', { style: 'font-weight:800;color:#334155;margin-right:4px;' }, '📝 あなたの並び：'),
+        ...userSpans
+      ));
+    }
+
+    var diffPosSet = {};
+    for (var d = 0; d < diff.diffs.length; d++) diffPosSet[diff.diffs[d].pos - 1] = true;
+    var ansSpans = diff.expectedTokens.map(function (tok, idx) {
+      var highlight = diff.isBlank || !!diffPosSet[idx];
+      return elFn('span', {
+        class: highlight ? 'p659-tok is-ans-diff' : 'p659-tok is-ans-same',
+        style: highlight
+          ? 'display:inline-block;margin:2px 4px 2px 0;padding:1px 6px;border-radius:6px;background:#dbeafe;color:#1e40af;font-weight:800;'
+          : 'display:inline-block;margin:2px 4px 2px 0;padding:1px 6px;border-radius:6px;background:#f1f5f9;color:#334155;font-weight:700;'
+      }, (idx + 1) + '. ' + tok);
+    });
+    children.push(elFn('div', { class: 'p659-order-correct', style: 'margin-bottom:4px;' },
+      elFn('span', { style: 'font-weight:800;color:#0f172a;margin-right:4px;' }, '⭕ 正解の並び：'),
+      ...ansSpans
+    ));
+
+    if (!diff.isBlank && diff.diffs.length) {
+      var diffSummary = diff.diffs.slice(0, 4).map(function (x) {
+        return x.pos + '番目「' + x.user + '」→「' + x.expected + '」';
+      }).join(' ／ ');
+      children.push(elFn('div', { class: 'p659-order-diff-summary', style: 'font-size:0.78rem;color:#991b1b;font-weight:700;margin-top:2px;' }, '🔍 違う位置：' + diffSummary));
+    }
+
+    if (glossary.length) {
+      children.push(elFn('div', { class: 'p659-grammar-glossary', style: 'margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;font-size:0.78rem;color:#1e3a8a;line-height:1.5;' },
+        elFn('div', { style: 'font-weight:800;margin-bottom:2px;' }, '📘 用語の1行メモ'),
+        ...glossary.map(function (g) {
+          return elFn('div', { class: 'p659-glossary-item' }, '・' + g.term + '＝' + g.note);
+        })
+      ));
+    }
+
+    return elFn('div', {
+      class: 'p659-order-diff-box',
+      style: 'margin:6px 0;padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;font-size:0.8rem;line-height:1.55;'
+    }, ...children);
+  }
+
   global.EigoFlowAnswerFeedback = {
     isFsrsBadgeText: isFsrsBadgeText,
     buildAnswerFeedbackText: buildAnswerFeedbackText,
@@ -312,7 +442,10 @@
     dedupeWrongReasonAgainstExplain: dedupeWrongReasonAgainstExplain,
     refineAnswerFeedback: refineAnswerFeedback,
     stripGenericWrongTemplates: stripGenericWrongTemplates,
-    renumberWrongReasonsForDisplay: renumberWrongReasonsForDisplay
+    renumberWrongReasonsForDisplay: renumberWrongReasonsForDisplay,
+    extractGrammarGlossaryNotes: extractGrammarGlossaryNotes,
+    computeOrderWordDiff: computeOrderWordDiff,
+    buildOrderDiffAndGlossaryBox: buildOrderDiffAndGlossaryBox
   };
 
   attachAnswerFeedbackObserver();
