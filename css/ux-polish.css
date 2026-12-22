@@ -950,3 +950,23 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
     padding-top: env(safe-area-inset-top, 0px) !important;
   }
 }
+
+/* Phase 642: Keep listening playback status bar strictly single-row so state transitions never shift choices */
+#ekStageWrap[data-part="listening"] .p530-lis-meta-row {
+  flex-wrap: nowrap;
+  min-height: 28px;
+  max-height: 28px;
+  overflow: hidden;
+}
+#ekStageWrap[data-part="listening"] #ekLisModeBadge,
+#ekStageWrap[data-part="listening"] #ekSpkLive {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: 24px;
+  line-height: 20px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  flex: 0 1 auto;
+}
