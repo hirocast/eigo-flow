@@ -1002,3 +1002,16 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
   line-height: 1.25 !important;
   overflow-wrap: anywhere;
 }
+
+/* Phase 672: Keep #ekExplainBox top (⭕/❌ verdict) cleanly below sticky top bars on auto-scroll and remove reading empty bottom gap */
+#ekExplainBox.ek-explain,
+#ekStageWrap #ekExplainBox {
+  scroll-margin-top: 156px !important;
+}
+#ekStageWrap[data-part="reading"] {
+  min-height: 0 !important;
+}
+#ekStageWrap[data-part="reading"] #ekPlayBody {
+  flex: 0 0 auto !important;
+  padding-bottom: 4px !important;
+}
