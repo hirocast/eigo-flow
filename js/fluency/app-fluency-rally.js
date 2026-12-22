@@ -138,8 +138,7 @@
                 app.renderFluencyDojo();
                 if (p18ZeroJpMode && it && it.cueEn) app.flSpeakRate(it.cueEn, 1.05);
               }
-            }, p18ZeroJpMode ? '🙈 翻訳ゼロモード：ON（日本語なし）' : '👀 翻訳ゼロモード（日本語OFF）に切替'),
-            el('span', { class: 'sub', style: 'font-size:0.74rem;font-weight:800;' }, `全${app.FL_FLASH_ITEMS.length}問`)
+            }, p18ZeroJpMode ? '🙈 翻訳ゼロモード：ON（日本語なし）' : '👀 翻訳ゼロモード（日本語OFF）に切替')
           );
           body.insertBefore(bar, body.firstChild);
           if (p18ZeroJpMode && it) {

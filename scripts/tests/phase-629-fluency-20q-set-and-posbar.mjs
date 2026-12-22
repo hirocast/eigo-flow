@@ -134,13 +134,13 @@ mod.renderFluencyDojoBase();
 const totalLen = app.FL_FLASH_ITEMS.length;
 const totalSets = Math.ceil(totalLen / 20);
 const txt1 = collectText(flBody);
-assert.ok(txt1.includes(`1/20問目｜セット1/${totalSets}・全${totalLen}問`), `expected 20-question set label, got: ${txt1}`);
-assert.ok(txt1.includes('1セット20問（約2〜3分・途中再開OK）'), `expected set guide text, got: ${txt1}`);
+assert.ok(txt1.includes('1/20問目・約2〜3分で1セット'), `expected 20-question set label, got: ${txt1}`);
+assert.ok(txt1.includes('途中再開OK'), `expected resume guide text, got: ${txt1}`);
 
 // Jump to Q20 (index 19), reveal, and advance -> completes set 1 and saves flFlashIdx = 20
 app.flIdx = 19;
 mod.renderFluencyDojoBase();
-assert.ok(collectText(flBody).includes(`20/20問目｜セット1/${totalSets}・全${totalLen}問`), 'Q20 should show 20/20 of set 1');
+assert.ok(collectText(flBody).includes('20/20問目・約2〜3分で1セット'), 'Q20 should show 20/20 of set 1');
 flBody.querySelector('.fl-reveal-btn').click();
 const nextBtn = flBody.querySelector('.fl-next-btn');
 assert.ok(collectText(nextBtn).includes('セット1完了！次の20問へ'), 'Q20 next CTA should announce set completion');
@@ -152,7 +152,7 @@ assert.ok(toasts.some(t => t.includes('セット1（20問）完了')), 'toast sh
 app.flIdx = 0;
 mod.renderFluencyDojoBase();
 assert.equal(app.flIdx, 20, 'should restore saved flFlashIdx on reopen');
-assert.ok(collectText(flBody).includes(`1/20問目｜セット2/${totalSets}・全${totalLen}問`), 'resumed position should show set 2/5');
+assert.ok(collectText(flBody).includes('1/20問目・約2〜3分で1セット'), 'resumed position should show 1/20 of next set');
 
 // 4. Behavioral VM test: updateGlobalPosBar toggles is-fluency-drill class on #globalPosBar
 const numCtx = { window: {}, globalThis: {}, Date, Math, Set, Array, Object, String, Number, Boolean, RegExp };
