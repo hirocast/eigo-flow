@@ -975,7 +975,8 @@
           const elB = $('ekSpkLive');
           const isErrMsg118 = /再生できませんでした/.test(String(s || ''));
           const isDoneMsg460 = !s || /再生完了/.test(String(s)) || isErrMsg118;
-          const isInitialAutoFail132 = isErrMsg118 && isAutoPlay && playCount === 0;
+          const isInitialAutoFail132 = isErrMsg118 && !!isAutoPlay;
+          if (isInitialAutoFail132 && countedThisCall) { playCount = Math.max(0, playCount - 1); countedThisCall = false; }
           const hasPreScript635 = !!(typeof preScript === 'string' && preScript.trim());
           const safeMsg132 = String(s || '').replace(/「台本を見る」/g, '「📄 文字で見る（スクリプト）」');
           const errMsg635 = (isErrMsg118 && !isInitialAutoFail132)
