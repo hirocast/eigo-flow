@@ -182,8 +182,8 @@
             class: 'p309-writing-intro',
             style: 'font-size:0.78rem;font-weight:800;color:#334155;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;margin-bottom:8px;'
           }, isMailPrompt
-            ? '📝 1回1題・目安15〜25語・15分・返信メール本文（逆質問2つ・タイマーは押さなくても書けます）'
-            : '📝 1回1題・目安25〜35語・15分・意見＋理由2つ（タイマーは押さなくても書けます）'));
+            ? '📝 1回1題・目安15〜25語・15分・返信メール本文（逆質問2つ・タイマーは押さなくても書けます）｜2形式：意見文25〜35語／Eメール15〜25語'
+            : '📝 1回1題・目安25〜35語・15分・意見＋理由2つ（タイマーは押さなくても書けます）｜2形式：意見文25〜35語／Eメール15〜25語'));
           if (!isMailPrompt) {
             body.appendChild(el('div', {
               class: 'p667-writing-how-guide',
@@ -191,11 +191,34 @@
             }, '✏️ 書き方の型：① 主張（I think ... / Yes, I do. で自分の考え）→ ② First, ...（理由1）→ ③ Second, ...（理由2）'));
           }
           body.appendChild(el('div', { class: 'ek-q-box', style: 'white-space:pre-line;' }, w.prompt));
+          const P691_EMAIL_JA = {
+            ew3_3: '「学校で新しい部活動に入ったと聞きました。何部に入りましたか？また、なぜその部を選びましたか？」',
+            ew3_9: '「もうすぐ夏休みですね。休みの間にどこへ行きたいですか？そこで何をしたいですか？」',
+            ew3_10: '「学校で勉強をがんばっているそうですね。一番好きな教科は何ですか？なぜ好きですか？」',
+            ew3_11: '「元気ですか？週末は普段何をしますか？誰と一緒に過ごしますか？」',
+            ew3_12: '「来月、日本へ行く予定です。おすすめの日本食は何ですか？なぜおすすめですか？」',
+            ew3_24: '「日本の学校に興味があります。学校で普段どんな給食を食べますか？一番好きなメニューは何ですか？」',
+            ew3_25: '「毎日音楽を聴くのが大好きです。どんな音楽が好きですか？普段いつ聴きますか？」',
+            ew3_26: '「家でかわいい猫を飼っています。ペットを飼っていますか（または飼いたいですか）？なぜその動物が好きですか？」',
+            ew3_27: '「学校で運動会があるそうですね。どの競技が好きですか？どんな準備をしていますか？」',
+            ew3_28: '「あなたが住んでいる町についてもっと知りたいです。一番好きな場所はどこですか？そこで何ができますか？」',
+            ew3_29: '「もうすぐ冬休みですね。お正月は普段どう過ごしますか？どんな特別な食べ物を食べますか？」',
+            ew3_30: '「英語が得意ですね。学校以外でどう練習していますか？将来、英語を使って何をしたいですか？」'
+          };
+          const emailJa691 = isMailPrompt ? (w.emailBodyJa || P691_EMAIL_JA[w.id] || '') : '';
           if (promptJa667) {
             body.appendChild(el('div', {
               class: 'p667-writing-prompt-ja',
               style: 'font-size:0.82rem;font-weight:800;color:#0f172a;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:6px 10px;margin:-4px 0 8px;'
             }, `🇯🇵 お題の訳：${promptJa667}`));
+          } else if (emailJa691) {
+            body.appendChild(el('details', {
+              class: 'p691-email-ja-details',
+              style: 'margin:-4px 0 8px;padding:6px 10px;border-radius:9px;background:#f0fdf4;border:1px solid #bbf7d0;'
+            },
+              el('summary', { style: 'cursor:pointer;font-size:0.78rem;font-weight:800;color:#166534;' }, '🇯🇵 お題・相手のメールの日本語訳を見る'),
+              el('div', { style: 'margin-top:4px;font-size:0.8rem;color:#0f172a;line-height:1.5;' }, emailJa691)
+            ));
           }
           if (isMailPrompt) {
             body.appendChild(el('div', {
@@ -217,8 +240,9 @@
           const chkWords = el('span', { class: 'ns-wchk-pill' }, isMailPrompt ? '⬜ 本文 15〜25語' : '⬜ 語数 25〜35語');
           const chkConn = el('span', { class: 'ns-wchk-pill' }, isMailPrompt ? '⬜ 返信フレーズ・2文以上' : '⬜ つなぎ表現 (First/Second等)');
           const chkCap = el('span', { class: 'ns-wchk-pill' }, '⬜ 文頭大文字＆文末ピリオド');
+          const chkRevQ = isMailPrompt ? el('span', { class: 'ns-wchk-pill p691-revq-pill' }, '⬜ 逆質問 0/2（?を2つ）') : null;
           const chkNoErr = el('span', { class: 'ns-wchk-pill' }, '⬜ 減点ミスなし (小文字i等)');
-          const liveChkBar = el('div', { class: 'ns-write-checks' }, chkWords, chkConn, chkCap, chkNoErr);
+          const liveChkBar = el('div', { class: 'ns-write-checks' }, chkWords, chkConn, ...(chkRevQ ? [chkRevQ] : []), chkCap, chkNoErr);
           const updateLiveWriteChecks = () => {
             const txt = ta.value.trim();
             const isMail = isMailPrompt;
@@ -252,6 +276,12 @@
             else chkWords.textContent = (okW ? '✅ ' : '⬜ ') + (isMail ? `本文 ${words}語` : `語数 ${words}語`);
             chkConn.classList.toggle('ok', okC);
             chkConn.textContent = (okC ? '✅ ' : '⬜ ') + (isMail ? '返信構成OK' : 'つなぎ表現OK');
+            if (chkRevQ) {
+              const qMarksLive = (txt.match(/\?/g) || []).length;
+              const okRevQ = qMarksLive >= 2;
+              chkRevQ.classList.toggle('ok', okRevQ);
+              chkRevQ.textContent = (okRevQ ? '✅ ' : '⬜ ') + `逆質問 ${qMarksLive}/2（?を2つ）`;
+            }
             chkCap.classList.toggle('ok', okCap);
             chkCap.textContent = (okCap ? '✅ ' : '⬜ ') + (isMail ? `2質問回答(${qHitCount}/2)・大文字` : (hasMidLower ? '⚠ 途中の文頭が小文字' : '大文字・ピリオドOK'));
             chkNoErr.classList.toggle('ok', okNoErr);
@@ -262,7 +292,7 @@
             else chkNoErr.textContent = (okNoErr ? '✅ ' : '⬜ ') + '減点ミスなし';
           };
           const tplText = isMailPrompt
-            ? ["Thank you for your e-mail.", "I ... .", "Also, I ... .", "See you soon!"].join(String.fromCharCode(10))
+            ? ["Thank you for your e-mail.", "I ... .", "Do you ...?", "When ...?", "See you soon!"].join(String.fromCharCode(10))
             : ["I think ... . I have two reasons.", "First, it is ... because ... .", "Second, I can ... ."].join(String.fromCharCode(10));
           const phraseBox = el('div', { class: 'ns-phrase-box', hidden: true },
             el('div', { style: 'font-weight:900;' }, '💡 タップで英文にそのまま入る万能理由フレーズ'),
@@ -274,7 +304,7 @@
                 'because I can learn a lot.',
                 'It is good for my health.',
                 'I can make many friends.',
-                ...(isMailPrompt ? ['Thank you for your e-mail.', 'I am looking forward to it.', 'How about you?', 'See you soon!'] : [])
+                ...(isMailPrompt ? ['Thank you for your e-mail.', 'Do you ...?', 'When ...?', 'How about you?', 'See you soon!'] : [])
               ].map(ph => el('button', {
                 type: 'button', class: 'ns-phrase-chip',
                 onclick: () => {
