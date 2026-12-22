@@ -273,7 +273,9 @@
               ? el('button', {
                   type: 'button', class: 'btn xs primary', style: 'margin-top:3px;font-weight:800;',
                   onclick: (ev) => {
-                    const sents = String(item.passage || '').split(/\n+|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+                    const sents = (window.EigoFlowReadingSlashFlow && typeof window.EigoFlowReadingSlashFlow.splitPassageSentences === 'function')
+                      ? window.EigoFlowReadingSlashFlow.splitPassageSentences(item.passage)
+                      : String(item.passage || '').replace(/\b(a|p)\.m\./gi, m => m.replace(/\./g, '\u0000')).replace(/\b(Mr|Mrs|Ms|Dr|St|Mt|No|vs|etc)\./g, m => m.replace(/\./g, '\u0000')).split(/\n+|(?<=[.!?])\s+/).map(s => s.replace(/\u0000/g, '.').trim()).filter(Boolean);
                     if (typeof k13RecordReadingAction === 'function') k13RecordReadingAction(item.passageId, 'overlapped', { practiceCount: 1 });
                     if (typeof window._k13SyncActiveReadingUi === 'function') window._k13SyncActiveReadingUi();
                     if (ev && ev.currentTarget) ev.currentTarget.remove();
