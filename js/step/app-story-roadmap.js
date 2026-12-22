@@ -250,6 +250,8 @@
       let toolsOpen = false;
       let raStart = 0;
       const hintUsedMap655 = {};
+      const wizardStepMap657 = {};
+      const refOpenMap657 = {};
 
       const calcEstMin = (wc) => Math.max(1, Math.round((Number(wc) || 80) / 100));
 
@@ -512,13 +514,13 @@
 
         const isQuizUnlocked596 = (curRec) => !soundAllowed() || Boolean(curRec && (curRec.overlapped || curRec.audioFallback || curRec.done));
         let renderQuizSection596 = null;
-        let wizardStep61 = null;
+        let wizardStep61 = wizardStepMap657[st.id] || null;
         let syncWizardView61 = null;
 
         const computeDefaultWizardStep61 = (curRec) => {
           const rec = curRec || {};
           if (!soundAllowed()) return (rec.silentDone || rec.done) ? 2 : 1;
-          if (rec.done || rec.overlapped) return 3;
+          if (rec.done || rec.overlapped || rec.audioFallback) return 3;
           if (rec.heard) return 2;
           return 1;
         };
@@ -1062,6 +1064,21 @@
           )
         );
 
+        const backToQuizBtn657 = el('button', {
+          type: 'button',
+          id: 'p657BackToQuizBtn',
+          class: 'btn xs primary',
+          style: 'width:100%;min-height:44px;margin-top:8px;font-weight:800;',
+          onclick: () => {
+            refOpenMap657[st.id] = false;
+            const rf = $('p561StoryRefText');
+            if (rf) rf.open = false;
+            sfx.tap();
+            if (quizSection && typeof quizSection.scrollIntoView === 'function') {
+              quizSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }
+        }, '⬆️ 質問に戻る');
         const refTextBody61 = el('div', { id: 'p561StoryRefTextBody', style: 'margin-top:6px;' });
         const toolsDetails61 = el('details', { class: 'p242-story-tools', id: 'p242StoryTools', style: 'margin-top:10px;', open: toolsOpen, ontoggle: (ev) => { toolsOpen = !!(ev && ev.currentTarget && ev.currentTarget.open); } },
           el('summary', { class: 'p242-story-tools-summary' }, '🛠️ 追加トレーニング（スラッシュ / 発音診断 / スピード計測）'),
@@ -1094,26 +1111,30 @@
         syncWizardView61 = (curRec) => {
           const rec = curRec || {};
           const step = wizardStep61 || computeDefaultWizardStep61(rec);
+          wizardStepMap657[st.id] = step;
           const isVoice = soundAllowed();
           const isQuizStep = isVoice ? (step === 3) : (step === 2);
           if (card && card.dataset) card.dataset.storyWizardStep = String(step);
+          if (primaryBtn) primaryBtn.hidden = Boolean(isQuizStep && !rec.done);
           if (isVoice) {
             wizardBanner61.textContent = step === 1
               ? 'ステップ 1/3：まずは英文を最後まで聞こう'
               : (step === 2
                 ? 'ステップ 2/3：お手本に重ねて声に出そう'
-                : 'ステップ 3/3：1問内容チェックに答えよう');
+                : 'ステップ 3/3：下の1問内容チェックから1つ選んで答えよう');
           } else {
             wizardBanner61.textContent = step === 1
               ? 'ステップ 1/2：まずは本文を読んでみよう'
-              : 'ステップ 2/2：1問内容チェックに答えよう';
+              : 'ステップ 2/2：下の1問内容チェックから1つ選んで答えよう';
           }
           quizSection.hidden = !isQuizStep;
           const refFold = $('p561StoryRefText') || (card.children && Array.from(card.children).find(c => c && c.id === 'p561StoryRefText'));
           if (refFold) refFold.hidden = !isQuizStep;
           sentHost61.hidden = isQuizStep;
           if (isQuizStep && sentPanel61.parentNode !== refTextBody61) {
-            refTextBody61.appendChild(sentPanel61);
+            refTextBody61.innerHTML = '';
+          refTextBody61.appendChild(sentPanel61);
+          refTextBody61.appendChild(backToQuizBtn657);
           } else if (!isQuizStep && sentPanel61.parentNode !== sentHost61) {
             sentHost61.appendChild(sentPanel61);
           }
@@ -1147,9 +1168,11 @@
           el('details', {
             id: 'p561StoryRefText',
             class: 'p561-story-ref-fold',
+            open: Boolean(refOpenMap657[st.id]),
             style: 'margin:6px 0;padding:6px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;',
             ontoggle: (ev) => {
               const isOpen = Boolean(ev && ev.currentTarget && ev.currentTarget.open);
+              refOpenMap657[st.id] = isOpen;
               if (isOpen && !(doneMap[st.id] && doneMap[st.id].done)) {
                 qUsedHint650 = true;
                 hintUsedMap655[st.id] = true;
