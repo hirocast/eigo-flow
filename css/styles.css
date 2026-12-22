@@ -5716,3 +5716,7 @@ body.theme-dark .p445-modal-posbar {
 
 /* Phase 629: Hide global overall/today/days counters during Fluency Dojo active drill */
 .global-pos-bar.is-fluency-drill .gpos-item, .global-pos-bar.is-fluency-drill #gposToday, .global-pos-bar.is-fluency-drill #gposDays { display: none !important; }
+
+/* Phase 633: Hide unrelated pixel-art progress box during active vocab play/explanation */
+#kfPlay .kf-art-box[hidden] { display: none !important; }
+#kfPlay .kf-stage-layout.p633-focus-single { grid-template-columns: 1fr !important; }

@@ -480,7 +480,7 @@
           el('span', { style: 'font-size:0.76rem;font-weight:900;color:#4338ca;background:#eef2ff;padding:2px 8px;border-radius:99px;' }, LEVEL_NAMES[lv] || ('Lv.' + lv)),
           el('span', { style: 'font-size:0.72rem;font-weight:800;color:#475569;' }, (session.idx + 1) + ' / ' + session.queue.length),
           session.combo >= 2
-            ? el('span', { style: 'font-size:0.72rem;font-weight:900;color:#ea580c;background:#ffedd5;padding:2px 7px;border-radius:99px;' }, '🔥 ' + session.combo + ' COMBO')
+            ? el('span', { style: 'font-size:0.72rem;font-weight:900;color:#ea580c;background:#ffedd5;padding:2px 7px;border-radius:99px;' }, '🔥 ' + session.combo + '連続正解')
             : null
         ),
         el('button', { type: 'button', class: 'btn xs soft', onclick: function () { sfx.tap(); dlg.close(); } }, '✕')

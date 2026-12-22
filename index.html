@@ -1122,7 +1122,7 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
           <h2 style="margin:0;font-size:1.1rem;">📚 単語トレーニング（5段階練習・全単語帳）</h2>
         </div>
         <div class="row" style="gap:6px;">
-          <span class="badge warn" id="kfComboBadge">🔥 0 COMBO</span>
+          <span class="badge warn" id="kfComboBadge" hidden>🔥 0連続正解</span>
           <span class="badge ok" id="kfArtBadge">🎨 0 / 144 完成</span>
         </div>
       </div>
@@ -1184,8 +1184,8 @@ AI SECTION INDEX (Modular PWA Layout — Phase 58):
           <span class="badge ok" id="kfProgText">1 / 8 問</span>
         </div>
 
-        <div class="kf-stage-layout">
-          <div class="kf-art-box">
+        <div class="kf-stage-layout p633-focus-single">
+          <div class="kf-art-box" id="kfPlayArtBox" hidden>
             <canvas id="kfArtCanvas" class="kf-pixel-canvas kf-art-stage-cv" width="16" height="16"></canvas>
             <div id="kfArtTitle" style="font-weight:800;font-size:0.84rem;margin-top:6px;color:#475569;">🍎 りんご（0%）</div>
             <div id="kfLiveCombo" style="font-weight:900;font-size:0.86rem;color:#ea580c;margin-top:2px;"></div>
