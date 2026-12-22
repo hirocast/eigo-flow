@@ -249,6 +249,7 @@
       let slashOn = false;
       let toolsOpen = false;
       let raStart = 0;
+      const hintUsedMap655 = {};
 
       const calcEstMin = (wc) => Math.max(1, Math.round((Number(wc) || 80) / 100));
 
@@ -443,8 +444,10 @@
           raStatus.style.display = 'none';
           raStatus.textContent = '';
           if (typeof qFeedback !== 'undefined' && qFeedback) {
+            const wasHint655 = Boolean(curRec.quizHintAssisted);
             qFeedback.innerHTML = '';
-            qFeedback.appendChild(el('div', { style: 'color:#047857;font-weight:900;' }, '⭕ クイズ正解！'));
+            qFeedback.appendChild(el('div', { style: wasHint655 ? 'color:#0369a1;font-weight:900;' : 'color:#047857;font-weight:900;' },
+              wasHint655 ? '📖 ヒントを見て正解！（次はヒントなしで挑戦しよう）' : '⭕ クイズ正解！'));
           }
           doneBox.style.display = 'flex';
           doneBox.innerHTML = '';
@@ -461,11 +464,13 @@
           const isQuizHintOnly650 = Boolean(curRec.quizHintAssisted);
           doneBox.append(
             el('div', { style: 'font-size:0.9rem;font-weight:900;color:#065f46;' },
-              isAudioFallbackOnly649
-                ? `📖 本文で確認完了！（音声なしで全${st.sentences.length}文・${wc}語を確認しました）`
+              (isAudioFallbackOnly649 && isQuizHintOnly650)
+                ? `📖 ヒントあり・音声なしで本文確認完了！（全${st.sentences.length}文・${wc}語｜次はヒントなしで挑戦しよう）`
                 : (isQuizHintOnly650
                   ? `📖 ヒントありで完了！（全${st.sentences.length}文・${wc}語｜次はヒントなしで挑戦しよう）`
-                  : `✅ 読了！全${st.sentences.length}文・${wc}語を読みました`)),
+                  : (isAudioFallbackOnly649
+                    ? `📖 本文で確認完了！（音声なしで全${st.sentences.length}文・${wc}語を確認しました）`
+                    : `✅ 読了！全${st.sentences.length}文・${wc}語を読みました`))),
             (encInfo559 && encInfo559.words && encInfo559.words.length)
               ? el('div', { class: 'p559-story-encounter-note', style: 'font-size:0.75rem;font-weight:800;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:5px 8px;' }, (p445IsReadonly() ? `👀 出会った語彙 ${encInfo559.words.length}語・構文「${st.theme}」（閲覧モードのため記録されません）` : `📝 出会った語彙 ${encInfo559.words.length}語・構文「${st.theme}」を復習リストへ記録`))
               : null,
@@ -914,7 +919,34 @@
           return out;
         }
         if (typeof window !== "undefined") window.p650MaskHintSpoiler = p650MaskHintSpoiler;
-        let qUsedHint650 = false;
+
+        function p655MaskJaHintSpoiler(jaText, qObj, ansText) {
+          const raw = String(jaText || '');
+          if (!raw) return '';
+          let out = p650MaskHintSpoiler(raw, ansText);
+          const expStr = String((qObj && qObj.exp) || '');
+          const jaTokens = [];
+          const parenRe = /[（(「『]([^）)「」『』]{2,30})[）)」』]/g;
+          let pm;
+          while ((pm = parenRe.exec(expStr)) !== null) {
+            const inner = pm[1].trim();
+            if (inner.length >= 2 && !/^[A-Za-z0-9\s.,!?-]+$/.test(inner)) jaTokens.push(inner);
+          }
+          const chunkRe = /[\u30A0-\u30FFー]{2,}|[\u4E00-\u9FFF]{2,}|[\u4E00-\u9FFF][\u3040-\u309F]{1,2}[\u4E00-\u9FFF\u30A0-\u30FFー]+/g;
+          const stopJa = new Set(['本文', '正解', '内容', '問題', '確認', '答え', '表現', '意味', '理由', '説明', '英語', '日本語']);
+          let cm;
+          while ((cm = chunkRe.exec(expStr)) !== null) {
+            if (!stopJa.has(cm[0])) jaTokens.push(cm[0]);
+          }
+          jaTokens.sort((a, b) => b.length - a.length);
+          for (const tk of jaTokens) {
+            if (out.includes(tk)) out = out.split(tk).join('＿＿＿');
+          }
+          if (out === raw) return '（答えの根拠になる文の訳は、解答後に表示されます）';
+          return out;
+        }
+        if (typeof window !== "undefined") window.p655MaskJaHintSpoiler = p655MaskJaHintSpoiler;
+        let qUsedHint650 = Boolean(typeof hintUsedMap655 !== 'undefined' && typeof st !== 'undefined' && st && hintUsedMap655[st.id]);
 
         renderQuizSection596 = (curRec) => {
           quizSection.innerHTML = '';
@@ -962,13 +994,14 @@
                     sfx.ng();
                     qAnswered = false;
                     qUsedHint650 = true;
+                    hintUsedMap655[st.id] = true;
                     qFeedback.innerHTML = '';
                     qFeedback.appendChild(el('div', { style: 'color:#b45309;font-weight:900;' }, '❌ おしい！答えのキーワードを隠したヒントを見て、もう一回選んでみよう'));
                     const ev455 = p455FindStoryEvidence(st, qShuffled);
                     if (ev455) {
                       const ansTxt650 = (qShuffled.opts && qShuffled.opts[qShuffled.ans]) || '';
                       const maskedEn = p650MaskHintSpoiler(ev455.en, ansTxt650);
-                      const maskedJa = ev455.ja ? p650MaskHintSpoiler(ev455.ja, ansTxt650) : '';
+                      const maskedJa = ev455.ja ? p655MaskJaHintSpoiler(ev455.ja, qShuffled, ansTxt650) : '';
                       qFeedback.appendChild(el('div', { class: 'p455-story-wrong-hint', style: 'margin-top:4px;padding:6px 8px;border-radius:8px;background:#fffbeb;border:1px solid #fcd34d;color:#78350f;line-height:1.5;' },
                         el('div', { style: 'font-weight:800;' }, `📖 本文のヒント：${maskedEn}`),
                         maskedJa ? el('div', { style: 'font-size:0.76rem;color:#92400e;margin-top:2px;' }, `（訳）${maskedJa}`) : null
@@ -983,6 +1016,10 @@
         };
         renderQuizSection596(doneMap[st.id] || {});
 
+        const evRef655 = p455FindStoryEvidence(st, st.quiz);
+        const ansTxtRef655 = (st.quiz && Array.isArray(st.quiz.opts) && typeof st.quiz.ans === 'number' && st.quiz.opts[st.quiz.ans]) ? String(st.quiz.opts[st.quiz.ans]) : '';
+        const sentTextPairs655 = [];
+
         const sentPanel61 = el('div', { id: 'p561StorySentPanel', class: 'p561-story-sent-panel' },
           el('div', { class: 'between', style: 'margin:10px 0 6px;gap:8px;align-items:center;flex-wrap:wrap;' },
             el('span', { style: 'font-size:0.76rem;color:#475569;font-weight:700;' }, soundAllowed() ? '💡 英文をタップすると、その1文だけ音声を再生します' : '💡 英文をタップすると、その文をハイライトします'),
@@ -991,6 +1028,19 @@
           el('div', { style: 'display:flex;flex-direction:column;gap:6px;margin:6px 0 12px;' },
             ...st.sentences.map((row, idx) => {
               const displayEn = (slashOn && typeof api.toSlashReading === 'function') ? api.toSlashReading(row.en) : row.en;
+              const isEvRow655 = Boolean(evRef655 && row.en === evRef655.en);
+              const enLineEl = el('div', { style: 'font-weight:800;font-size:0.9rem;color:#0f172a;line-height:1.5;' }, `${soundAllowed() ? '🔊' : '📖'} ${idx + 1}. ${displayEn}`);
+              const jaLineEl = showJa ? el('div', { style: 'font-size:0.8rem;color:#475569;margin-top:4px;' }, row.ja) : null;
+              sentTextPairs655.push({
+                isEv: isEvRow655,
+                idx,
+                enEl: enLineEl,
+                jaEl: jaLineEl,
+                rawEn: `${soundAllowed() ? '🔊' : '📖'} ${idx + 1}. ${displayEn}`,
+                maskedEn: `${soundAllowed() ? '🔊' : '📖'} ${idx + 1}. ${p650MaskHintSpoiler(displayEn, ansTxtRef655)}`,
+                rawJa: row.ja,
+                maskedJa: p655MaskJaHintSpoiler(row.ja, st.quiz, ansTxtRef655)
+              });
               const sb = el('button', {
                 type: 'button',
                 style: 'text-align:left;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;cursor:pointer;',
@@ -1003,8 +1053,8 @@
                   }
                 }
               },
-                el('div', { style: 'font-weight:800;font-size:0.9rem;color:#0f172a;line-height:1.5;' }, `${soundAllowed() ? '🔊' : '📖'} ${idx + 1}. ${displayEn}`),
-                showJa ? el('div', { style: 'font-size:0.8rem;color:#475569;margin-top:4px;' }, row.ja) : null
+                enLineEl,
+                jaLineEl
               );
               sentNodes.push(sb);
               return sb;
@@ -1067,6 +1117,12 @@
           } else if (!isQuizStep && sentPanel61.parentNode !== sentHost61) {
             sentHost61.appendChild(sentPanel61);
           }
+          const maskRefNow655 = isQuizStep && !rec.done;
+          for (const pair of sentTextPairs655) {
+            if (!pair.isEv) continue;
+            if (pair.enEl) pair.enEl.textContent = maskRefNow655 ? pair.maskedEn : pair.rawEn;
+            if (pair.jaEl) pair.jaEl.textContent = maskRefNow655 ? pair.maskedJa : pair.rawJa;
+          }
         };
 
         card.append(
@@ -1091,7 +1147,14 @@
           el('details', {
             id: 'p561StoryRefText',
             class: 'p561-story-ref-fold',
-            style: 'margin:6px 0;padding:6px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;'
+            style: 'margin:6px 0;padding:6px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;',
+            ontoggle: (ev) => {
+              const isOpen = Boolean(ev && ev.currentTarget && ev.currentTarget.open);
+              if (isOpen && !(doneMap[st.id] && doneMap[st.id].done)) {
+                qUsedHint650 = true;
+                hintUsedMap655[st.id] = true;
+              }
+            }
           },
             el('summary', { style: 'cursor:pointer;font-size:0.78rem;font-weight:800;color:#475569;list-style:none;min-height:36px;display:flex;align-items:center;' }, '📖 本文を見直す'),
             refTextBody61
