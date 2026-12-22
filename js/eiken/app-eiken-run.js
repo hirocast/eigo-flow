@@ -520,6 +520,24 @@
             }
             btnCheck.textContent = '✔ 直しを確認';
             btnReset.textContent = '↩️ 最初から並べ直す';
+            if (btnOrderIdk) btnOrderIdk.hidden = true;
+            if (btnCheck.classList && typeof btnCheck.classList.remove === 'function') {
+              btnCheck.classList.remove('primary');
+              if (typeof btnCheck.classList.add === 'function') btnCheck.classList.add('soft');
+            }
+            if (orderActionRow && !orderActionRow._p631Folded && orderActionRow.parentNode && typeof orderActionRow.parentNode.insertBefore === 'function') {
+              orderActionRow._p631Folded = true;
+              const retryDet = el('details', {
+                id: 'p631OrderRetryDetails',
+                class: 'p631-order-retry-details',
+                style: 'margin-top:8px;padding:6px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;'
+              },
+                el('summary', { style: 'cursor:pointer;font-size:0.78rem;font-weight:800;color:#475569;' }, '🔁 任意で並べ直して確認する（記録は変わりません）'),
+                el('div', { class: 'sub', style: 'font-size:0.74rem;margin:4px 0 6px;' }, '※ このまま下の「次の問題へ」で進めます。確認したい場合だけ並べ直せます。')
+              );
+              orderActionRow.parentNode.insertBefore(retryDet, orderActionRow);
+              if (typeof retryDet.appendChild === 'function') retryDet.appendChild(orderActionRow);
+            }
           }
           deferOrderSpeak(it.ans);
           } finally {
