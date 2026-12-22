@@ -358,5 +358,30 @@
     "id": "pv_pillow",
     "file": "pv_pillow.webp",
     "license": "PDM"
+  },
+  {
+    "id": "pv_hill",
+    "file": "pv_hill.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_office",
+    "file": "pv_office.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_earth",
+    "file": "pv_earth.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_farm",
+    "file": "pv_farm.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_branch",
+    "file": "pv_branch.webp",
+    "license": "CC-BY"
   }
 ]
