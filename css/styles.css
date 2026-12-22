@@ -5418,11 +5418,32 @@ body.theme-dark .p445-modal-posbar {
   color: #cbd5e1;
 }
 
-/* Phase 545: First-view primary CTA on result screens + collapsed mock review sheet */
+/* Phase 545 + Phase 653: First-view & always-visible sticky primary CTA on result screens */
+#ekResultWrap,
+#kmResultBox {
+  overflow: visible;
+}
 #ekResultWrap #ekResActions,
 #kmResultBox #kmResActions {
+  position: sticky;
+  top: 56px;
+  bottom: 0;
+  z-index: 20;
   margin-top: 10px;
   margin-bottom: 10px;
+  padding: 8px 6px;
+  background: var(--surface, rgba(255, 255, 255, 0.96));
+  border-radius: 12px;
+}
+#ekResultWrap:has(.p141-result-details[open]) #ekResActions,
+#ekResultWrap:has(.p545-mock-review-details[open]) #ekResActions,
+#kmResultBox:has(.p141-result-details[open]) #kmResActions {
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+}
+[data-theme="dark"] #ekResultWrap #ekResActions,
+[data-theme="dark"] #kmResultBox #kmResActions {
+  background: var(--surface, #0f172a);
 }
 .p545-mock-review-details {
   margin-top: 10px;
