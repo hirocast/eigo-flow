@@ -762,7 +762,7 @@
       const prepPanel527 = (part === 'reading' && typeof body.querySelector === 'function') ? body.querySelector('#p653ShortSlashPanel') : null;
       const waitForPrep527 = !!(prepPanel527 && prepPanel527.open);
       const waitStart527 = waitForAudio458 || waitForPrep527;
-      if (app.EK) app.EK._p458FrozenElapsedMs = null;
+      if (app.EK) { app.EK._p458FrozenElapsedMs = null; app.EK._p612LastOk = undefined; }
       let startAt = waitStart527 ? null : (app.EK._p98QStartAt || Date.now());
       let frozen464 = false;
       const tierPair583 = relaxedSec583 ? `本番${targetSec}秒／ゆったり${relaxedSec583}秒` : `${targetSec}秒`;
@@ -781,15 +781,18 @@
       const gauge = el('div', gaugeAttrs583, label, track);
       body.insertBefore(gauge, body.firstChild);
 
-      const freezeAtAnswer458 = () => {
+      const freezeAtAnswer458 = (isOk612) => {
         p441StopTargetGauge();
         if (frozen464) return;
         frozen464 = true;
+        const isWrong612 = (isOk612 === false) || !!(app.EK && app.EK._p612LastOk === false);
         if (startAt) {
           const elMs = Math.max(1000, Date.now() - startAt);
           if (app.EK) app.EK._p458FrozenElapsedMs = elMs;
           const elSec = Math.max(1, Math.round(elMs / 1000));
-          if (relaxedSec583) {
+          if (isWrong612) {
+            label.textContent = `${prefix527}（解答 ${elSec}秒）`;
+          } else if (relaxedSec583) {
             if (elSec <= targetSec) label.textContent = `${prefix527} 本番${targetSec}秒クリア！🌟（解答 ${elSec}秒）`;
             else if (elSec <= relaxedSec583) label.textContent = `${prefix527} ゆったり${relaxedSec583}秒クリア！👏（解答 ${elSec}秒）`;
             else label.textContent = `${prefix527}（解答 ${elSec}秒・最後まで読めた！📖）`;
@@ -906,8 +909,17 @@
               const secDisplay = (elapsedMs / 1000).toFixed(1);
               const secForWpm = Math.max(3, elapsedMs / 1000);
               const rawWpm = Math.round((wc / secForWpm) * 60);
+              const isChoiceWrong612 = !!(app.EK && app.EK._p612LastOk === false) || !!(btn.classList && typeof btn.classList.contains === 'function' && btn.classList.contains('ng'));
               const isUnrealisticPace649 = rawWpm > 300 || isSamePassage627;
-              if (isUnrealisticPace649) {
+              const clearGaugePraise612 = () => {
+                const tgEl = body.querySelector && body.querySelector('#p441TargetGauge .p441-tg-label');
+                if (tgEl) tgEl.textContent = `本文を読む目安（解答 ${Math.max(1, Math.round(elapsedMs / 1000))}秒）`;
+              };
+              if (isChoiceWrong612) {
+                clearGaugePraise612();
+                wpmStatus.textContent = `⏱ 解答時間：${secDisplay}秒（本文${wc}語・不正解のため読解速度は記録対象外）`;
+              } else if (isUnrealisticPace649) {
+                clearGaugePraise612();
                 const reasonNote = isSamePassage627
                   ? '同本文の続き設問のため速度は参考値'
                   : '短時間解答のため読解速度は測定対象外';
@@ -931,7 +943,7 @@
                 }
               }, 0);
               try {
-                if (!isUnrealisticPace649) {
+                if (!isChoiceWrong612 && !isUnrealisticPace649) {
                   const ks = kmState();
                   if (!ks.readingWpmBest) ks.readingWpmBest = {};
                   if (!ks.readingWpmBest[app.EK.grade] || rawWpm > ks.readingWpmBest[app.EK.grade]) {
