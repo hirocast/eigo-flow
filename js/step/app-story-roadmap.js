@@ -391,6 +391,7 @@
 
         let hearPlaying518 = false;
         let hearRunId518 = 0;
+        let audioFailed649 = false;
         const stopHear518 = () => {
           if (!hearPlaying518) return false;
           hearPlaying518 = false;
@@ -406,6 +407,23 @@
           class: 'btn primary',
           style: 'width:100%;min-height:48px;font-size:0.96rem;font-weight:900;border-radius:12px;'
         });
+        const audioFallbackBtn649 = el('button', {
+          type: 'button',
+          id: 'p649StoryAudioFallbackBtn',
+          class: 'btn xs soft',
+          hidden: true,
+          style: 'width:100%;min-height:44px;font-size:0.84rem;font-weight:800;border-radius:10px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;',
+          onclick: () => {
+            stopHear518();
+            const prev = doneMap[st.id] || {};
+            doneMap[st.id] = { ...prev, audioFallback: true, silentDone: true, words: wc, at: Date.now() };
+            wizardStep61 = 3;
+            saveData();
+            updatePrimaryButton();
+            sfx.tap();
+            raStatus.textContent = '📖 音声なしで本文を確認します（聞けた記録には含めません）。内容チェックへ進めます。';
+          }
+        }, '📖 音声なしで本文へ進む');
         const ruleLine = el('div', {
           id: 'p282StoryRuleLine',
           style: 'font-size:0.74rem;font-weight:800;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:5px 8px;margin-bottom:8px;'
@@ -436,8 +454,12 @@
               : null;
           } catch (_) {}
           const nextSt = findNextStory();
+          const isAudioFallbackOnly649 = Boolean(curRec.audioFallback && !curRec.heard);
           doneBox.append(
-            el('div', { style: 'font-size:0.9rem;font-weight:900;color:#065f46;' }, `✅ 読了！全${st.sentences.length}文・${wc}語を読みました`),
+            el('div', { style: 'font-size:0.9rem;font-weight:900;color:#065f46;' },
+              isAudioFallbackOnly649
+                ? `📖 本文で確認完了！（音声なしで全${st.sentences.length}文・${wc}語を確認しました）`
+                : `✅ 読了！全${st.sentences.length}文・${wc}語を読みました`),
             (encInfo559 && encInfo559.words && encInfo559.words.length)
               ? el('div', { class: 'p559-story-encounter-note', style: 'font-size:0.75rem;font-weight:800;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:5px 8px;' }, (p445IsReadonly() ? `👀 出会った語彙 ${encInfo559.words.length}語・構文「${st.theme}」（閲覧モードのため記録されません）` : `📝 出会った語彙 ${encInfo559.words.length}語・構文「${st.theme}」を復習リストへ記録`))
               : null,
@@ -477,7 +499,7 @@
           }
         };
 
-        const isQuizUnlocked596 = (curRec) => !soundAllowed() || Boolean(curRec && (curRec.overlapped || curRec.done));
+        const isQuizUnlocked596 = (curRec) => !soundAllowed() || Boolean(curRec && (curRec.overlapped || curRec.audioFallback || curRec.done));
         let renderQuizSection596 = null;
         let wizardStep61 = null;
         let syncWizardView61 = null;
@@ -532,15 +554,18 @@
           }
           const quizOpen = isQuizUnlocked596(curRec);
           stepStrip.append(
-            mkStepBtn('① 聞く', Boolean(curRec.heard || curRec.done), activeStep === 1, () => {
+            mkStepBtn('① 聞く', Boolean(curRec.heard), activeStep === 1, () => {
               wizardStep61 = 1;
               if (overlapOn) { p101StopOverlap(); overlapOn = false; updatePrimaryButton(); }
               if (hearPlaying518) { stopHear518(); hlStorySent(-1, 'done'); updatePrimaryButton(); return; }
-              speakNow(st.sentences.map(x => x.en));
-              recordStoryAudio('heard');
-              raStatus.textContent = '👂 お手本を再生中… 聞き終わったら「🎤 重ねて言う」を押そう！';
+              primaryBtn.onclick();
             }),
-            mkStepBtn('② 重ねて言う', Boolean(curRec.overlapped || curRec.done), activeStep === 2, () => {
+            mkStepBtn('② 重ねて言う', Boolean(curRec.overlapped), activeStep === 2, () => {
+              if (audioFailed649 && !curRec.heard && !curRec.audioFallback) {
+                sfx.nudge();
+                raStatus.textContent = '⚠️ 音声が再生できていません。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
+                return;
+              }
               wizardStep61 = 2;
               if (hearPlaying518) { stopHear518(); hlStorySent(-1, 'done'); }
               if (typeof syncWizardView61 === 'function') syncWizardView61(doneMap[st.id] || {});
@@ -583,9 +608,18 @@
             ruleLine.textContent = '読み方：①聞く完了 → いま②「🎤 重ねて言う」進行中 → ③ 内容チェック';
             return;
           }
+          if (audioFallbackBtn649) {
+            audioFallbackBtn649.hidden = !(audioFailed649 && !curRec.heard && !curRec.audioFallback && !curRec.done);
+          }
           if (curRec.done) {
             primaryBtn.textContent = '🔁 もう1回聞く';
             ruleLine.textContent = '次の操作：もう一度聞くか「▶ 次の話へ」を押そう';
+          } else if (curRec.audioFallback && !curRec.heard) {
+            primaryBtn.textContent = '✅ 本文を確認した（内容チェックへ）';
+            ruleLine.textContent = '音声なし代替：本文を確認したら下の内容チェックに答えよう（聞けた記録には含みません）';
+          } else if (audioFailed649 && !curRec.heard) {
+            primaryBtn.textContent = '🔊 もう一度聞く';
+            ruleLine.textContent = '音声が再生できませんでした。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
           } else if (overlapPausedAt) {
             primaryBtn.textContent = `🎤 重ねて言うを再開（文${overlapPausedAt}で停止中）`;
             ruleLine.textContent = '読み方：①聞く完了 → いま②「🎤 重ねて言うを再開」→ ③ 内容チェック';
@@ -605,14 +639,16 @@
           const prev = doneMap[st.id] || {};
           const next = { ...prev, words: wc, at: Date.now(), ...(extra || {}) };
           if (kind === 'heard') {
+            audioFailed649 = false;
             next.heard = true;
+            next.audioFallback = false;
             next.audioCount = (Number(prev.audioCount) || 0) + 1;
           } else if (kind === 'overlapped') {
-            next.heard = true;
+            if (!prev.audioFallback) next.heard = true;
             next.overlapped = true;
             next.readAloudMaster = true;
           } else if (kind === 'readAloud') {
-            next.heard = true;
+            if (!prev.audioFallback) next.heard = true;
             next.overlapped = true;
             next.readAloudMaster = true;
           }
@@ -728,14 +764,17 @@
                   u.onerror = () => {
                     if (!hearPlaying518 || myRun !== hearRunId518) return;
                     hearPlaying518 = false;
+                    audioFailed649 = true;
                     hlStorySent(-1, 'done');
                     updatePrimaryButton();
-                    raStatus.textContent = '⏸️ 音声が途中で止まりました。もう一度「🔊 まず聞く」を押してください';
+                    raStatus.textContent = '⚠️ 音声が途中で止まりました。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
                   };
                   window.speechSynthesis.speak(u);
                 } catch (_) {
                   hearPlaying518 = false;
+                  audioFailed649 = true;
                   updatePrimaryButton();
+                  raStatus.textContent = '⚠️ 音声が再生できませんでした。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
                 }
               };
               try { window.speechSynthesis.cancel(); } catch (_) {}
@@ -1009,6 +1048,7 @@
           wizardBanner61,
           el('div', { class: 'k11-top-action-bar', style: 'display:flex;flex-direction:column;gap:6px;' },
             primaryBtn,
+            audioFallbackBtn649,
             soundOffNotice
           ),
           doneBox,
