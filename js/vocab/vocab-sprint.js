@@ -252,9 +252,73 @@
       document.body.appendChild(dlg);
     }
 
+    var returnViewId = (global.EigoFlowLeaveGuard && typeof global.EigoFlowLeaveGuard.captureReturnView === 'function')
+      ? global.EigoFlowLeaveGuard.captureReturnView()
+      : null;
+
     function clearTimers() {
       if (timerId !== null) { clearInterval(timerId); timerId = null; }
       if (nextTimerId !== null) { clearTimeout(nextTimerId); nextTimerId = null; }
+    }
+
+    function closeAndRestore() {
+      clearTimers();
+      if (typeof dlg.close === 'function') {
+        try { dlg.close(); } catch (_) {}
+      }
+      if (dlg && typeof dlg.removeAttribute === 'function') dlg.removeAttribute('open');
+      if (returnViewId && global.EigoFlowLeaveGuard && typeof global.EigoFlowLeaveGuard.restoreReturnView === 'function') {
+        global.EigoFlowLeaveGuard.restoreReturnView(returnViewId);
+      }
+    }
+
+    function requestClose() {
+      if (!session || session.done) { closeAndRestore(); return; }
+      clearTimers();
+      var ans = session.feedback ? (session.idx + 1) : session.idx;
+      var isRo = !!global.__EIGO_FLOW_READONLY__;
+      var msg = isRo
+        ? (ans > 0
+            ? ('確認モードのため、ここまでの' + ans + '語は保存されず次回は最初からになります。')
+            : '確認モードのため記録は保存されず、このセットを中断して戻ります。')
+        : (ans > 0
+            ? ('ここまでの' + ans + '語の学習記録は保存済みです。このセット自体は途中再開できないため、次回は新しいセットから始まります。')
+            : 'まだ回答前です。中断して戻るとこのセットは保存されず、次回は最初からになります。');
+      var onStay = function () {
+        if (session && !session.done && !session.feedback) {
+          session.qStartAt = Date.now();
+          render();
+        }
+      };
+      if (global.EigoFlowLeaveGuard && typeof global.EigoFlowLeaveGuard.confirmLeave === 'function') {
+        global.EigoFlowLeaveGuard.confirmLeave({
+          title: 'スピード4択を途中で閉じますか？',
+          answeredCount: ans,
+          totalCount: session.queue.length,
+          canResume: false,
+          message: msg,
+          stayLabel: '問題を続ける',
+          leaveLabel: '中断して閉じる',
+          hostDialog: dlg,
+          onStay: onStay,
+          onLeave: closeAndRestore
+        });
+        return;
+      }
+      var oldC = document.getElementById('dlgConfirmLeaveSet');
+      if (oldC && oldC.remove) oldC.remove();
+      var bd = el('div', { id: 'dlgConfirmLeaveSet', class: 'p35-modal-backdrop p539-leave-confirm-backdrop', role: 'dialog', 'aria-modal': 'true' },
+        el('div', { class: 'p35-modal-card p242-leave-mock-card' },
+          el('h3', { style: 'margin:0 0 8px;font-size:1.02rem;' }, 'スピード4択を途中で閉じますか？'),
+          el('p', { class: 'p539-leave-msg', style: 'margin:0 0 12px;font-size:0.86rem;line-height:1.55;' }, msg),
+          el('div', { class: 'p242-leave-mock-actions' },
+            el('button', { type: 'button', id: 'btnLeaveStay', class: 'btn primary', onclick: function () { if (bd.remove) bd.remove(); onStay(); } }, '問題を続ける'),
+            el('button', { type: 'button', id: 'btnLeaveConfirm', class: 'btn soft', onclick: function () { if (bd.remove) bd.remove(); closeAndRestore(); } }, '中断して閉じる')
+          )
+        )
+      );
+      var hostParent = (dlg && dlg.open && typeof dlg.appendChild === 'function') ? dlg : document.body;
+      hostParent.appendChild(bd);
     }
 
     function setPace(paceId) {
@@ -357,7 +421,7 @@
           el('div', { id: 'p540SprintIntro', style: 'padding:8px 4px;' },
             el('div', { class: 'between', style: 'gap:8px;margin-bottom:8px;flex-wrap:wrap;' },
               el('span', { style: 'font-size:0.96rem;font-weight:900;color:#c2410c;' }, '⚡ スピード4択（開始前の設定）'),
-              el('button', { type: 'button', class: 'btn xs soft', 'aria-label': '閉じる', style: 'min-height:44px;padding:6px 12px;font-weight:800;', onclick: function () { sfx.tap(); dlg.close(); } }, '✕ とじる')
+              el('button', { type: 'button', class: 'btn xs soft', 'aria-label': '閉じる', style: 'min-height:44px;padding:6px 12px;font-weight:800;', onclick: function () { sfx.tap(); closeAndRestore(); } }, '✕ とじる')
             ),
             el('div', { style: 'font-size:0.82rem;color:#475569;line-height:1.55;margin-bottom:12px;' },
               '語数とペースを選んでスタートしましょう（出題中は誤操作防止のため設定ボタンを非表示にします）。今日 ' + touch.todayCount + '/' + touch.goal + '語。'
@@ -456,7 +520,7 @@
                 }, '語数・ペース変更'),
                 el('button', {
                   type: 'button', class: 'btn xs soft', style: 'min-height:40px;font-weight:800;',
-                  onclick: function () { sfx.tap(); dlg.close(); }
+                  onclick: function () { sfx.tap(); closeAndRestore(); }
                 }, '✕ とじる')
               )
             )
@@ -489,7 +553,7 @@
             ),
             el('div', { style: 'display:flex;align-items:center;gap:6px;' },
               secLbl,
-              el('button', { type: 'button', class: 'btn xs soft', 'aria-label': '閉じる', style: 'min-height:44px;padding:6px 12px;font-weight:800;', onclick: function () { sfx.tap(); dlg.close(); } }, '✕ とじる')
+              el('button', { type: 'button', class: 'btn xs soft', 'aria-label': '閉じる', style: 'min-height:44px;padding:6px 12px;font-weight:800;', onclick: function () { sfx.tap(); requestClose(); } }, '✕ とじる')
             )
           ),
           el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:0.72rem;color:#475569;font-weight:800;' },
