@@ -452,7 +452,7 @@
               )
             ),
             el('div', { style: 'margin-bottom:14px;' },
-              el('div', { style: 'font-size:0.76rem;font-weight:900;color:#334155;margin-bottom:5px;' }, '2. ペース（制限時間）'),
+              el('div', { style: 'font-size:0.76rem;font-weight:900;color:#334155;margin-bottom:5px;' }, '2. ペース（制限時間・初期値：制限なし／前回選択を保持）'),
               el('div', { class: 'p595-pace-bar', style: 'display:flex;gap:6px;flex-wrap:wrap;' },
                 SPRINT_PACE_MODES.map(function (pm) {
                   var active = curPace.id === pm.id;
