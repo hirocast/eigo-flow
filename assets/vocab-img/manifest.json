@@ -383,5 +383,30 @@
     "id": "pv_branch",
     "file": "pv_branch.webp",
     "license": "CC-BY"
+  },
+  {
+    "id": "pv_leaf",
+    "file": "pv_leaf.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_ice",
+    "file": "pv_ice.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_fire",
+    "file": "pv_fire.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_coin",
+    "file": "pv_coin.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_field",
+    "file": "pv_field.webp",
+    "license": "CC0"
   }
 ]
