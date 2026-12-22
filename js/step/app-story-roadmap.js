@@ -392,6 +392,7 @@
         let hearPlaying518 = false;
         let hearRunId518 = 0;
         let audioFailed649 = false;
+        let audioFailReason652 = '';
         const stopHear518 = () => {
           if (!hearPlaying518) return false;
           hearPlaying518 = false;
@@ -415,13 +416,15 @@
           style: 'width:100%;min-height:44px;font-size:0.84rem;font-weight:800;border-radius:10px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;',
           onclick: () => {
             stopHear518();
+            audioFailed649 = false;
+            audioFailReason652 = '';
             const prev = doneMap[st.id] || {};
             doneMap[st.id] = { ...prev, audioFallback: true, silentDone: true, words: wc, at: Date.now() };
             wizardStep61 = 3;
             saveData();
             updatePrimaryButton();
             sfx.tap();
-            raStatus.textContent = '📖 音声なしで本文を確認します（聞けた記録には含めません）。内容チェックへ進めます。';
+            raStatus.textContent = '';
           }
         }, '📖 音声なしで本文へ進む');
         const ruleLine = el('div', {
@@ -566,7 +569,8 @@
             mkStepBtn('② 重ねて言う', Boolean(curRec.overlapped), activeStep === 2, () => {
               if (audioFailed649 && !curRec.heard && !curRec.audioFallback) {
                 sfx.nudge();
-                raStatus.textContent = '⚠️ 音声が再生できていません。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
+                audioFailReason652 = '⚠️ 音声が再生できていません。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
+                updatePrimaryButton();
                 return;
               }
               wizardStep61 = 2;
@@ -622,7 +626,8 @@
             ruleLine.textContent = '音声なし代替：本文を確認したら下の内容チェックに答えよう（聞けた記録には含みません）';
           } else if (audioFailed649 && !curRec.heard) {
             primaryBtn.textContent = '🔊 もう一度聞く';
-            ruleLine.textContent = '音声が再生できませんでした。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
+            ruleLine.textContent = audioFailReason652 || '⚠️ 音声が再生できませんでした。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
+            raStatus.textContent = '';
           } else if (overlapPausedAt) {
             primaryBtn.textContent = `🎤 重ねて言うを再開（文${overlapPausedAt}で停止中）`;
             ruleLine.textContent = '読み方：①聞く完了 → いま②「🎤 重ねて言うを再開」→ ③ 内容チェック';
@@ -643,6 +648,7 @@
           const next = { ...prev, words: wc, at: Date.now(), ...(extra || {}) };
           if (kind === 'heard') {
             audioFailed649 = false;
+            audioFailReason652 = '';
             next.heard = true;
             next.audioFallback = false;
             next.audioCount = (Number(prev.audioCount) || 0) + 1;
@@ -768,16 +774,16 @@
                     if (!hearPlaying518 || myRun !== hearRunId518) return;
                     hearPlaying518 = false;
                     audioFailed649 = true;
+                    audioFailReason652 = '⚠️ 音声が途中で止まりました。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
                     hlStorySent(-1, 'done');
                     updatePrimaryButton();
-                    raStatus.textContent = '⚠️ 音声が途中で止まりました。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
                   };
                   window.speechSynthesis.speak(u);
                 } catch (_) {
                   hearPlaying518 = false;
                   audioFailed649 = true;
+                  audioFailReason652 = '⚠️ 音声が再生できませんでした。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
                   updatePrimaryButton();
-                  raStatus.textContent = '⚠️ 音声が再生できませんでした。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
                 }
               };
               try { window.speechSynthesis.cancel(); } catch (_) {}
