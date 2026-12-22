@@ -273,20 +273,25 @@
       const pausedMock = (window._p242PausedMock && window._p242PausedMock.grade === app.ekGrade && Array.isArray(window._p242PausedMock.queue) && window._p242PausedMock.queue.length > 0)
         ? window._p242PausedMock : null;
       const isRo780 = typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__;
+      const recBox = $('ekTodayRecBox');
+      const mockProg619 = pausedMock ? `${(pausedMock.idx || 0) + 1}/${pausedMock.queue.length}問目` : '';
+      const mockResumeInRec619 = !!(pausedMock && recBox && !partSnap539);
       const resumeBanner = pausedMock ? el('div', { id: 'ekMockResumeBanner', class: 'p242-mock-resume-banner' },
         el('div', null,
           el('strong', null, isRo780
-            ? `⏸ 中断中の模試（問${(pausedMock.idx || 0) + 1}/${pausedMock.queue.length}・残り ${fmtMmSs(pausedMock.remainSec || 0)}・確認モードのため非保存）`
-            : `⏸ 途中保存中の模試があります（問${(pausedMock.idx || 0) + 1}/${pausedMock.queue.length}・残り ${fmtMmSs(pausedMock.remainSec || 0)}）`),
-          el('div', { class: 'sub', style: 'font-size:0.76rem;' }, isRo780
-            ? 'この画面内だけで続きから確認できます（確認モードのため記録・苦手リストへは保存されません）。'
-            : '続きからそのまま再開できます。解答済みのミスは苦手リストへ記録済みです。')
+            ? `⏸ 中断中の${gLbl}模試（${mockProg619}・残り ${fmtMmSs(pausedMock.remainSec || 0)}・確認モードのため非保存）`
+            : `⏸ 途中保存中の${gLbl}模試（${mockProg619}・残り ${fmtMmSs(pausedMock.remainSec || 0)}）`),
+          el('div', { class: 'sub', style: 'font-size:0.76rem;' }, mockResumeInRec619
+            ? (isRo780 ? '上の主ボタンから続きを確認できます（確認モードのため非保存）。' : '上の「今日の次はこれ」から続きを再開できます。')
+            : (isRo780
+              ? 'この画面内だけで続きから確認できます（確認モードのため記録・苦手リストへは保存されません）。'
+              : '続きからそのまま再開できます。解答済みのミスは苦手リストへ記録済みです。'))
         ),
         el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;' },
-          el('button', {
+          !mockResumeInRec619 ? el('button', {
             type: 'button', class: 'btn primary sm',
             onclick: () => { sfx.tap(); if (typeof window._p242ResumePausedMock === 'function') window._p242ResumePausedMock(); }
-          }, '▶ 途中から再開'),
+          }, `▶ 中断中の${gLbl}模試を再開（${mockProg619}）`) : null,
           el('button', {
             type: 'button', class: 'btn soft sm',
             onclick: () => { sfx.tap(); window._p242PausedMock = null; app.renderEikenMenu(); }
@@ -312,7 +317,6 @@
       );
 
       // Phase 555 (#72): 最上部に「▶ 今日の次はこれ」主ボタン1本を置く
-      const recBox = $('ekTodayRecBox');
       if (recBox) {
         let recLabel = '';
         let recSub = '';
@@ -322,8 +326,10 @@
           recSub = '途中保存中のセットをそのまま再開します';
           recFn = () => { sfx.tap(); p261ResumePartFromSnapshot(app.ekGrade); };
         } else if (pausedMock) {
-          recLabel = `▶ 今日の次はこれ：中断中の${gLbl}模試を再開`;
-          recSub = `問${(pausedMock.idx || 0) + 1}/${pausedMock.queue.length}からそのまま続きを進めます`;
+          recLabel = `▶ 今日の次はこれ：中断中の${gLbl}模試を再開（${mockProg619}）`;
+          recSub = isRo780
+            ? `残り ${fmtMmSs(pausedMock.remainSec || 0)}・確認モードのため非保存`
+            : `残り ${fmtMmSs(pausedMock.remainSec || 0)}・続きからそのまま進めます`;
           recFn = () => { sfx.tap(); if (typeof window._p242ResumePausedMock === 'function') window._p242ResumePausedMock(); };
         } else if (gInfoMenu.queue.length > 0) {
           const recCnt611 = p611SafeCount(gInfoMenu.sheetCount != null ? gInfoMenu.sheetCount : gInfoMenu.queue.length);
