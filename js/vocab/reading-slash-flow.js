@@ -115,11 +115,13 @@
 
   function slashSplitPassage(passage) {
     return String(passage || '')
+      .replace(/\r\n?/g, '\n')
       .split('\n')
       .map(function (line) {
         var trimmed = line.trim();
         if (!trimmed) return '';
         var sents = splitLineRespectingAbbrev(trimmed);
+        if (!sents.length) return trimmed;
         return sents.map(slashSplitSentence).join('  ');
       })
       .join('\n');
@@ -787,6 +789,29 @@
       style: 'font-size:0.76rem;font-weight:800;color:#0f766e;'
     }, bestWpm > 0 ? ('🏆 ベスト ' + bestWpm + ' WPM（' + totalWords724 + '語・目標' + targetWpm + '）') : (totalWords724 + '語・目標 ' + targetWpm + ' WPM'));
 
+    var renderPassageLines651 = function (targetEl, text, isSlash) {
+      if (!targetEl) return;
+      var normalized = String(text || '').replace(/\r\n?/g, '\n');
+      if (isSlash && typeof targetEl.replaceChildren === 'function' && typeof document !== 'undefined' && document && typeof document.createTextNode === 'function') {
+        var lines = normalized.split('\n');
+        var nodes = [];
+        for (var li = 0; li < lines.length; li++) {
+          if (li > 0) nodes.push(document.createTextNode('\n'));
+          var lineStr = lines[li];
+          if (lineStr) {
+            nodes.push(el('div', { class: 'p651-slash-line', style: 'display:block;margin:0;' }, lineStr));
+          } else {
+            nodes.push(el('div', { class: 'p651-slash-line p651-slash-blank', 'aria-hidden': 'true', style: 'display:block;height:0.6em;' }));
+          }
+        }
+        if (targetEl.style) targetEl.style.whiteSpace = 'normal';
+        targetEl.replaceChildren.apply(targetEl, nodes);
+        return;
+      }
+      if (targetEl.style) targetEl.style.whiteSpace = 'pre-line';
+      targetEl.textContent = normalized;
+    };
+
     var btnSlash = el('button', {
       id: 'p657SlashToggleBtn',
       type: 'button',
@@ -796,7 +821,7 @@
         slashOn = !slashOn;
         btnSlash.textContent = slashOn ? '📄 通常表示に戻す' : '／ スラッシュ表示';
         if (passageEl) {
-          passageEl.textContent = slashOn ? slashSplitPassage(item.passage) : item.passage;
+          renderPassageLines651(passageEl, slashOn ? slashSplitPassage(item.passage) : item.passage, slashOn);
           passageEl.dataset.slashMode = slashOn ? '1' : '0';
         }
       }
