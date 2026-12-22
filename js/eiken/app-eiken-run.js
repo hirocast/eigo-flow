@@ -976,14 +976,32 @@
           const isErrMsg118 = /再生できませんでした/.test(String(s || ''));
           const isDoneMsg460 = !s || /再生完了/.test(String(s)) || isErrMsg118;
           const isInitialAutoFail132 = isErrMsg118 && isAutoPlay && playCount === 0;
+          const hasPreScript635 = !!(typeof preScript === 'string' && preScript.trim());
           const safeMsg132 = String(s || '').replace(/「台本を見る」/g, '「📄 文字で見る（スクリプト）」');
-          if (elB) elB.textContent = isInitialAutoFail132 ? '🎧 下の「🔊 音声を聞く」を押して再生しよう' : (safeMsg132 || defSpkLbl);
+          const errMsg635 = (isErrMsg118 && !isInitialAutoFail132)
+            ? (hasPreScript635
+                ? '⚠ 音声を再生できませんでした。下に「📄 文字で見る（スクリプト）」を表示したので、読んで答えを選ぼう'
+                : '⚠ 音声を再生できませんでした。「❓ 分からない（答えと解説を見る）」から答えと解説を確認して次へ進めます')
+            : safeMsg132;
+          if (elB) elB.textContent = isInitialAutoFail132 ? '🎧 下の「🔊 音声を聞く」を押して再生しよう' : (errMsg635 || defSpkLbl);
+          const scriptHiddenBeforeErr635 = typeof scriptBox === 'undefined' || !scriptBox || scriptBox.hidden;
+          if (isErrMsg118 && !isInitialAutoFail132 && hasPreScript635 && typeof scriptBox !== 'undefined' && scriptBox && scriptBox.hidden) {
+            helpStage = Math.max(helpStage, 2);
+            scriptBodyEl.textContent = app.EK.answered ? String(it.script || '') : preScript;
+            scriptBox.hidden = false;
+            if (!app.EK.answered) it._p617ViewedScriptBeforeAnswer = true;
+            if (app.EK) app.EK._p620UsedScript = true;
+            if ($('ekExplainBox') && $('ekExplainBox').dataset) $('ekExplainBox').dataset.scriptUsed = '1';
+            btnToggleScript.hidden = false;
+            btnToggleScript.textContent = '🙈 スクリプトを隠す';
+            helpTipEl.textContent = '💡 音声エラーのためスクリプトを表示しました。読んで答えを選ぼう';
+            helpTipEl.hidden = false;
+          }
           const rescue132 = $('p132ScriptRescueBtn');
           if (rescue132) {
-            const scriptHidden624 = typeof scriptBox === 'undefined' || !scriptBox || scriptBox.hidden;
             const helpAlreadyScript = typeof btnLisHelp !== 'undefined' && btnLisHelp && /スクリプト/.test(String(btnLisHelp.textContent || ''));
-            if (isErrMsg118 && !isInitialAutoFail132 && scriptHidden624 && !helpAlreadyScript) rescue132.hidden = false;
-            else if (!isErrMsg118 || !scriptHidden624 || helpAlreadyScript) rescue132.hidden = true;
+            if (isErrMsg118 && !isInitialAutoFail132 && hasPreScript635 && scriptHiddenBeforeErr635 && !helpAlreadyScript) rescue132.hidden = false;
+            else if (!isErrMsg118 || !scriptHiddenBeforeErr635 || helpAlreadyScript || !hasPreScript635) rescue132.hidden = true;
           }
           if (!isDoneMsg460 && !countedThisCall) { playCount++; countedThisCall = true; if (typeof window !== 'undefined' && typeof window.p458StartListeningGauge === 'function') window.p458StartListeningGauge(); }
           if (isDoneMsg460 && p460PlayResetTimer) { clearTimeout(p460PlayResetTimer); p460PlayResetTimer = null; }
