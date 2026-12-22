@@ -542,4 +542,40 @@
   };
 
   attachAnswerFeedbackObserver();
+
+  // Phase 705: Word-specific 1-line spelling memory tip (WORD_EPISODES first, structural phonics/chunk fallback)
+  function buildSpellMemoryTip705(word) {
+    var lw = String(word || '').trim().toLowerCase();
+    if (!lw) return '';
+    try {
+      var CL = (typeof window !== 'undefined' && window.EIGO_FLOW_CORE_LOGIC)
+        ? window.EIGO_FLOW_CORE_LOGIC
+        : (typeof global !== 'undefined' ? global.EIGO_FLOW_CORE_LOGIC : null);
+      var eps = CL && Array.isArray(CL.WORD_EPISODES) ? CL.WORD_EPISODES : [];
+      for (var i = 0; i < eps.length; i++) {
+        var ep = eps[i];
+        if (ep && String(ep.w || '').toLowerCase() === lw) {
+          if (ep.root && ep.memoryHook) return '💡 覚え方：' + ep.root + '（' + ep.memoryHook + '）';
+          if (ep.root) return '💡 覚え方：' + ep.root;
+          if (ep.memoryHook) return '💡 覚え方：' + ep.memoryHook;
+        }
+      }
+    } catch (_) {}
+    var dblM = lw.match(/([a-z])\1/);
+    var digM = lw.match(/(ou|au|ea|ee|oo|ai|oa|ie|ei|ow|ew|ue|ui)/);
+    var sufM = lw.match(/^(.{2,}?)(tion|sion|ment|ful|less|ness|able|ple|ble|tle|dle|ing|er|or|ly)$/);
+    if (/gh/.test(lw) || /^(kn|wr)/.test(lw) || /mb$/.test(lw)) {
+      return '💡 覚え方：「' + lw + '」は読まない文字（黙字）を含むため、音とつづりの塊をセットで覚えよう';
+    }
+    if (dblM) return '💡 覚え方：「' + lw + '」は同じ文字「' + dblM[1] + dblM[1] + '」が2つ続くのがポイント';
+    if (sufM) return '💡 覚え方：「' + sufM[1] + ' + ' + sufM[2] + '」の2つの塊に分けて覚えるとつづりやすい';
+    if (digM) return '💡 覚え方：「' + lw + '」の中の母音ペア「' + digM[1] + '」を1つの音のかたまりとして覚えよう';
+    if (/^[a-z]*[aeiou][bcdfghjklmnpqrstvwxyz]e$/.test(lw) && lw.length >= 4) {
+      return '💡 覚え方：「' + lw + '」は語尾の読まない e（マジックe）で前の母音をアルファベット読みにする形';
+    }
+    var chunks = lw.replace(/([aeiouy]+)([^aeiouy]+)(?=[aeiouy])/g, '$1-$2');
+    return '💡 覚え方：音の区切り「' + chunks + '」のリズムで頭からつづりを組み立てよう';
+  }
+  if (typeof global !== 'undefined') global.EigoFlowBuildSpellMemoryTip = buildSpellMemoryTip705;
+  if (typeof window !== 'undefined') window.EigoFlowBuildSpellMemoryTip = buildSpellMemoryTip705;
 })(typeof window !== 'undefined' ? window : globalThis);
