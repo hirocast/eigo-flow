@@ -125,6 +125,10 @@ const dlg = document.getElementById('p226PictureVocabDlg');
 assert.ok(dlg && dlg.open, 'PictureVocab dialog must open');
 dlg.querySelector('#btnP226Start').click();
 
+// If an unseen word shows the preview step first (Phase 681), advance to the 4-choice quiz
+const gotItBtn = dlg.querySelector("#btnP681GotIt");
+if (gotItBtn) gotItBtn.click();
+
 // Answer 1st question via choice button
 const firstChoices = dlg.querySelectorAll('button').filter(b => b.textContent && !b.textContent.includes('とじる') && !b.textContent.includes('分からない') && !b.textContent.includes('聞く'));
 assert.ok(firstChoices.length >= 4, 'First question must render 4 choices');
