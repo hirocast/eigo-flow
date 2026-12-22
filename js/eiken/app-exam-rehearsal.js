@@ -471,7 +471,7 @@
         if (app.flTab === 'flash' && !$('p34SlotBox')) {
           const pat = P34_SLOT_PATTERNS[p34SlotPatIdx % P34_SLOT_PATTERNS.length];
           const v = pat.vars[p34SlotVarIdx % pat.vars.length];
-          const box = el('div', { id: 'p34SlotBox', class: 'p34-box' },
+          const box = el('div', { id: 'p34SlotBox', class: 'p34-box', hidden: !p34SlotOpen },
             el('div', { class: 'between' },
               el('strong', { style: 'color:#4338ca;font-size:0.88rem;' }, `🔄 瞬間パターン置換ドリル（18骨格×4変形＝72発話）`),
               el('button', {
