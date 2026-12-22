@@ -159,8 +159,7 @@
             el('button', {
               type: 'button', class: 'p18-toggle-btn' + (p18BlindShadowMode ? ' on' : ''),
               onclick: () => { p18BlindShadowMode = !p18BlindShadowMode; sfx.tap(); app.renderFluencyDojo(); }
-            }, p18BlindShadowMode ? '🙈 字幕OFF聴解テスト：ON（耳だけで理解）' : '🙈 字幕OFFテストに切替'),
-            el('span', { class: 'sub', style: 'font-size:0.74rem;font-weight:800;' }, `全${app.FL_SHADOW_ITEMS.length}本（連続発話含む）`)
+            }, p18BlindShadowMode ? '🙈 字幕OFF聴解テスト：ON（耳だけで理解）' : '🙈 字幕OFFテストに切替')
           );
           body.insertBefore(bar, body.firstChild);
           if (p18BlindShadowMode) {

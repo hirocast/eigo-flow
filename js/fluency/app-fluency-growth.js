@@ -499,7 +499,7 @@
             timerEl
           ),
           el('div', { class: 'fl-prompt-ja' }, `「${it.ja}」`),
-          el('div', { class: 'sub fl-prompt-guide', style: 'font-size:0.76rem;margin-bottom:8px;' }, '🎙 マイク不要・任意｜途中再開OK｜目標1.5秒 → 0.5秒'),
+          el('div', { class: 'sub fl-prompt-guide', style: 'font-size:0.76rem;margin-bottom:8px;' }, '🎙 マイク不要・任意｜途中再開OK｜目標0.5秒'),
           firstModelBox632,
           revealBtn,
           cantSayBtn632,
@@ -517,7 +517,7 @@
         const silent546 = typeof app.soundAllowed === 'function' ? !app.soundAllowed() : false;
         let shadowStage546 = silent546 ? shadowSteps546.length : 0;
         const stepBadge546 = el('div', { class: 'sub p546-shadow-step-note', style: 'font-size:0.78rem;font-weight:800;margin-top:8px;color:#0369a1;' },
-          silent546 ? '🤫 声なしモード：英文と音声変化を確認したら次へ進もう' : 'ステップ 1/3：まずはゆっくり聞いてマネしよう');
+          silent546 ? '🤫 声なしモード：英文と音声変化を確認したら次へ進もう' : 'まずはゆっくり聞いてマネしよう');
         const doneBtn546 = el('button', {
           type: 'button',
           id: 'p546ShadowDoneBtn',
