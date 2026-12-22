@@ -816,6 +816,7 @@
         body.appendChild(split);
       } else if (it._part === 'listening') {
         const isSilent = !!(app.DATA && app.DATA.settings && app.DATA.settings.silentMode);
+        it._p617ViewedScriptBeforeAnswer = isSilent;
         const jaGuideRaw = String(it.scriptJa || it.ja || it.exp || '').trim();
         const jaGuideText = jaGuideRaw.replace(/\s*\/\s*/g, '\n');
         const scriptJaEl = el('div', { class: 'sub p465-script-ja', hidden: true, style: 'margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;font-size:0.84rem;color:#334155;white-space:pre-line;line-height:1.55;' },
@@ -840,6 +841,7 @@
           }
           scriptBox.hidden = !scriptBox.hidden;
           if (!scriptBox.hidden) {
+          if (!app.EK.answered) it._p617ViewedScriptBeforeAnswer = true;
           const fullTxt = app.EK.answered ? String(it.script || '') : (isSilent ? ('🔇 声なしモード中（英文スクリプトを読んで答えを選ぼう）\n\n' + preScript) : preScript);
           scriptBodyEl.textContent = fullTxt;
           if (!app.EK.answered && !isSilent) {
