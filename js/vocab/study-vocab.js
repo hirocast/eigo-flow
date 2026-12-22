@@ -486,10 +486,13 @@
         el('button', { type: 'button', class: 'btn xs soft', onclick: function () { sfx.tap(); dlg.close(); } }, '✕')
       );
 
+      var hideSpeakBeforeAns638 = (lv === 2 && !session.feedback && !cur._p297NeedsPreview);
       var roleSub = el('div', { style: 'font-size:0.7rem;font-weight:800;color:#64748b;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;' },
         el('span', null, roleTag),
         soundAllowed()
-          ? el('button', { type: 'button', class: 'btn xs soft', style: 'padding:2px 7px;font-size:0.68rem;', onclick: function () { sfx.tap(); speakNow(cur.en, 1.0); } }, '🔊 発音')
+          ? (hideSpeakBeforeAns638
+              ? el('span', { class: 'p638-speak-locked', style: 'font-size:0.68rem;color:#94a3b8;' }, '🎧 回答後に発音確認')
+              : el('button', { type: 'button', class: 'btn xs soft', style: 'padding:2px 7px;font-size:0.68rem;', onclick: function () { sfx.tap(); speakNow(cur.en, 1.0); } }, '🔊 発音'))
           : el('span', null, '🔇 声なしOK')
       );
 

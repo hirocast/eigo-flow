@@ -710,6 +710,9 @@
       $('kfTypeWrap').hidden = true;
 
       const lv = KF.level;
+      const hideAudioBeforeAns638 = (lv === 2);
+      if ($('btnKfSpeak')) $('btnKfSpeak').hidden = hideAudioBeforeAns638;
+      if ($('btnKfSlow')) $('btnKfSlow').hidden = hideAudioBeforeAns638;
       const retryPrefix = q._isRetry ? '🔁 もう一度（さっきの単語）｜' : '';
       const vr470 = global.EigoFlowVocabRevenge;
       const stNum470 = (vr470 && typeof vr470.getWordStage === 'function') ? vr470.getWordStage(kmState(), q) : lv;
@@ -944,6 +947,8 @@
       KF.answered = true;
       const q = KF.queue[KF.idx];
       const trackField = KF.level === 1 ? 'ja' : 'en';
+      if ($('btnKfSpeak')) $('btnKfSpeak').hidden = false;
+      if ($('btnKfSlow')) $('btnKfSlow').hidden = false;
       if (q && q[trackField]) {
         if (Array.isArray(KF.recentCorrectValues)) KF.recentCorrectValues.push(q[trackField]);
         if (KF.seenCorrectSet) KF.seenCorrectSet.add(q[trackField]);
@@ -1146,6 +1151,7 @@
       };
       const toggleKfSpeakBtn = (btn, rate) => {
         if (!btn || !KF || !KF.queue[KF.idx]) return;
+        if (KF.level === 2 && !KF.answered) return;
         if (btn.dataset.playing === '1') {
           stopSpeech();
           resetKfSpeakBtns();
