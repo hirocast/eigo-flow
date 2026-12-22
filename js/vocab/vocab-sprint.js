@@ -403,7 +403,17 @@
         session.missed.push(wordObj);
         if (sfx.ng) sfx.ng();
       }
-      session.feedback = { passed: passed, chosenJa: chosenJa, correctJa: wordObj.ja, isIdk: !!isIdk };
+      var chosenEn = '';
+      if (!passed && !isIdk && chosenJa) {
+        var rMap = wordObj && wordObj._p360Round && wordObj._p360Round.optionEnMap;
+        if (rMap && rMap[chosenJa] && rMap[chosenJa].en) {
+          chosenEn = String(rMap[chosenJa].en).trim();
+        } else if (Array.isArray(pool)) {
+          var hitW = pool.find(function (w) { return w && String(w.ja || '').trim() === String(chosenJa).trim() && w.en; });
+          if (hitW) chosenEn = String(hitW.en).trim();
+        }
+      }
+      session.feedback = { passed: passed, chosenJa: chosenJa, chosenEn: chosenEn, correctJa: wordObj.ja, isIdk: !!isIdk };
       render();
       if (passed) {
         nextTimerId = setTimeout(advanceNext, 260);
@@ -622,6 +632,11 @@
                       el('div', { style: 'font-weight:900;color:#991b1b;font-size:0.92rem;' },
                         (session.feedback.isIdk ? '📖 大丈夫、ここで覚えよう！' : '❌ おしい！') + ' 正解：「' + cur.ja + '」'
                       ),
+                      (!session.feedback.isIdk && session.feedback.chosenJa && session.feedback.chosenEn)
+                        ? el('div', { class: 'p616-wrong-opt-note', style: 'margin-top:4px;font-size:0.84rem;font-weight:800;color:#7c2d12;' },
+                            '💡 選んだ「' + session.feedback.chosenJa + '」は英語で ' + session.feedback.chosenEn + ' だよ'
+                          )
+                        : null,
                       exEn ? el('div', { style: 'margin-top:6px;padding:8px 10px;border-radius:8px;background:#ffffff;border:1px solid #fecaca;font-size:0.84rem;line-height:1.5;' },
                         el('div', { style: 'font-weight:800;color:#0f172a;' }, '📝 ' + exEn),
                         exJa ? el('div', { style: 'color:#475569;margin-top:2px;' }, exJa) : null

@@ -846,7 +846,7 @@
             Array.from(grid.children).forEach(b => { if (b.textContent === q[field]) b.classList.add('ok'); });
           }
           if (idkBtn) idkBtn.disabled = true;
-          handleKotobaFlowResult(ok, opt[field]);
+          handleKotobaFlowResult(ok, opt[field], ok ? undefined : { chosenOpt: opt });
         });
         grid.appendChild(btn);
       });
@@ -992,9 +992,15 @@
         $('kfFeedback').style.color = '#b91c1c';
         const exText = q.ex || q.example || '';
         const exPart = exText ? `（例: ${exText}）` : '';
+        const chosenOpt616 = opts && opts.chosenOpt;
+        const chosenDiff616 = (!opts || !opts.isIdk) && chosenOpt616 && chosenOpt616.en && chosenOpt616.ja
+          ? (KF.level === 2
+              ? `（選んだ「${chosenOpt616.en}」＝${chosenOpt616.ja}）`
+              : `（選んだ「${chosenOpt616.ja}」＝${chosenOpt616.en}）`)
+          : '';
         $('kfFeedback').textContent = (opts && opts.isIdk)
           ? `📖 ${q.en} ＝ ${q.ja}${exPart}｜まちがえた単語はあとでもう一度出るよ`
-          : `💡 おしい！${q.en} ＝ ${q.ja}${exPart}｜まちがえた単語はあとでもう一度出るよ`;
+          : `💡 おしい！${q.en} ＝ ${q.ja}${chosenDiff616}${exPart}｜まちがえた単語はあとでもう一度出るよ`;
         if ($('kfPlay') && $('kfPlay').classList && typeof $('kfPlay').classList.add === 'function') $('kfPlay').classList.add('kf-answered');
         if ($('btnKfIdk')) $('btnKfIdk').hidden = true;
         if (typeof p109RenderKfStockTip === 'function') p109RenderKfStockTip(q.en);
