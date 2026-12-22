@@ -300,6 +300,7 @@
           if (!bt721 || isHiddenOrCollapsed598(bt721)) continue;
           if (/\d+\/\d+語/.test(String(bt721.textContent || ''))) {
             touchPill721.style.display = 'none';
+            syncVocabTouchNote700(doc);
             break;
           }
         }
@@ -307,7 +308,52 @@
     }
   }
 
-  // #598: Move secondary roadmap metric pill inside collapsible result details so initial result shows a single metric
+  // Phase 700: Keep .p11-vocab-touch-note strictly paired with a visible #p360VocabTouchPill (never orphaned or shown without its number)
+  function isVocabTouchPillVisible700(vtPill) {
+    if (!vtPill || !vtPill.parentNode || vtPill.hidden) return false;
+    if (vtPill.style && vtPill.style.display === 'none') return false;
+    return /単語接触/.test(String(vtPill.textContent || ''));
+  }
+  function removeNodeSafe700(node) {
+    if (!node) return;
+    if (node.parentNode && typeof node.parentNode.removeChild === 'function') {
+      node.parentNode.removeChild(node);
+    } else if (node.style) {
+      node.style.display = 'none';
+    }
+  }
+  function syncVocabTouchNote700(doc) {
+    if (!doc) return;
+    var vtPill = doc.getElementById ? doc.getElementById('p360VocabTouchPill') : null;
+    var visible = isVocabTouchPillVisible700(vtPill);
+    var allNotes = doc.querySelectorAll ? doc.querySelectorAll('.p11-vocab-touch-note') : [];
+    var keptInParent = null;
+    for (var ni = 0; ni < allNotes.length; ni++) {
+      var n = allNotes[ni];
+      if (!n) continue;
+      if (!visible || !vtPill || n.parentNode !== vtPill.parentNode || keptInParent) {
+        removeNodeSafe700(n);
+      } else {
+        keptInParent = n;
+        if (n.style && n.style.display === 'none') n.style.display = '';
+      }
+    }
+    if (!vtPill || !vtPill.parentNode) return;
+    var parentNote = keptInParent || (vtPill.parentNode.querySelector ? vtPill.parentNode.querySelector('.p11-vocab-touch-note') : null);
+    if (!visible) {
+      if (parentNote) removeNodeSafe700(parentNote);
+      return;
+    }
+    if (!parentNote && typeof doc.createElement === 'function' && typeof vtPill.parentNode.insertBefore === 'function') {
+      var vtNote = doc.createElement('div');
+      vtNote.className = 'p11-vocab-touch-note';
+      vtNote.style.cssText = 'font-size:0.72rem;color:#64748b;margin-top:3px;line-height:1.4;font-weight:700;';
+      vtNote.textContent = '※「単語接触」は単語練習（コトバ・スプリント）で今日ふれた語数（英検問題数とは別カウント）です。';
+      vtPill.parentNode.insertBefore(vtNote, vtPill.nextSibling || null);
+    }
+  }
+
+    // #598: Move secondary roadmap metric pill inside collapsible result details so initial result shows a single metric
   function collapseResultSecondaryMetrics(doc) {
     if (!doc || !doc.getElementById) return;
     var wraps = ['ekResultWrap', 'kmResultWrap'];
@@ -380,16 +426,7 @@
           msCard.appendChild(stepNote);
         }
       }
-      var vtPill = doc.getElementById && doc.getElementById('p360VocabTouchPill');
-      if (vtPill && vtPill.parentNode && /単語接触/.test(String(vtPill.textContent || '')) && !(vtPill.parentNode.querySelector && vtPill.parentNode.querySelector('.p11-vocab-touch-note'))) {
-        if (typeof doc.createElement === 'function' && typeof vtPill.parentNode.insertBefore === 'function') {
-          var vtNote = doc.createElement('div');
-          vtNote.className = 'p11-vocab-touch-note';
-          vtNote.style.cssText = 'font-size:0.72rem;color:#64748b;margin-top:3px;line-height:1.4;font-weight:700;';
-          vtNote.textContent = '※「単語接触」は単語練習（コトバ・スプリント）で今日ふれた語数（英検問題数とは別カウント）です。';
-          vtPill.parentNode.insertBefore(vtNote, vtPill.nextSibling || null);
-        }
-      }
+      syncVocabTouchNote700(doc);
     } catch (_) {}
     // #759 & #14: When today's goal is cleared, demote "おすすめ" badge, unify unit, and mark hero/home for visual hierarchy
     var goalMetCtas = doc.querySelectorAll ? doc.querySelectorAll('.p85-main-cta[data-goal-met="1"]') : [];
@@ -903,6 +940,7 @@
       body.insertBefore(vtPill, body.firstChild);
       moved++;
     }
+    syncVocabTouchNote700(doc);
     var msCard = doc.getElementById ? doc.getElementById('p166MilestoneCard') : null;
     var home = doc.getElementById ? doc.getElementById('viewHome') : null;
     if (msCard && home && home.contains && home.contains(msCard) && msCard.parentNode !== body) {
