@@ -285,7 +285,7 @@
           )
         : null;
 
-      const p617ScriptAssisted = !!(isOk && !app.EK.reviewMode && item._part === 'listening' && (item._p617ViewedScriptBeforeAnswer || (app.DATA && app.DATA.settings && app.DATA.settings.silentMode)));
+      const p617ScriptAssisted = !!(isOk && !app.EK.reviewMode && item._part === 'listening' && (item._p617ViewedScriptBeforeAnswer || app.EK._p620UsedScript || (app.DATA && app.DATA.settings && app.DATA.settings.silentMode)));
       const p586ConcreteLabel = (isOk && !app.EK.reviewMode)
         ? (() => {
             if (p617ScriptAssisted) {
