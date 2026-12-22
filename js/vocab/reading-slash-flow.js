@@ -778,8 +778,10 @@
       });
     }
 
-    // 2. Slash Display Toggle & Speed Reading (WPM) Bar (#657)
-    var slashOn = false;
+    // 2. Slash Display Toggle & Speed Reading (WPM) Bar (#657 / Phase 656 persist across same-passage questions)
+    var slashStateMap656 = (global && (global._p656SlashState = global._p656SlashState || {})) || {};
+    var slashKey656 = (item && item.passageId) ? String(item.passageId) : '';
+    var slashOn = Boolean(slashKey656 && slashStateMap656[slashKey656]);
     var speedStartTs = 0;
     var bestWpm = (item.passageId && speedBestMap[item.passageId]) ? Number(speedBestMap[item.passageId]) : 0;
     var targetWpm = getTargetWpm(grade);
@@ -819,13 +821,19 @@
       style: 'min-height:44px;font-weight:800;',
       onclick: function () {
         slashOn = !slashOn;
+        if (slashKey656) slashStateMap656[slashKey656] = slashOn;
         btnSlash.textContent = slashOn ? '📄 通常表示に戻す' : '／ スラッシュ表示';
         if (passageEl) {
           renderPassageLines651(passageEl, slashOn ? slashSplitPassage(item.passage) : item.passage, slashOn);
           passageEl.dataset.slashMode = slashOn ? '1' : '0';
         }
       }
-    }, '／ スラッシュ表示');
+    }, slashOn ? '📄 通常表示に戻す' : '／ スラッシュ表示');
+
+    if (slashOn && passageEl) {
+      renderPassageLines651(passageEl, slashSplitPassage(item.passage), true);
+      passageEl.dataset.slashMode = '1';
+    }
 
     var btnSpeed = el('button', {
       id: 'p657SpeedBtn',
