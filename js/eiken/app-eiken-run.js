@@ -986,7 +986,7 @@
                 ? '⚠ 音声を再生できませんでした。下に「📄 文字で見る（スクリプト）」を表示したので、読んで答えを選ぼう'
                 : '⚠ 音声を再生できませんでした。「❓ 分からない（答えと解説を見る）」から答えと解説を確認して次へ進めます')
             : safeMsg132;
-          if (elB) elB.textContent = isInitialAutoFail132 ? '🎧 下の「🔊 音声を聞く」を押して再生しよう' : (errMsg635 || defSpkLbl);
+          if (elB) elB.textContent = isInitialAutoFail132 ? '🎧 「🔊 音声を聞く」を押して再生しよう' : (errMsg635 || defSpkLbl);
           const scriptHiddenBeforeErr635 = typeof scriptBox === 'undefined' || !scriptBox || scriptBox.hidden;
           if (isErrMsg118 && !isInitialAutoFail132 && hasPreScript635 && typeof scriptBox !== 'undefined' && scriptBox && scriptBox.hidden) {
             helpStage = Math.max(helpStage, 2);
