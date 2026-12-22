@@ -84,6 +84,47 @@
   function dedupeListeningFeedback(box) {
     if (!box || typeof box.querySelector !== 'function') return 0;
     var changed = 0;
+    if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+      var playBody675 = document.getElementById('ekPlayBody');
+      if (playBody675 && typeof playBody675.querySelectorAll === 'function') {
+        var sBoxes675 = Array.prototype.slice.call(playBody675.querySelectorAll('.p728-script-box'));
+        var keptScriptBox675 = false;
+        var primaryScriptNorm675 = '';
+        for (var si675 = 0; si675 < sBoxes675.length; si675++) {
+          var sb675 = sBoxes675[si675];
+          if (!sb675 || sb675.hidden) continue;
+          if (!keptScriptBox675) {
+            keptScriptBox675 = true;
+            var sBody675 = typeof sb675.querySelector === 'function' ? sb675.querySelector('.p728-script-body') : null;
+            primaryScriptNorm675 = String((sBody675 ? sBody675.textContent : sb675.textContent) || '').replace(/\s+/g, ' ').trim();
+          } else {
+            sb675.hidden = true;
+            changed++;
+          }
+        }
+        var sJaNodes675 = Array.prototype.slice.call(playBody675.querySelectorAll('.p465-script-ja'));
+        for (var sj675 = 0; sj675 < sJaNodes675.length; sj675++) {
+          if (sJaNodes675[sj675] && !sJaNodes675[sj675].hidden) {
+            sJaNodes675[sj675].hidden = true;
+            changed++;
+          }
+        }
+        if (primaryScriptNorm675.length >= 16 && box.children) {
+          var exKids675 = Array.prototype.slice.call(box.children);
+          for (var ek675 = 0; ek675 < exKids675.length; ek675++) {
+            var en675 = exKids675[ek675];
+            if (!en675 || en675.hidden) continue;
+            var eCls675 = String(en675.className || '');
+            if (eCls675.indexOf('p268-result-heading') !== -1 || eCls675.indexOf('p547-meta-notice-row') !== -1) continue;
+            var eNorm675 = String(en675.textContent || '').replace(/^📄\s*文字で見る（スクリプト）\s*/, '').replace(/\s+/g, ' ').trim();
+            if (eNorm675 === primaryScriptNorm675) {
+              en675.hidden = true;
+              changed++;
+            }
+          }
+        }
+      }
+    }
     var heading = box.querySelector('.p268-result-heading');
     var headingHasAns = heading && /正解は/.test(String(heading.textContent || ''));
     var lpNode = box.querySelector('.p650-listening-point');
@@ -209,6 +250,7 @@
     var kids = Array.prototype.slice.call(box.children || []);
     var badge = null;
     var hasSpeedLine = false;
+    var hasPraiseChip = !!(typeof box.querySelector === 'function' && box.querySelector('.p586-praise-chip'));
     var isOk = false;
     for (var i = 0; i < kids.length; i++) {
       var text = String(kids[i].textContent || '');
@@ -239,7 +281,7 @@
       : ((typeof global._p627QStartAt === 'number' && global._p627QStartAt > 0 && now >= global._p627QStartAt)
           ? (now - global._p627QStartAt)
           : (questionStartedAt ? now - questionStartedAt : 0));
-    var line = buildAnswerFeedbackText({
+    var line = (isOk && hasPraiseChip) ? '' : buildAnswerFeedbackText({
       isOk: isOk,
       hasSpeedLine: hasSpeedLine,
       usedScript: usedScript,

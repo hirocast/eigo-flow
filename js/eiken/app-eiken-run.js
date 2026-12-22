@@ -1162,6 +1162,7 @@
           scriptBodyEl.textContent = it.script || '';
           scriptBox.hidden = false;
           if (jaGuideText) scriptJaEl.hidden = !!(it.scriptJa || it.ja);
+          if (jaGuideText && it.exp) scriptJaEl.hidden = true;
           btnToggleScript.hidden = false;
           btnToggleScript.textContent = '🙈 スクリプトを隠す';
         };
