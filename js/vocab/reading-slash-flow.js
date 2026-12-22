@@ -39,7 +39,7 @@
   function splitLineRespectingAbbrev(line) {
     var safe = String(line || '')
       .replace(/\b(a|p)\.m\./gi, function (m) { return m.replace(/\./g, '\u0000'); })
-      .replace(/\b(Mr|Mrs|Ms|Dr|St|Mt|vs|etc)\./g, function (m) { return m.replace(/\./g, '\u0000'); });
+      .replace(/\b(Mr|Mrs|Ms|Dr|St|Mt|No|vs|etc)\./g, function (m) { return m.replace(/\./g, '\u0000'); });
     return safe
       .split(/(?<=[.!?])\s+/)
       .map(function (s) { return s.replace(/\u0000/g, '.').replace(/\s+/g, ' ').trim(); })
@@ -119,7 +119,7 @@
       .map(function (line) {
         var trimmed = line.trim();
         if (!trimmed) return '';
-        var sents = trimmed.split(/(?<=[.!?])\s+/).filter(Boolean);
+        var sents = splitLineRespectingAbbrev(trimmed);
         return sents.map(slashSplitSentence).join('  ');
       })
       .join('\n');

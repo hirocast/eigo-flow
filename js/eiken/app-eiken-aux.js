@@ -20,7 +20,9 @@
     const p102OpenPronLabModalRef = (...args) => (app.p102OpenPronLabModal || p102OpenPronLabModal)(...args);
 
     function p99BuildEPencilPanel(passageId, passageText, grade, onStateChange) {
-      const sents = String(passageText || '').split(/\n+|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+      const sents = (window.EigoFlowReadingSlashFlow && typeof window.EigoFlowReadingSlashFlow.splitPassageSentences === 'function')
+        ? window.EigoFlowReadingSlashFlow.splitPassageSentences(passageText)
+        : String(passageText || '').replace(/\b(a|p)\.m\./gi, m => m.replace(/\./g, '\u0000')).replace(/\b(Mr|Mrs|Ms|Dr|St|Mt|No|vs|etc)\./g, m => m.replace(/\./g, '\u0000')).split(/\n+|(?<=[.!?])\s+/).map(s => s.replace(/\u0000/g, '.').trim()).filter(Boolean);
       if (!sents.length) return null;
       const wordsTotal = (window.EigoFlowReadingSlashFlow && typeof window.EigoFlowReadingSlashFlow.countEnglishWords === 'function')
         ? window.EigoFlowReadingSlashFlow.countEnglishWords(passageText)
