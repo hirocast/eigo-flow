@@ -107,8 +107,8 @@
         '5': [
           { id: 'eo5_9', ja: '私は放課後テニスをするのが好きです。', chunks: ['I', 'like', 'to play', 'tennis', 'after school.'], ans: 'I like to play tennis after school.', exp: '主語(I)＋動詞(like)＋to play tennis＋時(after school)。' },
           { id: 'eo5_10', ja: '机の上にリンゴが3つあります。', chunks: ['There', 'are', 'three apples', 'on', 'the desk.'], ans: 'There are three apples on the desk.', exp: 'There are ＋ 複数名詞 ＋ 場所。' },
-          { id: 'eo5_11', ja: 'あなたのお兄さんは英語を上手に話せますか？', chunks: ['Can', 'your brother', 'speak', 'English', 'well?'], ans: 'Can your brother speak English well?', exp: 'Can ＋ 主語 ＋ 動詞の原形(speak)。' },
-          { id: 'eo5_12', ja: '今、窓を開けてください。', chunks: ['Please', 'open', 'the', 'window', 'now.'], ans: 'Please open the window now.', exp: '丁寧な命令文は Please ＋ 動詞の原形。' }
+          { id: 'eo5_11', ja: 'あなたのお兄さんは英語を上手に話せますか？', chunks: ['Can', 'your brother', 'speak', 'English', 'well?'], ans: 'Can your brother speak English well?', exp: 'Can ＋ 主語 ＋ 動詞の原形(speak)＋目的語(English)＋副詞(well＝上手に)。動詞の様子を表す副詞 well（上手に）は目的語 English の後ろ（文末）に置きます。' },
+          { id: 'eo5_12', ja: '今、窓を開けてください。', chunks: ['Please', 'open', 'the', 'window', 'now.'], ans: 'Please open the window now.', exp: '丁寧な命令文は Please ＋ 動詞の原形＋目的語(the window)。時を表す副詞 now（今）は文末に置きます。' }
         ],
         '4': [
           { id: 'eo4_9', ja: '明日は晴れるでしょう。', chunks: ['It', 'will', 'be', 'sunny', 'tomorrow.'], ans: 'It will be sunny tomorrow.', exp: '天気の主語は It。will の後ろは原形 be。' },
@@ -350,10 +350,10 @@
     const P33_EXTRA_ORDER = {
       '5': [
         { id: 'eo5_13', ja: 'あなたはギターを弾けますか？', chunks: ['Can', 'you', 'play', 'the', 'guitar?'], ans: 'Can you play the guitar?', exp: 'Can + 主語 + 動詞の原形。楽器の前には the をつけます。' },
-        { id: 'eo5_14', ja: '私はたいてい7時に朝食を食べます。', chunks: ['I', 'usually', 'eat', 'breakfast', 'at seven.'], ans: 'I usually eat breakfast at seven.', exp: '頻度副詞 usually は一般動詞 eat の直前に置きます。' },
+        { id: 'eo5_14', ja: '私はたいてい7時に朝食を食べます。', chunks: ['I', 'usually', 'eat', 'breakfast', 'at seven.'], ans: 'I usually eat breakfast at seven.', exp: '頻度を表す副詞 usually（たいてい）は一般動詞 eat の直前に置きます。' },
         { id: 'eo5_15', ja: '教室で走ってはいけません。', chunks: ["Don't", 'run', 'in', 'the', 'classroom.'], ans: "Don't run in the classroom.", exp: "禁止の命令文は Don't + 動詞の原形。" },
         { id: 'eo5_16', ja: 'あなたの誕生日会はいつですか？', chunks: ['When', 'is', 'your', 'birthday', 'party?'], ans: 'When is your birthday party?', exp: 'When + is + 主語（your birthday party）。' },
-        { id: 'eo5_17', ja: 'メアリーは今、本を読んでいます。', chunks: ['Mary', 'is', 'reading', 'a book', 'now.'], ans: 'Mary is reading a book now.', exp: '現在進行形：be動詞(is) + 動詞-ing。' },
+        { id: 'eo5_17', ja: 'メアリーは今、本を読んでいます。', chunks: ['Mary', 'is', 'reading', 'a book', 'now.'], ans: 'Mary is reading a book now.', exp: '現在進行形：be動詞(is) + 動詞-ing(reading) + 目的語(a book)。時を表す副詞 now（今）は文末に置きます。' },
         { id: 'eo5_18', ja: '公園に大きな木が2本あります。', chunks: ['There', 'are', 'two big trees', 'in', 'the park.'], ans: 'There are two big trees in the park.', exp: '複数名詞のときは There are + 複数名詞 + 場所。' }
       ],
       '4': [

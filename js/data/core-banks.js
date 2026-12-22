@@ -501,11 +501,11 @@
   order: [
   { id: 'eo5_1', ja: '何時に家を出ますか？', chunks: ['What time', 'do', 'you', 'leave', 'home?'], ans: 'What time do you leave home?', exp: 'What time + do + 主語 + 原形 の語順です。' },
   { id: 'eo5_2', ja: 'あの背の高い少年は誰ですか？', chunks: ['Who', 'is', 'that', 'tall', 'boy?'], ans: 'Who is that tall boy?', exp: 'Who + be動詞 + 主語（that tall boy）。' },
-  { id: 'eo5_3', ja: 'ケンは毎日理科を熱心に勉強します。', chunks: ['Ken', 'studies', 'science', 'hard', 'every day.'], ans: 'Ken studies science hard every day.', exp: '主語 + 動詞 + 目的語 + 副詞 + 時。' },
-  { id: 'eo5_4', ja: '一緒に公園へ行きましょう。', chunks: ["Let's", 'go', 'to', 'the park', 'together.'], ans: "Let's go to the park together.", exp: "Let's + 動詞の原形 + to + 場所 + together。副詞 together は場所句の後ろ（文末）に置きます。" },
-  { id: 'eo5_5', ja: '私は今、かばんを探しています。', chunks: ['I', 'am', 'looking', 'for', 'my bag now.'], ans: 'I am looking for my bag now.', exp: 'be + looking for（〜を探している）+ 名詞。時を表す副詞 now は文末に置きます。' },
+  { id: 'eo5_3', ja: 'ケンは毎日理科を熱心に勉強します。', chunks: ['Ken', 'studies', 'science', 'hard', 'every day.'], ans: 'Ken studies science hard every day.', exp: '主語(Ken)＋動詞(studies)＋目的語(science)＋副詞(hard＝熱心に)＋時(every day＝毎日)。動詞の様子を表す副詞 hard（熱心に）は目的語 science の後ろに置き、時を表す every day（毎日）は文末に置きます。' },
+  { id: 'eo5_4', ja: '一緒に公園へ行きましょう。', chunks: ["Let's", 'go', 'to', 'the park', 'together.'], ans: "Let's go to the park together.", exp: "Let's + 動詞の原形 + to + 場所 + together。副詞 together（一緒に）は場所句の後ろ（文末）に置きます。" },
+  { id: 'eo5_5', ja: '私は今、かばんを探しています。', chunks: ['I', 'am', 'looking', 'for', 'my bag now.'], ans: 'I am looking for my bag now.', exp: 'be + looking for（〜を探している）+ 名詞。時を表す副詞 now（今）は文末に置きます。' },
   { id: 'eo5_6', ja: '机の下に猫が1匹います。', chunks: ['There', 'is', 'a cat', 'under', 'the desk.'], ans: 'There is a cat under the desk.', exp: 'There is + 単数名詞 + 場所。' },
-  { id: 'eo5_7', ja: '彼女は英語をとても上手に話します。', chunks: ['She', 'speaks', 'English', 'very', 'well.'], ans: 'She speaks English very well.', exp: '主語 + 動詞 + 目的語 + 副詞（very well）。様態の副詞句は目的語の後ろ（文末）に置きます。' },
+  { id: 'eo5_7', ja: '彼女は英語をとても上手に話します。', chunks: ['She', 'speaks', 'English', 'very', 'well.'], ans: 'She speaks English very well.', exp: '主語 + 動詞 + 目的語 + 副詞（very well＝とても上手に）。動詞の様子を表す様態の副詞句は目的語の後ろ（文末）に置きます。' },
   { id: 'eo5_8', ja: 'どれがあなたの自転車ですか？', chunks: ['Which', 'is', 'your', 'bicycle?'], ans: 'Which is your bicycle?', exp: '選択を尋ねる Which + is ~?' }
   ],
   reading: [

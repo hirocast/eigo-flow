@@ -233,9 +233,9 @@
   ];
 
   const g5Order = [
-    { id: 'eo5_19', ja: '私は毎日英語を勉強します。', chunks: ['I', 'study', 'English', 'every day.'], ans: 'I study English every day.', exp: '主語(I)＋動詞(study)＋目的語(English)＋時(every day)の語順です。' },
+    { id: 'eo5_19', ja: '私は毎日英語を勉強します。', chunks: ['I', 'study', 'English', 'every day.'], ans: 'I study English every day.', exp: '主語(I)＋動詞(study)＋目的語(English)＋時(every day＝毎日)。時を表す表現 every day（毎日）は目的語の後ろ（文末）に置きます。' },
     { id: 'eo5_20', ja: 'あなたはピアノを弾けますか？', chunks: ['Can', 'you', 'play', 'the piano?'], ans: 'Can you play the piano?', exp: 'Can＋主語＋動詞の原形＋the＋楽器名 の形です。' },
-    { id: 'eo5_21', ja: 'けんは今、本を読んでいます。', chunks: ['Ken', 'is', 'reading', 'a book', 'now.'], ans: 'Ken is reading a book now.', exp: '現在進行形（is reading）は「今〜している」を表します。' },
+    { id: 'eo5_21', ja: 'けんは今、本を読んでいます。', chunks: ['Ken', 'is', 'reading', 'a book', 'now.'], ans: 'Ken is reading a book now.', exp: '現在進行形（is reading）は「今〜している」を表します。時を表す副詞 now（今）は目的語 a book の後ろ（文末）に置きます。' },
     { id: 'eo5_22', ja: '放課後に一緒にサッカーをしましょう！', chunks: ['Let\'s', 'play', 'soccer', 'after school!'], ans: 'Let\'s play soccer after school!', exp: 'Let\'s＋動詞の原形 で「〜しましょう」です。' },
     { id: 'eo5_23', ja: 'このペンはいくらですか？', chunks: ['How', 'much', 'is', 'this pen?'], ans: 'How much is this pen?', exp: '値段を尋ねるときは How much is ~? を使います。' },
     { id: 'eo5_24', ja: '私の姉は料理が上手です。', chunks: ['My sister', 'is', 'good at', 'cooking.'], ans: 'My sister is good at cooking.', exp: 'be good at ~ing で「〜するのが上手だ」です。' },
