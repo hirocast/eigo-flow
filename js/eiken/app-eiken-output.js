@@ -75,6 +75,10 @@
       $('ekResultWrap').hidden = true;
       $('ekPartBadge').textContent = `英検${ekGradeLabel(grade)} ライティング＆二次面接`;
       $('ekProgBadge').textContent = '実践トレーニング';
+      const scoreRowWi = $('ekOkCnt') && $('ekOkCnt').parentElement && $('ekOkCnt').parentElement.parentElement;
+      if (scoreRowWi) scoreRowWi.hidden = true;
+      if ($('ekOkCnt')) $('ekOkCnt').textContent = '0';
+      if ($('ekNgCnt')) $('ekNgCnt').textContent = '0';
       if (typeof window !== 'undefined' && typeof window.eigoFlowClearEkStickyBar === 'function') window.eigoFlowClearEkStickyBar();
       if ($('ekNextStickyBar')) $('ekNextStickyBar').hidden = true;
       $('ekExplainBox').hidden = true;
