@@ -758,25 +758,7 @@
           style: 'padding:14px;border-radius:12px;background:#f0f9ff;border:1px dashed #7dd3fc;color:#0c4a6e;font-size:0.84rem;line-height:1.6;'
         },
           el('div', { style: 'font-weight:900;margin-bottom:6px;' }, '📚 いまは予習ステップ（短文スラッシュ）中'),
-          el('div', { class: 'sub', style: 'font-size:0.78rem;margin-bottom:10px;' }, '予習を終えると長文本文と設問が表示され、本文を読む目安タイマーがスタートします。'),
-          el('button', {
-            type: 'button',
-            class: 'btn sm primary p527-reveal-q-btn',
-            style: 'width:100%;min-height:44px;font-weight:900;',
-            onclick: () => {
-              if (it.passageId) {
-                prepDoneMap535[it.passageId] = true;
-                const ksDone535 = kmState();
-                if (ksDone535 && typeof ksDone535 === 'object' && !window.__EIGO_FLOW_READONLY__) {
-                  if (!ksDone535.readingSlashDone || typeof ksDone535.readingSlashDone !== 'object') ksDone535.readingSlashDone = {};
-                  ksDone535.readingSlashDone[it.passageId] = true;
-                  try { saveData(); } catch (_) {}
-                }
-              }
-              if (flowPanels402.flowBar) flowPanels402.flowBar.open = false;
-              syncPrepVisibility527(false);
-            }
-          }, '📖 予習を終えて長文と設問を見る →')
+          el('div', { class: 'sub', style: 'font-size:0.78rem;' }, '予習を終えて下の「📖 予習を終えて本文・設問へ進む →」を押すと、長文本文と設問が表示され目安タイマーがスタートします。')
         ) : null;
         let readingHold593 = false;
         syncReadingStage593 = () => {

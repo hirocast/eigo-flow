@@ -886,7 +886,9 @@
           p37ReadStartMs = (app.EK && app.EK._p98QStartAt) || Date.now();
           const targetSec527 = Math.max(15, Math.round((wc / targetWpm) * 60));
           const relaxedSec583 = Math.max(targetSec527 + 15, Math.round((wc / relaxedWpm583) * 60));
-          const wpmStatus = el('span', { id: 'p37WpmStatus' }, `📖 本文 ${wc}語 ｜ 読む目安：ゆったり約${relaxedSec583}秒 ／ 本番約${targetSec527}秒（目安ペース：1分あたり約${targetWpm}語）`);
+          const relaxedWpmDisp621 = Math.max(1, Math.round((wc / relaxedSec583) * 60));
+          const targetWpmDisp621 = Math.max(1, Math.round((wc / targetSec527) * 60));
+          const wpmStatus = el('span', { id: 'p37WpmStatus' }, `📖 本文 ${wc}語 ｜ 読む目安：ゆったり約${relaxedSec583}秒（1分あたり約${relaxedWpmDisp621}語） ／ 本番約${targetSec527}秒（目安ペース：1分あたり約${targetWpmDisp621}語）`);
           const evBtn = el('button', {
             id: 'p37EvBtn',
             type: 'button',
