@@ -39,7 +39,7 @@
         return ks.coreQuizCleared;
       };
       const getPrMap = () => { const ks = kmState(); return (ks.corePracticeCleared && typeof ks.corePracticeCleared === 'object') ? ks.corePracticeCleared : (ks.corePracticeCleared = {}); };
-      const SEC_LBL = { core: '核心イメージ', trap: '丸暗記の罠', why: 'なぜそうなるか', exam: '本番の見抜き方' };
+      const SEC_LBL = { core: '基本のイメージ', trap: '丸暗記の罠', why: 'なぜそうなるか', exam: '本番の見抜き方' };
 
       const getQuizScoresMap = () => {
         const ks = kmState();
@@ -296,7 +296,7 @@
       qz.answered
        ? el('div', { style: 'margin-top:10px;padding:9px 11px;border-radius:10px;background:#eef2ff;border-left:4px solid #4f46e5;font-size:0.78rem;color:#1e1b4b;line-height:1.5;' },
          el('div', { style: 'font-weight:900;margin-bottom:3px;color:' + (qz.chosenIdx === cur.ans ? '#047857;' : '#be123c;') },
-          qz.chosenIdx === cur.ans ? '⭕ 正解！核心イメージが掴めています！' : '❌ おしい！ここが丸暗記ゼロの納得ポイント：'
+          qz.chosenIdx === cur.ans ? '⭕ 正解！考え方がしっかり掴めています！' : '❌ おしい！ここが丸暗記ゼロの納得ポイント：'
          ),
          el('div', null, `💡 ${cur.why}`),
          el('div', { class: 'p531-post-row' },
@@ -493,7 +493,7 @@
        el('div', { class: 'p531-steps' }, el('span', { class: 'p531-step on' }, '① 解説'), '→', el('span', { class: 'p531-step' + (isCleared ? ' done' : '') }, isCleared ? '✅ ② 理解確認' : '② 理解確認'), '→', el('span', { class: 'p531-step' + (getPrMap()[g.id] ? ' done' : '') }, getPrMap()[g.id] ? '✅ ③ 実戦確認' : '③ 実戦確認（文中4択）')),
        (() => { const r = lg539 && lg539.loadCoreQuizResume ? lg539.loadCoreQuizResume(g.id) : null; return r ? el('div', { class: 'between p531-resume p539-core-resume' }, el('span', null, `⏸ 途中保存（${r.idx}/${r.total}問済み）`), el('button', { type: 'button', class: 'btn primary xs', 'data-core-quiz-resume': g.id, onclick: () => { sfx.tap(); activeQuiz = { themeId: r.themeId, title: r.title, phase: r.phase, items: r.items, idx: r.idx, ok: r.ok, missed: r.missed || [], answered: false, chosenIdx: -1, qStartMs: Date.now(), done: false }; render(); } }, `▶ 続きから（${r.idx}/${r.total}問）`)) : null; })(),
        (pausedPr && pausedPr.themeId === g.id) ? el('div', { class: 'between p531-resume' }, el('span', null, `📖 「${SEC_LBL[focusSec || 'core']}」を確認しよう`), el('button', { type: 'button', class: 'btn xs p531-btn-pr', 'data-resume-practice-btn': '1', onclick: () => { sfx.tap(); activeQuiz = pausedPr; pausedPr = null; focusSec = null; render(); } }, '▶ クイズに戻る')) : null,
-       el('div', { 'data-guide-section': 'core', class: 'p531-box-core' + (focusSec === 'core' ? ' p531-hl' : '') }, `🎯 核心イメージ：${g.core}`),
+       el('div', { 'data-guide-section': 'core', class: 'p531-box-core' + (focusSec === 'core' ? ' p531-hl' : '') }, `🎯 基本のイメージ：${g.core}`),
        svgBox,
        el('div', { style: 'display:flex;flex-direction:column;gap:5px;font-size:0.76rem;line-height:1.5;' },
         el('div', { 'data-guide-section': 'trap', class: 'p531-box-trap' + (focusSec === 'trap' ? ' p531-hl' : '') }, `❌ 丸暗記の罠：${g.trap}`),
