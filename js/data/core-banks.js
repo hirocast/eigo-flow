@@ -479,7 +479,7 @@
   { id: 'ev5_4', q: 'A: Here you are.\nB: (   )', opts: ["You're welcome.", 'Thank you very much.', 'See you later.', 'Good morning.'], ans: 1, exp: '「はいどうぞ」に対する返答は Thank you very much.。', full: 'Thank you very much.' },
   { id: 'ev5_5', q: 'There (   ) two libraries in this town.', opts: ['is', 'am', 'are', 'be'], ans: 2, exp: '後ろが two libraries（複数）なので are。', full: 'There are two libraries in this town.' },
   { id: 'ev5_6', q: 'A: (   ) you swim?\nB: Yes, I can swim fast.', opts: ['Do', 'Are', 'Can', 'Does'], ans: 2, exp: 'Bが Yes, I can と答えているので Can。', full: 'Can you swim?' },
-  { id: 'ev5_7', q: 'Ken is (   ) an email to his friend now.', opts: ['write', 'writes', 'wrote', 'writing'], ans: 3, exp: 'is + ~ing（現在進行形）。write は writing。', full: 'Ken is writing an email to his friend now.' },
+  { id: 'ev5_7', q: 'Ken is (   ) an email to his friend now.', opts: ['write', 'writes', 'wrote', 'writing'], ans: 3, exp: '考え方：手がかりは now（今）と is。今していることは「is + -ing（現在進行形）」。write は最後の e を取って writing にします。now があるので過去形 wrote は使いません。', full: 'Ken is writing an email to his friend now.' },
   { id: 'ev5_8', q: 'A: How (   ) is this umbrella?\nB: It is 800 yen.', opts: ['many', 'much', 'old', 'tall'], ans: 1, exp: '値段を聞くときは How much。', full: 'How much is this umbrella?' },
   { id: 'ev5_9', q: 'She goes to school (   ) foot every morning.', opts: ['by', 'in', 'on', 'at'], ans: 2, exp: '「徒歩で」は on foot（by bus などと区別）。', full: 'She goes to school on foot every morning.' },
   { id: 'ev5_10', q: 'Please (   ) the window. It is hot here.', opts: ['open', 'opens', 'opening', 'to open'], ans: 0, exp: 'Please + 動詞の原形（丁寧な命令文）。', full: 'Please open the window.' },
@@ -496,7 +496,7 @@
   { id: 'ev5_21', q: 'My birthday is (   ) August.', opts: ['on', 'at', 'in', 'to'], ans: 2, exp: '月の前には前置詞 in（曜日は on）。', full: 'My birthday is in August.' },
   { id: 'ev5_22', q: 'A: (   ) is the weather today?\nB: It is sunny.', opts: ['Where', 'How', 'Who', 'Which'], ans: 1, exp: '天気を尋ねる定番は How is the weather?。', full: 'How is the weather today?' },
   { id: 'ev5_23', q: 'Don\'t (   ) in the library.', opts: ['run', 'runs', 'running', 'to run'], ans: 0, exp: '禁止の命令文は Don\'t + 動詞の原形。', full: "Don't run in the library." },
-  { id: 'ev5_24', q: 'She likes (   ) comic books at home.', opts: ['read', 'reads', 'reading', 'to reading'], ans: 2, exp: 'like + ~ing で「〜することが好き」。', full: 'She likes reading comic books at home.' }
+  { id: 'ev5_24', q: 'She likes (   ) comic books at home.', opts: ['read', 'reads', 'reading', 'to reading'], ans: 2, exp: '考え方：手がかりは前の likes。like の後ろに動作を続けるときは -ing 形にして「〜することが好き」にします。', full: 'She likes reading comic books at home.' }
   ],
   order: [
   { id: 'eo5_1', ja: '何時に家を出ますか？', chunks: ['What time', 'do', 'you', 'leave', 'home?'], ans: 'What time do you leave home?', exp: 'What time + do + 主語 + 原形 の語順です。' },

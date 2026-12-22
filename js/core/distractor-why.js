@@ -160,10 +160,13 @@
     if (/^[a-z]{3,}ing$/.test(ans)) {
       var stem = ans.replace(/ing$/, '');
       if (c === stem || c === stem + 'e' || c === stem + 's' || c === stem + 'es') {
-        return { word: normalizeChoice(choice), group: 'bare_vs_ing', note: '動詞の原形・s形（この位置の「〜すること／〜している」には使えない）' };
+        return { word: normalizeChoice(choice), group: 'bare_vs_ing', note: '動詞の原形・s形（前の is / like などに合わせるには -ing 形にする）' };
       }
       if (c === ans) {
         return { word: normalizeChoice(choice), group: 'ing_ans', note: '動詞の -ing 形（「〜すること／〜している」を表す）' };
+      }
+      if (c === 'wrote' && ans === 'writing') {
+        return { word: normalizeChoice(choice), group: 'past_vs_ing', note: 'write の過去形（now などの「今」を表す語や is がある文では使わない）' };
       }
     }
     return null;
