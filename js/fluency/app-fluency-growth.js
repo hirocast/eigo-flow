@@ -495,11 +495,11 @@
         }
         card = el('div', { class: 'fl-card fl-card-compact' },
           el('div', { class: 'between' },
-            el('span', { class: 'fl-scene-tag' }, `${it.scene}（${posInSet}/${setSize}問目｜セット${setNo}/${totalSets}・全${totalLen}問）`),
+            el('span', { class: 'fl-scene-tag' }, `${it.scene}（${posInSet}/${setSize}問目・約2〜3分で1セット）`),
             timerEl
           ),
           el('div', { class: 'fl-prompt-ja' }, `「${it.ja}」`),
-          el('div', { class: 'sub fl-prompt-guide', style: 'font-size:0.76rem;margin-bottom:8px;' }, `1セット${setSize}問（約2〜3分・途中再開OK）｜🎙 マイク不要・任意｜目標1.5秒 → 0.5秒`),
+          el('div', { class: 'sub fl-prompt-guide', style: 'font-size:0.76rem;margin-bottom:8px;' }, '🎙 マイク不要・任意｜途中再開OK｜目標1.5秒 → 0.5秒'),
           firstModelBox632,
           revealBtn,
           cantSayBtn632,
