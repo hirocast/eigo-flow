@@ -448,5 +448,45 @@
     "id": "pv_lightning",
     "file": "pv_lightning.webp",
     "license": "CC0"
+  },
+  {
+    "id": "pv_carpet",
+    "file": "pv_carpet.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_diary",
+    "file": "pv_diary.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_dish",
+    "file": "pv_dish.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_furniture",
+    "file": "pv_furniture.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_medicine",
+    "file": "pv_medicine.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_menu",
+    "file": "pv_menu.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_postcard",
+    "file": "pv_postcard.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_instrument",
+    "file": "pv_instrument.webp",
+    "license": "CC0"
   }
 ]
