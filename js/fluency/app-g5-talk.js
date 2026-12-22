@@ -19,6 +19,109 @@
 
     let g5ActiveTab = 'qa';
     let g5QaIdx = 0;
+    let g5QaHintStage = 0;
+    let g5QaSawModel = false;
+
+    const G5_QA_INTENT_ASK = {
+      gq1: '名前を聞かれているよ',
+      gq2: '今日の調子を聞かれているよ',
+      gq3: '年齢を聞かれているよ',
+      gq4: '出身地を聞かれているよ',
+      gq5: '今日の曜日を聞かれているよ',
+      gq6: '今日の天気を聞かれているよ',
+      gq7: '起きる時刻を聞かれているよ',
+      gq8: '好きなスポーツを聞かれているよ',
+      gq9: '速く泳げるかを聞かれているよ',
+      gq10: 'ペットを飼っているかを聞かれているよ',
+      gq11: '一番好きな食べ物を聞かれているよ',
+      gq12: '好きな教科を聞かれているよ',
+      gq13: 'ピアノを弾けるかを聞かれているよ',
+      gq14: '住んでいる場所を聞かれているよ',
+      gq15: '家族の人数を聞かれているよ',
+      gq16: '放課後にすることを聞かれているよ',
+      gq17: '犬と猫のどちらが好きかを聞かれているよ',
+      gq18: '料理ができるかを聞かれているよ',
+      gq19: '好きな色を聞かれているよ',
+      gq20: '誕生日の月や日を聞かれているよ',
+      gq21: '通学手段を聞かれているよ',
+      gq22: '寝る時刻を聞かれているよ',
+      gq23: '算数・数学が得意かを聞かれているよ',
+      gq24: '好きな季節を聞かれているよ',
+      gq25: 'まんがを読むのが好きかを聞かれているよ',
+      gq26: '好きな果物を聞かれているよ',
+      gq27: '日曜日にしたいことを聞かれているよ',
+      gq28: '毎日英語を勉強するかを聞かれているよ',
+      gq29: '物を渡されたときのお礼を言おう',
+      gq30: '遊びの誘いへの返事をしよう'
+    };
+
+    const G5_NON_NAME_WORDS = new Set([
+      'fine', 'good', 'great', 'happy', 'ok', 'okay', 'sleepy', 'tired', 'hungry',
+      'sad', 'busy', 'sorry', 'well', 'bad', 'sick', 'hot', 'cold', 'warm', 'cool',
+      'sunny', 'rainy', 'cloudy', 'from', 'in', 'at', 'on', 'to', 'for', 'not',
+      'very', 'so', 'a', 'an', 'the', 'yes', 'no', 'five', 'six', 'seven', 'eight',
+      'nine', 'ten', 'eleven', 'twelve', 'years', 'old', 'japan', 'tokyo', 'osaka',
+      'kyoto', 'banana', 'apple', 'soccer', 'curry', 'dog', 'cat'
+    ]);
+
+    function g5MatchKeyWord(low, key) {
+      const k = kmNormalizeForEval(key);
+      if (!k) return false;
+      const esc = k.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+      return new RegExp('(?:^|\\s)' + esc + '(?:$|\\s)').test(low);
+    }
+
+    function g5FirstWordsHint(modelEn) {
+      const tokens = String(modelEn || '').trim().split(/\s+/).filter(Boolean);
+      if (tokens.length <= 1) return tokens[0] || '';
+      const take = tokens.length >= 3 && /^(my|there|i|it|it's|i'm)$/i.test(tokens[0]) ? 2 : 1;
+      return tokens.slice(0, take).join(' ') + ' ...';
+    }
+
+    function evaluateG5QaAnswer(q, rawText) {
+      const low = kmNormalizeForEval(rawText);
+      const words = low.split(/\s+/).filter(Boolean);
+      const ask = G5_QA_INTENT_ASK[q.id] || q.ja;
+      const modelEn = (q.helpers && q.helpers[0] && q.helpers[0][1]) || '';
+      if (!words.length) return { ok: false, ask, modelEn, reason: 'empty' };
+
+      if (q.id === 'gq1') {
+        const m = low.match(/(?:^|\s)(?:my name is|my name s|i am|i m|call me)\s+([a-z][a-z'-]*)/);
+        if (!m) return { ok: false, ask, modelEn, reason: 'mismatch' };
+        const cand = m[1];
+        if (G5_NON_NAME_WORDS.has(cand) || /^\d+$/.test(cand)) {
+          return { ok: false, ask, modelEn, reason: 'wrong_intent' };
+        }
+        return { ok: true, ask, modelEn, reason: 'ok' };
+      }
+
+      if (q.id === 'gq2') {
+        const moodKeys = ['fine', 'good', 'great', 'happy', 'ok', 'okay', 'well', 'sleepy', 'tired', 'hungry', 'sad', 'bad', 'so so', 'soso', 'not bad', 'wonderful', 'excited', 'busy', 'sick'];
+        const ok = moodKeys.some(k => g5MatchKeyWord(low, k));
+        return { ok, ask, modelEn, reason: ok ? 'ok' : 'mismatch' };
+      }
+
+      if (q.id === 'gq3') {
+        const ageRe = /\b(?:\d+|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|years old)\b/;
+        const ok = ageRe.test(low);
+        return { ok, ask, modelEn, reason: ok ? 'ok' : 'wrong_intent' };
+      }
+
+      if (q.id === 'gq4') {
+        const hasFromPlace = /\bfrom\s+[a-z]{2,}\b/.test(low);
+        const placeKeys = ['japan', 'tokyo', 'osaka', 'kyoto', 'hokkaido', 'chiba', 'kanagawa', 'saitama', 'nagoya', 'fukuoka', 'america', 'canada', 'australia', 'england', 'korea', 'china', 'france'];
+        const ok = hasFromPlace || placeKeys.some(k => g5MatchKeyWord(low, k));
+        return { ok, ask, modelEn, reason: ok ? 'ok' : 'mismatch' };
+      }
+
+      const matched = (q.keys || []).filter(k => g5MatchKeyWord(low, k));
+      let ok = matched.length > 0;
+      if (ok && (q.id === 'gq8' || q.id === 'gq11' || q.id === 'gq12' || q.id === 'gq26')) {
+        const onlyGeneric = matched.every(k => k === 'like' || k === 'favorite');
+        if (onlyGeneric && words.length < 3) ok = false;
+      }
+      return { ok, ask, modelEn, reason: ok ? 'ok' : 'mismatch' };
+    }
     let g5PalFrameIdx = 0;
     let g5PalWord = ['curry', 'カレー'];
     let g5RpScene = null;
@@ -92,8 +195,62 @@
       updateG5HomeBadge();
     }
 
+    function renderG5QaHelpers(q) {
+      const hBox = $('g5QaHelpers');
+      if (!hBox) return;
+      const modelEn = (q.helpers && q.helpers[0] && q.helpers[0][1]) || '';
+      const firstHint = g5FirstWordsHint(modelEn);
+      const nodes = [
+        el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin-bottom:6px;' },
+          el('button', {
+            type: 'button', id: 'btnG5HintStep1', class: 'g5-help-chip',
+            onclick: () => {
+              g5QaHintStage = Math.max(g5QaHintStage, 1);
+              if ($('g5QaJa')) $('g5QaJa').hidden = false;
+              renderG5QaHelpers(q);
+            }
+          }, g5QaHintStage >= 1 ? '✅ 1. 日本語の意味' : '1. 🇯🇵 日本語の意味を見る'),
+          el('button', {
+            type: 'button', id: 'btnG5HintStep2', class: 'g5-help-chip',
+            onclick: () => {
+              g5QaHintStage = Math.max(g5QaHintStage, 2);
+              if ($('g5QaJa')) $('g5QaJa').hidden = false;
+              renderG5QaHelpers(q);
+            }
+          }, g5QaHintStage >= 2 ? '✅ 2. 最初の語' : '2. 💡 最初の語を見る'),
+          el('button', {
+            type: 'button', id: 'btnG5HintStep3', class: 'g5-help-chip',
+            onclick: () => {
+              g5QaHintStage = 3;
+              g5QaSawModel = true;
+              if ($('g5QaJa')) $('g5QaJa').hidden = false;
+              renderG5QaHelpers(q);
+              if (modelEn) requestSpeak(modelEn);
+            }
+          }, g5QaHintStage >= 3 ? '✅ 3. 全文の模範' : '3. 📖 全文の模範を見る')
+        )
+      ];
+      if (g5QaHintStage >= 1) {
+        nodes.push(el('div', { id: 'g5HintJaText', style: 'font-size:0.82rem;color:#334155;margin:4px 0;' }, `🇯🇵 質問の意味：${q.ja}`));
+      }
+      if (g5QaHintStage >= 2) {
+        nodes.push(el('div', { id: 'g5HintFirstWord', style: 'font-size:0.84rem;font-weight:800;color:#1d4ed8;margin:4px 0;' }, `💡 最初の語：${firstHint}`));
+      }
+      if (g5QaHintStage >= 3) {
+        nodes.push(el('div', { id: 'g5HintModelList', class: 'row', style: 'gap:6px;flex-wrap:wrap;margin-top:6px;' },
+          ...q.helpers.map(([jp, en]) => el('button', {
+            type: 'button', class: 'g5-help-chip',
+            onclick: () => { g5QaSawModel = true; requestSpeak(en); toast(`🔊 「${jp}」→ ${en}`); }
+          }, `🔊 ${en}（${jp}）`))
+        ));
+      }
+      hBox.replaceChildren(...nodes);
+    }
+
     function renderG5Qa() {
       const q = app.G5_RAPID_QA[g5QaIdx % app.G5_RAPID_QA.length];
+      g5QaHintStage = 0;
+      g5QaSawModel = false;
       const ks = kmState();
       const doneCnt = app.G5_RAPID_QA.filter(x => ks.g5QaDone[x.id]).length;
       $('g5QaProg').textContent = `${g5QaIdx + 1} / ${app.G5_RAPID_QA.length} 問（クリア済 ${doneCnt}）`;
@@ -104,11 +261,7 @@
       $('g5QaFeedback').hidden = true;
       if ($('g5QaAnswerControls')) $('g5QaAnswerControls').hidden = false;
       if ($('g5QaHelpDetails')) $('g5QaHelpDetails').open = false;
-      const hBox = $('g5QaHelpers');
-      hBox.replaceChildren(...q.helpers.map(([jp, en]) => el('button', {
-        type: 'button', class: 'g5-help-chip',
-        onclick: () => { requestSpeak(en); toast(`🔊 「${jp}」→ ${en}`); }
-      }, `💡 ${jp}（聞く）`)));
+      renderG5QaHelpers(q);
       if (soundAllowed()) speakNow(q.en);
     }
 
@@ -116,29 +269,38 @@
       const q = app.G5_RAPID_QA[g5QaIdx % app.G5_RAPID_QA.length];
       const text = cleanEn(raw || '').trim();
       if (!text) { toast('声で話すか、英語を入力してみよう！'); return; }
-      const low = kmNormalizeForEval(text);
-      const hitKey = q.keys.some(k => low.includes(k));
-      const wordCnt = low.split(/\s+/).filter(Boolean).length;
-      const ok = hitKey || wordCnt >= 2;
+      const ev = evaluateG5QaAnswer(q, text);
+      const ok = ev.ok;
+      const assisted = ok && g5QaSawModel;
       const ks = kmState();
       if (ok) {
         ks.g5QaDone[q.id] = true;
+        if (!ks.g5QaAssisted || typeof ks.g5QaAssisted !== 'object') ks.g5QaAssisted = {};
+        if (assisted) ks.g5QaAssisted[q.id] = true;
+        else delete ks.g5QaAssisted[q.id];
         saveData();
         updateG5HomeBadge();
+        const doneCnt = app.G5_RAPID_QA.filter(x => ks.g5QaDone[x.id]).length;
+        $('g5QaProg').textContent = `${g5QaIdx + 1} / ${app.G5_RAPID_QA.length} 問（クリア済 ${doneCnt}）`;
         sfx.ok();
       } else {
+        g5QaSawModel = true;
         sfx.nudge();
       }
       if (ok && $('g5QaAnswerControls')) $('g5QaAnswerControls').hidden = true;
       if (!ok && $('g5QaHelpDetails')) $('g5QaHelpDetails').open = true;
       const fb = $('g5QaFeedback');
       fb.hidden = false;
+      const headline = ok
+        ? (assisted
+            ? `✅ 模範を見て答えられたよ！（次は助け舟なしで挑戦しよう） AI「${q.react}」`
+            : `🎉 通じたよ！ AI「${q.react}」`)
+        : `❌ 「${text}」はこの質問の答えに合っていないよ。${ev.ask}。「${ev.modelEn}」のように答えよう！`;
       fb.replaceChildren(
-        el('div', { style: 'font-weight:900;font-size:0.96rem;color:' + (ok ? '#15803d' : '#b45309') + ';' },
-          ok ? `🎉 通じたよ！ AI「${q.react}」` : '💬 もうひとこと足してみよう！（下の助け舟をタップすると英語が聞けるよ）'),
+        el('div', { style: 'font-weight:900;font-size:0.96rem;color:' + (ok ? '#15803d' : '#b91c1c') + ';' }, headline),
         el('div', { style: 'font-size:0.84rem;margin:4px 0;' }, `${isVoice ? '🎙 聞こえた英語' : '⌨️ あなたの返事'}： ${text}`),
         el('div', { class: 'row g5-qa-next-bar', style: 'margin-top:8px;gap:8px;flex-wrap:wrap;' },
-          el('button', { type: 'button', class: 'btn xs', onclick: () => requestSpeak(q.helpers[0][1]) }, `🔊 お手本：${q.helpers[0][1]}`),
+          el('button', { type: 'button', class: 'btn xs', onclick: () => { g5QaSawModel = true; requestSpeak(ev.modelEn); } }, `🔊 お手本：${ev.modelEn}`),
           el('button', { type: 'button', class: 'btn primary g5-qa-next-btn', style: 'margin-left:auto;', onclick: () => { g5QaIdx = (g5QaIdx + 1) % app.G5_RAPID_QA.length; renderG5Qa(); } }, '次の質問へ →')
         )
       );
