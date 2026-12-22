@@ -67,6 +67,11 @@
       badge: '工程① 単語・熟語（長文の土台）',
       text: '長文・会話の土台の語彙を固めます。'
     },
+    eiken_dialogue: {
+      step: 0,
+      badge: '💬 会話（A→Bのやり取り）',
+      text: '会話の流れを聞いて自然な返答を選びます。'
+    },
     eiken_order: {
       step: 3,
       badge: '工程③ 構文・語順練習',

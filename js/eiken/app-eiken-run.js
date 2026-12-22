@@ -149,8 +149,12 @@
           style: 'margin-bottom:6px;display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;font-size:0.72rem;font-weight:800;'
         }, `出題理由：${pickReason136}`));
       }
+      const isDialogue706 = !!(it && it._part === 'vocab' && /(?:^|\n)\s*A\s*[:：]/.test(String(it.q || '')) && /(?:^|\n|\s)B\s*[:：]/.test(String(it.q || '')));
+      if (isDialogue706 && $('ekPartBadge') && app.EK && app.EK.kind !== 'mock') {
+        $('ekPartBadge').textContent = `💬 会話表現 ｜ ${app.EK.grade}級`;
+      }
       if (typeof window !== 'undefined' && window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.renderForView === 'function') {
-        const sub496 = (app.EK && app.EK.kind === 'mock') ? 'eiken_mock' : ('eiken_' + String((it && it._part) || 'reading'));
+        const sub496 = (app.EK && app.EK.kind === 'mock') ? 'eiken_mock' : (isDialogue706 ? 'eiken_dialogue' : ('eiken_' + String((it && it._part) || 'reading')));
         try { window.EigoFlowStageReadingGuide.renderForView('viewEiken', { subStage: sub496 }); } catch (_) {}
       }
 
@@ -170,7 +174,16 @@
           : 'もっとも適切な答えを1つ選ぼう：';
         body.appendChild(el('div', { class: 'ek-q-box', style: 'white-space:pre-line;' },
           el('div', { class: 'p228-vocab-guide', style: 'font-size:0.78rem;font-weight:800;color:#4f46e5;margin-bottom:6px;' }, vocabGuide228),
-          el('div', null, qDisplay544)
+          el('div', null, qDisplay544),
+          (isDialogue706 && soundAllowed()) ? el('button', {
+            type: 'button',
+            class: 'btn xs soft p706-dialogue-audio-btn',
+            onclick: () => {
+              sfx.tap();
+              const spk = qDisplay544.replace(/\(\s*\)|（\s*）|_{2,}/g, ' ... ').replace(/^[AB]\s*[:：]\s*/gm, '').trim();
+              if (spk) speakNow(spk);
+            }
+          }, '🔊 会話を聞く（A→B）') : null
         ));
         const grid = el('div', { class: 'ek-choices' });
         it.opts.forEach((op, oi) => {
