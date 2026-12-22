@@ -360,14 +360,21 @@
         const setNo = Math.floor(curPos / setSize) + 1;
         const totalSets = Math.ceil(totalLen / setSize);
         const it = app.FL_FLASH_ITEMS[curPos];
+        const isFirstTime632 = !(ksInit.fluencySolved && ksInit.fluencySolved[it.id]);
         flRevealed = false;
         app.flStartMs = Date.now();
-        const timerEl = el('span', { class: 'fl-timer-pill' }, '⏱ 0.0 秒');
-        flTimerId = setInterval(() => {
-          const sec = (Date.now() - app.flStartMs) / 1000;
-          timerEl.textContent = `⏱ ${sec.toFixed(1)} 秒`;
-          timerEl.classList.toggle('fast', sec <= 1.5);
-        }, 100);
+        const timerEl = el('span', { class: 'fl-timer-pill' }, isFirstTime632 ? '👂 初出：まず模範を確認' : '⏱ 0.0 秒');
+        const startFlashTimer632 = () => {
+          flStopTimer();
+          app.flStartMs = Date.now();
+          timerEl.textContent = '⏱ 0.0 秒';
+          flTimerId = setInterval(() => {
+            const sec = (Date.now() - app.flStartMs) / 1000;
+            timerEl.textContent = `⏱ ${sec.toFixed(1)} 秒`;
+            timerEl.classList.toggle('fast', sec <= 1.5);
+          }, 100);
+        };
+        if (!isFirstTime632) startFlashTimer632();
 
         const ansBox = el('div', { class: 'fl-answer-box', hidden: true });
         let card = null;
@@ -434,18 +441,68 @@
             }, posInSet === setSize ? `セット${setNo}完了！次の${setSize}問へ →` : '次のフレーズへ →')
           );
         };
+        let cantSayBtn632 = null;
+        let firstModelBox632 = null;
         revealBtn = el('button', {
-          type: 'button', class: 'btn primary fl-reveal-btn', style: 'width:100%;',
-          onclick: () => revealFlashAnswer({ mode: 'said' })
+          type: 'button', class: 'btn primary fl-reveal-btn', hidden: isFirstTime632, style: 'width:100%;',
+          onclick: () => {
+            if (cantSayBtn632) cantSayBtn632.hidden = true;
+            revealFlashAnswer({ mode: 'said' });
+          }
         }, '🎤 言えた！答えとネイティブ音声を確認');
+        cantSayBtn632 = el('button', {
+          type: 'button', id: 'btnP632CantSay', class: 'btn soft', hidden: isFirstTime632, style: 'width:100%;margin-top:6px;',
+          onclick: () => {
+            cantSayBtn632.hidden = true;
+            revealFlashAnswer({ mode: 'stuck' });
+          }
+        }, '🤔 まだ出てこない（答えを見て復習へ）');
+        if (isFirstTime632) {
+          let listened632 = false;
+          const btnStartRecall632 = el('button', {
+            type: 'button', id: 'btnP632StartRecall', class: 'btn primary', disabled: true, style: 'width:100%;margin-top:6px;',
+            onclick: () => {
+              if (!listened632) return;
+              sfx.tap();
+              if (firstModelBox632) firstModelBox632.hidden = true;
+              revealBtn.hidden = false;
+              cantSayBtn632.hidden = false;
+              startFlashTimer632();
+            }
+          }, '⚡ ② 日本語だけで即答に挑戦する →');
+          const btnListen632 = el('button', {
+            type: 'button', id: 'btnP632ListenModel', class: 'btn primary', style: 'width:100%;',
+            onclick: () => {
+              listened632 = true;
+              if (soundAllowed()) app.flSpeakRate(it.en, 1.0);
+              else sfx.tap();
+              btnListen632.classList.remove('primary');
+              btnListen632.classList.add('soft');
+              btnListen632.textContent = soundAllowed() ? '🔊 もう一回模範を聞く' : '✅ 模範を確認済み';
+              btnStartRecall632.disabled = false;
+            }
+          }, soundAllowed() ? '🔊 ① 模範を聞いてマネする' : '👀 ① 模範と音のコツを確認する');
+          firstModelBox632 = el('div', {
+            id: 'p632FlFirstModelBox',
+            style: 'margin:8px 0;padding:10px 12px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;'
+          },
+            el('div', { style: 'font-size:0.78rem;font-weight:800;color:#0369a1;margin-bottom:4px;' }, '👂 はじめての表現：まず模範を聞いてマネしてから即答しよう'),
+            el('div', { class: 'fl-en-big', style: 'margin:4px 0;' }, it.en),
+            el('div', { class: 'fl-link-tip', style: 'margin-bottom:8px;' }, `🎧 音のコツ：${it.link}`),
+            btnListen632,
+            btnStartRecall632
+          );
+        }
         card = el('div', { class: 'fl-card fl-card-compact' },
           el('div', { class: 'between' },
             el('span', { class: 'fl-scene-tag' }, `${it.scene}（${posInSet}/${setSize}問目｜セット${setNo}/${totalSets}・全${totalLen}問）`),
             timerEl
           ),
           el('div', { class: 'fl-prompt-ja' }, `「${it.ja}」`),
-          el('div', { class: 'sub fl-prompt-guide', style: 'font-size:0.76rem;margin-bottom:8px;' }, `1セット${setSize}問（約2〜3分・途中再開OK）｜日本語を訳さず声に出そう（目標1.5秒 → 0.5秒）`),
+          el('div', { class: 'sub fl-prompt-guide', style: 'font-size:0.76rem;margin-bottom:8px;' }, `1セット${setSize}問（約2〜3分・途中再開OK）｜🎙 マイク不要・任意｜目標1.5秒 → 0.5秒`),
+          firstModelBox632,
           revealBtn,
+          cantSayBtn632,
           ansBox
         );
         card._revealFlashAnswer = revealFlashAnswer;
