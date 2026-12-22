@@ -975,3 +975,20 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
 .global-pos-bar.is-fluency-drill #gposOverall {
   display: none !important;
 }
+
+/* Phase 668: Compact scrollable listening script box with clear heading so choices stay in viewport */
+#ekStageWrap[data-part="listening"] .p728-script-box {
+  max-height: 112px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 11px;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  line-height: 1.48;
+}
+#ekStageWrap[data-part="listening"] .p668-script-head {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #0f766e;
+  margin-bottom: 4px;
+}

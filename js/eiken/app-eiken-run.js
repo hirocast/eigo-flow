@@ -832,7 +832,8 @@
         const isPart1Init = !hasListeningQ602 && /第1部|Part\s*1|応答/i.test(it.part || '');
         const preScript = (isPart1Init && !app.EK.answered) ? String(it.script || '').replace(/(?:\n|\s+)B\s*:[\s\S]*$/i, '\nB: （返答を選ぼう）') : String(it.script || '');
         const scriptBodyEl = el('div', { class: 'p728-script-body', style: 'white-space:pre-line;overflow:visible;max-height:none;text-overflow:clip;' }, '');
-        const scriptBox = el('div', { class: 'ek-passage p728-script-box', hidden: true, style: 'margin-bottom:10px;white-space:pre-line;overflow:visible;max-height:none;' },
+        const scriptBox = el('div', { class: 'ek-passage p728-script-box', hidden: true, style: 'margin-bottom:8px;white-space:pre-line;' },
+          el('div', { class: 'p668-script-head' }, '📄 文字で見る（スクリプト）'),
           scriptBodyEl,
           scriptJaEl
         );
@@ -997,8 +998,7 @@
             if ($('ekExplainBox') && $('ekExplainBox').dataset) $('ekExplainBox').dataset.scriptUsed = '1';
             btnToggleScript.hidden = false;
             btnToggleScript.textContent = '🙈 スクリプトを隠す';
-            helpTipEl.textContent = '💡 音声エラーのためスクリプトを表示しました。読んで答えを選ぼう';
-            helpTipEl.hidden = false;
+            helpTipEl.hidden = true;
           }
           const rescue132 = $('p132ScriptRescueBtn');
           if (rescue132) {
