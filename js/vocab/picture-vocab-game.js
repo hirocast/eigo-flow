@@ -386,6 +386,7 @@
             okCnt: Number(resumeSnap.okCnt) || 0,
             missed: (resumeSnap.missedIds || []).map(function (id) { return byId[id]; }).filter(Boolean),
             feedback: null,
+            previewedIds: {},
             done: false
           };
           render();
@@ -402,13 +403,35 @@
         okCnt: 0,
         missed: [],
         feedback: null,
+        previewedIds: {},
         done: false
       };
       render();
     }
 
+    function isUnseenWord(item) {
+      if (!item || !item.id) return false;
+      var rec = progress[item.id];
+      return !rec || (!(rec.ok > 0) && !(rec.miss > 0) && !rec.seen);
+    }
+
+    function getMemoryTip(item) {
+      if (!item) return '';
+      try {
+        var eps = global.WORD_EPISODES || (global.EigoFlowApp && global.EigoFlowApp.WORD_EPISODES);
+        var k = String(item.en || '').toLowerCase();
+        if (eps && eps[k]) {
+          var ep = eps[k];
+          var txt = typeof ep === 'string' ? ep : (ep.tip || ep.hook || ep.episode || ep.etym || '');
+          if (txt) return '覚え方：' + String(txt).slice(0, 68);
+        }
+      } catch (_) {}
+      return '覚え方：「' + item.ja + '」の絵と音（' + item.en + '）をセットで思い浮かべよう';
+    }
+
     function recordResult(item, isOk) {
       if (!progress[item.id]) progress[item.id] = { ok: 0, miss: 0, lastAt: 0 };
+      progress[item.id].seen = true;
       if (isOk) progress[item.id].ok += 1;
       else progress[item.id].miss += 1;
       progress[item.id].lastAt = Date.now();
@@ -690,8 +713,8 @@
         el('span', { style: 'font-size:0.84rem;font-weight:900;color:#0f766e;' },
           '🖼️ 絵を見て英単語 ' + (session.idx + 1) + ' / ' + session.queue.length),
         el('div', { style: 'display:flex;align-items:center;gap:6px;' },
-          el('span', { style: 'font-size:0.74rem;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#4338ca;' },
-            mode === 'type' ? 'ステップ2：入力・音声' : 'ステップ1：4択'),
+          el('span', { class: 'p681-pv-status-badge', style: 'font-size:0.74rem;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#4338ca;' },
+            isUnseenWord(cur) ? '初見：覚える→答える' : (mode === 'type' ? '復習・入力/音声' : '復習・4択')),
           el('button', {
             type: 'button', class: 'btn xs soft', 'aria-label': '閉じる',
             style: 'min-height:44px;padding:6px 12px;font-weight:800;',
@@ -705,7 +728,39 @@
         'この絵を英語で言うと？');
 
       var answerArea = null;
-      if (!session.feedback) {
+      var needsPreview681 = !session.feedback && mode === 'choice' && isUnseenWord(cur) && !(session.previewedIds && session.previewedIds[cur.id]);
+      if (needsPreview681) {
+        promptLine.textContent = 'まずは絵と英語を見て覚えよう';
+        answerArea = el('div', {
+          id: 'p681PreviewCard',
+          style: 'display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px;padding:14px;border-radius:14px;background:#f0fdfa;border:1.5px solid #5eead4;max-width:460px;margin-left:auto;margin-right:auto;'
+        },
+          el('div', { style: 'font-size:0.76rem;font-weight:900;color:#0f766e;' }, '🌱 はじめての単語（覚える → 4択で答える）'),
+          el('div', { style: 'font-size:1.5rem;font-weight:900;color:#0f172a;letter-spacing:0.02em;' }, cur.en),
+          el('div', { style: 'font-size:1rem;font-weight:800;color:#334155;' }, cur.ja),
+          el('div', { class: 'p681-pv-tip', style: 'font-size:0.82rem;color:#0f766e;font-weight:700;text-align:center;line-height:1.45;' }, getMemoryTip(cur)),
+          el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:4px;' },
+            el('button', {
+              type: 'button', class: 'btn sm soft',
+              style: 'min-height:44px;font-weight:800;',
+              onclick: function () { speakWord(cur.en); }
+            }, '🔊 発音を聞く'),
+            el('button', {
+              type: 'button', id: 'btnP681GotIt', class: 'btn primary',
+              style: 'min-height:46px;min-width:170px;font-weight:900;',
+              onclick: function () {
+                playSfx('tap');
+                if (!session.previewedIds) session.previewedIds = {};
+                session.previewedIds[cur.id] = true;
+                if (!progress[cur.id]) progress[cur.id] = { ok: 0, miss: 0, lastAt: 0 };
+                progress[cur.id].seen = true;
+                saveProgress(progress);
+                render();
+              }
+            }, '覚えた！問題へ →')
+          )
+        );
+      } else if (!session.feedback) {
         if (mode === 'choice') {
           var choices = buildChoices(cur, DECK);
           var grid = el('div', { class: 'ek-opts', style: 'display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px;' });
@@ -806,14 +861,15 @@
         var fbBd = fb.ok ? '#6ee7b7' : '#fdba74';
         var fbCol = fb.ok ? '#065f46' : '#9a3412';
         var fbMsg = fb.ok
-          ? ('⭕ ぴったり！ ' + cur.en + '（' + cur.ja + '）')
-          : ('💡 正解は ' + cur.en + '（' + cur.ja + '）！声に出して覚えよう');
+          ? ('⭕ ' + cur.en + '＝' + cur.ja + '、絵を見て答えられたね！')
+          : ('💡 正解は ' + cur.en + '（' + cur.ja + '）！絵とセットで覚えよう');
         var isLast = session.idx + 1 >= session.queue.length;
         answerArea = el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:8px;' },
           el('div', {
             id: 'p226FeedbackBox',
             style: 'width:100%;max-width:460px;padding:12px 14px;border-radius:12px;background:' + fbBg + ';border:1.5px solid ' + fbBd + ';color:' + fbCol + ';font-size:0.96rem;font-weight:900;text-align:center;'
           }, fbMsg,
+            el('div', { class: 'p681-pv-tip', style: 'margin-top:5px;font-size:0.8rem;font-weight:700;color:#334155;' }, getMemoryTip(cur)),
             el('div', { style: 'margin-top:6px;' },
               el('button', {
                 type: 'button', class: 'btn xs soft',
