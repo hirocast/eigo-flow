@@ -5713,3 +5713,6 @@ body.theme-dark .p445-modal-posbar {
 
 /* Phase 628: Hide empty Eiken menu boxes before content populates */
 .p555-ek-rec-box:empty, .ek-mock-card:empty, .p557-km-next-box:empty, .eiken-part-grid:empty, .p555-ek-rec-box[hidden], .ek-mock-card[hidden] { display: none !important; }
+
+/* Phase 629: Hide global overall/today/days counters during Fluency Dojo active drill */
+.global-pos-bar.is-fluency-drill .gpos-item, .global-pos-bar.is-fluency-drill #gposToday, .global-pos-bar.is-fluency-drill #gposDays { display: none !important; }

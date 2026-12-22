@@ -600,6 +600,8 @@
     if (bar.classList) {
       if (activeId === 'viewHome') bar.classList.add('is-home');
       else bar.classList.remove('is-home');
+      if (activeId === 'viewFluencyDojo') bar.classList.add('is-fluency-drill');
+      else bar.classList.remove('is-fluency-drill');
     }
     var stageLbl127 = VIEW_LABELS_438[activeId] || '🏠 ホーム';
     if (activeId === 'viewKotobaFlow') {
