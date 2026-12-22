@@ -298,5 +298,65 @@
     "id": "pv_soccer",
     "file": "pv_soccer.webp",
     "license": "CC0"
+  },
+  {
+    "id": "pv_church",
+    "file": "pv_church.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_factory",
+    "file": "pv_factory.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_harbor",
+    "file": "pv_harbor.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_market",
+    "file": "pv_market.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_palace",
+    "file": "pv_palace.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_pond",
+    "file": "pv_pond.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_gate",
+    "file": "pv_gate.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_blanket",
+    "file": "pv_blanket.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_bottle",
+    "file": "pv_bottle.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_bowl",
+    "file": "pv_bowl.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_candle",
+    "file": "pv_candle.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_pillow",
+    "file": "pv_pillow.webp",
+    "license": "PDM"
   }
 ]
