@@ -408,5 +408,45 @@
     "id": "pv_field",
     "file": "pv_field.webp",
     "license": "CC0"
+  },
+  {
+    "id": "pv_curtain",
+    "file": "pv_curtain.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_desert",
+    "file": "pv_desert.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_coast",
+    "file": "pv_coast.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_envelope",
+    "file": "pv_envelope.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_glove",
+    "file": "pv_glove.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_mirror",
+    "file": "pv_mirror.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_newspaper",
+    "file": "pv_newspaper.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_lightning",
+    "file": "pv_lightning.webp",
+    "license": "CC0"
   }
 ]
