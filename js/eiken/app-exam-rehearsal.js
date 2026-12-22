@@ -754,10 +754,18 @@
           relaxedMs583 = Math.max(practicalSec583 + 15, Math.round((wc527 / relWpm583) * 60)) * 1000;
         }
       }
+      const isFollowupReadingQ656 = Boolean(
+        part === 'reading' && item && item.passageId && app.EK && Array.isArray(app.EK.queue) && app.EK.idx > 0 &&
+        app.EK.queue.slice(0, app.EK.idx).some(q => q && q.passageId === item.passageId)
+      );
+      if (isFollowupReadingQ656) {
+        stdMs = 20000;
+        relaxedMs583 = 35000;
+      }
       if (!stdMs || stdMs <= 0) return;
       const targetSec = Math.round(stdMs / 1000);
       const relaxedSec583 = relaxedMs583 > stdMs ? Math.round(relaxedMs583 / 1000) : 0;
-      const prefix527 = part === 'reading' ? '本文を読む目安' : '目安';
+      const prefix527 = part === 'reading' ? (isFollowupReadingQ656 ? '根拠を探す目安' : '本文を読む目安') : '目安';
       const waitForAudio458 = part === 'listening' && (typeof soundAllowed !== 'function' || soundAllowed());
       const prepPanel527 = (part === 'reading' && typeof body.querySelector === 'function') ? body.querySelector('#p653ShortSlashPanel') : null;
       const waitForPrep527 = !!(prepPanel527 && prepPanel527.open);
