@@ -298,7 +298,13 @@
             }
           } catch (_) {}
         } else if (item._part === 'reading' && item.passageTitle) {
-          lbl = `長文「${String(item.passageTitle).trim().slice(0, 20)}」`;
+          const cleanTitle664 = String(item.passageTitle).replace(/^【[^】]*】\s*/, '').replace(/[「」]/g, '').trim();
+          if (cleanTitle664.length <= 28) {
+            lbl = cleanTitle664;
+          } else {
+            const cut664 = cleanTitle664.slice(0, 28).replace(/\s+\S*$/, '').trim();
+            lbl = (cut664 || cleanTitle664.slice(0, 24)) + '…';
+          }
         } else if (item._part === 'listening') {
           lbl = 'リスニング聞き取り';
         }
@@ -335,6 +341,14 @@
         : '';
       const p643HadRecentMiss = !!(isOk && !app.EK.reviewMode && p586ConcreteLabel && app.EK._p643MissedLabels && app.EK._p643MissedLabels[p586ConcreteLabel]);
       if (p643HadRecentMiss) delete app.EK._p643MissedLabels[p586ConcreteLabel];
+      const p664PassageOkN = (isOk && !app.EK.reviewMode && item._part === 'reading')
+        ? (() => {
+            const pk664 = String(item.passageTitle || item.passage || '').trim() || '__reading__';
+            if (!app.EK._p664PassageOkCount || typeof app.EK._p664PassageOkCount !== 'object') app.EK._p664PassageOkCount = {};
+            app.EK._p664PassageOkCount[pk664] = (Number(app.EK._p664PassageOkCount[pk664]) || 0) + 1;
+            return app.EK._p664PassageOkCount[pk664];
+          })()
+        : 0;
       const p586PraiseText = (isOk && !app.EK.reviewMode)
         ? (() => {
             if (p617ScriptAssisted) return '📖 スクリプトを見て正解！（次は音だけで挑戦しよう）';
@@ -346,9 +360,17 @@
                 : '🌟 前に間違えた1問を克服！確実に力がついています！';
             }
             if (st586 >= 3) {
+              if (item._part === 'reading' && p586ConcreteLabel && p664PassageOkN >= 2) {
+                return `🔥 ${st586}問連続正解！「${p586ConcreteLabel}」の${p664PassageOkN}問目も迷わずクリア！`;
+              }
               return p586ConcreteLabel
                 ? `🔥 ${st586}問連続正解！「${p586ConcreteLabel}」も迷わずクリア！`
                 : `🔥 ${st586}問連続正解！この調子でバッチリ！`;
+            }
+            if (item._part === 'reading' && p586ConcreteLabel) {
+              if (p664PassageOkN === 1) return `👏 「${p586ConcreteLabel}」の1問目、本文からバッチリ読み取れた！`;
+              if (p664PassageOkN === 2) return `✨ 「${p586ConcreteLabel}」の2問目も根拠を的確につかめた！`;
+              return `🎯 「${p586ConcreteLabel}」で${p664PassageOkN}問目もクリア！読み取りが安定してる！`;
             }
             if (p586ConcreteLabel) return `👏 「${p586ConcreteLabel}」がバッチリ分かった！`;
             return '👏 しっかり理解して正解！着実に積み上がっています';
