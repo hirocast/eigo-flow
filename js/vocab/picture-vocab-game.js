@@ -314,7 +314,10 @@
 
     function closeAndRestore() {
       stopRecog();
-      if (typeof dlg.close === 'function') dlg.close();
+      if (typeof dlg.close === 'function') {
+        try { dlg.close(); } catch (_) {}
+      }
+      if (dlg && typeof dlg.removeAttribute === 'function') dlg.removeAttribute('open');
       if (returnViewId && global.EigoFlowLeaveGuard && typeof global.EigoFlowLeaveGuard.restoreReturnView === 'function') {
         global.EigoFlowLeaveGuard.restoreReturnView(returnViewId);
       }
@@ -322,36 +325,45 @@
 
     function requestClose() {
       var ans = (session && !session.done) ? (session.feedback ? session.idx + 1 : session.idx) : 0;
-      if (session && !session.done && ans > 0 && ans < session.queue.length) {
-        var onLeave = function () { saveResume(session, targetGrade); closeAndRestore(); };
+      if (session && !session.done && ans < session.queue.length) {
+        var isRo = !!global.__EIGO_FLOW_READONLY__;
+        var hasProgress = ans > 0;
+        var onLeave = function () { if (hasProgress) saveResume(session, targetGrade); closeAndRestore(); };
+        var leaveLbl = hasProgress ? (isRo ? '保存せず閉じる' : '保存して閉じる') : '中断して閉じる';
         if (global.EigoFlowLeaveGuard && typeof global.EigoFlowLeaveGuard.confirmLeave === 'function') {
           global.EigoFlowLeaveGuard.confirmLeave({
             title: '絵を見て英単語を途中で閉じますか？',
             answeredCount: ans,
             totalCount: session.queue.length,
-            canResume: true,
+            canResume: hasProgress,
             stayLabel: '問題を続ける',
-            leaveLabel: global.__EIGO_FLOW_READONLY__ ? '保存せず閉じる' : '保存して閉じる',
+            leaveLabel: leaveLbl,
+            hostDialog: dlg,
             onLeave: onLeave
           });
           return;
         }
         var oldC = document.getElementById('dlgConfirmLeaveSet');
         if (oldC && oldC.remove) oldC.remove();
-        var msg = global.__EIGO_FLOW_READONLY__
-          ? ('確認モードのため、ここまでの' + ans + '問は保存されず次回は最初からになります。')
-          : ('ここまでの' + ans + '問は保存され、次回 ' + (ans + 1) + '問目から続きを再開できます。');
+        var msg = hasProgress
+          ? (isRo
+              ? ('確認モードのため、ここまでの' + ans + '問は保存されず次回は最初からになります。')
+              : ('ここまでの' + ans + '問は保存され、次回 ' + (ans + 1) + '問目から続きを再開できます。'))
+          : (isRo
+              ? '確認モードのため記録は保存されず、このセットを中断して戻ります。'
+              : 'まだ回答前です。中断して戻ると次回は1問目から開始します。');
         var bd = el('div', { id: 'dlgConfirmLeaveSet', class: 'p35-modal-backdrop p539-leave-confirm-backdrop', role: 'dialog', 'aria-modal': 'true' },
           el('div', { class: 'p35-modal-card p242-leave-mock-card' },
             el('h3', { style: 'margin:0 0 8px;font-size:1.02rem;' }, '絵を見て英単語を途中で閉じますか？'),
             el('p', { class: 'p539-leave-msg', style: 'margin:0 0 12px;font-size:0.86rem;line-height:1.55;' }, msg),
             el('div', { class: 'p242-leave-mock-actions' },
               el('button', { type: 'button', id: 'btnLeaveStay', class: 'btn primary', onclick: function () { if (bd.remove) bd.remove(); } }, '問題を続ける'),
-              el('button', { type: 'button', id: 'btnLeaveConfirm', class: 'btn soft', onclick: function () { if (bd.remove) bd.remove(); onLeave(); } }, global.__EIGO_FLOW_READONLY__ ? '保存せず閉じる' : '保存して閉じる')
+              el('button', { type: 'button', id: 'btnLeaveConfirm', class: 'btn soft', onclick: function () { if (bd.remove) bd.remove(); onLeave(); } }, leaveLbl)
             )
           )
         );
-        document.body.appendChild(bd);
+        var hostParent = (dlg && dlg.open && typeof dlg.appendChild === 'function') ? dlg : document.body;
+        hostParent.appendChild(bd);
         return;
       }
       closeAndRestore();
@@ -664,7 +676,7 @@
               el('button', {
                 type: 'button', class: 'btn xs soft',
                 style: 'min-height:44px;',
-                onclick: function () { playSfx('tap'); stopRecog(); dlg.close(); }
+                onclick: function () { playSfx('tap'); closeAndRestore(); }
               }, '閉じる')
             )
           )
@@ -681,7 +693,8 @@
           el('span', { style: 'font-size:0.74rem;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#4338ca;' },
             mode === 'type' ? 'ステップ2：入力・音声' : 'ステップ1：4択'),
           el('button', {
-            type: 'button', class: 'btn xs soft',
+            type: 'button', class: 'btn xs soft', 'aria-label': '閉じる',
+            style: 'min-height:44px;padding:6px 12px;font-weight:800;',
             onclick: function () { playSfx('tap'); requestClose(); }
           }, '× とじる')
         )

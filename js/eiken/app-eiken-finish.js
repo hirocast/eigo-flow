@@ -576,15 +576,24 @@
           const old = $('dlgConfirmLeaveSet');
           if (old) old.remove();
           const isRo = p539IsRo();
-          const ans = Math.max(1, Number(o.answeredCount) || 1);
+          const hasAns = o.answeredCount !== undefined && o.answeredCount !== null;
+          const ans = hasAns ? Math.max(0, Number(o.answeredCount) || 0) : 1;
           const tot = Number(o.totalCount) || 0;
           const nextNum = tot > 0 ? Math.min(tot, ans + 1) : (ans + 1);
           const canResume = o.canResume !== false;
-          const msg = isRo
-            ? `確認モード：${ans}問は未保存で次回最初から`
-            : (canResume
-                ? `${ans}問保存済み。次回${nextNum}問目から再開できます`
-                : `${ans}問は未保存で次回最初からになります`);
+          const msg = o.message
+            ? String(o.message)
+            : (ans === 0
+                ? (isRo
+                    ? '確認モードのため記録は保存されず、このセットを中断して戻ります。'
+                    : (canResume
+                        ? 'まだ回答前です。中断して戻ると次回は1問目から開始します。'
+                        : 'まだ回答前です。このセットは保存されず、次回は最初からになります。'))
+                : (isRo
+                    ? `確認モード：${ans}問は未保存で次回最初から`
+                    : (canResume
+                        ? `${ans}問保存済み。次回${nextNum}問目から再開できます`
+                        : `${ans}問は未保存で次回最初からになります`)));
           const backdrop = el('div', {
             id: 'dlgConfirmLeaveSet',
             class: 'p35-modal-backdrop p539-leave-confirm-backdrop',
@@ -604,11 +613,20 @@
               el('button', {
                 type: 'button', id: 'btnLeaveConfirm', class: 'btn soft',
                 onclick: () => { sfx.tap(); closeConfirm(); if (typeof o.onLeave === 'function') o.onLeave(); }
-              }, o.leaveLabel || ((canResume && !isRo) ? '保存して閉じる' : '最初からでよいので閉じる'))
+              }, o.leaveLabel || ((canResume && !isRo && ans > 0) ? '保存して閉じる' : '中断して閉じる'))
             )
           );
           backdrop.appendChild(card);
-          document.body.appendChild(backdrop);
+          let hostParent = document.body;
+          if (o.hostDialog && o.hostDialog.open && typeof o.hostDialog.appendChild === 'function') {
+            hostParent = o.hostDialog;
+          } else if (typeof document.querySelectorAll === 'function') {
+            const openDlgs = Array.from(document.querySelectorAll('dialog[open]'));
+            if (openDlgs.length && typeof openDlgs[openDlgs.length - 1].appendChild === 'function') {
+              hostParent = openDlgs[openDlgs.length - 1];
+            }
+          }
+          hostParent.appendChild(backdrop);
           return backdrop;
         }
         function p539SaveCoreQuizResume(qz) {
