@@ -305,9 +305,10 @@ dialog[open] > .p743-modal-readonly-banner {
     font-size: 0.72rem !important;
     margin-bottom: 2px !important;
   }
-  #kfPlay #kfPromptMain {
+  #kfPlay #kfPromptMain,
+  #kfPlay.kf-answered #kfPromptMain {
     font-size: 1.38rem !important;
-    line-height: 1.2 !important;
+    line-height: 1.25 !important;
   }
   #kfPlay #kfSyllableHint {
     font-size: 0.78rem !important;
@@ -991,4 +992,13 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
   font-weight: 800;
   color: #0f766e;
   margin-bottom: 4px;
+}
+
+/* Phase 669: Uniform vocab word heading size & position across preview, pre-answer, and post-answer */
+#kfPlay #kfPromptMain,
+#kfPlay.kf-answered #kfPromptMain,
+.p669-vocab-word-head {
+  font-size: clamp(1.38rem, 4.2vw, 1.7rem) !important;
+  line-height: 1.25 !important;
+  overflow-wrap: anywhere;
 }

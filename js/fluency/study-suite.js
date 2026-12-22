@@ -853,7 +853,7 @@
             ),
             el('div', { style: 'padding:20px 14px;border-radius:14px;background:#ecfdf5;border:2px solid #6ee7b7;text-align:center;margin-bottom:14px;' },
               el('div', { style: 'font-size:0.76rem;font-weight:800;color:#065f46;margin-bottom:6px;' }, 'まずは意味と音を1回確認 → すぐ4択で試そう（初回は時間制限なし）'),
-              el('div', { style: 'font-size:1.8rem;font-weight:900;color:#0f172a;letter-spacing:0.02em;' }, cur.en),
+              el('div', { class: 'p669-vocab-word-head', style: 'font-size:1.7rem;font-weight:900;color:#0f172a;letter-spacing:0.02em;line-height:1.25;' }, cur.en),
               el('div', { style: 'font-size:1.15rem;font-weight:900;color:#047857;margin-top:8px;' }, cur.ja),
               cur.ex ? el('div', { style: 'font-size:0.84rem;color:#334155;margin-top:8px;line-height:1.5;' }, '例: ' + cur.ex) : null,
               soundAllowed()
@@ -908,7 +908,7 @@
             : null,
           el('div', { style: 'height:7px;width:100%;background:#ffedd5;border-radius:99px;overflow:hidden;margin-bottom:10px;' }, barFill),
           el('div', { style: 'padding:18px 12px;border-radius:14px;background:#fff7ed;border:2px solid #fdba74;text-align:center;margin-bottom:10px;' },
-            el('div', { style: 'font-size:1.7rem;font-weight:900;color:#0f172a;letter-spacing:0.02em;' }, cur.en),
+            el('div', { class: 'p669-vocab-word-head', style: 'font-size:1.7rem;font-weight:900;color:#0f172a;letter-spacing:0.02em;line-height:1.25;' }, cur.en),
             soundAllowed()
               ? el('button', { type: 'button', class: 'btn xs soft', style: 'margin-top:6px;', onclick: function () { sfx.tap(); speakNow(cur.en, 1.05); } }, '🔊 発音を聞く')
               : el('div', { style: 'font-size:0.72rem;color:#9a3412;margin-top:4px;' }, '🔇 声なしOK・3秒以内に正しい意味をタップ！')

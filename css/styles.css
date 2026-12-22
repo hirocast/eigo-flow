@@ -4666,13 +4666,7 @@ body:has(#viewEiken:not([hidden]) #ekStageWrap:not([hidden])) main.wrap {
 #kfPlay.kf-answered #kfLiveCombo {
   font-size: 0.76rem !important;
 }
-#kfPlay.kf-answered #kfPromptMain {
-  font-size: 1.24rem !important;
-}
-#kfPlay.kf-answered #kfPromptLabel {
-  margin-bottom: 2px !important;
-  font-size: 0.74rem !important;
-}
+/* Phase 669: #kfPromptMain and #kfPromptLabel keep uniform size/position before & after answering */
 #kfPlay.kf-answered .kf-choice-grid {
   gap: 5px;
   margin-top: 6px;
