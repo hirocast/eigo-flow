@@ -254,7 +254,14 @@
 
     // Extract a key linking/content word for Blind Shadowing Dictation Check
     function p21PickDictationWord(en) {
-      const words = String(en || '').replace(/[^a-zA-Z'\s]/g, '').split(/\s+/).filter(w => w.length >= 4);
+      const tokens = String(en || '').split(/\s+/).filter(Boolean);
+      const isProper = (typeof window !== 'undefined' && window.EigoFlowStudySuite && typeof window.EigoFlowStudySuite.isProperNounDictationToken === 'function')
+        ? window.EigoFlowStudySuite.isProperNounDictationToken
+        : ((toks, idx) => { const c = String(toks[idx] || '').replace(/[^A-Za-z]/g, ''); return idx > 0 && /^[A-Z]/.test(c) && !/[.!?]["'”’)]*$/.test(String(toks[idx - 1] || '')); });
+      const words = tokens
+        .map((tk, i) => ({ w: tk.replace(/[^a-zA-Z']/g, ''), i }))
+        .filter(x => x.w.length >= 4 && !isProper(tokens, x.i))
+        .map(x => x.w);
       if (!words.length) return null;
       return words[Math.min(words.length - 1, Math.floor(words.length / 2))];
     }

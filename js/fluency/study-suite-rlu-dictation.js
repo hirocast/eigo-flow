@@ -281,6 +281,79 @@
   }
 
   // S10: Post-Listening 1-Sentence Cloze Dictation Modal
+  var DICTATION_STOP_WORDS = {
+    'this': 1, 'that': 1, 'with': 1, 'from': 1, 'have': 1, 'will': 1, 'what': 1, 'when': 1, 'where': 1,
+    'your': 1, 'they': 1, 'them': 1, 'there': 1, 'their': 1, 'about': 1, 'would': 1, 'could': 1,
+    'should': 1, 'very': 1, 'some': 1, 'here': 1, 'into': 1, 'just': 1, 'been': 1, 'were': 1,
+    'then': 1, 'than': 1, 'also': 1, 'only': 1
+  };
+  var DICTATION_SHORT_STOP = {
+    'the': 1, 'and': 1, 'for': 1, 'are': 1, 'was': 1, 'not': 1, 'but': 1, 'you': 1, 'she': 1,
+    'her': 1, 'his': 1, 'him': 1, 'its': 1, 'our': 1, 'out': 1, 'has': 1, 'had': 1, 'did': 1,
+    'can': 1, 'may': 1, 'all': 1, 'who': 1, 'how': 1, 'why': 1, 'too': 1, 'off': 1
+  };
+  var DICTATION_PROPER_NOUNS = {
+    'momo': 1, 'yumi': 1, 'hana': 1, 'saki': 1, 'kato': 1, 'riku': 1, 'daiki': 1, 'kanna': 1,
+    'haruto': 1, 'haruka': 1, 'mika': 1, 'miku': 1, 'mio': 1, 'aoi': 1, 'aya': 1, 'kaito': 1,
+    'kenta': 1, 'mai': 1, 'mei': 1, 'pochi': 1, 'ren': 1, 'sakura': 1, 'sato': 1, 'sora': 1,
+    'tanaka': 1, 'hayashi': 1, 'yui': 1, 'yuta': 1, 'ken': 1, 'kenji': 1, 'yuki': 1, 'taro': 1,
+    'mina': 1, 'rina': 1, 'sara': 1, 'daichi': 1, 'emma': 1, 'alex': 1, 'tom': 1, 'sam': 1,
+    'lisa': 1, 'anna': 1, 'maya': 1, 'mia': 1, 'lucas': 1, 'chloe': 1, 'ben': 1, 'sarah': 1,
+    'wilson': 1, 'wilsons': 1, 'coco': 1, 'mochi': 1, 'amy': 1,
+    'tokyo': 1, 'kyoto': 1, 'nagano': 1, 'hokkaido': 1, 'okinawa': 1, 'japan': 1, 'australia': 1,
+    'canada': 1, 'london': 1, 'melbourne': 1, 'vancouver': 1, 'sweden': 1, 'copenhagen': 1,
+    'singapore': 1, 'egypt': 1, 'fuji': 1, 'kinkaku': 1, 'mr': 1, 'ms': 1, 'mrs': 1
+  };
+
+  function isProperNounDictationToken(tokens, idx) {
+    if (!Array.isArray(tokens) || idx < 0 || idx >= tokens.length) return false;
+    var raw = String(tokens[idx] || '');
+    var clean = raw.replace(/[^A-Za-z]/g, '');
+    if (!clean) return false;
+    var lw = clean.toLowerCase();
+    if (DICTATION_PROPER_NOUNS[lw]) return true;
+    if (/^[A-Z]/.test(clean)) {
+      var prev = idx > 0 ? String(tokens[idx - 1] || '') : '';
+      var isSentenceStart = idx === 0 || /[.!?]["'”’)]*$/.test(prev) || /^["'“‘「]/.test(raw);
+      if (!isSentenceStart) return true;
+    }
+    return false;
+  }
+
+  function buildDictationCloze(line) {
+    var tokens = String(line || '').split(/\s+/).filter(Boolean);
+    var candIdxs = [];
+    for (var i = 0; i < tokens.length; i++) {
+      var clean = tokens[i].replace(/[^A-Za-z]/g, '');
+      if (clean.length >= 4 && !DICTATION_STOP_WORDS[clean.toLowerCase()] && !isProperNounDictationToken(tokens, i)) {
+        candIdxs.push(i);
+      }
+    }
+    if (!candIdxs.length) {
+      for (var j = 0; j < tokens.length; j++) {
+        var c3 = tokens[j].replace(/[^A-Za-z]/g, '');
+        if (c3.length >= 3 && !DICTATION_SHORT_STOP[c3.toLowerCase()] && !isProperNounDictationToken(tokens, j)) {
+          candIdxs.push(j);
+        }
+      }
+    }
+    if (!candIdxs.length) {
+      for (var m = 0; m < tokens.length; m++) {
+        var c2 = tokens[m].replace(/[^A-Za-z]/g, '');
+        if (c2.length >= 2 && !isProperNounDictationToken(tokens, m)) candIdxs.push(m);
+      }
+    }
+    var pickCount = Math.min(3, Math.max(1, Math.floor(tokens.length / 4)));
+    var blankMap = {};
+    var picked = 0;
+    for (var k = 0; k < candIdxs.length && picked < pickCount; k++) {
+      var si = Math.floor((k * candIdxs.length) / pickCount);
+      var ti = candIdxs[Math.min(candIdxs.length - 1, si)];
+      if (!blankMap[ti]) { blankMap[ti] = true; picked++; }
+    }
+    return { tokens: tokens, blankMap: blankMap };
+  }
+
   function openSentenceDictationModal(ctx, scriptText, title) {
     var el = ctx.el, $ = ctx.$, sfx = ctx.sfx, toast = ctx.toast;
     var soundAllowed = ctx.soundAllowed, speakNow = ctx.speakNow;
@@ -296,7 +369,6 @@
       .filter(function (l) { return l.split(/\s+/).length >= 4 && /[A-Za-z]/.test(l); });
     if (!lines.length) { toast('ディクテーション対象の英文が見つかりませんでした'); return; }
 
-    var stopWords = { 'this': 1, 'that': 1, 'with': 1, 'from': 1, 'have': 1, 'will': 1, 'what': 1, 'when': 1, 'where': 1, 'your': 1, 'they': 1, 'them': 1, 'there': 1, 'their': 1, 'about': 1, 'would': 1, 'could': 1, 'should': 1, 'very': 1, 'some': 1, 'here': 1, 'into': 1, 'just': 1, 'been': 1, 'were': 1, 'then': 1, 'than': 1, 'also': 1, 'only': 1 };
     var lineIdx = 0, revealed = false;
     var lineStates = lines.map(function () { return { values: {}, revealed: false, correctAtReveal: {} }; });
     var results = [];
@@ -308,21 +380,7 @@
     }
 
     function buildCloze(line) {
-      var tokens = line.split(/\s+/);
-      var candIdxs = [];
-      for (var i = 0; i < tokens.length; i++) {
-        var clean = tokens[i].replace(/[^A-Za-z]/g, '');
-        if (clean.length >= 4 && !stopWords[clean.toLowerCase()]) candIdxs.push(i);
-      }
-      var pickCount = Math.min(3, Math.max(1, Math.floor(tokens.length / 4)));
-      var blankMap = {};
-      var picked = 0;
-      for (var k = 0; k < candIdxs.length && picked < pickCount; k++) {
-        var si = Math.floor((k * candIdxs.length) / pickCount);
-        var ti = candIdxs[Math.min(candIdxs.length - 1, si)];
-        if (!blankMap[ti]) { blankMap[ti] = true; picked++; }
-      }
-      return { tokens: tokens, blankMap: blankMap };
+      return buildDictationCloze(line);
     }
 
     function recordCurrentLine() {
@@ -752,6 +810,8 @@
     openSentenceDictationModal: openSentenceDictationModal,
     summarizeDictationResults: summarizeDictationResults,
     recordDailyPrintOnce: recordDailyPrintOnce,
-    dictationLocalDateKey: dictationLocalDateKey
+    dictationLocalDateKey: dictationLocalDateKey,
+    isProperNounDictationToken: isProperNounDictationToken,
+    buildDictationCloze: buildDictationCloze
   });
 })(typeof window !== 'undefined' ? window : globalThis);
