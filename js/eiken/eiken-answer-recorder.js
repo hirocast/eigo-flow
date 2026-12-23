@@ -23,7 +23,8 @@
         window.EigoFlowCoreModals.recordPracticeGrammarMiss(item, app.EK.kind === 'mock' ? 'mock' : 'eiken', getLocalDateStr(new Date()));
       }
       const wm = ekWeakMap();
-      if (app.EK.partStats && app.EK.partStats[item._part]) { app.EK.partStats[item._part].tot++; if (isOk) app.EK.partStats[item._part].ok++; }
+      const p751ScriptAssisted = !!(isOk && !app.EK.reviewMode && item._part === 'listening' && (item._p617ViewedScriptBeforeAnswer || app.EK._p620UsedScript || (app.DATA && app.DATA.settings && app.DATA.settings.silentMode)));
+      if (app.EK.partStats && app.EK.partStats[item._part] && !p751ScriptAssisted) { app.EK.partStats[item._part].tot++; if (isOk) app.EK.partStats[item._part].ok++; }
       const sm = kmState().eikenSolved;
       let linkedUnitTitle = '';
       let conqueredNowTotal = 0;
@@ -143,15 +144,19 @@
         }
       const isRo743 = typeof window !== 'undefined' && Boolean(window.__EIGO_FLOW_READONLY__);
       if (!isRo743) {
-        sm[item.id] = (sm[item.id] || 0) + 1;
-        if (wm[item.id] > 0) {
-          const isRev464 = !!(app.EK && (app.EK.kind === 'weak' || app.EK.reviewMode || app.EK._p97InRevenge || app.EK.partKey === 'weak'));
-          wm[item.id] = isRev464 ? 0 : Math.max(0, wm[item.id] - 1);
-          if (wm[item.id] === 0) {
-            delete wm[item.id];
-            conqueredNowTotal = p67RecordConquered(item.id);
-            app.EK.conqueredThisRun = Math.min(app.EK.ok || 0, (app.EK.conqueredThisRun || 0) + 1);
-            p67LaunchConfetti();
+        if (p751ScriptAssisted) {
+          wm[item.id] = Math.max(1, wm[item.id] || 0);
+        } else {
+          sm[item.id] = (sm[item.id] || 0) + 1;
+          if (wm[item.id] > 0) {
+            const isRev464 = !!(app.EK && (app.EK.kind === 'weak' || app.EK.reviewMode || app.EK._p97InRevenge || app.EK.partKey === 'weak'));
+            wm[item.id] = isRev464 ? 0 : Math.max(0, wm[item.id] - 1);
+            if (wm[item.id] === 0) {
+              delete wm[item.id];
+              conqueredNowTotal = p67RecordConquered(item.id);
+              app.EK.conqueredThisRun = Math.min(app.EK.ok || 0, (app.EK.conqueredThisRun || 0) + 1);
+              p67LaunchConfetti();
+            }
           }
         }
       }
@@ -233,7 +238,7 @@
       }
       const isRo743Post = typeof window !== 'undefined' && Boolean(window.__EIGO_FLOW_READONLY__);
       let p106LeechEl = null;
-      if (!isRo743Post && !app.EK.reviewMode && item && item.id) {
+      if (!isRo743Post && !app.EK.reviewMode && !p751ScriptAssisted && item && item.id) {
         let sibKey105 = '';
         if (item.passageId) sibKey105 = 'passage:' + item.passageId;
         else if (typeof item.ans === 'number' && Array.isArray(item.opts) && item.opts[item.ans]) {
@@ -274,7 +279,8 @@
       saveData();
       updateEikenHomeBadge();
       applySettingsUI();
-      $('ekOkCnt').textContent = String(app.EK.ok);
+      const sa751Disp = (Number(app.EK._p617ScriptAssistedOk) || 0) + (p751ScriptAssisted ? 1 : 0);
+      $('ekOkCnt').textContent = sa751Disp > 0 ? `${Math.max(0, app.EK.ok - sa751Disp)}（読解確認 ${sa751Disp}）` : String(app.EK.ok);
       $('ekNgCnt').textContent = String(app.EK.ng);
 
       const k13RecExp = (item._part === 'reading' && !app.EK.reviewMode && item.passageId)
@@ -412,6 +418,11 @@
         : '';
       const p586OkSavedNotice = (isOk && !app.EK.reviewMode)
         ? (() => {
+            if (p617ScriptAssisted) {
+              return isRo743Post
+                ? '🔒 確認モードのため保存されません（スクリプト確認後の回答は「読解で確認」扱いとなり、通常のリスニング正解率・定着記録には数えず苦手リベンジ対象に残ります）'
+                : '📖 読解で確認として扱いました（通常のリスニング正解率・定着記録には数えず、音声だけで再挑戦できるよう苦手リベンジ対象に残します）';
+            }
             if (isRo743Post) {
               return '🔒 確認モードのため保存されません（通常なら正解が記録されます）';
             }

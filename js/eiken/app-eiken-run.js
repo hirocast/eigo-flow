@@ -46,7 +46,8 @@
         $('ekProgBadge').textContent = `${app.EK.idx + 1} / ${app.EK.queue.length} 問`;
         const sr262 = $('ekOkCnt') && $('ekOkCnt').parentElement && $('ekOkCnt').parentElement.parentElement;
         if (sr262) sr262.hidden = !!(app.EK.kind === 'mock' && !app.EK.submitted);
-        $('ekOkCnt').textContent = String(app.EK.ok);
+        const sa751 = Number(app.EK._p617ScriptAssistedOk) || 0;
+        $('ekOkCnt').textContent = sa751 > 0 ? `${Math.max(0, app.EK.ok - sa751)}（読解確認 ${sa751}）` : String(app.EK.ok);
         $('ekNgCnt').textContent = String(app.EK.ng);
       }
       app.EK._p654NeedFix = false;
@@ -855,6 +856,8 @@
         const scriptBodyEl = el('div', { class: 'p728-script-body', style: 'white-space:pre-line;overflow:visible;max-height:none;text-overflow:clip;' }, '');
         const scriptBox = el('div', { class: 'ek-passage p728-script-box', hidden: true, style: 'margin-bottom:8px;white-space:pre-line;' },
           el('div', { class: 'p668-script-head' }, '📄 文字で見る（スクリプト）'),
+          el('div', { class: 'sub p751-script-policy-note', style: 'font-size:0.78rem;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:4px 8px;margin:4px 0 6px;' },
+            'ℹ️ スクリプト確認後の回答は「読解で確認」扱いとなり、通常のリスニング正解率・定着記録には数えません（苦手リベンジ対象に残ります）。'),
           scriptBodyEl,
           scriptJaEl
         );
