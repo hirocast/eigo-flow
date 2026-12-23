@@ -251,6 +251,7 @@
       let raStart = 0;
       const hintUsedMap655 = {};
       const wizardStepMap657 = {};
+      const roSessionDone734 = {};
       const refOpenMap657 = {};
 
       const calcEstMin = (wc) => Math.max(1, Math.round((Number(wc) || 80) / 100));
@@ -281,16 +282,18 @@
         card.append(p445BuildModalPosBar(curGrade));
         const ksS = kmState();
         if (!ksS.storyReadDone) ksS.storyReadDone = {};
-        const doneMap = ksS.storyReadDone;
-        const completedIds = Object.keys(doneMap).filter(id => doneMap[id] && doneMap[id].done);
-        const totalWordsRead = completedIds.reduce((s, id) => s + (Number(doneMap[id] && doneMap[id].words) || 0), 0);
+        const persistedDoneMap734 = ksS.storyReadDone;
+        const isRo734 = p445IsReadonly();
+        const completedIds = Object.keys(persistedDoneMap734).filter(id => persistedDoneMap734[id] && persistedDoneMap734[id].done);
+        const totalWordsRead = completedIds.reduce((s, id) => s + (Number(persistedDoneMap734[id] && persistedDoneMap734[id].words) || 0), 0);
+        const doneMap = isRo734 ? roSessionDone734 : persistedDoneMap734;
         const ms = typeof api.getMilestoneProgress === 'function'
           ? api.getMilestoneProgress(completedIds)
           : { readStories: completedIds.length, totalStories: api.STORIES.length, readWords: totalWordsRead, libraryTotalWords: totalWordsRead, nextMilestone: 1000, pct: 0 };
 
         if (!activeStory) {
           const list = api.getStoriesByGrade(curGrade) || [];
-          const nextStory = list.find(st => !(doneMap[st.id] && doneMap[st.id].done)) || list[0] || null;
+          const nextStory = list.find(st => !(persistedDoneMap734[st.id] && persistedDoneMap734[st.id].done)) || list[0] || null;
           const nextEstMin = nextStory ? calcEstMin(api.countWords(nextStory)) : 1;
           card.append(
             el('div', { class: 'between', style: 'margin-bottom:8px;gap:6px;' },
@@ -324,7 +327,7 @@
             ...list.map(st => {
               const wc = api.countWords(st);
               const estMin = calcEstMin(wc);
-              const rec = doneMap[st.id];
+              const rec = persistedDoneMap734[st.id];
               const isDone = !!(rec && rec.done);
               let badgeTxt = `約${estMin}分`;
               let badgeStyle = 'background:#e0f2fe;color:#0369a1;';
@@ -355,6 +358,7 @@
         const st = activeStory;
         const wc = api.countWords(st);
         const estMin = calcEstMin(wc);
+        if (isRo734 && !roSessionDone734[st.id] && persistedDoneMap734[st.id]) roSessionDone734[st.id] = { ...persistedDoneMap734[st.id] };
         const rec = doneMap[st.id];
         const { targetWpm, limitSec } = p101CalcReadLimitSec(wc, st.grade);
         let practiceCnt = (rec && rec.practiceCount) || 0;
@@ -473,6 +477,7 @@
                   : (isAudioFallbackOnly649
                     ? `📖 本文で確認完了！（音声なしで全${st.sentences.length}文・${wc}語を確認しました）`
                     : `✅ 読了！全${st.sentences.length}文・${wc}語を読みました`))),
+            isRo734 ? el('div', { class: 'p734-ro-no-count', style: 'font-size:0.75rem;font-weight:800;color:#475569;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:5px 8px;' }, '🔒 確認モードのため読了数には加算されません') : null,
             (encInfo559 && encInfo559.words && encInfo559.words.length)
               ? el('div', { class: 'p559-story-encounter-note', style: 'font-size:0.75rem;font-weight:800;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:5px 8px;' }, (p445IsReadonly() ? `👀 出会った語彙 ${encInfo559.words.length}語・構文「${st.theme}」（閲覧モードのため記録されません）` : `📝 出会った語彙 ${encInfo559.words.length}語・構文「${st.theme}」を復習リストへ記録`))
               : null,
