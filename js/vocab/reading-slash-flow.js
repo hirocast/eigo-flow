@@ -344,6 +344,34 @@
       return false;
     };
 
+    function maskSentJaIfTested761(sent, rawJa) {
+      if (maskedFallback535 && String(sent || '').indexOf('(___)') !== -1) {
+        return '（大事な語句は本文を読んで確認しよう）';
+      }
+      var testedInSent757 = [];
+      var tvKeys761 = Object.keys(testedVocab535 || {});
+      for (var tk761 = 0; tk761 < tvKeys761.length; tk761++) {
+        if (tvKeys761[tk761] && hasPhraseInPassage(sent, tvKeys761[tk761])) {
+          testedInSent757.push(tvKeys761[tk761]);
+        }
+      }
+      if (testedInSent757.length > 0) {
+        return '（文中の「' + testedInSent757.join('・') + '」の意味は本文の問題で問われるよ。チャンク訳を手がかりに推測しよう。）';
+      }
+      return rawJa || '';
+    }
+
+    function maskChunkJaIfTested761(cJa, sent) {
+      var out = String(cJa || '');
+      if (!Array.isArray(words)) return out;
+      words.forEach(function (wd) {
+        if (wd && wd.en && wd.ja && testedVocab535[String(wd.en).trim().toLowerCase()] && hasPhraseInPassage(sent, wd.en)) {
+          out = out.split(String(wd.ja)).join('（意味は設問で確認）');
+        }
+      });
+      return out;
+    }
+
     // 1. Prioritize distinct sentences that contain linked bridge words (never reuse a sentence)
     for (var i = 0; i < words.length && items.length < 5; i++) {
       var w = words[i];
@@ -359,16 +387,13 @@
         usedKeys[mk] = true;
         var sl = slashSplitSentence(matchedSent);
         var hideMeaning535 = !!(w.en && testedVocab535[String(w.en).trim().toLowerCase()]);
-        var rawJa535 = maskedFallback535 && matchedSent.indexOf('(___)') !== -1 ? '（大事な語句は本文を読んで確認しよう）' : (sentToJa[mk] || '');
-        var cJa535 = buildChunkJaLine(sl, rawJa535, words, testedVocab535);
-        if (hideMeaning535 && w.ja) {
-          cJa535 = cJa535.split(String(w.ja)).join('（意味は設問で確認）');
-        }
+        var safeSentJa761 = maskSentJaIfTested761(matchedSent, sentToJa[mk] || '');
+        var cJa535 = maskChunkJaIfTested761(buildChunkJaLine(sl, safeSentJa761, words, testedVocab535), matchedSent);
         items.push({
           en: matchedSent,
           slash: sl,
           chunkPairs: buildChunkPairs(sl, words, testedVocab535),
-          sentJa: hideMeaning535 && w.ja ? String(rawJa535 || '').split(String(w.ja)).join('（意味は設問で確認）') : rawJa535,
+          sentJa: safeSentJa761,
           chunkJa: cJa535,
           focusEn: w.en,
           focusJa: hideMeaning535 ? '' : (w.ja || ''),
@@ -388,12 +413,13 @@
       if (!alreadyCovered && !isSpoiler527(gEx)) {
         usedKeys[gKey] = true;
         var gsl = slashSplitSentence(gEx);
+        var gSentJa761 = maskSentJaIfTested761(gEx, bridgeGrammar.tip || '');
         items.push({
           en: gEx,
           slash: gsl,
           chunkPairs: buildChunkPairs(gsl, words, testedVocab535),
-          sentJa: bridgeGrammar.tip || '',
-          chunkJa: buildChunkJaLine(gsl, bridgeGrammar.tip || '', words, testedVocab535),
+          sentJa: gSentJa761,
+          chunkJa: maskChunkJaIfTested761(buildChunkJaLine(gsl, gSentJa761, words, testedVocab535), gEx),
           focusEn: bridgeGrammar.label || '重要構文',
           focusJa: bridgeGrammar.tip || '',
           kind: 'grammar'
@@ -407,26 +433,8 @@
         var jk = normSentKey(sents[j]);
         usedKeys[jk] = true;
         var jsl = slashSplitSentence(sents[j]);
-        var testedInSent757 = [];
-        var tvKeys757 = Object.keys(testedVocab535 || {});
-        for (var tk = 0; tk < tvKeys757.length; tk++) {
-          if (tvKeys757[tk] && hasPhraseInPassage(sents[j], tvKeys757[tk])) {
-            testedInSent757.push(tvKeys757[tk]);
-          }
-        }
-        var sentJa535 = maskedFallback535 && sents[j].indexOf('(___)') !== -1
-          ? '（大事な語句は本文を読んで確認しよう）'
-          : (testedInSent757.length
-            ? '（文中の「' + testedInSent757.join('・') + '」の意味は本文の問題で問われるよ。チャンク訳を手がかりに推測しよう。）'
-            : (sentToJa[jk] || ''));
-        var jChunkJa757 = buildChunkJaLine(jsl, sentJa535, words, testedVocab535);
-        if (testedInSent757.length && Array.isArray(words)) {
-          words.forEach(function (wd) {
-            if (wd && wd.en && wd.ja && testedVocab535[String(wd.en).trim().toLowerCase()]) {
-              jChunkJa757 = jChunkJa757.split(String(wd.ja)).join('（意味は設問で確認）');
-            }
-          });
-        }
+        var sentJa535 = maskSentJaIfTested761(sents[j], sentToJa[jk] || '');
+        var jChunkJa757 = maskChunkJaIfTested761(buildChunkJaLine(jsl, sentJa535, words, testedVocab535), sents[j]);
         items.push({
           en: sents[j],
           slash: jsl,
@@ -578,10 +586,37 @@
       opts[0] = opts[ansIdx];
       opts[ansIdx] = tmp;
     }
+    var beforeCue761 = '';
+    var afterCue761 = '';
+    if (ctxSent && word.en) {
+      var mCue761 = ctxSent.match(new RegExp('\\b' + escapeRegex535(word.en) + '\\b', 'i'));
+      if (mCue761 && typeof mCue761.index === 'number') {
+        var preWords761 = ctxSent.slice(0, mCue761.index).trim().replace(/^[,.;:!?]+|[,.;:!?]+$/g, '').split(/\s+/).filter(Boolean);
+        var postWords761 = ctxSent.slice(mCue761.index + mCue761[0].length).trim().replace(/^[,.;:!?]+|[,.;:!?]+$/g, '').split(/\s+/).filter(Boolean);
+        beforeCue761 = preWords761.slice(-3).join(' ');
+        afterCue761 = postWords761.slice(0, 3).join(' ').replace(/[,.;:!?]+$/, '');
+      }
+    }
+    var judge761 = (beforeCue761 && afterCue761)
+      ? ('「' + beforeCue761 + '」から「' + afterCue761 + '」へつながる流れに合うのは「' + word.ja + '」')
+      : (afterCue761
+        ? ('後ろの「' + afterCue761 + '」と自然に結びつくのは「' + word.ja + '」')
+        : (beforeCue761
+          ? ('直前の「' + beforeCue761 + '」を受けて自然に続くのは「' + word.ja + '」')
+          : ('文全体の流れから「' + word.ja + '」が自然')));
     var whyOthers = {};
+    var wrongSlot761 = 0;
     for (var oi = 0; oi < opts.length; oi++) {
       if (oi !== ansIdx) {
-        whyOthers[oi] = '前後の文脈では「' + opts[oi] + '」ではなく「' + word.ja + '」の意味が自然です。';
+        var optTxt761 = opts[oi];
+        if (afterCue761 && wrongSlot761 === 0) {
+          whyOthers[oi] = '「' + optTxt761 + '」だと後ろの「' + afterCue761 + '」と意味が結びつかず、「' + word.ja + '」が自然です。';
+        } else if (beforeCue761 && wrongSlot761 === 1) {
+          whyOthers[oi] = '「' + beforeCue761 + '」の流れに「' + optTxt761 + '」を当てはめると文意が通らず、「' + word.ja + '」が合います。';
+        } else {
+          whyOthers[oi] = '「' + optTxt761 + '」は「' + word.en + '」の意味とも本文の前後（' + (afterCue761 || beforeCue761 || '文脈') + '）ともズレており、「' + word.ja + '」が正解です。';
+        }
+        wrongSlot761++;
       }
     }
     var ctxQuoted752 = ctxSent
@@ -592,7 +627,7 @@
       q: '【文脈から語句を判断】次の文の流れから「' + word.en + '」はどのような意味で使われていますか？' + ctxQuoted752,
       opts: opts,
       ans: ansIdx,
-      exp: '【手がかり】' + (ctxSent ? '（根拠文：' + ctxSent + '）' : '本文の前後') + ' ／ 【判断】前後の文脈に自然につながる意味を選ぶ → 【形】「' + word.en + '」＝「' + word.ja + '」。',
+      exp: '【手がかり】' + (ctxSent ? '（根拠文：' + ctxSent + '）' : '本文の前後') + ' ／ 【判断】' + judge761 + ' → 【形】「' + word.en + '」＝「' + word.ja + '」。',
       whyOthers: whyOthers,
       passageId: passage.id,
       passageTitle: passage.title,
