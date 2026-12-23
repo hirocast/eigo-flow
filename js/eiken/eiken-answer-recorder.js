@@ -84,7 +84,24 @@
               try {
                 const ru536 = ekFindRelatedUnit(app.EK.grade, item);
                 if (ru536 && ru536.title) {
-                  okPoint536 = String(ru536.title).replace(/^Unit\s*[0-9A-Za-z-]+\s*[：:]\s*/i, '').trim();
+                  okPoint536 = ((rawTitle718, it718) => {
+  const cleaned = String(rawTitle718 || '').replace(/^Unit\s*[0-9A-Za-z-]+\s*[：:]\s*/i, '').trim();
+  if (!cleaned) return '';
+  if (!/[・／/]/.test(cleaned) && !/まとめ/.test(cleaned)) return cleaned;
+  const parts = cleaned.split(/[・／/]/).map(s => s.trim()).filter(s => s && !/まとめ/.test(s));
+  const hay = [it718 && it718.q, it718 && it718.full, it718 && it718.exp, (it718 && Array.isArray(it718.opts) && typeof it718.ans === 'number' ? it718.opts[it718.ans] : '')].filter(Boolean).join(' ');
+  const hayLow = hay.toLowerCase();
+  for (const p of parts) {
+    const pLow = p.toLowerCase();
+    if (pLow === '間接疑問文' && (/間接疑問|tell me|knows+(?:what|where|when|who|how|why)/i.test(hay))) return p;
+    if (pLow === 'so that' && /sos+that|sos+w+s+that/i.test(hay)) return p;
+    if (pLow === '関係代名詞' && /関係代名詞/.test(hay)) return p;
+    if (pLow === 'want to' && /want(?:s|ed)?s+to/i.test(hay)) return p;
+    if (pLow === '前置詞' && /前置詞/.test(hay)) return p;
+    if (p.length >= 2 && (hay.includes(p) || hayLow.includes(pLow))) return p;
+  }
+  return '';
+})(ru536.title, item);
                 }
               } catch (_) {}
             }
@@ -294,7 +311,24 @@
           try {
             const ru586 = ekFindRelatedUnit(app.EK.grade, item);
             if (ru586 && ru586.title) {
-              lbl = String(ru586.title).replace(/^Unit\s*[0-9A-Za-z-]+\s*[：:]\s*/i, '').trim();
+              lbl = ((rawTitle718, it718) => {
+  const cleaned = String(rawTitle718 || '').replace(/^Unit\s*[0-9A-Za-z-]+\s*[：:]\s*/i, '').trim();
+  if (!cleaned) return '';
+  if (!/[・／/]/.test(cleaned) && !/まとめ/.test(cleaned)) return cleaned;
+  const parts = cleaned.split(/[・／/]/).map(s => s.trim()).filter(s => s && !/まとめ/.test(s));
+  const hay = [it718 && it718.q, it718 && it718.full, it718 && it718.exp, (it718 && Array.isArray(it718.opts) && typeof it718.ans === 'number' ? it718.opts[it718.ans] : '')].filter(Boolean).join(' ');
+  const hayLow = hay.toLowerCase();
+  for (const p of parts) {
+    const pLow = p.toLowerCase();
+    if (pLow === '間接疑問文' && (/間接疑問|tell me|knows+(?:what|where|when|who|how|why)/i.test(hay))) return p;
+    if (pLow === 'so that' && /sos+that|sos+w+s+that/i.test(hay)) return p;
+    if (pLow === '関係代名詞' && /関係代名詞/.test(hay)) return p;
+    if (pLow === 'want to' && /want(?:s|ed)?s+to/i.test(hay)) return p;
+    if (pLow === '前置詞' && /前置詞/.test(hay)) return p;
+    if (p.length >= 2 && (hay.includes(p) || hayLow.includes(pLow))) return p;
+  }
+  return '';
+})(ru586.title, item);
             }
           } catch (_) {}
         } else if (item._part === 'reading' && item.passageTitle) {
