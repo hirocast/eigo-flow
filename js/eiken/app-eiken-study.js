@@ -821,15 +821,22 @@
       const retryFixedNote776 = list.some(m => m && m.id && fixedIds776[m.id])
         ? '（やり直しで正解した問題も、初回ミスとして復習一覧に残しています）'
         : '';
+      const scriptAssistedOk754 = Math.min(okCnt, Math.max(0, Number(ekObj._p617ScriptAssistedOk) || 0));
+      const regOkCnt754 = Math.max(0, okCnt - scriptAssistedOk754);
+      const breakdownLabel754 = scriptAssistedOk754 > 0
+        ? `通常正解 ${regOkCnt754}・スクリプト確認で正解 ${scriptAssistedOk754}・誤答 ${wrongCnt}・分からない ${idkCnt}`
+        : `正解 ${okCnt}・誤答 ${wrongCnt}・分からない ${idkCnt}`;
       const summaryText = isRo739
         ? (isWeakRev && baseTotal > 0
-            ? `🔥 苦手リベンジ（今回：正解 ${effOk}・誤答 ${wrongCnt}・分からない ${idkCnt}）${retryFixedNote776}`
-            : `📋 今回の内訳：正解 ${okCnt}・誤答 ${wrongCnt}・分からない ${idkCnt}${retryFixedNote776}`)
+            ? (scriptAssistedOk754 > 0
+                ? `🔥 苦手リベンジ（今回：${breakdownLabel754}）${retryFixedNote776}`
+                : `🔥 苦手リベンジ（今回：正解 ${effOk}・誤答 ${wrongCnt}・分からない ${idkCnt}）${retryFixedNote776}`)
+            : `📋 今回の内訳：${breakdownLabel754}${retryFixedNote776}`)
         : (isWeakRev && baseTotal > 0
             ? (effRem === 0
                 ? `🔥 苦手リベンジ：${baseTotal}/${baseTotal}問 すべて克服！${deltaTag}`
                 : `🔥 苦手リベンジ：${effOk}/${baseTotal}問克服（残り${effRem}問：誤答${wrongCnt}＋分からない${idkCnt}が次回また出るよ${deltaTag}）${retryFixedNote776}`)
-            : `📋 今回の内訳：正解 ${okCnt}・誤答 ${wrongCnt}・分からない ${idkCnt}（あと${list.length}問は次で克服しよう）${retryFixedNote776}`);
+            : `📋 今回の内訳：${breakdownLabel754}（あと${list.length}問は次で克服しよう）${retryFixedNote776}`);
       return el('div', {
         class: 'p310-miss-review-box',
         style: 'margin-top:8px;padding:10px 12px;border-radius:12px;background:#fff7ed;border:1.5px solid #fdba74;'
