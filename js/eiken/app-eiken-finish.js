@@ -115,8 +115,8 @@
         sfx.ok();
         $('ekResBadge').textContent = '📖 スクリプト補助ありで完了（聞き取りは集計対象外）';
         $('ekResMsg').textContent = evalTotal748 > 0
-          ? `通常問題 ${evalOk748}/${evalTotal748}問（${score}%）・スクリプト表示 ${scriptAssisted748}問は聞き取り集計対象外です`
-          : `スクリプト表示 ${scriptAssisted748}問は聞き取り集計対象外です（音が出る環境で再挑戦しよう）`;
+          ? `通常問題 ${evalOk748}/${evalTotal748}問（${evalTotal748 > 0 ? Math.round((evalOk748 / evalTotal748) * 100) : 0}%）・スクリプトを見て正解 ${scriptAssisted748}問は聞き取り集計対象外です`
+          : `スクリプトを見て正解 ${scriptAssisted748}問は聞き取り集計対象外です（音が出る環境で再挑戦しよう）`;
       } else if (isPerfect) {
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'perfect');
         if (typeof sfx.fanfare === 'function') sfx.fanfare(); else sfx.ok();
@@ -191,6 +191,10 @@
         const avgStdMs = elList.length ? Math.round(elList.reduce((s, x) => s + x.stdMs, 0) / elList.length) : 15000;
         const kGrade = p116EvaluateKumonGrade(displayScore, avgMs, avgStdMs);
         const pStats116 = p116GetDailyPrintStats();
+        const idkCnt758 = Math.min(Math.max(0, evalTotal748 - evalOk748), Math.max(0, Number(app.EK.idkCount) || 0));
+        const wrongCnt758 = Math.max(0, evalTotal748 - evalOk748 - idkCnt758);
+        const evalPct758 = evalTotal748 > 0 ? Math.round((evalOk748 / evalTotal748) * 100) : 0;
+        const idkPart758 = idkCnt758 > 0 ? `・分からない ${idkCnt758}` : '';
         bd.hidden = false;
         bd.appendChild(el('div', {
           class: 'p116-grade-card',
@@ -199,9 +203,11 @@
           el('div', { style: 'font-size:0.86rem;font-weight:900;' }, isRo743 ? '📋 今回のプレビュー結果' : kGrade.badge),
           el('div', { style: 'font-size:0.74rem;font-weight:800;margin-top:2px;' }, scriptAssisted748 > 0
             ? (evalTotal748 > 0
-                ? `全${total}問：通常正解 ${evalOk748}・誤答 ${Math.max(0, evalTotal748 - evalOk748)}・スクリプト参考 ${scriptAssisted748}（正答率 ${score}% ｜ スクリプト参考 ${scriptAssisted748}問は集計対象外）`
+                ? `全${total}問：通常正解 ${evalOk748}・誤答 ${wrongCnt758}${idkPart758}・スクリプト参考 ${scriptAssisted748}（正答率 ${evalPct758}% ｜ スクリプト参考 ${scriptAssisted748}問は集計対象外）`
                 : `全${total}問：スクリプト参考 ${scriptAssisted748}（聞き取り集計対象外）`)
-            : `今回の結果：${app.EK.ok} / ${total}問（正答率 ${score}%）`),
+            : (idkCnt758 > 0
+                ? `今回の結果：${app.EK.ok} / ${total}問（誤答 ${wrongCnt758}・分からない ${idkCnt758}・正答率 ${score}%）`
+                : `今回の結果：${app.EK.ok} / ${total}問（正答率 ${score}%）`)),
           !isRo743 ? el('div', { style: 'font-size:0.77rem;font-weight:700;margin-top:3px;' }, kGrade.desc) : null,
           (!isRo743 && window._p259 && window._p259.buildSheetPrintSummary) ? window._p259.buildSheetPrintSummary(pStats116) : null,
           !isRo743 ? el('div', { style: 'margin-top:7px;' }, p116BuildPrintStackBar(pStats116)) : null
