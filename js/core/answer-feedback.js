@@ -227,6 +227,44 @@
     return hiddenCnt;
   }
 
+  function hasVisibleContent724(node) {
+    if (!node || node.hidden) return false;
+    if (!node.children || node.children.length === 0) {
+      return String(node.textContent || '').trim().length > 0;
+    }
+    for (var i = 0; i < node.children.length; i++) {
+      if (hasVisibleContent724(node.children[i])) return true;
+    }
+    return false;
+  }
+
+  function hideEmptyExplainBands(box) {
+    if (!box || typeof box.querySelectorAll !== 'function') return 0;
+    var hiddenCount = 0;
+    var chips = Array.prototype.slice.call(box.querySelectorAll('.p547-meta-chip, .p217-saved-notice'));
+    for (var ci = 0; ci < chips.length; ci++) {
+      var ch = chips[ci];
+      if (!ch || ch.hidden) continue;
+      if (!String(ch.textContent || '').trim()) {
+        ch.hidden = true;
+        hiddenCount++;
+      }
+    }
+    var targets = ['.ek-compare-card', '.p547-meta-notice-row', '.p268-explain-body', '.p465-lis-full-ja', '.p689-order-ja-line', '.distractor-why-line'];
+    for (var ti = 0; ti < targets.length; ti++) {
+      var list = Array.prototype.slice.call(box.querySelectorAll(targets[ti]));
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        if (!el || el.hidden) continue;
+        if (!hasVisibleContent724(el)) {
+          el.hidden = true;
+          hiddenCount++;
+        }
+      }
+    }
+    return hiddenCount;
+  }
+
   function refineAnswerFeedback(nowMs) {
     if (typeof document === 'undefined') return false;
     var box = document.getElementById('ekExplainBox');
@@ -247,6 +285,7 @@
     dedupeDiagramEntries(box);
     dedupeListeningFeedback(box);
     dedupeWrongReasonAgainstExplain(box);
+    hideEmptyExplainBands(box);
     var kids = Array.prototype.slice.call(box.children || []);
     var badge = null;
     var hasSpeedLine = false;
@@ -291,6 +330,7 @@
     if (!line) {
       badge.hidden = true;
       badge.textContent = '';
+      hideEmptyExplainBands(box);
       return true;
     }
     badge.textContent = line;
@@ -521,6 +561,7 @@
     dedupeDiagramEntries: dedupeDiagramEntries,
     dedupeListeningFeedback: dedupeListeningFeedback,
     dedupeWrongReasonAgainstExplain: dedupeWrongReasonAgainstExplain,
+    hideEmptyExplainBands: hideEmptyExplainBands,
     refineAnswerFeedback: refineAnswerFeedback,
     stripGenericWrongTemplates: stripGenericWrongTemplates,
     renumberWrongReasonsForDisplay: renumberWrongReasonsForDisplay,
