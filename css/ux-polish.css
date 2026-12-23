@@ -1143,3 +1143,10 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
 .p735-g5-answer-row .km-answer-input { flex: 1 1 200px; min-height: 44px; }
 .p735-g5-answer-row .btn { min-height: 44px; white-space: nowrap; }
 .p735-g5-mic-btn { font-weight: 800; }
+
+/* Phase 743: Clear sticky Next bar beneath reading explanation on desktop and 390px mobile */
+#ekStageWrap[data-part="reading"][data-answered="1"] #ekExplainBox,
+#ekStageWrap[data-part="reading"] #ekExplainBox.ek-explain-inplace {
+  padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px)) !important;
+  margin-bottom: 16px !important;
+}

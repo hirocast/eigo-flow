@@ -542,6 +542,7 @@
       if ($('ekStageWrap') && $('ekStageWrap').dataset) $('ekStageWrap').dataset.answered = '1';
       if (ex.style) {
         ex.style.paddingBottom = '92px';
+        if (item && item._part === 'reading') ex.style.paddingBottom = '148px';
         ex.style.scrollMarginTop = '72px';
       }
       const p659OrderDiffBox = (typeof window !== 'undefined' && window.EigoFlowAnswerFeedback && typeof window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox === 'function')
@@ -756,7 +757,11 @@
             ...otherReasons676.map(line => el('div', null, line)),
             ...(keyPts676.length ? [el('div', { style: 'margin-top:4px;font-weight:700;color:#0f766e;' }, keyPts676.join(' ／ '))] : [])
           );
-          if (typeof ex.appendChild === 'function') ex.appendChild(detailBox676);
+          const optCtrl743 = (ex && typeof ex.querySelector === 'function')
+            ? ex.querySelector('.ek-explain-audio-row, .ek-explain-audio-btn, .ek-lockin-box')
+            : null;
+          if (optCtrl743 && typeof ex.insertBefore === 'function') ex.insertBefore(detailBox676, optCtrl743);
+          else if (typeof ex.appendChild === 'function') ex.appendChild(detailBox676);
         }
         const backToPassageBtn = el('button', {
           type: 'button',
