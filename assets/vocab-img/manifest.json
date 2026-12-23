@@ -528,5 +528,30 @@
     "id": "pv_hall",
     "file": "pv_hall.webp",
     "license": "CC-BY"
+  },
+  {
+    "id": "pv_dollar",
+    "file": "pv_dollar.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_prize",
+    "file": "pv_prize.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_painter",
+    "file": "pv_painter.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_king",
+    "file": "pv_king.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_journalist",
+    "file": "pv_journalist.webp",
+    "license": "CC-BY"
   }
 ]
