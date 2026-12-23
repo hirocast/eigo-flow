@@ -1094,13 +1094,15 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
   opacity: 0.88;
 }
 
-/* Phase 713: Keep listening script rescue view compact and #btnEkLisIdk fully visible without scroll (1365x647 & 390x844) */
+/* Phase 713 / 765: Show full listening script without inner scroll & keep choices + #btnEkLisIdk visible (1365x647 & 390x844) */
 #ekStageWrap[data-part="listening"]:has(.p728-script-box:not([hidden])) .p728-script-box {
-  max-height: 82px !important;
-  padding: 6px 10px !important;
+  max-height: none !important;
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  padding: 8px 12px !important;
   margin-bottom: 6px !important;
   font-size: 0.84rem !important;
-  line-height: 1.4 !important;
+  line-height: 1.45 !important;
 }
 #ekStageWrap[data-part="listening"]:has(.p728-script-box:not([hidden])) .ek-q-box {
   padding: 8px 12px !important;
@@ -1109,6 +1111,12 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
 #ekStageWrap[data-part="listening"]:has(.p728-script-box:not([hidden])) .ek-choices {
   gap: 6px !important;
   margin-bottom: 4px !important;
+}
+@media (min-width: 900px) {
+  #ekStageWrap[data-part="listening"]:has(.p728-script-box:not([hidden])) .ek-choices {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 #ekStageWrap[data-part="listening"]:has(.p728-script-box:not([hidden])) .ek-choice {
   min-height: 44px !important;
