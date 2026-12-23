@@ -520,12 +520,12 @@
        ),
        hasQuiz ? (() => {
         const pQ = CL.CORE_PRACTICE_QUIZZES && CL.CORE_PRACTICE_QUIZZES[g.id], pD = getPrMap()[g.id];
-        const p3 = !!(pQ && !pD && (isCleared || (sr && typeof sr.lastOk === 'number')));
+        const p3 = !!(pQ && !pD && isCleared);
         const d2 = isCleared || p3;
         return el('div', { class: 'p703-guide-acts' },
-         pQ ? el('button', { type: 'button', class: 'btn xs p531-btn-pr' + (pD ? ' done' : (p3 ? ' p699-guide-primary-pr' : ' sub')), 'data-grammar-practice-btn': g.id, onclick: () => { sfx.tap(); startPrQuiz(g); } }, pD ? '✅ ③ 実戦確認クリア済み' : `🎯 ③ 実戦確認（文中4択 ${pQ.length}問）`) : null,
          el('button', { type: 'button', class: 'btn xs' + (d2 ? ' soft p699-guide-retry-sub' : ' p703-guide-pri2'), onclick: () => { sfx.tap(); startCoreQuiz(g); } },
-          isCleared ? `🔁 ② 理解確認・もう1回（${qTotal}問）` : (sr && typeof sr.lastOk === 'number' ? `🔁 ② 理解確認・もう1回（前回 ${sr.lastOk}/${sr.total || qTotal}）` : `⚡ ② 理解確認（即${qTotal}問・理解チェック）`))
+          isCleared ? `🔁 ② 理解確認・もう1回（${qTotal}問）` : (sr && typeof sr.lastOk === 'number' ? `🔁 ② 理解確認・もう1回（前回 ${sr.lastOk}/${sr.total || qTotal}）` : `⚡ ② 理解確認（即${qTotal}問・理解チェック）`)),
+         pQ ? el('button', { type: 'button', class: 'btn xs p531-btn-pr' + (pD ? ' done' : (p3 ? ' p699-guide-primary-pr' : ' sub')), 'data-grammar-practice-btn': g.id, onclick: () => { sfx.tap(); startPrQuiz(g); } }, pD ? '✅ ③ 実戦確認クリア済み' : `🎯 ③ 実戦確認（文中4択 ${pQ.length}問）`) : null
         );
        })() : null
       );
