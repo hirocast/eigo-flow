@@ -570,13 +570,14 @@
           return chips547.length ? el('div', { class: 'p547-meta-notice-row' }, ...chips547) : null;
         })()
       );
-      if (item._part === 'listening' && item.script && typeof p111OpenSentenceDictationModal === 'function') {
-        ex.appendChild(el('button', {
-          type: 'button', class: 'btn sm soft',
-          style: 'margin-top:8px;margin-right:6px;background:#eef2ff;border-color:#a5b4fc;color:#3730a3;font-weight:800;',
-          onclick: () => { sfx.tap(); p111OpenSentenceDictationModal(item.script, `英検${app.EK.grade || '3'}級 リスニング`); }
-        }, '✍️ 1文ディクテーション（音声変化チェック）'));
-      }
+      const dictBtn714 = (item._part === 'listening' && item.script && typeof p111OpenSentenceDictationModal === 'function')
+        ? el('button', {
+            type: 'button', class: 'btn sm soft p714-lis-dict-btn',
+            style: 'margin-top:6px;background:#eef2ff;border-color:#a5b4fc;color:#3730a3;font-weight:800;',
+            onclick: () => { sfx.tap(); p111OpenSentenceDictationModal(item.script, `英検${app.EK.grade || '3'}級 リスニング`); }
+          }, '✍️ 1文ディクテーション（音声変化チェック）')
+        : null;
+      let lisLockBox714 = null;
       if (item.full || item.ans !== undefined || item.q || (Array.isArray(item.audio) && item.audio.length)) {
         const spkLines = buildPostAnswerSpeakLines(item);
         const spkText = item.full || (typeof item.ans === 'string' ? item.ans : (item.opts ? item.opts[item.ans] : ''));
@@ -671,9 +672,19 @@
               inp
             );
             lockBox.append(lockDetails);
-            ex.appendChild(lockBox);
+            if (item._part === 'listening') lisLockBox714 = lockBox;
+            else ex.appendChild(lockBox);
           }
         }
+      }
+      if (item._part === 'listening' && (dictBtn714 || lisLockBox714)) {
+        const extraBody714 = el('div', { class: 'p714-lis-extra-body' });
+        if (dictBtn714) extraBody714.appendChild(dictBtn714);
+        if (lisLockBox714) extraBody714.appendChild(lisLockBox714);
+        ex.appendChild(el('details', { class: 'p714-lis-extra-details' },
+          el('summary', { class: 'p714-lis-extra-sum' }, '📂 ほかの練習（任意・開く）'),
+          extraBody714
+        ));
       }
       if ($('ekStageWrap') && $('ekStageWrap').dataset) $('ekStageWrap').dataset.part = (item && item._part) ? String(item._part) : '';
       if (item && item._part === 'reading') {

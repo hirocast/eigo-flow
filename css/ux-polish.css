@@ -1125,3 +1125,9 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
   background: #ffffff;
   box-shadow: 0 -4px 10px rgba(15, 23, 42, 0.08);
 }
+
+/* Phase 714: Fold optional listening post-answer practices & keep question visible on auto-scroll */
+.p714-lis-extra-details { margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: #f8fafc; border: 1px solid #cbd5e1; }
+.p714-lis-extra-sum { cursor: pointer; font-size: 0.76rem; font-weight: 800; color: #475569; list-style: none; }
+.p714-lis-extra-body { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+#ekStageWrap[data-part="listening"] #ekExplainBox { scroll-margin-top: 240px !important; }
