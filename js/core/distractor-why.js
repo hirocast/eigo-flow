@@ -355,6 +355,7 @@
     if (typeof document === 'undefined') return false;
     var box = document.getElementById('ekExplainBox');
     if (!box || box.hidden) return false;
+    if (box.querySelector && box.querySelector('.p738-listening-why-box')) return false;
     var state = readChoices();
     if (!state) return false;
     var visibleText723 = collectVisibleExplainText723(box);
@@ -419,7 +420,8 @@
     if (node.dataset) node.dataset.distractorWhySig = signature;
     var lockBox459 = typeof box.querySelector === 'function' ? box.querySelector('.ek-lockin-box') : null;
     var more = typeof box.querySelector === 'function' ? box.querySelector('.p141-explain-more') : null;
-    if (typeof isWrong !== 'undefined' && !isWrong && more) {
+    var isIdk738 = !!(typeof heading579 !== 'undefined' && heading579 && /大丈夫、ここで覚えよう/.test(String(heading579.textContent || '')));
+    if (typeof isWrong !== 'undefined' && !isWrong && !isIdk738 && more) {
       var moreBody609 = typeof more.querySelector === 'function' ? (more.querySelector('.p141-explain-more-body') || more) : more;
       if (typeof moreBody609.appendChild === 'function') moreBody609.appendChild(node);
       else box.appendChild(node);
@@ -743,12 +745,181 @@
     return '';
   }
 
+  var ENG_NUM_WORDS_738 = {
+    zero: 0, none: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+    ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+    twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90
+  };
+
+  function extractNumbers738(text) {
+    var s = String(text || '').toLowerCase().replace(/,/g, '');
+    var out = [];
+    var seen = {};
+    var add = function (num, raw) {
+      if (!isFinite(num) || seen[num]) return;
+      seen[num] = true;
+      out.push({ num: num, raw: raw });
+    };
+    var dm = s.match(/\b\d+(?:\.\d+)?\b/g) || [];
+    for (var i = 0; i < dm.length; i++) add(Number(dm[i]), dm[i]);
+    var tokens = s.replace(/-/g, ' ').match(/\b[a-z]+\b/g) || [];
+    for (var t = 0; t < tokens.length; t++) {
+      var w = tokens[t];
+      if (ENG_NUM_WORDS_738[w] === undefined) continue;
+      var val = ENG_NUM_WORDS_738[w];
+      var span = [w];
+      var k = t + 1;
+      if (k < tokens.length && ENG_NUM_WORDS_738[tokens[k]] !== undefined && val >= 20 && val < 100 && ENG_NUM_WORDS_738[tokens[k]] < 10) {
+        val += ENG_NUM_WORDS_738[tokens[k]];
+        span.push(tokens[k]);
+        k++;
+      }
+      if (k < tokens.length && tokens[k] === 'hundred') {
+        val *= 100;
+        span.push('hundred');
+        k++;
+        if (k < tokens.length && tokens[k] === 'and') { span.push('and'); k++; }
+        if (k < tokens.length && ENG_NUM_WORDS_738[tokens[k]] !== undefined && ENG_NUM_WORDS_738[tokens[k]] < 100) {
+          val += ENG_NUM_WORDS_738[tokens[k]];
+          span.push(tokens[k]);
+          k++;
+          if (k < tokens.length && ENG_NUM_WORDS_738[tokens[k]] !== undefined && ENG_NUM_WORDS_738[tokens[k]] < 10) {
+            val += ENG_NUM_WORDS_738[tokens[k]];
+            span.push(tokens[k]);
+            k++;
+          }
+        }
+      } else if (k < tokens.length && tokens[k] === 'thousand') {
+        val *= 1000;
+        span.push('thousand');
+        k++;
+      }
+      add(val, span.join(' '));
+      t = k - 1;
+    }
+    return out;
+  }
+
+  function findScriptClause738(clauses, needle) {
+    var low = String(needle || '').toLowerCase();
+    if (!low) return '';
+    for (var i = 0; i < clauses.length; i++) {
+      if (clauses[i].toLowerCase().indexOf(low) >= 0) {
+        var c = clauses[i].replace(/^[A-Z]\s*:\s*/, '').trim();
+        return c.length > 52 ? c.slice(0, 51) + '…' : c;
+      }
+    }
+    return '';
+  }
+
+  function buildListeningDistractorDetail(item) {
+    if (!item || !Array.isArray(item.opts) || item.opts.length < 2) {
+      return { lines: [] };
+    }
+    var ansIdx = typeof item.ans === 'number' ? item.ans : -1;
+    var correctOpt = (ansIdx >= 0 && item.opts[ansIdx]) ? String(item.opts[ansIdx]).trim() : '';
+    var rawScript = String(item.script || '').trim();
+    var bodyScript = rawScript.replace(/\s*\/?\s*Q\s*:[\s\S]*$/i, '').trim() || rawScript;
+    var clauses = bodyScript.split(/\s*\/\s*|\n+|(?<=[.!?])\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var bodyLow = bodyScript.toLowerCase();
+    var scriptNums = extractNumbers738(bodyScript);
+    var scriptNumMap = {};
+    for (var sn = 0; sn < scriptNums.length; sn++) scriptNumMap[scriptNums[sn].num] = scriptNums[sn].raw;
+    var hasUnitCue = /\b(?:each|one\s+[a-z]+|per|a\s+bag|single)\b/i.test(bodyScript);
+    var customMap = item.whyOthers || null;
+    var lines = [];
+    for (var i = 0; i < item.opts.length; i++) {
+      if (i === ansIdx) continue;
+      var opt = String(item.opts[i] || '').trim();
+      if (!opt) continue;
+      var customWhy = (customMap && customMap[i]) ? String(customMap[i]).trim() : '';
+      var reason = '';
+      if (customWhy) {
+        reason = customWhy;
+      } else {
+        var isPrice = /\b(?:yen|dollars?)\b|\$|円|ドル/i.test(opt);
+        var isTime = /\b(?:o'clock|a\.m\.|p\.m\.|noon|midnight)\b|\d{1,2}:\d{2}|^at\s+(?:\d|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(opt);
+        var optNums = extractNumbers738(opt);
+        if (isPrice && optNums.length > 0) {
+          var pVal = optNums[0].num;
+          if (scriptNumMap[pVal]) {
+            var pClause = findScriptClause738(clauses, scriptNumMap[pVal]);
+            var isUnitClause = /\b(?:each|one\s+[a-z]+|single|regular|usually|normally|before|was)\b/i.test(pClause);
+            if (isUnitClause) {
+              reason = '1つ分・通常価格など別条件の金額（' + pClause + '）で、実際に払う「' + correctOpt + '」とは異なります。';
+            } else {
+              reason = '音声の別箇所（' + (pClause || scriptNumMap[pVal]) + '）に出る金額で、設問の答え「' + correctOpt + '」とは異なります。';
+            }
+          } else {
+            var isCalcTrap = false;
+            if (hasUnitCue) {
+              for (var k = 0; k < scriptNums.length; k++) {
+                var u = scriptNums[k].num;
+                if (u >= 10 && (pVal === u * 2 || pVal === u * 3 || pVal === u * 4)) {
+                  isCalcTrap = true;
+                  break;
+                }
+              }
+            }
+            if (isCalcTrap) {
+              reason = '単価から計算させるひっかけ金額で、音声の条件での合計「' + correctOpt + '」とは異なります。';
+            } else {
+              reason = 'この金額は音声に出てきません（音声で言われているのは「' + correctOpt + '」）。';
+            }
+          }
+        } else if (isTime && optNums.length > 0) {
+          var tVal = optNums[0].num;
+          if (scriptNumMap[tVal]) {
+            var tClause = findScriptClause738(clauses, scriptNumMap[tVal]);
+            reason = '音声の別箇所（' + (tClause || scriptNumMap[tVal]) + '）に出る時刻で、設問の答え「' + correctOpt + '」とは異なります。';
+          } else {
+            reason = 'この時刻は音声に出てきません（音声では「' + correctOpt + '」と言っています）。';
+          }
+        } else if (optNums.length > 0 && /^(?:at\s+)?(?:zero|none|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|\d+)(?:\s+(?:minutes?|hours?|days?|weeks?|months?|years?|times?|people|books?|sisters?|brothers?))?\.?$/i.test(opt)) {
+          var nVal = optNums[0].num;
+          if (scriptNumMap[nVal]) {
+            var nClause = findScriptClause738(clauses, scriptNumMap[nVal]);
+            reason = '音声の別箇所（' + (nClause || scriptNumMap[nVal]) + '）に出る数量で、設問の答え「' + correctOpt + '」とは異なります。';
+          } else {
+            reason = 'この数量は音声に出てきません（音声では「' + correctOpt + '」と言っています）。';
+          }
+        } else {
+          var toks = extractEnglishTokens(opt);
+          var inScr = [];
+          var missScr = [];
+          for (var ti = 0; ti < toks.length; ti++) {
+            if (bodyLow && hasWordOrStemInText(bodyLow, toks[ti].low)) inScr.push(toks[ti].raw);
+            else missScr.push(toks[ti].raw);
+          }
+          if (inScr.length > 0) {
+            var mClause = findScriptClause738(clauses, inScr[0]);
+            var negCue = /\b(?:no|not|sorry|can't|cannot|won't|closed|instead|but|yesterday|before|other|another)\b/i.test(mClause);
+            if (negCue && mClause) {
+              reason = '「' + inScr.slice(0, 2).join(' / ') + '」は音声に出ますが、否定・変更や別の予定（' + mClause + '）の内容です。';
+            } else if (mClause) {
+              reason = '「' + inScr.slice(0, 2).join(' / ') + '」は音声の別箇所（' + mClause + '）に出ますが、設問の答え「' + correctOpt + '」とは異なります。';
+            } else {
+              reason = '音声に出る語を含みますが、設問の答え「' + correctOpt + '」とは内容が異なります。';
+            }
+          } else if (missScr.length > 0) {
+            reason = '「' + missScr.slice(0, 2).join(' / ') + '」の内容は音声に出てきません（正解は「' + correctOpt + '」）。';
+          } else {
+            reason = '会話の内容や質問の意図と合わず、正解は「' + correctOpt + '」です。';
+          }
+        }
+      }
+      lines.push('・(' + (i + 1) + ') ' + opt + '：' + reason);
+    }
+    return { lines: lines };
+  }
+
   global.EigoFlowDistractorWhy = {
     DISTRACTOR_NOTES: DISTRACTOR_NOTES,
     READING_WHY_OTHERS_BY_ID: READING_WHY_OTHERS_BY_ID,
     distractorNote: distractorNote,
     buildDistractorWhyLines: buildDistractorWhyLines,
     buildReadingDistractorDetail: buildReadingDistractorDetail,
+    buildListeningDistractorDetail: buildListeningDistractorDetail,
     extractChosenBatsuReason: extractChosenBatsuReason,
     buildChosenReadingWrongReason: buildChosenReadingWrongReason,
     refineDistractorWhy: refineDistractorWhy,
