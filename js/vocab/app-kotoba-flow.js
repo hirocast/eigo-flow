@@ -618,6 +618,30 @@
       if (box) box.hidden = true;
     }
 
+    function renderKfWrongExample725(q) {
+      const fb = $('kfFeedback');
+      let box = $('kfExampleBox');
+      if (!q) {
+        if (box) { box.hidden = true; box.textContent = ''; }
+        return false;
+      }
+      const ex725 = buildKfSentenceExample113(q);
+      if (!ex725 || !ex725.en) {
+        if (box) { box.hidden = true; box.textContent = ''; }
+        return false;
+      }
+      if (!box && fb && fb.parentNode && typeof fb.parentNode.insertBefore === 'function' && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+        box = document.createElement('div');
+        box.id = 'kfExampleBox';
+        box.className = 'p725-kf-example';
+        fb.parentNode.insertBefore(box, fb.nextSibling || null);
+      }
+      if (!box) return false;
+      box.hidden = false;
+      box.textContent = ex725.ja ? `💬 例文：${ex725.en}（${ex725.ja}）` : `💬 例文：${ex725.en}`;
+      return true;
+    }
+
     function renderKfLv1Preview113(q, retryPrefix, stagePrefix) {
       const grid = $('kfChoiceGrid');
       if (grid) grid.hidden = true;
@@ -700,6 +724,7 @@
       }
       $('kfLiveCombo').textContent = KF.combo >= 2 ? `🔥 ${KF.combo} 連続正解！` : '';
       $('kfFeedback').textContent = '';
+      renderKfWrongExample725(null);
       if (typeof p109RenderKfStockTip === 'function') p109RenderKfStockTip('');
       $('btnKfNext').hidden = true;
       $('btnKfNext').disabled = false;
@@ -976,6 +1001,7 @@
         $('kfLiveCombo').textContent = KF.combo >= 2 ? `🔥 ${KF.combo} 連続正解！` : '✨ ナイス！';
         $('kfFeedback').style.color = '#15803d';
         $('kfFeedback').textContent = `⭕ 正解！ ${q.en} ＝ ${q.ja}`;
+        renderKfWrongExample725(null);
         if ($('kfPlay') && $('kfPlay').classList && typeof $('kfPlay').classList.add === 'function') $('kfPlay').classList.add('kf-answered');
         if ($('btnKfIdk')) $('btnKfIdk').hidden = true;
         if (typeof p109RenderKfStockTip === 'function') p109RenderKfStockTip(q.en);
@@ -1004,8 +1030,9 @@
         }
         $('kfLiveCombo').textContent = '';
         $('kfFeedback').style.color = '#b91c1c';
+        const hasExBox725 = renderKfWrongExample725(q);
         const exText = q.ex || q.example || '';
-        const exPart = exText ? `（例: ${exText}）` : '';
+        const exPart = (!hasExBox725 && exText) ? `（例: ${exText}）` : '';
         const chosenOpt616 = opts && opts.chosenOpt;
         const chosenDiff616 = (!opts || !opts.isIdk) && chosenOpt616 && chosenOpt616.en && chosenOpt616.ja
           ? (KF.level === 2
@@ -1044,7 +1071,7 @@
         if (KF.level <= 2) {
           KF.needFixChoice = true;
           $('btnKfNext').disabled = true;
-          $('btnKfNext').textContent = '👆 正しい答え（緑）を選び直すと次へ進めます';
+          $('btnKfNext').textContent = '👆 緑の正解を選び直す（右でスキップ可）';
           const oldSkip = $('btnKfSkipFix');
           if (oldSkip && typeof oldSkip.remove === 'function') oldSkip.remove();
           if ($('btnKfNext') && $('btnKfNext').parentNode && typeof document !== 'undefined' && typeof document.createElement === 'function') {
@@ -1052,8 +1079,9 @@
             skipBtn.type = 'button';
             skipBtn.id = 'btnKfSkipFix';
             skipBtn.className = 'btn xs soft p654-skip-fix-btn';
-            skipBtn.style.cssText = 'margin-top:6px;width:100%;font-weight:700;color:#64748b;';
+            skipBtn.style.cssText = 'font-weight:700;color:#475569;flex:0 0 auto;white-space:nowrap;';
             skipBtn.textContent = 'スキップして次へ（苦手に残す）';
+            if (typeof skipBtn.setAttribute === 'function') skipBtn.setAttribute('title', '選び直さずに次へ進む（苦手単語に残ります）');
             skipBtn.onclick = () => {
               if (!KF) return;
               KF.needFixChoice = false;
