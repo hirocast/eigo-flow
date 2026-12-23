@@ -301,14 +301,27 @@
     if (item.opts.some(o => refGuard.test(String(o || '')))) {
       return { ...item, opts: item.opts.slice() };
     }
-    const indexed = item.opts.map((text, idx) => ({ text, isAns: idx === item.ans }));
+    const srcWhy = (item.whyOthers && typeof item.whyOthers === 'object' && !Array.isArray(item.whyOthers)) ? item.whyOthers : null;
+    const indexed = item.opts.map((text, idx) => ({
+      text,
+      isAns: idx === item.ans,
+      why: srcWhy ? srcWhy[idx] : undefined
+    }));
     const mixed = shuffle(indexed);
     const newAns = mixed.findIndex(x => x.isAns);
-    return {
+    const out = {
       ...item,
       opts: mixed.map(x => x.text),
       ans: newAns >= 0 ? newAns : item.ans
     };
+    if (srcWhy) {
+      const newWhy = {};
+      mixed.forEach((x, newIdx) => {
+        if (x.why !== undefined && newIdx !== out.ans) newWhy[newIdx] = x.why;
+      });
+      out.whyOthers = newWhy;
+    }
+    return out;
   }
 
   // Build a stratified pool combining main curriculum Eiken banks + curated short-reading anchors

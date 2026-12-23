@@ -806,13 +806,26 @@
       }
       const refGuard = /all of the above|none of the above|both \d|1と2|すべて|上記/i;
       if (item.opts.some(o => refGuard.test(String(o || '')))) return { ...item, opts: item.opts.slice() };
-      const indexed = item.opts.map((text, idx) => ({ text, isAns: idx === item.ans }));
+      const srcWhy = (item.whyOthers && typeof item.whyOthers === 'object' && !Array.isArray(item.whyOthers)) ? item.whyOthers : null;
+      const indexed = item.opts.map((text, idx) => ({
+        text,
+        isAns: idx === item.ans,
+        why: srcWhy ? srcWhy[idx] : undefined
+      }));
       for (let i = indexed.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
       }
       const newAns = indexed.findIndex(x => x.isAns);
-      return { ...item, opts: indexed.map(x => x.text), ans: newAns >= 0 ? newAns : item.ans };
+      const out = { ...item, opts: indexed.map(x => x.text), ans: newAns >= 0 ? newAns : item.ans };
+      if (srcWhy) {
+        const newWhy = {};
+        indexed.forEach((x, newIdx) => {
+          if (x.why !== undefined && newIdx !== out.ans) newWhy[newIdx] = x.why;
+        });
+        out.whyOthers = newWhy;
+      }
+      return out;
     }
     function p90ShuffleChoiceQueue(queue) {
       if (!Array.isArray(queue)) return queue;

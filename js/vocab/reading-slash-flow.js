@@ -407,13 +407,32 @@
         var jk = normSentKey(sents[j]);
         usedKeys[jk] = true;
         var jsl = slashSplitSentence(sents[j]);
-        var sentJa535 = maskedFallback535 && sents[j].indexOf('(___)') !== -1 ? '（大事な語句は本文を読んで確認しよう）' : (sentToJa[jk] || '');
+        var testedInSent757 = [];
+        var tvKeys757 = Object.keys(testedVocab535 || {});
+        for (var tk = 0; tk < tvKeys757.length; tk++) {
+          if (tvKeys757[tk] && hasPhraseInPassage(sents[j], tvKeys757[tk])) {
+            testedInSent757.push(tvKeys757[tk]);
+          }
+        }
+        var sentJa535 = maskedFallback535 && sents[j].indexOf('(___)') !== -1
+          ? '（大事な語句は本文を読んで確認しよう）'
+          : (testedInSent757.length
+            ? '（文中の「' + testedInSent757.join('・') + '」の意味は本文の問題で問われるよ。チャンク訳を手がかりに推測しよう。）'
+            : (sentToJa[jk] || ''));
+        var jChunkJa757 = buildChunkJaLine(jsl, sentJa535, words, testedVocab535);
+        if (testedInSent757.length && Array.isArray(words)) {
+          words.forEach(function (wd) {
+            if (wd && wd.en && wd.ja && testedVocab535[String(wd.en).trim().toLowerCase()]) {
+              jChunkJa757 = jChunkJa757.split(String(wd.ja)).join('（意味は設問で確認）');
+            }
+          });
+        }
         items.push({
           en: sents[j],
           slash: jsl,
           chunkPairs: buildChunkPairs(jsl, words, testedVocab535),
           sentJa: sentJa535,
-          chunkJa: buildChunkJaLine(jsl, sentJa535, words, testedVocab535),
+          chunkJa: jChunkJa757,
           focusEn: '',
           focusJa: 'かたまりごとに前から訳す',
           kind: 'sentence'
@@ -573,7 +592,7 @@
       q: '【文脈から語句を判断】次の文の流れから「' + word.en + '」はどのような意味で使われていますか？' + ctxQuoted752,
       opts: opts,
       ans: ansIdx,
-      exp: '前後の文脈から「' + word.en + '」は「' + word.ja + '」という意味になります。' + (ctxSent ? '（根拠文：' + ctxSent + '）' : ''),
+      exp: '【手がかり】' + (ctxSent ? '（根拠文：' + ctxSent + '）' : '本文の前後') + ' ／ 【判断】前後の文脈に自然につながる意味を選ぶ → 【形】「' + word.en + '」＝「' + word.ja + '」。',
       whyOthers: whyOthers,
       passageId: passage.id,
       passageTitle: passage.title,
