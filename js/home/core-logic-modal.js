@@ -475,7 +475,7 @@
       const hasQuiz = qList.length > 0;
       const qTotal = qList.length || 3;
       const sr = scoresMap[g.id];
-      const svgBox = el('div', { style: 'margin:8px 0;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:6px;overflow:hidden;' });
+      const svgBox = el('div', { class: 'p729-svg-box', style: 'margin:8px 0;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:6px;overflow:hidden;' });
       svgBox.innerHTML = g.svg || '';
       const card = el('div', {
        style: 'padding:12px 14px;border-radius:14px;background:#f8fafc;border:1.5px solid ' + (isFocus ? '#f59e0b' : (isCleared ? '#86efac' : '#e2e8f0')) + ';' + (isFocus ? 'box-shadow:0 0 0 3px rgba(245,158,11,0.22);' : '')
@@ -525,7 +525,7 @@
         return el('div', { class: 'p703-guide-acts' },
          pQ ? el('button', { type: 'button', class: 'btn xs p531-btn-pr' + (pD ? ' done' : (p3 ? ' p699-guide-primary-pr' : ' sub')), 'data-grammar-practice-btn': g.id, onclick: () => { sfx.tap(); startPrQuiz(g); } }, pD ? '✅ ③ 実戦確認クリア済み' : `🎯 ③ 実戦確認（文中4択 ${pQ.length}問）`) : null,
          el('button', { type: 'button', class: 'btn xs' + (d2 ? ' soft p699-guide-retry-sub' : ' p703-guide-pri2'), onclick: () => { sfx.tap(); startCoreQuiz(g); } },
-          isCleared ? `🔁 もう1回${qTotal}問クイズ（復習用）` : (sr && typeof sr.lastOk === 'number' ? `🔁 もう1回${qTotal}問に挑戦（前回 ${sr.lastOk}/${sr.total || qTotal}）` : `⚡ 即${qTotal}問・理解チェック（全問正解でクリア）`))
+          isCleared ? `🔁 ② 理解確認・もう1回（${qTotal}問）` : (sr && typeof sr.lastOk === 'number' ? `🔁 ② 理解確認・もう1回（前回 ${sr.lastOk}/${sr.total || qTotal}）` : `⚡ ② 理解確認（即${qTotal}問・理解チェック）`))
         );
        })() : null
       );
