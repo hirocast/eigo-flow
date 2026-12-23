@@ -586,7 +586,7 @@
             if (hearPlaying518) { stopHear518(); hlStorySent(-1, 'done'); }
             updatePrimaryButton();
           };
-          const step2Btn744 = (curRec.audioFallback && !curRec.heard)
+          const step2Btn744 = ((curRec.audioFallback || (curRec.done && curRec.silentDone)) && !curRec.heard)
             ? mkStepBtn('② 読んで確認', true, activeStep === 2, onStep2Click744)
             : mkStepBtn('② 重ねて言う', Boolean(curRec.overlapped), activeStep === 2, onStep2Click744);
           stepStrip.append(
@@ -897,8 +897,12 @@
           onclick: () => {
             if (app.DATA && app.DATA.settings) {
               app.DATA.settings.sound = true;
+              app.DATA.settings.silentMode = false;
               saveData();
               if (typeof app.applySettingsUI === 'function') app.applySettingsUI();
+            }
+            if (doneMap[st.id] && doneMap[st.id].done) {
+              wizardStepMap657[st.id] = 3;
             }
             sfx.tap();
             render();
@@ -1227,6 +1231,9 @@
           ),
           toolsDetails61
         );
+        if (doneMap[st.id] && doneMap[st.id].done) {
+          renderDoneBox(false);
+        }
         syncWizardView61(doneMap[st.id] || {});
       };
 
