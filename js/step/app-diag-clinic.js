@@ -419,7 +419,8 @@
         if (app.flTab === 'pron') {
           app.flStopTimer();
           app.updateFlBadge();
-          ['flTabFlash', 'flTabShadow', 'flTabConv', 'flTabRole'].forEach(id => { if ($(id)) $(id).classList.remove('active'); });
+          if (typeof window._p546SyncFlChrome === 'function') window._p546SyncFlChrome();
+          ['flTabFlash', 'flTabShadow', 'flTabConv', 'flTabRole', 'flTabRally'].forEach(id => { if ($(id)) $(id).classList.remove('active'); });
           const body = $('flBody');
           if (body) { body.replaceChildren(); app.renderPronClinicTab(body); }
           return;

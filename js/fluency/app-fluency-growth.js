@@ -725,9 +725,12 @@
         if (app.flTab === 'role') {
           flStopTimer();
           updateFlBadge();
+          syncFluencyDrillFocusChrome();
           if ($('flTabFlash')) $('flTabFlash').classList.remove('active');
           if ($('flTabShadow')) $('flTabShadow').classList.remove('active');
           if ($('flTabConv')) $('flTabConv').classList.remove('active');
+          if ($('flTabPron')) $('flTabPron').classList.remove('active');
+          if ($('flTabRally')) $('flTabRally').classList.remove('active');
           const body = $('flBody');
           if (body) { body.replaceChildren(); app.renderRoleplayTab(body); }
           return;

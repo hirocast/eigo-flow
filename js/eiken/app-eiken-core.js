@@ -180,6 +180,9 @@
       document.querySelectorAll('[data-ek-grade]').forEach(b => {
         b.classList.toggle('active', b.dataset.ekGrade === app.ekGrade);
       });
+      if (typeof window !== 'undefined' && window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.renderForView === 'function') {
+        try { window.EigoFlowStageReadingGuide.renderForView('viewEiken'); } catch (_) {}
+      }
       const d = app.EIKEN_EXAM_DATA[app.ekGrade];
       const gLbl = ekGradeLabel(app.ekGrade);
       const pm = ekPassedMap();
