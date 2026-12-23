@@ -769,7 +769,7 @@
           const readingApi694 = (typeof window !== 'undefined' && window.EigoFlowDistractorWhy && typeof window.EigoFlowDistractorWhy.buildReadingDistractorDetail === 'function')
             ? window.EigoFlowDistractorWhy.buildReadingDistractorDetail(item)
             : null;
-          const otherReasons676 = (readingApi694 && Array.isArray(readingApi694.lines) && readingApi694.lines.length)
+          const rawOtherReasons676 = (readingApi694 && Array.isArray(readingApi694.lines) && readingApi694.lines.length)
             ? readingApi694.lines
             : item.opts
                 .map((opt, oi) => ({ opt, oi }))
@@ -779,22 +779,34 @@
                   const ansLabel694 = (typeof item.ans === 'number' && item.opts[item.ans]) ? String(item.opts[item.ans]) : '正解の選択肢';
                   return `・(${x.oi + 1}) ${x.opt}：${customWhy || `「${x.opt}」は本文の根拠（${ansLabel694}）と内容が異なります。`}`;
                 });
+          const otherReasons676 = (!isOk && chosenText && chosenText !== '（分からない）')
+            ? (() => {
+                const norm763 = (t) => String(t || '').toLowerCase().replace(/^[\s・]*(?:\(\d+\)|\d+\.)\s*/, '').replace(/[^a-z0-9\u3040-\u9fff]+/g, ' ').trim();
+                const cNorm763 = norm763(chosenText);
+                if (!cNorm763) return rawOtherReasons676;
+                return rawOtherReasons676.filter(line => {
+                  const lbl763 = norm763(String(line || '').split(/[：:]/)[0]);
+                  return !(lbl763 && (lbl763 === cNorm763 || lbl763.includes(cNorm763) || cNorm763.includes(lbl763)));
+                });
+              })()
+            : rawOtherReasons676;
           const keyPts676 = [];
           const resolvedEvidence694 = item.evidence || (readingApi694 && readingApi694.evidence) || '';
           if (resolvedEvidence694) keyPts676.push(`根拠の英文：${resolvedEvidence694}`);
           if (Array.isArray(item.vocab) && item.vocab.length) {
             keyPts676.push('重要語句：' + item.vocab.slice(0, 4).map(v => Array.isArray(v) ? `${v[0]}（${v[1]}）` : String(v)).join(' / '));
           }
-          const detailBox676 = el('div', { class: 'distractor-why-line p676-reading-detail', style: 'margin-top:6px;font-size:0.78rem;line-height:1.55;color:#334155;' },
-            el('div', { style: 'font-weight:800;color:#1e293b;margin-bottom:2px;' }, '📌 他の選択肢が違う理由'),
-            ...otherReasons676.map(line => el('div', null, line)),
-            ...(keyPts676.length ? [el('div', { style: 'margin-top:4px;font-weight:700;color:#0f766e;' }, keyPts676.join(' ／ '))] : [])
-          );
-          const optCtrl743 = (ex && typeof ex.querySelector === 'function')
-            ? ex.querySelector('.ek-explain-audio-row, .ek-explain-audio-btn, .ek-lockin-box')
-            : null;
-          if (optCtrl743 && typeof ex.insertBefore === 'function') ex.insertBefore(detailBox676, optCtrl743);
-          else if (typeof ex.appendChild === 'function') ex.appendChild(detailBox676);
+          if (otherReasons676.length > 0 || keyPts676.length > 0) {
+            const detailBox676 = el('div', { class: 'distractor-why-line p676-reading-detail', style: 'margin-top:6px;font-size:0.78rem;line-height:1.55;color:#334155;' },
+              ...(otherReasons676.length > 0 ? [el('div', { style: 'font-weight:800;color:#1e293b;margin-bottom:2px;' }, '📌 他の選択肢が違う理由'), ...otherReasons676.map(line => el('div', null, line))] : []),
+              ...(keyPts676.length ? [el('div', { style: 'margin-top:4px;font-weight:700;color:#0f766e;' }, keyPts676.join(' ／ '))] : [])
+            );
+            const optCtrl743 = (ex && typeof ex.querySelector === 'function')
+              ? ex.querySelector('.ek-explain-audio-row, .ek-explain-audio-btn, .ek-lockin-box')
+              : null;
+            if (optCtrl743 && typeof ex.insertBefore === 'function') ex.insertBefore(detailBox676, optCtrl743);
+            else if (typeof ex.appendChild === 'function') ex.appendChild(detailBox676);
+          }
         }
         const backToPassageBtn = el('button', {
           type: 'button',
