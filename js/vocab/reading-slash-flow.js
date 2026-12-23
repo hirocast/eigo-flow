@@ -825,20 +825,37 @@
           var scrollToPassageTop742 = function () {
             try {
               var stageEl = (typeof document !== 'undefined' && typeof document.getElementById === 'function') ? document.getElementById('ekStageWrap') : null;
-              if (stageEl && typeof stageEl.scrollTop === 'number') stageEl.scrollTop = 0;
               var splitEl = (passageEl && typeof passageEl.closest === 'function') ? passageEl.closest('.ek-split') : null;
               var topEl = (splitEl && splitEl.firstElementChild) || (passageEl && passageEl.parentNode) || passageEl;
-              if (topEl && topEl.style) topEl.style.scrollMarginTop = '76px';
-              if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-                window.scrollTo({ top: 0, behavior: 'auto' });
+              var clearance746 = 76;
+              if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+                var hdrs746 = document.querySelectorAll('#p478ReadonlyBanner, .hdr, #ekStickyHdr, header');
+                for (var hi = 0; hi < hdrs746.length; hi++) {
+                  var hNode = hdrs746[hi];
+                  if (!hNode || hNode.hidden || typeof hNode.getBoundingClientRect !== 'function') continue;
+                  var rect746 = hNode.getBoundingClientRect();
+                  if (rect746 && rect746.height > 0 && rect746.bottom > 0 && rect746.bottom < 260) {
+                    clearance746 = Math.max(clearance746, Math.ceil(rect746.bottom) + 12);
+                  }
+                }
               }
+              if (topEl && topEl.style) topEl.style.scrollMarginTop = clearance746 + 'px';
               if (topEl && typeof topEl.scrollIntoView === 'function') {
                 topEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+              }
+              if (stageEl && typeof stageEl.scrollTop === 'number') stageEl.scrollTop = 0;
+              if (typeof document !== 'undefined') {
+                if (document.documentElement && typeof document.documentElement.scrollTop === 'number') document.documentElement.scrollTop = 0;
+                if (document.body && typeof document.body.scrollTop === 'number') document.body.scrollTop = 0;
+              }
+              if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+                window.scrollTo({ top: 0, behavior: 'auto' });
               }
             } catch (_) {}
           };
           scrollToPassageTop742();
           if (typeof requestAnimationFrame === 'function') requestAnimationFrame(scrollToPassageTop742);
+          if (typeof setTimeout === 'function') setTimeout(scrollToPassageTop742, 50);
         }
       }, '📖 予習を終えて本文・設問へ進む →')
     );
