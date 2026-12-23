@@ -1178,6 +1178,17 @@
         unifiedBtn.className = 'btn primary';
         unifiedBtn.style.cssText = 'width:100%;padding:12px 14px;font-size:0.95rem;font-weight:900;';
         unifiedBtn.textContent = '🌐 採点＆オンライン精密確認する（入力文を送信・無料）';
+        const syncUnifiedBtnReady711 = () => {
+          const hasTxt = String(ta.value || '').trim().length > 0;
+          unifiedBtn.disabled = !hasTxt;
+          if (typeof unifiedBtn.setAttribute === 'function') unifiedBtn.setAttribute('aria-disabled', hasTxt ? 'false' : 'true');
+          if (unifiedBtn.classList && typeof unifiedBtn.classList.toggle === 'function') unifiedBtn.classList.toggle('is-empty-disabled', !hasTxt);
+        };
+        syncUnifiedBtnReady711();
+        if (typeof ta.addEventListener === 'function') {
+          ta.addEventListener('input', syncUnifiedBtnReady711);
+          ta.addEventListener('change', syncUnifiedBtnReady711);
+        }
 
         const sendNote = document.createElement('div');
         sendNote.id = 'p130OnlineSendNote';
