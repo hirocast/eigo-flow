@@ -248,9 +248,32 @@
     return '';
   }
 
-  function buildBox(item) {
+  function maskUpcomingTerms(text, maskTerms) {
+    var out = String(text || '');
+    if (!out || !Array.isArray(maskTerms) || !maskTerms.length) return out;
+    var pats = [];
+    for (var i = 0; i < maskTerms.length; i++) {
+      var raw = String(maskTerms[i] || '').trim();
+      if (!raw) continue;
+      pats.push(raw);
+      var stem = raw.replace(/(しました|した|します|する|している|された|される|こと)$/, '');
+      if (stem && stem.length >= 2 && stem !== raw) {
+        pats.push(stem + 'しました', stem + 'した', stem + 'します', stem + 'する', stem);
+      }
+    }
+    pats.sort(function (a, b) { return b.length - a.length; });
+    for (var j = 0; j < pats.length; j++) {
+      var p = pats[j];
+      if (!p || p.length < 2) continue;
+      if (out.indexOf(p) !== -1) out = out.split(p).join('（あとで出題）');
+    }
+    return out;
+  }
+
+  function buildBox(item, maskTerms) {
     if (!item || item._part !== 'reading' || typeof document === 'undefined') return null;
-    var ja = getPassageJa(item);
+    var terms = Array.isArray(maskTerms) ? maskTerms : (Array.isArray(item._p767MaskTerms) ? item._p767MaskTerms : null);
+    var ja = maskUpcomingTerms(getPassageJa(item), terms);
     var qJa = getQuestionJa(item);
     if (!ja && !qJa) return null;
     var det = document.createElement('details');
@@ -284,6 +307,7 @@
     QUESTION_JA: QUESTION_JA,
     getPassageJa: getPassageJa,
     getQuestionJa: getQuestionJa,
+    maskUpcomingTerms: maskUpcomingTerms,
     buildBox: buildBox
   };
 })(typeof window !== 'undefined' ? window : globalThis);
