@@ -90,6 +90,9 @@ dialog[open] > .p743-modal-readonly-banner {
 #p226PictureVocabDlg[open]:has(> .p743-modal-readonly-banner) > :not(.p743-modal-readonly-banner) {
   min-height: calc(100dvh - 84px);
 }
+#p226PictureVocabDlg[open] > :not(.p743-modal-readonly-banner) {
+  justify-content: flex-start;
+}
 
 /* Phase 341 (#493): Enlarge falling 4-choice / mikan / KotobaFlow problem cards & choice tap targets */
 @media (min-width: 768px) {
