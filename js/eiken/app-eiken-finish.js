@@ -131,7 +131,8 @@
       } else if (score >= 60) {
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'pass');
         if (typeof sfx.fanfare === 'function') sfx.fanfare(); else sfx.ok();
-        $('ekResBadge').textContent = '🎉 合格ライン達成！';
+        const isFullMock772 = app.EK.kind === 'mock' && total >= 20;
+        $('ekResBadge').textContent = isFullMock772 ? '🎉 合格ライン達成！' : '👍 6割以上をクリア！';
         const useMainlineCta533 = app.EK.kind === 'gap_scan' || app.EK.missed.length === 0;
         $('ekResMsg').textContent = useMainlineCta533
           ? '「▶ 次のプリントへ進む」へ進もう！'
