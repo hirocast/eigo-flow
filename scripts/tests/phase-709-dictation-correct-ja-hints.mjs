@@ -116,11 +116,11 @@ const targets1 = ['visited', 'grandmother', 'weekend'];
 // Better: fill from exact sentence cloze candidates
 const cands1 = ['visited', 'grandmother', 'Kyoto', 'last', 'weekend'];
 // Use placeholder? Wait: mkNode didn't store attrs.placeholder! Let's check with exact words for both cases:
-// For 'Tom visited his grandmother in Kyoto last weekend.' (8 tokens -> pickCount = 2, candIdxs = [1(visited), 3(grandmother), 5(Kyoto), 6(last), 7(weekend)] -> picked indices 0->visited, 2->Kyoto)
+// For 'Tom visited his grandmother in Kyoto last weekend.' (8 tokens -> pickCount = 2, proper nouns Tom/Kyoto excluded -> candIdxs = [1(visited), 3(grandmother), 6(last), 7(weekend)] -> picked indices 0->visited, 2->last)
 assert.equal(inputs1.length, 2, 'expected 2 blanks for 8-token sentence');
 inputs1[0].value = 'visited';
 inputs1[0].dispatch('input');
-inputs1[1].value = 'Kyoto';
+inputs1[1].value = 'last';
 inputs1[1].dispatch('input');
 
 const text1 = textOf(dlg);
