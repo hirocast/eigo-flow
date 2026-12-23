@@ -1164,3 +1164,9 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
   padding-bottom: 16px !important;
   margin-bottom: 12px !important;
 }
+#ekStageWrap[data-part="reading"][data-answered="1"] #ekExplainBox.ek-explain-inplace {
+  padding-bottom: 10px !important;
+}
+#ekStageWrap[data-part="reading"][data-answered="1"] #ekExplainBox > :last-child {
+  margin-bottom: 0 !important;
+}
