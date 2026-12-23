@@ -1072,3 +1072,10 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
 #ekStageWrap[data-part="vocab"] .ek-choices { gap: 8px; margin-bottom: 6px; }
 #ekStageWrap[data-part="vocab"] .ek-choice { min-height: 46px; padding: 10px 14px; font-size: 0.98rem; line-height: 1.35; }
 #ekStageWrap[data-part="vocab"] .p260-vocab-idk-btn { margin-top: 4px !important; min-height: 40px !important; }
+
+/* Phase 710: Spell Dojo action row above keyboard so Skip/Next never clips on wrong answer */
+.p608-spell-fb { font-size: 0.84rem; font-weight: 800; min-height: 28px; margin-top: 6px; }
+.p710-spell-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; width: 100%; }
+.p710-spell-acts > .btn { flex: 1 1 180px; min-height: 44px; font-weight: 800; margin-top: 0 !important; }
+.p710-spell-acts > .p602-spell-next-btn { min-height: 46px; font-weight: 900; }
+.p710-spell-acts > [hidden] { display: none !important; }

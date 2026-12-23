@@ -306,20 +306,19 @@
         const tipHost = el('div', { class: 'p705-spell-tip', hidden: true });
         const showTip705 = () => { const fn = typeof window !== 'undefined' && window.EigoFlowBuildSpellMemoryTip; const t = typeof fn === 'function' ? fn(cur.w) : ''; if (t) { tipHost.textContent = t; tipHost.hidden = false; } };
         const diffHost = el('div', { class: 'p243-spell-diff', hidden: true });
-        const btnAction = el('button', { type: 'button', class: 'btn primary p602-spell-check-btn', style: 'width:100%;min-height:44px;margin-top:8px;' }, '✅ スペル判定する');
+        const btnAction = el('button', { type: 'button', class: 'btn primary p602-spell-check-btn' }, '✅ スペル判定する');
         const btnNextWord = el('button', {
           type: 'button',
           class: 'btn primary p602-spell-next-btn',
-          style: 'width:100%;min-height:46px;margin-top:8px;font-weight:900;',
           hidden: true,
           onclick: () => { idx++; sfx.tap(); render(); }
         }, idx + 1 < queue.length ? '次の単語へ →' : '🏆 結果を見る');
         const btnSkipNext = el('button', {
-          type: 'button', id: 'btnSpellSkipNext', class: 'btn soft',
-          style: 'width:100%;min-height:44px;margin-top:6px;',
+          type: 'button', id: 'btnSpellSkipNext', class: 'btn soft p710-spell-skip-btn',
           hidden: true,
           onclick: () => { idx++; sfx.tap(); render(); }
         }, idx + 1 < queue.length ? '書き直さずに次の単語へ →' : '🏆 結果を見る');
+        const actRow710 = el('div', { class: 'p710-spell-acts' }, btnAction, btnNextWord, btnSkipNext);
 
         const kbdLetterBtns = [];
         const syncKbdDisabled = () => {
@@ -510,7 +509,7 @@
               onclick: () => speakNow(fullSentence)
             }, hasRealExample693 ? '🔊 例文を発音' : '🔊 単語を発音') : null
           ),
-          inp, fb, tipHost, diffHost, kbdWrap582, btnAction, btnNextWord, btnSkipNext
+          inp, fb, tipHost, diffHost, actRow710, kbdWrap582
         );
       };
       render();
