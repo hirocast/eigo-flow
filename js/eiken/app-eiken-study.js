@@ -731,8 +731,12 @@
           rArr.forEach((p, pi) => {
             const bWords = window.EIGO_FLOW_READING_VOCAB_BRIDGE.getBridgeWords(p.id);
             if (bWords.length >= 4) {
-              const merged604 = bWords.slice();
+              const tested752 = (window.EigoFlowReadingSlashFlow && typeof window.EigoFlowReadingSlashFlow.getTestedVocabSetForPassage === 'function')
+                ? window.EigoFlowReadingSlashFlow.getTestedVocabSetForPassage(p, window.EIGO_FLOW_READING_VOCAB_BRIDGE)
+                : {};
+              const merged604 = bWords.filter(w => !tested752[String((w && w.en) || '').trim().toLowerCase()]);
               const seen604 = new Set(merged604.map(w => String((w && w.en) || '').trim().toLowerCase()));
+              Object.keys(tested752).forEach(k => seen604.add(k));
               if (vocabIdx604.size > 0 && p && p.passage) {
                 const toks = String(p.passage).toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
                 for (let ti = 0; ti < toks.length && merged604.length < 30; ti++) {
