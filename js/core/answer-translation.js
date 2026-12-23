@@ -25,7 +25,8 @@
     return String(text || '')
       .replace(/^\s*（\s*）に入る正しい語を1つ選ぼう：\s*/u, '')
       .replace(/^\s*もっとも適切な答えを1つ選ぼう：\s*/u, '')
-      .replace(/^\s*日本語の意味になるように語句を並び替えよう：\s*/u, '');
+      .replace(/^\s*日本語の意味になるように語句を並び替えよう：\s*/u, '')
+      .replace(/\s*🔊\s*会話を聞く（A→B）\s*/gu, ' ');
   }
 
   function normalizeQuestionText(text) {
@@ -38,8 +39,9 @@
       var parts = [];
       for (var i = 0; i < qBox.children.length; i++) {
         var child = qBox.children[i];
+        var tag = String(child && child.tagName || '').toUpperCase();
         var cls = String(child && child.className || '');
-        if (cls.indexOf('p228-vocab-guide') >= 0) continue;
+        if (tag === 'BUTTON' || cls.indexOf('p228-vocab-guide') >= 0 || cls.indexOf('p706-dialogue-audio-btn') >= 0) continue;
         parts.push(String(child && child.textContent || ''));
       }
       var joined = parts.join(' ').trim();
