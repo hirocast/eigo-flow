@@ -78,6 +78,71 @@
       return tokens.slice(0, take).join(' ') + ' ...';
     }
 
+    function g5PatternFrame(modelEn) {
+      const raw = String(modelEn || '').trim();
+      if (!raw) return '';
+      const punct = /[.!?]$/.test(raw) ? raw.slice(-1) : '.';
+      const body = raw.replace(/[.!?]+$/, '').trim();
+      if (/\byears old$/i.test(body)) {
+        const prefix = body.replace(/\s+\S+\s+years old$/i, '');
+        return prefix + ' ___ years old' + punct;
+      }
+      if (/\bo'clock$/i.test(body)) {
+        const prefix = body.replace(/\s+\S+\s+o'clock$/i, '');
+        return prefix + " ___ o'clock" + punct;
+      }
+      const tokens = body.split(/\s+/).filter(Boolean);
+      if (tokens.length <= 1) return '___' + punct;
+      let take = 1;
+      if (tokens.length >= 4 && /^(my name is|i am from|i live in|i go to|i want to|i like to|my favorite)$/i.test(tokens.slice(0, 3).join(' '))) {
+        take = 3;
+      } else if (tokens.length >= 3 && /^(i'm|i am|it's|it is|i like|i have|i play|i can|i'm from|my name)$/i.test(tokens.slice(0, 2).join(' '))) {
+        take = 2;
+      } else if (tokens.length >= 3 && /^(i'm|it's|yes,|no,)$/i.test(tokens[0])) {
+        take = 1;
+      }
+      return tokens.slice(0, take).join(' ') + ' ___' + punct;
+    }
+
+    function g5ExpandContractions(s) {
+      return String(s || '')
+        .toLowerCase()
+        .replace(/[’`]/g, "'")
+        .replace(/\bi'm\b/g, 'i am')
+        .replace(/\bmy name's\b/g, 'my name is')
+        .replace(/\bit's\b/g, 'it is')
+        .replace(/\bthat's\b/g, 'that is')
+        .replace(/\bhe's\b/g, 'he is')
+        .replace(/\bshe's\b/g, 'she is')
+        .replace(/\bwe're\b/g, 'we are')
+        .replace(/\bthey're\b/g, 'they are')
+        .replace(/\bi've\b/g, 'i have')
+        .replace(/\bi'd\b/g, 'i would')
+        .replace(/\bdon't\b/g, 'do not')
+        .replace(/\bdoesn't\b/g, 'does not')
+        .replace(/\bdidn't\b/g, 'did not')
+        .replace(/\bcan't\b/g, 'can not')
+        .replace(/\bcannot\b/g, 'can not')
+        .replace(/\bisn't\b/g, 'is not')
+        .replace(/\baren't\b/g, 'are not')
+        .replace(/\bwon't\b/g, 'will not')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function g5ExplainVariantDiff(userText, modelEn) {
+      const uRaw = String(userText || '').trim();
+      const mRaw = String(modelEn || '').trim();
+      if (!uRaw || !mRaw) return '';
+      const cleanBasic = (s) => s.toLowerCase().replace(/[’`]/g, "'").replace(/[.!?,]/g, '').replace(/\s+/g, ' ').trim();
+      if (cleanBasic(uRaw) === cleanBasic(mRaw)) return '';
+      if (g5ExpandContractions(uRaw) === g5ExpandContractions(mRaw)) {
+        return `💡 表記のちがい：「${uRaw}」とお手本「${mRaw}」は短縮形（I am / I'm など）のちがいだけで、どちらも正しい英語です！`;
+      }
+      return `💡 お手本とのちがい：あなたの表現「${uRaw}」も自然な正解です（お手本「${mRaw}」は別の言い方の例）。`;
+    }
+
     function evaluateG5QaAnswer(q, rawText) {
       const low = kmNormalizeForEval(rawText);
       const words = low.split(/\s+/).filter(Boolean);
@@ -257,6 +322,11 @@
       $('g5QaEn').textContent = q.en;
       $('g5QaJa').textContent = `🇯🇵 ${q.ja}`;
       $('g5QaJa').hidden = true;
+      const modelEn736 = (q.helpers && q.helpers[0] && q.helpers[0][1]) || '';
+      const pat736 = g5PatternFrame(modelEn736);
+      if ($('g5QaPatternHint')) {
+        $('g5QaPatternHint').textContent = pat736 ? `💡 答え方の型：${pat736}（迷ったら下の「🆘 助け舟」でヒントも開けます）` : '';
+      }
       $('g5QaInput').value = '';
       $('g5QaFeedback').hidden = true;
       if ($('g5QaAnswerControls')) $('g5QaAnswerControls').hidden = false;
@@ -296,9 +366,19 @@
             ? `✅ 模範を見て答えられたよ！（次は助け舟なしで挑戦しよう） AI「${q.react}」`
             : `🎉 通じたよ！ AI「${q.react}」`)
         : `❌ 「${text}」はこの質問の答えに合っていないよ。${ev.ask}。「${ev.modelEn}」のように答えよう！`;
+      const patFrame736 = g5PatternFrame(ev.modelEn);
+      const praiseLine736 = ok
+        ? `✨ できたこと：「${ev.ask}」に対して${patFrame736 ? `「${patFrame736}」の型で` : ''}英語で返せました！`
+        : '';
+      const variantNote736 = ok ? g5ExplainVariantDiff(text, ev.modelEn) : '';
+      const detailKids736 = [
+        praiseLine736 ? el('div', { class: 'p736-g5-praise', style: 'font-size:0.82rem;font-weight:800;color:#065f46;margin:4px 0;' }, praiseLine736) : null,
+        el('div', { style: 'font-size:0.84rem;margin:4px 0;' }, `${isVoice ? '🎙 聞こえた英語' : '⌨️ あなたの返事'}： ${text}`),
+        variantNote736 ? el('div', { class: 'p736-g5-variant-note', style: 'font-size:0.78rem;color:#0369a1;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:5px 8px;margin:4px 0;' }, variantNote736) : null
+      ].filter(Boolean);
       fb.replaceChildren(
         el('div', { style: 'font-weight:900;font-size:0.96rem;color:' + (ok ? '#15803d' : '#b91c1c') + ';' }, headline),
-        el('div', { style: 'font-size:0.84rem;margin:4px 0;' }, `${isVoice ? '🎙 聞こえた英語' : '⌨️ あなたの返事'}： ${text}`),
+        el('div', { class: 'p736-g5-detail-wrap' }, ...detailKids736),
         el('div', { class: 'row g5-qa-next-bar', style: 'margin-top:8px;gap:8px;flex-wrap:wrap;' },
           el('button', { type: 'button', class: 'btn xs', onclick: () => { g5QaSawModel = true; requestSpeak(ev.modelEn); } }, `🔊 お手本：${ev.modelEn}`),
           el('button', { type: 'button', class: 'btn primary g5-qa-next-btn', style: 'margin-left:auto;', onclick: () => { g5QaIdx = (g5QaIdx + 1) % app.G5_RAPID_QA.length; renderG5Qa(); } }, '次の質問へ →')
@@ -609,7 +689,7 @@
       startG5VocabDrillBase,
       loadG5VocabDrillItem,
       checkG5VocabDrill,
-      bindG5TalkEvents
+      bindG5TalkEvents, submitG5Qa, g5PatternFrame, g5ExplainVariantDiff
     };
   }
 
