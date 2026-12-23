@@ -256,10 +256,16 @@
     var lookupTarget = norm.replace(/^(?:a|an|the)\s+/i, '');
     var ja = lookupVocabGloss721(lookupTarget);
     if (!ja) return null;
+    var corrNorm = normalizeChoice(correct);
+    var corrLookup = corrNorm ? corrNorm.replace(/^(?:a|an|the)\s+/i, '') : '';
+    var corrJa = (corrLookup && !/\s/.test(corrLookup)) ? lookupVocabGloss721(corrLookup) : '';
+    var note = corrJa
+      ? ('「' + ja + '」という意味。ここは「' + corrJa + '（' + corrNorm + '）」が合う')
+      : ('「' + ja + '」という意味で、この文の手がかりと合わない');
     return {
       word: norm,
       group: 'vocab_' + norm.toLowerCase(),
-      note: '「' + ja + '」という意味で、この文の手がかりと合わない'
+      note: note
     };
   }
 
@@ -323,13 +329,42 @@
     return { choices: choices, correct: correct, chosen: chosen };
   }
 
+  function collectVisibleExplainText723(box) {
+    if (!box) return '';
+    if (!box.children || box.children.length === 0) return String(box.textContent || '');
+    var out = [];
+    var walk = function (node) {
+      if (!node || node.hidden) return;
+      var cls = String(node.className || '');
+      if (cls.indexOf('distractor-why-line') !== -1) return;
+      var tag = String(node.tagName || '').toUpperCase();
+      if (tag === 'DETAILS' && !node.open) return;
+      if (cls.indexOf('p141-explain-more') !== -1 && !node.open) return;
+      if (!node.children || node.children.length === 0) {
+        var t = String(node.textContent || '').trim();
+        if (t) out.push(t);
+        return;
+      }
+      for (var i = 0; i < node.children.length; i++) walk(node.children[i]);
+    };
+    for (var k = 0; k < box.children.length; k++) walk(box.children[k]);
+    return out.join('\n');
+  }
+
   function refineDistractorWhy() {
     if (typeof document === 'undefined') return false;
     var box = document.getElementById('ekExplainBox');
     if (!box || box.hidden) return false;
     var state = readChoices();
     if (!state) return false;
-    var signature = state.choices.join('|') + '=>' + state.correct + '/' + state.chosen;
+    var visibleText723 = collectVisibleExplainText723(box);
+    var already = [];
+    if (state.chosen && state.chosen.toLowerCase() !== state.correct.toLowerCase() &&
+        (visibleText723.indexOf('「' + state.chosen + '」が間違いの理由') >= 0 ||
+         visibleText723.indexOf('なぜ「' + state.chosen + '」はNG') >= 0)) {
+      already.push(state.chosen);
+    }
+    var signature = state.choices.join('|') + '=>' + state.correct + '/' + state.chosen + (already.length ? ':A' : ':V');
     var existing = null;
     if (box.querySelectorAll) {
       var candList = box.querySelectorAll('.distractor-why-line');
@@ -348,13 +383,6 @@
     }
     if (existing && existing.dataset && existing.dataset.distractorWhySig === signature) return false;
     if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-    var boxText = String(box.textContent || '');
-    var already = [];
-    if (state.chosen && state.chosen.toLowerCase() !== state.correct.toLowerCase() &&
-        (boxText.indexOf('「' + state.chosen + '」が間違いの理由') >= 0 ||
-         boxText.indexOf('なぜ「' + state.chosen + '」はNG') >= 0)) {
-      already.push(state.chosen);
-    }
     var isWrong = state.chosen && state.chosen.toLowerCase() !== state.correct.toLowerCase();
     var qNode = document.querySelector ? (document.querySelector('#ekPlayBody .ek-q-box') || document.querySelector('.ek-q-box')) : null;
     var qText = qNode ? String(qNode.textContent || '') : '';
