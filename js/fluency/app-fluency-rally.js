@@ -395,16 +395,31 @@
         const pct = Math.min(100, Math.round((cse / spec.max) * 100));
         const diffPass = cse - spec.pass;
         const toMax = Math.max(0, spec.max - cse);
+        const isFullMock772 = app.EK.kind === 'mock' && total >= 20;
+        const swing772 = Math.max(1, Math.round((spec.max * 0.72) / total));
+        const pk772 = String(app.EK.partKey || app.EK.part || '').toLowerCase();
+        const partLbl772 = pk772.includes('listen') ? 'リスニング'
+          : pk772.includes('read') ? '長文読解'
+          : pk772.includes('vocab') ? '語彙・文法'
+          : pk772.includes('order') ? '語順整序'
+          : '一部形式';
+        const cseStatus772 = isFullMock772
+          ? (toMax === 0 ? '👑 満点CSE到達！' : (diffPass >= 0 ? `✅ 合格基準 +${diffPass}点（満点まであと${toMax}）` : `🔥 合格基準まであと ${Math.abs(diffPass)}点`))
+          : `参考目安（振れ幅 ±${swing772}点）`;
+        const cseNote772 = isFullMock772
+          ? '※ 模試結果からの参考換算であり、本番の合否を保証しません。'
+          : (String(app.EK.grade || '') === '3'
+            ? `※ ${partLbl772}${total}問だけからの参考換算（1問で±${swing772}点変動）です。未受験の筆記・面接は含まれず、合否を保証しません。`
+            : `※ ${partLbl772}${total}問だけからの参考換算（1問で±${swing772}点変動）です。全形式の結果ではなく、合否を保証しません。`);
 
         const cseCard = el('div', { class: 'p23-cse-card' },
           el('div', { style: 'font-size:0.76rem;font-weight:850;color:#4338ca;' }, `📊 ${spec.label}`),
           el('div', { class: 'between', style: 'margin-top:4px;align-items:baseline;' },
             el('span', { class: 'p23-cse-score' }, `推定 ${cse} / ${spec.max}`),
-            el('span', { style: 'font-size:0.8rem;font-weight:900;color:' + (diffPass >= 0 ? '#15803d' : '#c2410c') + ';' },
-              toMax === 0 ? '👑 満点CSE到達！' : (diffPass >= 0 ? `✅ 合格基準 +${diffPass}点（満点まであと${toMax}）` : `🔥 合格基準まであと ${Math.abs(diffPass)}点`)
-            )
+            el('span', { style: 'font-size:0.8rem;font-weight:900;color:' + (isFullMock772 ? (diffPass >= 0 ? '#15803d' : '#c2410c') : '#475569') + ';' }, cseStatus772)
           ),
-          el('div', { class: 'p23-cse-bar' }, el('div', { class: 'p23-cse-fill', style: `width:${pct}%;` }))
+          el('div', { class: 'p23-cse-bar' }, el('div', { class: 'p23-cse-fill', style: `width:${pct}%;` })),
+          el('div', { class: 'p772-cse-note', style: 'font-size:0.72rem;color:#475569;margin-top:6px;line-height:1.45;' }, cseNote772)
         );
         bd.insertBefore(cseCard, bd.firstChild);
       });
