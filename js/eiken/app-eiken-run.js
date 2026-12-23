@@ -973,7 +973,7 @@
         };
 
         let p460PlayResetTimer = null;
-        const playOfficialAudio = (rateOverride, isAutoPlay) => {
+        const playOfficialAudio = (rateOverride, isAutoPlay, noAutoScript) => {
           if (!soundAllowed()) {
           toast('🔇 音OFFモード中です（画面上部の音量ボタンでONにできます）');
           return;
@@ -1008,21 +1008,28 @@
           const safeMsg132 = String(s || '').replace(/「台本を見る」/g, '「📄 文字で見る（スクリプト）」');
           const errMsg635 = (isErrMsg118 && !isInitialAutoFail132)
             ? (hasPreScript635
-                ? '⚠ 音声を再生できませんでした。下に「📄 文字で見る（スクリプト）」を表示したので、読んで答えを選ぼう'
+                ? (noAutoScript
+                    ? '⚠ 音声を再生できませんでした。下のボタンから確認できます'
+                    : '⚠ 音声を再生できませんでした。下に「📄 文字で見る（スクリプト）」を表示したので、読んで答えを選ぼう')
                 : '⚠ 音声を再生できませんでした。「❓ 分からない（答えと解説を見る）」から答えと解説を確認して次へ進めます')
             : safeMsg132;
           if (elB) elB.textContent = isInitialAutoFail132 ? '🎧 「🔊 音声を聞く」を押して再生しよう' : (errMsg635 || defSpkLbl);
           const scriptHiddenBeforeErr635 = typeof scriptBox === 'undefined' || !scriptBox || scriptBox.hidden;
           if (isErrMsg118 && !isInitialAutoFail132 && hasPreScript635 && typeof scriptBox !== 'undefined' && scriptBox && scriptBox.hidden) {
-            helpStage = Math.max(helpStage, 2);
-            scriptBodyEl.textContent = app.EK.answered ? String(it.script || '') : preScript;
-            scriptBox.hidden = false;
-            if (!app.EK.answered) it._p617ViewedScriptBeforeAnswer = true;
-            if (app.EK) app.EK._p620UsedScript = true;
-            if ($('ekExplainBox') && $('ekExplainBox').dataset) $('ekExplainBox').dataset.scriptUsed = '1';
-            btnToggleScript.hidden = false;
-            btnToggleScript.textContent = '🙈 スクリプトを隠す';
-            helpTipEl.hidden = true;
+            if (noAutoScript) {
+              helpTipEl.textContent = '⚠ 音声を再生できませんでした。スクリプトを見ると「読解で確認」扱いになり、通常のリスニング正解率には数えません。見ますか？';
+              helpTipEl.hidden = false;
+            } else {
+              helpStage = Math.max(helpStage, 2);
+              scriptBodyEl.textContent = app.EK.answered ? String(it.script || '') : preScript;
+              scriptBox.hidden = false;
+              if (!app.EK.answered) it._p617ViewedScriptBeforeAnswer = true;
+              if (app.EK) app.EK._p620UsedScript = true;
+              if ($('ekExplainBox') && $('ekExplainBox').dataset) $('ekExplainBox').dataset.scriptUsed = '1';
+              btnToggleScript.hidden = false;
+              btnToggleScript.textContent = '🙈 スクリプトを隠す';
+              helpTipEl.hidden = true;
+            }
           }
           const rescue132 = $('p132ScriptRescueBtn');
           if (rescue132) {
@@ -1093,7 +1100,7 @@
           if (!app.EK.answered && Date.now() - (app.EK._p249QuestionShownAt || 0) < 650) return;
           if (helpStage === 0 && !isSilent) {
           helpStage = 1;
-          if (soundAllowed()) btnSlow.click();
+          if (soundAllowed()) playOfficialAudio(0.75, false, true);
           helpTipEl.textContent = (soundAllowed() ? '🐢 ゆっくり再生しました。' : '🎧 まずは音声を聞き直してみよう。') + 'スクリプトを見ると「読解で確認」扱いになり、通常のリスニング正解率には数えません。見ますか？';
           helpTipEl.hidden = false;
           btnLisHelp.textContent = '📄 文字で見る（スクリプト）※読解確認扱い';
@@ -1222,6 +1229,7 @@
           [...grid.children].forEach((c) => { c.disabled = true; });
           app.EK._p654NeedFix = false;
           if (btnLisIdk) btnLisIdk.hidden = true;
+          if (!scriptBox.hidden) { it._p617ViewedScriptBeforeAnswer = true; if (app.EK) app.EK._p620UsedScript = true; }
           revealListeningAfterAnswer();
           app.recordEikenAnswer(it, isOk, it.exp, op);
           }
