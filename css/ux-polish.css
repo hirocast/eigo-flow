@@ -1131,3 +1131,8 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
 .p714-lis-extra-sum { cursor: pointer; font-size: 0.76rem; font-weight: 800; color: #475569; list-style: none; }
 .p714-lis-extra-body { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 #ekStageWrap[data-part="listening"] #ekExplainBox { scroll-margin-top: 240px !important; }
+
+
+/* Phase 729: Center grammar diagram SVG cleanly on desktop and keep responsive on mobile */
+.p729-svg-box { display: flex; justify-content: center; align-items: center; }
+.p729-svg-box > svg { width: 100%; max-width: 640px; height: auto; display: block; }
