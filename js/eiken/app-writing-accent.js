@@ -275,9 +275,9 @@
       const validSvSents = sents.filter(s => verbRe.test(s)).length;
       const weakSv = sents.length > 0 && validSvSents < Math.ceil(sents.length * 0.6);
 
-      // Phase 65: Strict official word-count band (E-mail body 15-25w / Opinion 25-35w)
-      const wcMeta = (window.EigoFlowGrading && typeof window.EigoFlowGrading.evaluateWritingWordCount === 'function')
-        ? window.EigoFlowGrading.evaluateWritingWordCount(clean, isEmail)
+      const g741 = window.EigoFlowGrading;
+      const wcMeta = (g741 && typeof g741.evaluateWritingWordCount === 'function')
+        ? g741.evaluateWritingWordCount(clean, isEmail)
         : { countForEval: wc, min: isEmail ? 15 : 25, max: isEmail ? 25 : 35, hardMax: isEmail ? 28 : 40, status: 'ok', hasPrintedGreeting: false, hasPrintedSignoff: false };
       const effWc = wcMeta.countForEval;
 
@@ -312,6 +312,8 @@
       const alphaRatio = wc > 0 ? normWords.length / wc : 0;
       let vocab = (uniq.size >= 14 && diversity >= 0.55) ? 4 : (uniq.size >= 10 ? 3 : (uniq.size >= 6 ? 2 : 1));
       if (alphaRatio < 0.7 || hasDupSent) vocab = Math.max(1, vocab - 1);
+      const sp741 = (g741 && g741.buildOfflineSpellingCoachIssues) ? g741.buildOfflineSpellingCoachIssues(clean).length : 0;
+      if (sp741) vocab = Math.max(1, Math.min(3, vocab - Math.min(2, sp741)));
 
       // Phase 60: E-mail 2-question coverage & mid-sentence capitalization check
       const missedEmailQs = (isEmail && itemOpt && Array.isArray(itemOpt.qChecks))
