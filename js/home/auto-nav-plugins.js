@@ -998,8 +998,16 @@
       botBtn.type = 'button';
       botBtn.className = 'btn primary';
       botBtn.style.cssText = 'min-height:46px;padding:10px 20px;font-weight:900;';
+      botBtn.disabled = false;
       botBtn.textContent = '次の問題へ ▶';
       botBtn.addEventListener('click', () => { topNextBtn.click(); });
+      if (typeof window !== 'undefined' && window.__EIGO_FLOW_READONLY__) {
+        const roHint717 = document.createElement('span');
+        roHint717.className = 'p717-readonly-next-note';
+        roHint717.style.cssText = 'font-size:0.74rem;color:#64748b;font-weight:700;margin-right:auto;align-self:center;';
+        roHint717.textContent = '※確認モードのため記録は保存されません（次の問題へ進めます）';
+        botWrap.appendChild(roHint717);
+      }
       botWrap.appendChild(botBtn);
       outEl.appendChild(botWrap);
     }
