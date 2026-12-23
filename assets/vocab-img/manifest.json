@@ -623,5 +623,35 @@
     "id": "pv_shadow",
     "file": "pv_shadow.webp",
     "license": "CC0"
+  },
+  {
+    "id": "pv_concert",
+    "file": "pv_concert.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_athlete",
+    "file": "pv_athlete.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_princess",
+    "file": "pv_princess.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_painting",
+    "file": "pv_painting.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_planet",
+    "file": "pv_planet.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_actor",
+    "file": "pv_actor.webp",
+    "license": "PDM"
   }
 ]
