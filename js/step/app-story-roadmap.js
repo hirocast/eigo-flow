@@ -469,6 +469,9 @@
           const isAudioFallbackOnly649 = Boolean(curRec.audioFallback && !curRec.heard);
           const isQuizHintOnly650 = Boolean(curRec.quizHintAssisted);
           doneBox.append(
+            el('div', { class: 'p744-done-praise', style: isQuizHintOnly650 ? 'font-size:0.88rem;font-weight:900;color:#0369a1;' : 'font-size:0.9rem;font-weight:900;color:#047857;' },
+              isQuizHintOnly650 ? '📖 ヒントを見て正解！（次はヒントなしで挑戦しよう）' : '⭕ クイズ正解！'),
+            (qShuffled && qShuffled.exp) ? el('div', { class: 'p744-done-exp', style: 'font-size:0.8rem;color:#334155;' }, qShuffled.exp) : null,
             el('div', { style: 'font-size:0.9rem;font-weight:900;color:#065f46;' },
               (isAudioFallbackOnly649 && isQuizHintOnly650)
                 ? `📖 ヒントあり・音声なしで本文確認完了！（全${st.sentences.length}文・${wc}語｜次はヒントなしで挑戦しよう）`
@@ -571,6 +574,21 @@
             return;
           }
           const quizOpen = isQuizUnlocked596(curRec);
+          const onStep2Click744 = () => {
+            if (audioFailed649 && !curRec.heard && !curRec.audioFallback) {
+              sfx.nudge();
+              audioFailReason652 = '⚠️ 音声が再生できていません。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
+              updatePrimaryButton();
+              return;
+            }
+            wizardStep61 = 2;
+            sfx.tap();
+            if (hearPlaying518) { stopHear518(); hlStorySent(-1, 'done'); }
+            updatePrimaryButton();
+          };
+          const step2Btn744 = (curRec.audioFallback && !curRec.heard)
+            ? mkStepBtn('② 読んで確認', true, activeStep === 2, onStep2Click744)
+            : mkStepBtn('② 重ねて言う', Boolean(curRec.overlapped), activeStep === 2, onStep2Click744);
           stepStrip.append(
             mkStepBtn('① 聞く', Boolean(curRec.heard), activeStep === 1, () => {
               wizardStep61 = 1;
@@ -579,18 +597,7 @@
               if (hearPlaying518) { stopHear518(); hlStorySent(-1, 'done'); }
               updatePrimaryButton();
             }),
-            mkStepBtn('② 重ねて言う', Boolean(curRec.overlapped), activeStep === 2, () => {
-              if (audioFailed649 && !curRec.heard && !curRec.audioFallback) {
-                sfx.nudge();
-                audioFailReason652 = '⚠️ 音声が再生できていません。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
-                updatePrimaryButton();
-                return;
-              }
-              wizardStep61 = 2;
-              sfx.tap();
-              if (hearPlaying518) { stopHear518(); hlStorySent(-1, 'done'); }
-              updatePrimaryButton();
-            }),
+            step2Btn744,
             mkStepBtn('③ 内容チェック', Boolean(curRec.quizPassed || curRec.done), activeStep === 3, () => {
               if (!quizOpen) {
                 sfx.nudge();
@@ -611,6 +618,8 @@
           renderStepStrip(curRec);
           if (typeof renderQuizSection596 === 'function') renderQuizSection596(curRec);
           if (typeof syncWizardView61 === 'function') syncWizardView61(curRec);
+          if (primaryBtn) primaryBtn.className = curRec.done ? 'btn sm soft' : 'btn primary';
+          if (ruleLine) ruleLine.hidden = Boolean(curRec.done);
           if (!soundAllowed()) {
             primaryBtn.textContent = curRec.done ? '📖 もう1回読む' : '✅ 読めた（内容チェックへ）';
             ruleLine.textContent = curRec.done
@@ -635,6 +644,7 @@
           if (curRec.done) {
             primaryBtn.textContent = '🔁 もう1回聞く';
             ruleLine.textContent = '次の操作：もう一度聞くか「▶ 次の話へ」を押そう';
+            ruleLine.hidden = true;
           } else if (curRec.audioFallback && !curRec.heard) {
             primaryBtn.textContent = '✅ 本文を確認した（内容チェックへ）';
             ruleLine.textContent = wizardStep61 === 3
@@ -978,6 +988,16 @@
             );
             return;
           }
+          if (curRec && curRec.done) {
+            if (!qFeedback.children || !qFeedback.children.length) {
+              const wasHint744 = Boolean(curRec.quizHintAssisted);
+              qFeedback.appendChild(el('div', { style: wasHint744 ? 'color:#0369a1;font-weight:900;' : 'color:#047857;font-weight:900;' },
+                wasHint744 ? '📖 ヒントを見て正解！（次はヒントなしで挑戦しよう）' : '⭕ クイズ正解！'));
+              qFeedback.appendChild(el('div', { style: 'color:#334155;margin-top:2px;' }, qShuffled.exp));
+            }
+            quizSection.append(qFeedback);
+            return;
+          }
           quizSection.append(
             el('div', { style: 'font-weight:900;font-size:0.86rem;color:#065f46;margin-bottom:6px;' }, '✅ 1問内容チェック：' + qShuffled.q),
             el('div', { style: 'display:grid;grid-template-columns:1fr;gap:6px;' },
@@ -1135,6 +1155,8 @@
           const isQuizStep = isVoice ? (step === 3) : (step === 2);
           if (card && card.dataset) card.dataset.storyWizardStep = String(step);
           if (primaryBtn) primaryBtn.hidden = Boolean(isQuizStep && !rec.done);
+          if (wizardBanner61) wizardBanner61.hidden = Boolean(isQuizStep && rec.done);
+          if (backToQuizBtn657) backToQuizBtn657.hidden = Boolean(rec.done);
           if (isVoice) {
             wizardBanner61.textContent = step === 1
               ? 'ステップ 1/3：まずは英文を最後まで聞こう'
@@ -1148,7 +1170,7 @@
               ? 'ステップ 1/2：まずは本文を読んでみよう'
               : 'ステップ 2/2：下の1問内容チェックから1つ選んで答えよう';
           }
-          quizSection.hidden = !isQuizStep;
+          quizSection.hidden = Boolean(!isQuizStep || rec.done);
           const refFold = $('p561StoryRefText') || (card.children && Array.from(card.children).find(c => c && c.id === 'p561StoryRefText'));
           if (refFold) refFold.hidden = !isQuizStep;
           sentHost61.hidden = isQuizStep;
