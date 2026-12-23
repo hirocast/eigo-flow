@@ -1107,8 +1107,14 @@
           const activeChain = (typeof rgcApi.peekBridgeChain === 'function' ? rgcApi.peekBridgeChain(KF.cat.id) : rgcApi.consumeBridgeChain(KF.cat.id)) || chain361;
           if (activeChain && typeof activeChain.onAfterVocab === 'function') activeChain.onAfterVocab();
         };
+        const kfClearEl715 = $('kfClear');
+        const outerRow715 = kfClearEl715 && typeof kfClearEl715.querySelector === 'function' ? kfClearEl715.querySelector('.row') : null;
         const nextBtnRef = $('btnKfNextLevel');
-        if (nextBtnRef && nextBtnRef.parentNode) nextBtnRef.parentNode.insertBefore(contBtn, nextBtnRef);
+        if (outerRow715 && typeof outerRow715.prepend === 'function') {
+          outerRow715.prepend(contBtn);
+        } else if (nextBtnRef && nextBtnRef.parentNode) {
+          nextBtnRef.parentNode.insertBefore(contBtn, nextBtnRef);
+        }
       }
       $('btnKfNextLevel').hidden = KF.level >= 5;
       if (KF.level < 5) $('btnKfNextLevel').textContent = `▶ ${KF_LEVELS[KF.level].name} へ進む！`;
