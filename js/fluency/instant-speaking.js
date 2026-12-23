@@ -828,6 +828,9 @@
   }
 
   function buildFactBasedGrowthLine(opts) {
+    if (typeof global !== 'undefined' && global && global.__EIGO_FLOW_READONLY__) {
+      return '🔒 確認モードのため記録されません（通常モードでは記録されます）';
+    }
     var o = opts && typeof opts === 'object' ? opts : {};
     var doneIds = p139GetDoneIdsToday();
     var sp = p148LoadSpeakingState();
@@ -897,9 +900,12 @@
       var wrapTxt527 = String(wrap.textContent || '');
       var isWeak527 = targets[i].id === 'ekResultWrap' && /苦手リベンジ|ケアレス|弱点/.test(wrapTxt527);
       var isSpeaking527 = /瞬間英会話|スピーキング|二次面接/.test(wrapTxt527);
+      var isRo727 = typeof global !== 'undefined' && global && !!global.__EIGO_FLOW_READONLY__;
       var line = document.createElement('div');
       line.className = 'p148-growth-line';
-      line.style.cssText = 'margin:8px 0;padding:6px 10px;border-radius:10px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:0.78rem;font-weight:800;color:#065f46;text-align:center;';
+      line.style.cssText = isRo727
+        ? 'margin:8px 0;padding:6px 10px;border-radius:10px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:0.78rem;font-weight:800;color:#334155;text-align:center;'
+        : 'margin:8px 0;padding:6px 10px;border-radius:10px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:0.78rem;font-weight:800;color:#065f46;text-align:center;';
       line.textContent = buildFactBasedGrowthLine({ sheetTarget: targets[i].id, isWeakSheet: isWeak527, isSpeakingSheet: isSpeaking527, skipInstantSpeaking: targets[i].id === 'ekResultWrap' });
 
       var hero = targets[i].heroId ? document.getElementById(targets[i].heroId) : null;

@@ -333,7 +333,7 @@
         if (isPerfect || gInfo.isNewBest || gInfo.conquered > 0) p67LaunchConfetti();
         bd.hidden = false;
         const growthEl586 = el('div', { class: 'p67-result-growth' },
-          el('strong', { style: 'color:#065f46;font-size:0.88rem;display:block;margin-bottom:3px;' }, '🌱 今日の「できた！」成長ハイライト'),
+          el('strong', { style: isRo743 ? 'color:#334155;font-size:0.88rem;display:block;margin-bottom:3px;' : 'color:#065f46;font-size:0.88rem;display:block;margin-bottom:3px;' }, isRo743 ? '👀 今回のプレビュー結果（確認モードのため記録されません）' : '🌱 今日の「できた！」成長ハイライト'),
           ...gHighlights.map(txt => el('div', { style: 'font-size:0.82rem;font-weight:800;color:#047857;' }, txt))
         );
         if (typeof bd.prepend === 'function') bd.prepend(growthEl586);
