@@ -588,5 +588,40 @@
     "id": "pv_dentist",
     "file": "pv_dentist.webp",
     "license": "CC0"
+  },
+  {
+    "id": "pv_captain",
+    "file": "pv_captain.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_artist",
+    "file": "pv_artist.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_writer",
+    "file": "pv_writer.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_tourist",
+    "file": "pv_tourist.webp",
+    "license": "CC0"
+  },
+  {
+    "id": "pv_passenger",
+    "file": "pv_passenger.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_pocket",
+    "file": "pv_pocket.webp",
+    "license": "CC-BY"
+  },
+  {
+    "id": "pv_shadow",
+    "file": "pv_shadow.webp",
+    "license": "CC0"
   }
 ]
