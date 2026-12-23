@@ -769,6 +769,23 @@
           }
           flowBar.open = false;
           if (opts && typeof opts.onPrepToggle === 'function') opts.onPrepToggle(false);
+          var scrollToPassageTop742 = function () {
+            try {
+              var stageEl = (typeof document !== 'undefined' && typeof document.getElementById === 'function') ? document.getElementById('ekStageWrap') : null;
+              if (stageEl && typeof stageEl.scrollTop === 'number') stageEl.scrollTop = 0;
+              var splitEl = (passageEl && typeof passageEl.closest === 'function') ? passageEl.closest('.ek-split') : null;
+              var topEl = (splitEl && splitEl.firstElementChild) || (passageEl && passageEl.parentNode) || passageEl;
+              if (topEl && topEl.style) topEl.style.scrollMarginTop = '76px';
+              if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+                window.scrollTo({ top: 0, behavior: 'auto' });
+              }
+              if (topEl && typeof topEl.scrollIntoView === 'function') {
+                topEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+              }
+            } catch (_) {}
+          };
+          scrollToPassageTop742();
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(scrollToPassageTop742);
         }
       }, '📖 予習を終えて本文・設問へ進む →')
     );
