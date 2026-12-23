@@ -553,5 +553,40 @@
     "id": "pv_journalist",
     "file": "pv_journalist.webp",
     "license": "CC-BY"
+  },
+  {
+    "id": "pv_pilot",
+    "file": "pv_pilot.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_scientist",
+    "file": "pv_scientist.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_musician",
+    "file": "pv_musician.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_queen",
+    "file": "pv_queen.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_soldier",
+    "file": "pv_soldier.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_engineer",
+    "file": "pv_engineer.webp",
+    "license": "PDM"
+  },
+  {
+    "id": "pv_dentist",
+    "file": "pv_dentist.webp",
+    "license": "CC0"
   }
 ]
