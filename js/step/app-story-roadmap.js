@@ -520,7 +520,7 @@
           }
         };
 
-        const isQuizUnlocked596 = (curRec) => !soundAllowed() || Boolean(curRec && (curRec.overlapped || curRec.audioFallback || curRec.done));
+        const isQuizUnlocked596 = (curRec) => !soundAllowed() || Boolean(curRec && (curRec.overlapped || curRec.audioFallback || curRec.silentDone || curRec.done));
         let renderQuizSection596 = null;
         let wizardStep61 = wizardStepMap657[st.id] || null;
         let syncWizardView61 = null;
@@ -529,6 +529,7 @@
           const rec = curRec || {};
           if (!soundAllowed()) return (rec.silentDone || rec.done) ? 2 : 1;
           if (rec.done || rec.overlapped || rec.audioFallback) return 3;
+          if (rec.silentDone) return 3;
           if (rec.heard) return 2;
           return 1;
         };
@@ -901,8 +902,13 @@
               app.DATA.settings.audioConsent = true;
               saveData();
               if (typeof app.applySettingsUI === 'function') app.applySettingsUI();
+              if (typeof app.renderHome === 'function') app.renderHome();
+              else if (typeof window !== 'undefined' && typeof window.__eigoFlowRefreshHome === 'function') window.__eigoFlowRefreshHome();
             }
             if (doneMap[st.id] && doneMap[st.id].quizPassed) {
+              wizardStepMap657[st.id] = 3;
+            } else if ((doneMap[st.id] && doneMap[st.id].silentDone) || wizardStep61 >= 2) {
+              doneMap[st.id] = { ...(doneMap[st.id] || {}), silentDone: true };
               wizardStepMap657[st.id] = 3;
             }
             if (typeof app.toast === 'function') app.toast('🔊「声あり」に切り替えました（英語音声ON）');
@@ -1005,7 +1011,7 @@
             return;
           }
           quizSection.append(
-            el('div', { style: 'font-weight:900;font-size:0.86rem;color:#065f46;margin-bottom:6px;' }, '✅ 1問内容チェック：' + qShuffled.q),
+            el('div', { style: 'font-weight:900;font-size:0.86rem;color:#065f46;margin-bottom:6px;' }, '📝 1問内容チェック：' + qShuffled.q),
             el('div', { style: 'display:grid;grid-template-columns:1fr;gap:6px;' },
               ...qShuffled.opts.map((op, oi) => el('button', {
                 type: 'button', class: 'btn xs soft', style: 'text-align:left;padding:9px 10px;min-height:44px;',
