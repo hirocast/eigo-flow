@@ -898,11 +898,12 @@
     box.id = 'p129RewriteCmpBox';
     box.style.cssText = 'margin-top:8px;padding:8px 10px;border-radius:10px;word-break:break-word;';
 
-    const addFocusBtn = (label) => {
+    const needsRewrite741 = !!(curr && (curr.isUnscored || (curr.score !== null && curr.score < 16)));
+    const addFocusBtn = (label, isPrimary) => {
       if (!taEl) return;
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'btn sm soft';
+      b.className = isPrimary ? 'btn sm primary' : 'btn sm soft';
       b.style.marginTop = '6px';
       b.textContent = label;
       b.addEventListener('click', () => {
@@ -974,7 +975,7 @@
       const msg = document.createElement('div');
       msg.textContent = '🔄 目安語数に達してから再採点すると、同じお題の Before → After を比較できます。';
       box.appendChild(msg);
-      addFocusBtn('✏️ 語数を足して書き直す');
+      addFocusBtn('✏️ 語数を足して書き直す', true);
       outEl.appendChild(box);
     } else if (curr && curr.score !== null && curr.score < 16) {
       box.style.border = '1px dashed #93c5fd';
@@ -984,7 +985,7 @@
       const msg = document.createElement('div');
       msg.textContent = '🔄 指摘を直してもう一度採点すると、Before → After のスコア上昇と解消ポイントを確認できます！';
       box.appendChild(msg);
-      addFocusBtn('✏️ 満点を目指して書き直す');
+      addFocusBtn('✏️ 満点を目指して書き直す', true);
       outEl.appendChild(box);
     }
     // Phase 380 (#626) & Phase 383 (#648): Show exactly one "次の問題へ ▶" CTA at the bottom of full feedback
@@ -996,7 +997,7 @@
       botWrap.style.cssText = 'margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;';
       const botBtn = document.createElement('button');
       botBtn.type = 'button';
-      botBtn.className = 'btn primary';
+      botBtn.className = needsRewrite741 ? 'btn soft' : 'btn primary';
       botBtn.style.cssText = 'min-height:46px;padding:10px 20px;font-weight:900;';
       botBtn.disabled = false;
       botBtn.textContent = '次の問題へ ▶';
