@@ -169,7 +169,98 @@
         return { word: normalizeChoice(choice), group: 'past_vs_ing', note: 'write の過去形（now などの「今」を表す語や is がある文では使わない）' };
       }
     }
+    // Phase 721: General verb-inflection contrast (to+V / -ing / -s / -ed / bare) when choice & correct share a stem
+    var toM = c.match(/^to\s+([a-z]{2,})$/);
+    if (toM && (ans === toM[1] || ans.indexOf(toM[1]) === 0 || toM[1].indexOf(ans.replace(/(?:s|es|ed|ing)$/, '')) === 0)) {
+      return { word: normalizeChoice(choice), group: 'to_inf_' + toM[1], note: 'to不定詞の形（この空欄では形が合わない）' };
+    }
+    var baseAns = ans.replace(/^to\s+/, '').replace(/(?:ies|es|s|ied|ed|ing)$/, '');
+    var baseC = c.replace(/^to\s+/, '').replace(/(?:ies|es|s|ied|ed|ing)$/, '');
+    if (baseAns.length >= 3 && baseC === baseAns && c !== ans) {
+      if (/ing$/.test(c)) return { word: normalizeChoice(choice), group: 'v_ing_' + baseC, note: '動詞の -ing 形（進行形・動名詞の場ではないため形が合わない）' };
+      if (/(?:s|es)$/.test(c)) return { word: normalizeChoice(choice), group: 'v_s_' + baseC, note: '三単現の -s 形（主語や前の助動詞と形が合わない）' };
+      if (/(?:ed|d)$/.test(c)) return { word: normalizeChoice(choice), group: 'v_ed_' + baseC, note: '過去形（この文の時制・形と合わない）' };
+      return { word: normalizeChoice(choice), group: 'v_bare_' + baseC, note: '動詞の原形（この文の主語・時制と形が合わない）' };
+    }
     return null;
+  }
+
+  var _p721VocabGlossCache = null;
+  var _P721_CORE_GLOSS = {
+    name: '名前', day: '日・曜日', time: '時間', year: '年', week: '週', month: '月',
+    hour: '時間（1時間）', book: '本', pen: 'ペン', bag: 'かばん', desk: '机', chair: 'いす',
+    room: '部屋', house: '家', home: '家', school: '学校', class: '授業・クラス',
+    old: '古い・〜歳の', tall: '背が高い', long: '長い', big: '大きい', small: '小さい',
+    new: '新しい', good: 'よい', bad: '悪い', hot: '暑い・熱い', cold: '寒い・冷たい',
+    warm: '暖かい', cool: '涼しい', sunny: '晴れの', rainy: '雨の', cloudy: 'くもりの',
+    snowy: '雪の', happy: 'うれしい', sad: '悲しい', busy: '忙しい', free: 'ひまな・無料の'
+  };
+
+  function lookupVocabGloss721(word) {
+    if (!_p721VocabGlossCache) {
+      _p721VocabGlossCache = Object.assign({}, _P721_CORE_GLOSS);
+      try {
+        var cl = global.EIGO_FLOW_CORE_LOGIC;
+        if (cl && Array.isArray(cl.WORD_EPISODES)) {
+          for (var i = 0; i < cl.WORD_EPISODES.length; i++) {
+            var ep = cl.WORD_EPISODES[i];
+            if (ep && ep.w && ep.ja) {
+              var k = String(ep.w).trim().toLowerCase();
+              if (k && !_p721VocabGlossCache[k]) _p721VocabGlossCache[k] = String(ep.ja).trim();
+            }
+          }
+        }
+        var vb = global.EIGO_FLOW_VOCAB_BANKS;
+        if (vb && typeof vb === 'object') {
+          ['EIKEN5_FULL_VOCAB', 'EIKEN4_FULL_VOCAB', 'EIKEN3_FULL_VOCAB'].forEach(function (bk) {
+            var bank = vb[bk];
+            if (!bank || typeof bank !== 'object') return;
+            Object.keys(bank).forEach(function (cat) {
+              var arr = bank[cat];
+              if (!Array.isArray(arr)) return;
+              for (var j = 0; j < arr.length; j++) {
+                var row = arr[j];
+                if (Array.isArray(row) && row[0] && row[1]) {
+                  var wk = String(row[0]).trim().toLowerCase();
+                  if (wk && !_p721VocabGlossCache[wk]) _p721VocabGlossCache[wk] = String(row[1]).trim();
+                } else if (row && row.en && row.ja) {
+                  var wk2 = String(row.en).trim().toLowerCase();
+                  if (wk2 && !_p721VocabGlossCache[wk2]) _p721VocabGlossCache[wk2] = String(row.ja).trim();
+                }
+              }
+            });
+          });
+        }
+      } catch (_) {}
+    }
+    var lw = String(word || '').trim().toLowerCase().replace(/[.!?]+$/, '');
+    if (!lw) return '';
+    if (_p721VocabGlossCache[lw]) return _p721VocabGlossCache[lw];
+    if (lw.endsWith('ies') && lw.length > 4 && _p721VocabGlossCache[lw.slice(0, -3) + 'y']) return _p721VocabGlossCache[lw.slice(0, -3) + 'y'];
+    if (lw.endsWith('es') && lw.length > 4 && _p721VocabGlossCache[lw.slice(0, -2)]) return _p721VocabGlossCache[lw.slice(0, -2)];
+    if (lw.endsWith('s') && lw.length > 3 && _p721VocabGlossCache[lw.slice(0, -1)]) return _p721VocabGlossCache[lw.slice(0, -1)];
+    if (lw.endsWith('ed') && lw.length > 4) {
+      if (_p721VocabGlossCache[lw.slice(0, -2)]) return _p721VocabGlossCache[lw.slice(0, -2)];
+      if (_p721VocabGlossCache[lw.slice(0, -1)]) return _p721VocabGlossCache[lw.slice(0, -1)];
+    }
+    if (lw.endsWith('ing') && lw.length > 5) {
+      if (_p721VocabGlossCache[lw.slice(0, -3)]) return _p721VocabGlossCache[lw.slice(0, -3)];
+      if (_p721VocabGlossCache[lw.slice(0, -3) + 'e']) return _p721VocabGlossCache[lw.slice(0, -3) + 'e'];
+    }
+    return '';
+  }
+
+  function vocabMeaningNote(choice, correct) {
+    var norm = normalizeChoice(choice);
+    if (!norm || /\s/.test(norm.replace(/^(?:a|an|the)\s+/i, ''))) return null;
+    var lookupTarget = norm.replace(/^(?:a|an|the)\s+/i, '');
+    var ja = lookupVocabGloss721(lookupTarget);
+    if (!ja) return null;
+    return {
+      word: norm,
+      group: 'vocab_' + norm.toLowerCase(),
+      note: '「' + ja + '」という意味で、この文の手がかりと合わない'
+    };
   }
 
   // Build at most maxLines short lines. Chosen (wrong) choice first;
@@ -196,7 +287,7 @@
     var byGroup = {};
     ordered.forEach(function (choice) {
       if (alreadyExplained[choice.toLowerCase()]) return;
-      var found = distractorNote(choice, o) || verbFormNote(choice, correct);
+      var found = distractorNote(choice, o) || verbFormNote(choice, correct) || vocabMeaningNote(choice, correct);
       if (!found) return;
       if (!byGroup[found.group]) {
         byGroup[found.group] = { words: [], note: found.note };
