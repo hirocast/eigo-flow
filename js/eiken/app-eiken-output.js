@@ -473,7 +473,7 @@
               (isOffTopic309 || hasCoach472) ? null : el('strong', { style: `font-size:0.95rem;color:${(isTooShort309 || isOffTopic309) ? '#b91c1c' : 'inherit'};` }, fbHead309),
               isOffTopic309 ? null : (hasCoach472 ? null : el('div', { style: 'margin:6px 0;' }, tips.join(' / '))),
               ...((isOffTopic309 || hasCoach472) ? [] : localIssues.map(iss => el('div', { class: 'lt-issue' }, iss))),
-              el('div', { style: 'margin-top:8px;' }, el('strong', null, '模範解答例：'), w.model),
+              el('div', { class: 'p728-writing-model', style: 'margin-top:8px;' }, el('strong', null, `模範解答例（${String(w.model || '').trim().split(/\s+/).filter(Boolean).length}語）：`), w.model),
               el('div', { class: 'row p250-writing-fb-actions', style: 'margin-top:10px;gap:8px;flex-wrap:wrap;align-items:center;' },
                 el('button', { type: 'button', class: 'btn sm', onclick: () => speakNow(w.model) }, '🔊 模範解答を聞く'),
                 nextEntry ? el('button', {
