@@ -46,6 +46,7 @@
       $('ekResScore').classList.toggle('perfect', isPerfect);
 
       const isRo743 = typeof window !== 'undefined' && Boolean(window.__EIGO_FLOW_READONLY__);
+      if (isRo743 && $('ekPrintNumBadge')) $('ekPrintNumBadge').hidden = true;
       const isSilentSession = !!(app.DATA && app.DATA.settings && (app.DATA.settings.silentMode || !app.DATA.settings.sound));
       try {
         const ksLog = kmState();
