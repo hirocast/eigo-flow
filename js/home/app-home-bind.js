@@ -193,7 +193,7 @@
       // Header Navigation & Profile Switcher
       $('btnBrandHome').addEventListener('click', () => { renderHome(); showView('viewHome'); });
       function toggleSilentMode(forceVal) {
-        const next = typeof forceVal === 'boolean' ? forceVal : !app.DATA.settings.silentMode;
+        const next = typeof forceVal === 'boolean' ? forceVal : !(app.DATA.settings.silentMode || !app.DATA.settings.sound);
         app.DATA.settings.silentMode = next;
         if (next) {
           app.DATA.settings.sound = false;

@@ -564,7 +564,7 @@
                 if (typeof syncWizardView61 === 'function') syncWizardView61(doneMap[st.id] || {});
                 renderStepStrip(doneMap[st.id] || {});
               }),
-              mkStepBtn('② 内容チェック', Boolean(curRec.quizPassed || curRec.done), activeStep === 2, () => {
+              mkStepBtn('② 内容チェック', Boolean(curRec.quizPassed), activeStep === 2, () => {
                 wizardStep61 = 2;
                 sfx.tap();
                 if (typeof syncWizardView61 === 'function') syncWizardView61(doneMap[st.id] || {});
@@ -598,7 +598,7 @@
               updatePrimaryButton();
             }),
             step2Btn744,
-            mkStepBtn('③ 内容チェック', Boolean(curRec.quizPassed || curRec.done), activeStep === 3, () => {
+            mkStepBtn('③ 内容チェック', Boolean(curRec.quizPassed), activeStep === 3, () => {
               if (!quizOpen) {
                 sfx.nudge();
                 if (typeof window !== 'undefined' && typeof window.eigoFlowToast === 'function') window.eigoFlowToast('まず① 聞く → ② 重ねて言うの順で進めよう！');
@@ -898,12 +898,14 @@
             if (app.DATA && app.DATA.settings) {
               app.DATA.settings.sound = true;
               app.DATA.settings.silentMode = false;
+              app.DATA.settings.audioConsent = true;
               saveData();
               if (typeof app.applySettingsUI === 'function') app.applySettingsUI();
             }
-            if (doneMap[st.id] && doneMap[st.id].done) {
+            if (doneMap[st.id] && doneMap[st.id].quizPassed) {
               wizardStepMap657[st.id] = 3;
             }
+            if (typeof app.toast === 'function') app.toast('🔊「声あり」に切り替えました（英語音声ON）');
             sfx.tap();
             render();
           }
@@ -992,7 +994,7 @@
             );
             return;
           }
-          if (curRec && curRec.done) {
+          if (curRec && curRec.quizPassed) {
             if (!qFeedback.children || !qFeedback.children.length) {
               const wasHint744 = Boolean(curRec.quizHintAssisted);
               qFeedback.appendChild(el('div', { style: wasHint744 ? 'color:#0369a1;font-weight:900;' : 'color:#047857;font-weight:900;' },
