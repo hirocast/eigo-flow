@@ -5468,7 +5468,13 @@ body.theme-dark .p445-modal-posbar {
   display: none !important;
 }
 
-/* Phase 547: Consolidate post-answer notices & badges into a single compact strip */
+/* Phase 547 + Phase 724: Consolidate post-answer notices & hide empty/hidden bands reliably */
+#ekExplainBox [hidden],
+.p547-meta-notice-row[hidden],
+.p547-meta-notice-row [hidden],
+.ek-compare-card[hidden] {
+  display: none !important;
+}
 .p547-meta-notice-row {
   display: flex;
   flex-wrap: wrap;
