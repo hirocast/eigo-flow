@@ -427,7 +427,7 @@
             audioFailReason652 = '';
             const prev = doneMap[st.id] || {};
             doneMap[st.id] = { ...prev, audioFallback: true, silentDone: true, words: wc, at: Date.now() };
-            wizardStep61 = 3;
+            wizardStep61 = 2;
             saveData();
             updatePrimaryButton();
             sfx.tap();
@@ -637,7 +637,9 @@
             ruleLine.textContent = '次の操作：もう一度聞くか「▶ 次の話へ」を押そう';
           } else if (curRec.audioFallback && !curRec.heard) {
             primaryBtn.textContent = '✅ 本文を確認した（内容チェックへ）';
-            ruleLine.textContent = '音声なし代替：本文を確認したら下の内容チェックに答えよう（聞けた記録には含みません）';
+            ruleLine.textContent = wizardStep61 === 3
+              ? '音声なし代替：下の内容チェックに答えよう（聞けた記録には含みません）'
+              : '音声なし代替：下の本文を確認したら「✅ 本文を確認した（内容チェックへ）」を押そう';
           } else if (audioFailed649 && !curRec.heard) {
             primaryBtn.textContent = '🔊 もう一度聞く';
             ruleLine.textContent = audioFailReason652 || '⚠️ 音声が再生できませんでした。「🔊 もう一度聞く」か「📖 音声なしで本文へ進む」を選んでください';
@@ -760,6 +762,13 @@
             hlStorySent(-1, 'done');
             updatePrimaryButton();
             raStatus.textContent = '⏸️ 途中で止めました（最後まで聞くと「🎤 重ねて言う」に進めます）';
+            return;
+          }
+          if (curRec.audioFallback && !curRec.heard && !curRec.done) {
+            wizardStep61 = 3;
+            updatePrimaryButton();
+            sfx.tap();
+            if (typeof quizSection.scrollIntoView === 'function') quizSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             return;
           }
           if ((curRec.quizPassed || wizardStep61 === 2) && !curRec.overlapped && !curRec.done) {
@@ -1130,7 +1139,9 @@
             wizardBanner61.textContent = step === 1
               ? 'ステップ 1/3：まずは英文を最後まで聞こう'
               : (step === 2
-                ? 'ステップ 2/3：お手本に重ねて声に出そう'
+                ? ((rec.audioFallback && !rec.heard)
+                  ? 'ステップ 2/3：本文を読んで確認しよう（読めたら内容チェックへ）'
+                  : 'ステップ 2/3：お手本に重ねて声に出そう')
                 : 'ステップ 3/3：下の1問内容チェックから1つ選んで答えよう');
           } else {
             wizardBanner61.textContent = step === 1
