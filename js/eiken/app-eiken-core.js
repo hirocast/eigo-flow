@@ -226,6 +226,7 @@
       const oldPartRes539 = $('ekPartResumeBanner');
       if (oldPartRes539) oldPartRes539.remove();
       const partSnap539 = (typeof window !== 'undefined' && window.__EIGO_FLOW_READONLY__) ? null : p261GetPartResumeSnapshot(app.ekGrade);
+      const partName722 = (partSnap539 && partSnap539.title) ? partSnap539.title : '短文・練習';
       if (partSnap539 && grid && grid.parentNode) {
         const resBanner539 = el('div', {
           id: 'ekPartResumeBanner',
@@ -233,14 +234,14 @@
           style: 'margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#ecfeff;border:1.5px solid #22d3ee;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;'
         },
           el('div', null,
-            el('strong', { style: 'color:#0e7490;font-size:0.9rem;' }, `⏸ 途中保存中のセット（${partSnap539.title || '練習'}・${partSnap539.idx}/${partSnap539.queueIds.length}問済み）`),
+            el('strong', { style: 'color:#0e7490;font-size:0.9rem;' }, `⏸ 途中保存中のセット（${partName722}・${partSnap539.idx}/${partSnap539.queueIds.length}問済み）`),
             el('div', { class: 'sub', style: 'font-size:0.76rem;color:#334155;' }, `次回は ${partSnap539.idx + 1}問目からそのまま再開できます。`)
           ),
           el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;' },
             el('button', {
-              type: 'button', id: 'btnEkPartResume', class: 'btn primary sm',
+              type: 'button', id: 'btnEkPartResume', class: 'btn soft sm',
               onclick: () => { sfx.tap(); p261ResumePartFromSnapshot(app.ekGrade); }
-            }, `▶ 続きから（${partSnap539.idx}/${partSnap539.queueIds.length}問）`),
+            }, `▶ 続きから（${partName722}・${partSnap539.idx}/${partSnap539.queueIds.length}問）`),
             el('button', {
               type: 'button', class: 'btn soft sm',
               onclick: () => { sfx.tap(); p259ClearPartResume(true); app.renderEikenMenu(); }
@@ -270,8 +271,9 @@
       const minsMap = { '5': 25, '4': 35, '3': 50, '2p': 65, '2': 75, '1p': 90, '1': 100 };
       const best = ks.mockBest[app.ekGrade];
       const mc = $('ekMockCard');
-      const pausedMock = (window._p242PausedMock && window._p242PausedMock.grade === app.ekGrade && Array.isArray(window._p242PausedMock.queue) && window._p242PausedMock.queue.length > 0)
-        ? window._p242PausedMock : null;
+      const loadedMock722 = (typeof window._p619LoadPausedMock === 'function') ? window._p619LoadPausedMock() : window._p242PausedMock;
+      const pausedMock = (loadedMock722 && loadedMock722.grade === app.ekGrade && !loadedMock722.submitted && Array.isArray(loadedMock722.queue) && loadedMock722.queue.length > 0)
+        ? loadedMock722 : null;
       const isRo780 = typeof window !== 'undefined' && !!window.__EIGO_FLOW_READONLY__;
       const recBox = $('ekTodayRecBox');
       const mockProg619 = pausedMock ? `${(pausedMock.idx || 0) + 1}/${pausedMock.queue.length}問目` : '';
@@ -289,12 +291,12 @@
         ),
         el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;' },
           !mockResumeInRec619 ? el('button', {
-            type: 'button', class: 'btn primary sm',
+            type: 'button', class: 'btn soft sm',
             onclick: () => { sfx.tap(); if (typeof window._p242ResumePausedMock === 'function') window._p242ResumePausedMock(); }
           }, `▶ 中断中の${gLbl}模試を再開（${mockProg619}）`) : null,
           el('button', {
             type: 'button', class: 'btn soft sm',
-            onclick: () => { sfx.tap(); window._p242PausedMock = null; app.renderEikenMenu(); }
+            onclick: () => { sfx.tap(); if (typeof window._p619ClearPausedMock === 'function') window._p619ClearPausedMock(); else window._p242PausedMock = null; app.renderEikenMenu(); }
           }, '破棄')
         )
       ) : null;
@@ -317,21 +319,31 @@
           : '※ 戻るで途中保存・再開できます。')
       );
 
-      // Phase 555 (#72): 最上部に「▶ 今日の次はこれ」主ボタン1本を置く
+      // Phase 555 (#72) + Phase 722: 最上部に「▶ 今日の次はこれ」主ボタン1本を置く（中断中の模試があれば模試再開を主ボタンに一本化し、短文の続きは副ボタンへ格下げ）
       if (recBox) {
         let recLabel = '';
         let recSub = '';
         let recFn = null;
-        if (partSnap539) {
-          recLabel = `▶ 今日の次はこれ：続きから再開（${partSnap539.idx}/${partSnap539.queueIds.length}問済み）`;
-          recSub = '途中保存中のセットをそのまま再開します';
-          recFn = () => { sfx.tap(); p261ResumePartFromSnapshot(app.ekGrade); };
-        } else if (pausedMock) {
+        let recSecondaryBtn722 = null;
+        if (pausedMock) {
           recLabel = `▶ 今日の次はこれ：中断中の${gLbl}模試を再開（${mockProg619}）`;
           recSub = isRo780
             ? `残り ${fmtMmSs(pausedMock.remainSec || 0)}・確認モードのため非保存`
-            : `残り ${fmtMmSs(pausedMock.remainSec || 0)}・続きからそのまま進めます`;
+            : `残り ${fmtMmSs(pausedMock.remainSec || 0)}・模試の続きからそのまま進めます`;
           recFn = () => { sfx.tap(); if (typeof window._p242ResumePausedMock === 'function') window._p242ResumePausedMock(); };
+          if (partSnap539) {
+            recSecondaryBtn722 = el('button', {
+              type: 'button',
+              id: 'btnEkTodayRecPartSub',
+              class: 'btn soft sm',
+              style: 'margin-top:8px;min-height:44px;',
+              onclick: () => { sfx.tap(); p261ResumePartFromSnapshot(app.ekGrade); }
+            }, `▶ ${partName722}の続きから（${partSnap539.idx}/${partSnap539.queueIds.length}問）`);
+          }
+        } else if (partSnap539) {
+          recLabel = `▶ 今日の次はこれ：${partName722}を再開（${partSnap539.idx}/${partSnap539.queueIds.length}問済み）`;
+          recSub = `途中保存中の${partName722}をそのまま再開します`;
+          recFn = () => { sfx.tap(); p261ResumePartFromSnapshot(app.ekGrade); };
         } else if (gInfoMenu.queue.length > 0) {
           const recCnt611 = p611SafeCount(gInfoMenu.sheetCount != null ? gInfoMenu.sheetCount : gInfoMenu.queue.length);
           recLabel = recCnt611 !== null && recCnt611 > 0 ? `▶ 今日の次はこれ：苦手リベンジ（${recCnt611}問）` : '▶ 今日の次はこれ：苦手リベンジ';
@@ -353,7 +365,8 @@
             style: 'width:100%;min-height:48px;font-weight:900;font-size:0.96rem;',
             onclick: recFn
           }, recLabel),
-          el('div', { style: 'font-size:0.76rem;color:#475569;margin-top:6px;' }, recSub)
+          el('div', { style: 'font-size:0.76rem;color:#475569;margin-top:6px;' }, recSub),
+          recSecondaryBtn722
         );
       }
     }
