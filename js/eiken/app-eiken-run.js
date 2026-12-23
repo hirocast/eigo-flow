@@ -150,8 +150,14 @@
         }, `出題理由：${pickReason136}`));
       }
       const isDialogue706 = !!(it && it._part === 'vocab' && /(?:^|\n)\s*A\s*[:：]/.test(String(it.q || '')) && /(?:^|\n|\s)B\s*[:：]/.test(String(it.q || '')));
-      if (isDialogue706 && $('ekPartBadge') && app.EK && app.EK.kind !== 'mock') {
-        $('ekPartBadge').textContent = `💬 会話表現 ｜ ${app.EK.grade}級`;
+      if ($('ekPartBadge') && app.EK && app.EK.kind !== 'mock') {
+        if (isDialogue706) {
+          $('ekPartBadge').textContent = `💬 会話表現 ｜ ${app.EK.grade}級`;
+        } else if (it && it._part === 'vocab') {
+          $('ekPartBadge').textContent = `✏️ 文法・語彙 ｜ ${app.EK.grade}級`;
+        } else if (app.EK.title) {
+          $('ekPartBadge').textContent = app.EK.title;
+        }
       }
       if (typeof window !== 'undefined' && window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.renderForView === 'function') {
         const sub496 = (app.EK && app.EK.kind === 'mock') ? 'eiken_mock' : (isDialogue706 ? 'eiken_dialogue' : ('eiken_' + String((it && it._part) || 'reading')));
