@@ -959,5 +959,27 @@
     };
   }
 
-  global.EigoFlowEikenAux = { create };
+  const OFFICIAL_LISTENING_PLAYS = {
+    '5': { part1: 2, part2: 2, part3: 2, summary: '5級は全3部2回' },
+    '4': { part1: 2, part2: 2, part3: 2, summary: '4級は全3部2回' },
+    '3': { part1: 1, part2: 2, part3: 2, summary: '3級は第1部:1回 / 第2・3部:2回' },
+    '2p': { part1: 1, part2: 1, part3: 1, summary: '準2級は全3部1回' }
+  };
+
+  function getOfficialListeningSpec(grade, part, hasQuestion, itemId) {
+    let g = String(grade || '').toLowerCase().replace(/^eiken/, '').trim();
+    if (!OFFICIAL_LISTENING_PLAYS[g] && itemId) {
+      const m = String(itemId).match(/^el(2p|[345])_/i);
+      if (m) g = m[1].toLowerCase();
+    }
+    const row = OFFICIAL_LISTENING_PLAYS[g] || OFFICIAL_LISTENING_PLAYS['3'];
+    const pStr = String(part || '');
+    const isP1 = !hasQuestion && /第1部|Part\s*1/i.test(pStr);
+    const isP2 = /第2部|Part\s*2/i.test(pStr);
+    const isP3 = /第3部|Part\s*3/i.test(pStr);
+    const maxPlays = isP1 ? row.part1 : (isP2 ? row.part2 : (isP3 ? row.part3 : row.part2));
+    return { grade: OFFICIAL_LISTENING_PLAYS[g] ? g : '3', maxPlays, summary: row.summary };
+  }
+
+  global.EigoFlowEikenAux = { create, OFFICIAL_LISTENING_PLAYS, getOfficialListeningSpec };
 })(window);
