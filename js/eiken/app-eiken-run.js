@@ -921,9 +921,14 @@
         let officialLimit = false;
         try { officialLimit = localStorage.getItem('eigo_flow_ls_official_limit') === '1'; } catch (_) {}
         const isPart1 = !hasListeningQ602 && /第1部|Part\s*1/i.test(it.part || '');
-        const maxPlays = isPart1 ? 1 : 2;
+        const lisSpec770 = (window.EigoFlowEikenAux && typeof window.EigoFlowEikenAux.getOfficialListeningSpec === 'function')
+          ? window.EigoFlowEikenAux.getOfficialListeningSpec(it.grade || app.EK.grade, it.part, hasListeningQ602, it.id)
+          : { maxPlays: isPart1 ? 1 : 2, summary: '第1部:1回 / 第2・3部:2回' };
+        const maxPlays = lisSpec770.maxPlays;
         let playCount = 0;
         let isPlayingAudio = false;
+        let partPill770 = null;
+        let displayPart770 = '';
 
         const btnReplay = el('button', { type: 'button', class: 'btn sm primary' }, '🔊 音声を聞く');
         const btnSlow = el('button', { type: 'button', class: 'btn sm' }, '🐢 ゆっくり聞く');
@@ -936,13 +941,14 @@
           officialLimit = !officialLimit;
           try { localStorage.setItem('eigo_flow_ls_official_limit', officialLimit ? '1' : '0'); } catch (_) {}
           syncLimitUi();
-          toast(officialLimit ? '🎧 本番回数制限 ON（第1部:1回 / 第2・3部:2回）' : '🎧 本番回数制限 OFF（何度でも再生OK）');
+          if (partPill770 && displayPart770) partPill770.textContent = `🎧 ${displayPart770}${officialLimit ? `（本番${maxPlays}回）` : ''}`;
+          toast(officialLimit ? `🎧 本番回数制限 ON（${lisSpec770.summary}）` : '🎧 本番回数制限 OFF（何度でも再生OK）');
           }
         }, officialLimit ? '🎯 本番制限 ON' : '🎯 本番制限 OFF');
 
         const syncLimitUi = () => {
           btnLimitToggle.className = 'btn xs ' + (officialLimit ? 'primary' : 'soft');
-          btnLimitToggle.textContent = officialLimit ? `🎯 本番制限 ON (${isPart1 ? '1回' : '2回'})` : '🎯 本番制限 OFF';
+          btnLimitToggle.textContent = officialLimit ? `🎯 本番制限 ON (${maxPlays}回)` : '🎯 本番制限 OFF';
           btnToggleScript.hidden = !!(!isSilent && !app.EK.answered && helpStage < 2);
           if (officialLimit && !isSilent) {
           const rem = Math.max(0, maxPlays - playCount);
@@ -1078,7 +1084,8 @@
 
         const lisMetaRow530 = el('div', { class: 'p530-lis-meta-row' });
         const displayPart = (/第3部/.test(it.part || '') && /^A:/m.test(scriptText)) ? '第2部：会話' : (it.part || '');
-        if (displayPart) lisMetaRow530.appendChild(el('div', { class: 'p17-part-pill' }, `🎧 ${displayPart}${officialLimit ? `（本番${maxPlays}回）` : ''}`));
+        displayPart770 = displayPart;
+        if (displayPart) { partPill770 = el('div', { class: 'p17-part-pill' }, `🎧 ${displayPart}${officialLimit ? `（本番${maxPlays}回）` : ''}`); lisMetaRow530.appendChild(partPill770); }
         const pickEl530 = typeof body.querySelector === 'function' ? body.querySelector('.p494-pick-reason') : null;
         if (pickEl530) lisMetaRow530.appendChild(pickEl530);
         const lisTipsFold530 = el('details', { class: 'p530-lis-tips-fold' },
