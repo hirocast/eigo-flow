@@ -423,25 +423,77 @@
     return items.slice(0, 5);
   }
 
-  function deterministicPickDistractors(pool, excludeJa, count) {
+  function inferJaPos(ja) {
+    var raw = String(ja || '').trim();
+    if (!raw) return 'noun';
+    var head = raw.split(/[・／/（(]/)[0].trim() || raw;
+    if (head.indexOf('〜') !== -1 || head.indexOf('～') !== -1) return 'phrase';
+    if (/(?:すること|ている|ていた|れる|られる|する|した|った|んだ|いた|えた|きた|えた)$/.test(head)) return 'verb';
+    if (/(?:い|な|の|的|ある|ない)$/.test(head) && !/(?:日|階|駅|店|物|人|本|車|雨|雪|風|海|山|川|森|公園|図書館|天気|誕生日)$/.test(head)) return 'adj';
+    if (/(?:る|う|く|ぐ|す|つ|ぬ|ぶ|む)$/.test(head)) return 'verb';
+    if (/(?:に|は|で|と|て|よく|すぐ|また|もう)$/.test(head)) return 'adv';
+    return 'noun';
+  }
+
+  var POS_FALLBACKS745 = {
+    phrase: ['〜のそばで', '〜を準備する', '〜について話す', '〜の前に着く'],
+    verb: ['返す', '調べる', '準備する', '案内する', '参加する', '申し込む'],
+    adj: ['静かな', '便利な', '新しい', '安全な', '必要な', '大切な'],
+    adv: ['すぐに', 'ていねいに', '早めに', '時間どおりに', '前もって', '静かに'],
+    noun: ['案内所', '入り口', '予定表', '受付', '持ち物', '集合場所']
+  };
+
+  function deterministicPickDistractors(pool, excludeJa, count, seedStr, targetPos) {
     var out = [];
     var seen = {};
-    seen[String(excludeJa || '').trim()] = true;
-    for (var i = 0; i < pool.length && out.length < count; i++) {
-      var cand = String(pool[i] || '').trim();
-      if (cand && !seen[cand]) {
-        seen[cand] = true;
-        out.push(cand);
-      }
+    var ex = String(excludeJa || '').trim();
+    seen[ex] = true;
+    var list = Array.isArray(pool) ? pool : [];
+    var hash = 0;
+    var seed = String(seedStr || ex || 'seed');
+    for (var h = 0; h < seed.length; h++) hash = ((hash * 31) + seed.charCodeAt(h)) >>> 0;
+    var start = list.length ? (hash % list.length) : 0;
+    for (var i = 0; i < list.length && out.length < count; i++) {
+      var cand = String(list[(start + i) % list.length] || '').trim();
+      if (!cand || seen[cand]) continue;
+      if (targetPos && inferJaPos(cand) !== targetPos) continue;
+      seen[cand] = true;
+      out.push(cand);
     }
-    var fallbacks = ['とても静かな場所', '毎日練習すること', '新しい予定を決める', '友だちと相談する'];
+    var fallbacks = (targetPos && POS_FALLBACKS745[targetPos]) || POS_FALLBACKS745.noun;
+    var fbStart = fallbacks.length ? (hash % fallbacks.length) : 0;
     for (var f = 0; f < fallbacks.length && out.length < count; f++) {
-      if (!seen[fallbacks[f]]) {
-        seen[fallbacks[f]] = true;
-        out.push(fallbacks[f]);
+      var fc = fallbacks[(fbStart + f) % fallbacks.length];
+      if (!seen[fc]) {
+        seen[fc] = true;
+        out.push(fc);
       }
     }
     return out;
+  }
+
+  function selectContextVocabWords(passage, validWords) {
+    var titleLow = String((passage && passage.title) || '').toLowerCase();
+    var sents = splitPassageSentences((passage && passage.passage) || '');
+    var firstLow = String(sents[0] || '').toLowerCase();
+    var isGreetingFirst = /^welcome\s+to\b|^hi\b|^hello\b|^dear\b/.test(firstLow);
+    return (validWords || []).slice().sort(function (a, b) {
+      function score(w) {
+        var enLow = String((w && w.en) || '').trim().toLowerCase();
+        var s = 0;
+        var inTitle = enLow && titleLow.indexOf(enLow) !== -1;
+        var inGreetingOnly = isGreetingFirst && enLow && hasPhraseInPassage(firstLow, enLow) &&
+          sents.slice(1).every(function (st) { return !hasPhraseInPassage(st, enLow); });
+        if (inTitle) s -= 100;
+        if (inGreetingOnly) s -= 60;
+        if (enLow.indexOf(' ') !== -1) s += 25;
+        var pos = inferJaPos(w && w.ja);
+        if (pos === 'phrase') s += 20;
+        else if (pos === 'verb' || pos === 'adj' || pos === 'adv') s += 10;
+        return s;
+      }
+      return score(b) - score(a);
+    });
   }
 
   function buildVocabCheckQuestion(passage, word, distractorJaPool, suffixIdx) {
@@ -450,11 +502,12 @@
     for (var i = 0; i < sents.length; i++) {
       if (hasPhraseInPassage(sents[i], word.en)) { ctxSent = sents[i]; break; }
     }
-    var wrongJas = deterministicPickDistractors(distractorJaPool, word.ja, 3);
+    var seedStr = String(passage.id || '') + ':' + String(word.en || '') + ':' + suffixIdx;
+    var targetPos = inferJaPos(word.ja);
+    var wrongJas = deterministicPickDistractors(distractorJaPool, word.ja, 3, seedStr, targetPos);
     var opts = [word.ja, wrongJas[0], wrongJas[1], wrongJas[2]];
     // Deterministic rotation by passage id hash so correct answer isn't always index 0
     var hash = 0;
-    var seedStr = String(passage.id || '') + ':' + String(word.en || '') + ':' + suffixIdx;
     for (var h = 0; h < seedStr.length; h++) hash = ((hash * 31) + seedStr.charCodeAt(h)) >>> 0;
     var ansIdx = hash % 4;
     if (ansIdx !== 0) {
@@ -468,10 +521,9 @@
         whyOthers[oi] = '「' + word.en + '」は「' + opts[oi] + '」ではなく「' + word.ja + '」の意味で本文に使われています。';
       }
     }
-    var slashCtx = ctxSent ? ('\n目安：' + slashSplitSentence(ctxSent)) : '';
     return {
       id: passage.id + '_p664_vocab_' + suffixIdx,
-      q: '【本文の語句・構文】本文に出てくる「' + word.en + '」の意味として正しいものは？' + slashCtx,
+      q: '【本文の語句・構文】本文の文脈で「' + word.en + '」はどのような意味で使われていますか？',
       opts: opts,
       ans: ansIdx,
       exp: '本文中の「' + word.en + '」は「' + word.ja + '」という意味です。' + (ctxSent ? '（根拠文：' + ctxSent + '）' : ''),
@@ -569,8 +621,9 @@
     var queue = baseQs.slice();
     // Target ~5 questions: add 1 vocab/construction Q (or 2 if baseQs <= 2) + 1 slash/read-aloud Q
     var vocabNeeded = baseQs.length <= 2 ? 2 : 1;
-    for (var v = 0; v < vocabNeeded && v < validWords.length; v++) {
-      queue.push(buildVocabCheckQuestion(passage, validWords[v], distractorJaPool, v + 1));
+    var rankedWords = selectContextVocabWords(passage, validWords);
+    for (var v = 0; v < vocabNeeded && v < rankedWords.length; v++) {
+      queue.push(buildVocabCheckQuestion(passage, rankedWords[v], distractorJaPool, v + 1));
     }
     queue.push(buildSlashCheckQuestion(passage, validWords, bridgeGrammar));
     return queue;
