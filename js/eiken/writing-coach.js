@@ -655,6 +655,78 @@
     return issues;
   }
 
+  function buildWritingCriterionBasis(text, isEmail, issueCount) {
+    const s = String(text || '').trim();
+    const words = s.match(/[A-Za-z]+(?:[-'][A-Za-z]+)*/g) || [];
+    const wcNum = words.length;
+    const uniqRatio = wcNum > 0 ? (new Set(words.map((w) => w.toLowerCase())).size / wcNum) : 0;
+    const qMarks = (s.match(/\?/g) || []).length;
+    const sents = s.split(/[.!?]+/).map((x) => x.trim()).filter(Boolean).length;
+    const hasReason = /\b(because|first|second|also|so)\b/i.test(s);
+    const hasGreet = /\b(thank you|hi|hello|dear)\b/i.test(s);
+    const hasOpinion = /\b(i think|i agree|i disagree|i like|i prefer|i want)\b/i.test(s);
+    const minW = isEmail ? 15 : 25;
+    const maxW = isEmail ? 25 : 35;
+    const inRange = wcNum >= minW && wcNum <= maxW;
+    const cnt = Number(issueCount) || 0;
+    return [
+      {
+        label: '内容',
+        text: isEmail
+          ? (qMarks >= 2 ? ('質問への返答と逆質問（' + qMarks + 'つ）が揃っています') : '質問への返答と逆質問を2つ入れよう')
+          : (hasOpinion && hasReason ? '自分の立場と理由が明確に書けています' : '立場（I think...）と理由2つを入れよう')
+      },
+      {
+        label: '構成',
+        text: isEmail
+          ? (hasGreet && sents >= 3 ? 'あいさつ→返答→逆質問の流れが自然です' : 'あいさつ・返答・逆質問の順で書こう')
+          : (sents >= 3 && hasReason ? '立場→理由の3文構成で整理されています' : 'First / Second を使って3文でまとめよう')
+      },
+      {
+        label: '語彙',
+        text: inRange
+          ? (wcNum + '語で目安内' + (uniqRatio >= 0.65 ? '・語句の偏りも少なめです' : 'です'))
+          : ('いま' + wcNum + '語（目安' + minW + '〜' + maxW + '語）')
+      },
+      {
+        label: '文法',
+        text: cnt === 0 ? '文法・スペルの誤りは検出されませんでした' : (cnt + '件の修正ポイントを確認しよう')
+      }
+    ];
+  }
+
+  function renderRubricBasis717(text, isEmail, issueCount) {
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+    const out = document.getElementById('p41RubricOut');
+    if (!out || out.hidden) return;
+    const old = typeof out.querySelector === 'function' ? out.querySelector('.p717-rubric-basis') : null;
+    if (old && typeof old.remove === 'function') old.remove();
+    const basis = buildWritingCriterionBasis(text, isEmail, issueCount);
+    const box = document.createElement('div');
+    box.className = 'p717-rubric-basis';
+    box.style.cssText = 'margin-top:6px;padding:7px 9px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:0.74rem;line-height:1.5;color:#334155;';
+    basis.forEach((b) => {
+      const row = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.style.cssText = 'color:#0f172a;margin-right:4px;';
+      strong.textContent = b.label + '：';
+      row.appendChild(strong);
+      row.appendChild(document.createTextNode ? document.createTextNode(b.text) : (() => { const sp = document.createElement('span'); sp.textContent = b.text; return sp; })());
+      box.appendChild(row);
+    });
+    out.appendChild(box);
+    // Deduplicate redundant generic full-score advice line when 0 issues
+    if ((Number(issueCount) || 0) === 0 && typeof out.querySelectorAll === 'function') {
+      const divs = out.querySelectorAll('div');
+      for (let i = 0; i < divs.length; i++) {
+        const d = divs[i];
+        if (d && d !== box && String(d.textContent || '').includes('公式4観点すべて満点基準クリア')) {
+          d.hidden = true;
+        }
+      }
+    }
+  }
+
   function buildWritingGrowthLine(result, prevIssueCount, isEmail, masteryStats) {
     const s0 = (result && result.originalText) || '';
     if (((s0.match(/[A-Za-z]+|\b[AI]\b/g) || []).length < 3) || /\.{2,}|…/.test(s0)) return '✏️ まずは英語の文を完成させてから採点しよう';
@@ -810,6 +882,8 @@
   global.EigoFlowWritingCoach = {
     analyzeOfflineEiken3Rules,
     buildWritingGrowthLine,
+    buildWritingCriterionBasis,
+    renderRubricBasis717,
     buildLiveWritingMeterState,
     formatWritingTimerDisplay,
     buildWritingTimerState,
@@ -1216,12 +1290,18 @@
                 : '✨ あなたの英文の添削：文法・スペルミスなし！');
           coachBox.appendChild(title);
 
-          if (growthLineText) {
+          const isDupPerfectPraise717 = !isPendingOnline && result.issues.length === 0 && typeof growthLineText === 'string' && growthLineText.includes('本番満点レベルです');
+          if (growthLineText && !isDupPerfectPraise717) {
             const gLine = document.createElement('div');
             gLine.className = 'p148-growth-line';
             gLine.style.cssText = 'margin:0 0 6px;padding:6px 10px;border-radius:9px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:0.76rem;font-weight:800;color:#065f46;';
             gLine.textContent = growthLineText;
             coachBox.appendChild(gLine);
+          }
+          if (!isPendingOnline) {
+            const curItem717 = global._p60CurrentWritingItem || null;
+            const curIsMail717 = curItem717 ? curItem717.type === 'email' : /E-MAIL|メール/i.test(String(body.textContent || ''));
+            renderRubricBasis717(result.originalText || (ta ? ta.value : ''), curIsMail717, result.issues.length);
           }
 
           if (ltStatusText) {
