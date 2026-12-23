@@ -554,7 +554,7 @@
         const norm755 = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]+/g, ' ').trim();
         const cNorm755 = norm755(chosenText);
         if (cNorm755) {
-          const segs755 = tail755.split(/(?=(?:^|\s)[1-4]\.\s)/).map(s => s.trim()).filter(Boolean);
+          const segs755 = tail755.replace(/([。！？）\)\s])([1-4]\.\s)/g, '$1\n$2').split(/\n/).map(s => s.trim()).filter(Boolean);
           const kept755 = segs755.filter(seg => {
             const label755 = seg.split(/[：:]/)[0] || '';
             const lNorm755 = norm755(label755.replace(/^[1-4]\.\s*/, ''));
