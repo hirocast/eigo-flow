@@ -648,6 +648,137 @@
     return out;
   }
 
+  function hasGrammarErr(a, b) {
+    const all = [].concat(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []);
+    return all.some((x) => !/スペル|綴り|語彙|語数|spell|typo/i.test(String(x || '')));
+  }
+
+  function classifyWritingIssues741(arr) {
+    if (!Array.isArray(arr)) { const n = Number(arr) || 0; return { spell: 0, grammar: n, total: n }; }
+    let spell = 0, grammar = 0;
+    arr.forEach((x) => {
+      const k = String((x && x.category) || '') + ' ' + String((x && x.id) || '');
+      if (/スペル|綴り|語彙|spell|typo/i.test(k)) spell++;
+      else if (!/語数|構成|内容|逆質問|word_count|second_reason|opinion_claim|reverse_q/i.test(k)) grammar++;
+    });
+    return { spell, grammar, total: arr.length };
+  }
+
+  function buildWritingCriterionBasis747(text, isEmail, issuesOrCount) {
+    const s = String(text || '').trim();
+    const words = s.match(/[A-Za-z]+(?:[-'][A-Za-z]+)*/g) || [];
+    const wcNum = words.length;
+    const uniqRatio = wcNum > 0 ? (new Set(words.map((w) => w.toLowerCase())).size / wcNum) : 0;
+    const qMarks = (s.match(/\?/g) || []).length;
+    const sents = s.split(/[.!?]+/).map((x) => x.trim()).filter(Boolean).length;
+    const hasReason = /\b(because|first|second|also|so)\b/i.test(s);
+    const hasTwoR = sents >= 3 && ((/\bfirst\b/i.test(s) && /\bsecond\b/i.test(s)) || /\b(second|also|in addition)\b/i.test(s));
+    const hasGreet = /\b(thank you|hi|hello|dear)\b/i.test(s);
+    const hasOpinion = /\b(i think|i agree|i disagree|i like|i prefer|i want)\b/i.test(s);
+    const minW = isEmail ? 15 : 25;
+    const maxW = isEmail ? 25 : 35;
+    const inRange = wcNum >= minW && wcNum <= maxW;
+    const cls = classifyWritingIssues741(issuesOrCount);
+    return [
+      {
+        label: '内容',
+        text: isEmail
+          ? (qMarks >= 2 ? ('質問への返答と逆質問（' + qMarks + 'つ）が揃っています') : '質問への返答と逆質問を2つ入れよう')
+          : (hasOpinion && hasReason && hasTwoR && wcNum >= minW
+              ? '自分の立場と理由が明確に書けています'
+              : (wcNum < minW
+                  ? (hasTwoR
+                      ? ('いま' + wcNum + '語（目安' + minW + '〜' + maxW + '語）。語数が足りないため、具体例や理由の補足を足そう')
+                      : ('いま' + wcNum + '語（目安' + minW + '〜' + maxW + '語）。語数が足りないため、理由を2つに増やそう'))
+                  : (hasTwoR ? '立場（I think...）をはっきり書こう' : '立場（I think...）と理由2つを入れよう')))
+      },
+      {
+        label: '構成',
+        text: isEmail
+          ? (hasGreet && sents >= 3 ? 'あいさつ→返答→逆質問の流れが自然です' : 'あいさつ・返答・逆質問の順で書こう')
+          : (sents >= 3 && hasReason && hasTwoR ? '立場→理由の3文構成で整理されています' : 'First / Second を使って3文でまとめよう')
+      },
+      {
+        label: '語彙',
+        text: cls.spell > 0
+          ? ('スペルミスが' + cls.spell + '件あります（語彙で減点対象）')
+          : (inRange
+              ? (wcNum + '語で目安内' + (uniqRatio >= 0.65 ? '・語句の偏りも少なめです' : 'です'))
+              : ('スペルミスなし・' + (uniqRatio >= 0.65 ? '語句の偏りも少なめです' : '同じ語句の繰り返しを減らそう')))
+      },
+      {
+        label: '文法',
+        text: cls.grammar === 0 ? '文法の誤りは検出されませんでした' : ('文法の修正ポイントが' + cls.grammar + '件あります')
+      }
+    ];
+  }
+
+  function syncWritingRubricDom747(out, text, isEmail, issuesOrCount) {
+    if (!out || out.hidden) return;
+    const cls = classifyWritingIssues741(issuesOrCount);
+    if (typeof out.querySelectorAll === 'function') {
+      let sum = 0, chg = false;
+      out.querySelectorAll('.p41-rubric-cell').forEach((c) => {
+        const sp = c.querySelector && c.querySelector('span');
+        const st = c.querySelector && c.querySelector('strong');
+        const lbl = sp ? String(sp.textContent || '').trim() : '';
+        const m = st && String(st.textContent || '').match(/^(\d+)\s*\/\s*4$/);
+        let v = m ? Number(m[1]) : 0;
+        if (lbl === '語彙' && cls.spell > 0 && m && (!c.dataset || !c.dataset.p741SpellSynced)) {
+          const nv = Math.max(1, Math.min(3, v - Math.min(2, cls.spell)));
+          if (nv < v) { v = nv; st.textContent = v + '/4'; chg = true; }
+          if (c.dataset) c.dataset.p741SpellSynced = '1';
+        }
+        if (lbl === '文法' && cls.grammar === 0 && m && v < 4 && (!c.dataset || !c.dataset.p747GrammarSynced)) {
+          v = 4;
+          st.textContent = '4/4';
+          chg = true;
+          if (c.dataset) c.dataset.p747GrammarSynced = '1';
+        }
+        sum += v;
+      });
+      if (chg && sum > 0) {
+        const hs = out.querySelectorAll('strong, div');
+        for (let i = 0; i < hs.length; i++) {
+          const h = hs[i];
+          if (h && /\/\s*16点/.test(String(h.textContent || '')) && (!h.children || !h.children.length)) {
+            h.textContent = String(h.textContent).replace(/\d+\s*\/\s*16点/, sum + ' / 16点');
+            break;
+          }
+        }
+      }
+      // Collapse secondary advice line when primary next step is already shown (avoid 3 competing next steps)
+      const hasPrimaryWarn = !!(out.querySelector && out.querySelector('.p309-writing-warn-head'));
+      if (hasPrimaryWarn || cls.total > 0) {
+        out.querySelectorAll('div').forEach((d) => {
+          const t = String((d && d.textContent) || '');
+          if (d && t.startsWith('💡 満点アドバイス：') && (!d.children || !d.children.length)) {
+            d.hidden = true;
+          }
+        });
+      }
+    }
+    const old = typeof out.querySelector === 'function' ? out.querySelector('.p717-rubric-basis') : null;
+    if (old && typeof old.remove === 'function') old.remove();
+    const box = document.createElement('div');
+    box.className = 'p717-rubric-basis';
+    box.style.cssText = 'margin-top:6px;padding:7px 9px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:0.74rem;line-height:1.5;color:#334155;';
+    buildWritingCriterionBasis747(text, isEmail, issuesOrCount).forEach((b) => {
+      const row = document.createElement('div'), strong = document.createElement('strong');
+      strong.style.cssText = 'color:#0f172a;margin-right:4px;';
+      strong.textContent = b.label + '：';
+      row.appendChild(strong);
+      row.appendChild(document.createTextNode ? document.createTextNode(b.text) : (() => { const sp = document.createElement('span'); sp.textContent = b.text; return sp; })());
+      box.appendChild(row);
+    });
+    out.appendChild(box);
+    if (cls.total === 0 && typeof out.querySelectorAll === 'function') {
+      out.querySelectorAll('div').forEach((d) => {
+        if (d && d !== box && String(d.textContent || '').includes('公式4観点すべて満点基準クリア')) d.hidden = true;
+      });
+    }
+  }
+
   const api = {
     cleanEn,
     normalizeForEval,
@@ -663,6 +794,10 @@
     formatOrderSlotText,
     formatOrderSentence,
     buildOfflineSpellingCoachIssues,
+    hasGrammarErr,
+    classifyWritingIssues741,
+    buildWritingCriterionBasis747,
+    syncWritingRubricDom747,
     COMMON_SPELLING_TRAPS,
     PARAPHRASE_SUGGESTIONS
   };

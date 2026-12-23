@@ -327,15 +327,13 @@
       const hasMidLower = /[.!?]\s+[a-z]/.test(clean);
       const localPrec = (typeof runLocalPrecisionCheck === 'function') ? runLocalPrecisionCheck(clean) : [];
 
-      const trapRes68 = (window.EigoFlowGrading && typeof window.EigoFlowGrading.evaluateWritingGrammarTraps === 'function')
-        ? window.EigoFlowGrading.evaluateWritingGrammarTraps(clean)
-        : { issues: [], trapCount: 0 };
+      const trapRes68 = (g741 && typeof g741.evaluateWritingGrammarTraps === 'function') ? g741.evaluateWritingGrammarTraps(clean) : { issues: [], trapCount: 0 };
 
       // 4. Grammar (0-4)
       let grammar = 4;
       if (hasLowerI) grammar--;
       if (hasMidLower) grammar = Math.max(1, grammar - 1);
-      if (p32.issues.length > 0 || localPrec.length > 0) grammar = Math.max(1, grammar - 1);
+      if (g741 ? g741.hasGrammarErr(p32.issues, localPrec) : (p32.issues.length || localPrec.length)) grammar = Math.max(1, grammar - 1);
       if (trapRes68.trapCount > 0) grammar = Math.max(1, grammar - 1);
       if (trapRes68.trapCount >= 2) grammar = Math.max(1, grammar - 1);
       if (clean && (!/^[A-Z]/.test(clean) || (!isEmail && !/[.!?]$/.test(clean)) || (isEmail && !/[.!?,]$/.test(clean)))) grammar = Math.max(1, grammar - 1);
