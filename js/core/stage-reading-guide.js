@@ -64,8 +64,8 @@
     },
     eiken_vocab: {
       step: 1,
-      badge: '工程① 単語・熟語（長文の土台）',
-      text: '長文・会話の土台の語彙を固めます。'
+      badge: '✏️ 短文・会話4択（語彙・文法）',
+      text: '短文や会話に合う語彙・文法を選びます。'
     },
     eiken_dialogue: {
       step: 0,
@@ -91,6 +91,11 @@
       step: 0,
       badge: '✍️ 英作文（構文アウトプット）',
       text: '単語と構文で文を組み立てます。'
+    },
+    eiken_speaking: {
+      step: 0,
+      badge: '🗣️ 英語即答トレーニング',
+      text: '質問に英語でパッと答える練習です。'
     },
     eiken_mock: {
       step: 0,

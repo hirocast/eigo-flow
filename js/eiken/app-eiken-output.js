@@ -17,6 +17,9 @@
       $('ekStageWrap').hidden = false;
       $('ekResultWrap').hidden = true;
       $('ekPartBadge').textContent = `英検${grade}級 英語即答トレーニング`;
+      if (typeof window !== 'undefined' && window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.renderForView === 'function') {
+        try { window.EigoFlowStageReadingGuide.renderForView('viewEiken', { subStage: 'eiken_speaking' }); } catch (_) {}
+      }
       if (typeof window !== 'undefined' && typeof window.eigoFlowClearEkStickyBar === 'function') window.eigoFlowClearEkStickyBar();
       if ($('ekNextStickyBar')) $('ekNextStickyBar').hidden = true;
       $('ekExplainBox').hidden = true;
@@ -76,6 +79,9 @@
       $('ekStageWrap').hidden = false;
       $('ekResultWrap').hidden = true;
       $('ekPartBadge').textContent = `英検${ekGradeLabel(grade)} ライティング＆二次面接`;
+      if (typeof window !== 'undefined' && window.EigoFlowStageReadingGuide && typeof window.EigoFlowStageReadingGuide.renderForView === 'function') {
+        try { window.EigoFlowStageReadingGuide.renderForView('viewEiken', { subStage: 'eiken_writing' }); } catch (_) {}
+      }
       $('ekProgBadge').textContent = '実践トレーニング';
       const scoreRowWi = $('ekOkCnt') && $('ekOkCnt').parentElement && $('ekOkCnt').parentElement.parentElement;
       if (scoreRowWi) scoreRowWi.hidden = true;
