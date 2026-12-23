@@ -348,7 +348,7 @@
       var vtNote = doc.createElement('div');
       vtNote.className = 'p11-vocab-touch-note';
       vtNote.style.cssText = 'font-size:0.72rem;color:#64748b;margin-top:3px;line-height:1.4;font-weight:700;';
-      vtNote.textContent = '※「単語接触」は単語練習（コトバ・スプリント）で今日ふれた語数（英検問題数とは別カウント）です。';
+      vtNote.textContent = '※単語練習で今日ふれた語数（問題数とは別）';
       vtPill.parentNode.insertBefore(vtNote, vtPill.nextSibling || null);
     }
   }
@@ -387,7 +387,7 @@
     try {
       var homeCovNote = doc.querySelector && doc.querySelector('#viewHome .p196-other-grades-details .p550-pct-diff-note');
       if (homeCovNote && typeof homeCovNote.textContent === 'string' && homeCovNote.textContent.indexOf('以前ほかの級') === -1) {
-        homeCovNote.textContent = homeCovNote.textContent.trim() + ' ほかの級の％はその級の問題を1回以上解いた割合のため、以前ほかの級（3級など）を先に解いた履歴があると学習中の級より高く表示されることがあります。';
+        homeCovNote.textContent = homeCovNote.textContent.trim() + ' 以前ほかの級（3級など）を先に解いた履歴があると高め。';
       }
       var covDetailsList = doc.querySelectorAll ? doc.querySelectorAll('#viewHome .p196-other-grades-details') : [];
       for (var cd = 0; cd < covDetailsList.length; cd++) {
@@ -397,7 +397,7 @@
           var covNote788 = doc.createElement('div');
           covNote788.className = 'p788-grade-coverage-note';
           covNote788.style.cssText = 'font-size:0.74rem;color:#334155;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.45;';
-          covNote788.textContent = '※級ごとに問題の母数と過去の学習履歴が違うため、％は級同士で直接比べられません（いま学習中の級を目安にしてください）。';
+          covNote788.textContent = '※級ごとに母数が違うため％は直接比べられません。';
           detEl.appendChild(covNote788);
         }
       }
@@ -422,7 +422,7 @@
           var stepNote = doc.createElement('div');
           stepNote.className = 'p11-step-scale-note';
           stepNote.style.cssText = 'font-size:0.72rem;color:#64748b;margin-top:4px;line-height:1.4;font-weight:700;';
-          stepNote.textContent = '※ Step（1〜5）は学習段階の節目、上の「全体の進捗%」はその中での細かな進み具合です。';
+          stepNote.textContent = '※Stepは節目、全体進捗%は細かい進み具合。';
           msCard.appendChild(stepNote);
         }
       }
@@ -821,7 +821,7 @@
         var note = doc.createElement('div');
         note.className = 'p537-due-relation-note';
         if (note.style) note.style.cssText = 'margin-top:5px;font-size:0.7rem;color:#475569;line-height:1.45;';
-        note.textContent = '※ホーム上部の「忘れかけ」＝いまの級の本番問題のみ／ここ＝全級の単語・基礎カードを含む総数です。';
+        note.textContent = '※上＝本番問題のみ／ここ＝単語・基礎カードを含む総数';
         if (typeof box.appendChild === 'function') {
           box.appendChild(note);
           changes++;
@@ -843,7 +843,7 @@
       body.className = 'p438-home-details-body';
       var legendEx = doc.createElement('p');
       legendEx.className = 'p438-metric-legend';
-      legendEx.textContent = '※全体進捗%＝復習・単語を含む総合目安／下の級別%＝本番問題の出題カバー率（実数）';
+      legendEx.textContent = '※全体%＝総合目安／級別%＝本番カバー率';
       body.appendChild(legendEx);
       details.appendChild(body);
     }
@@ -856,7 +856,7 @@
       body.className = 'p438-home-details-body';
       var legend = doc.createElement('p');
       legend.className = 'p438-metric-legend';
-      legend.textContent = '※全体進捗%＝復習・単語を含む総合目安／下の級別%＝本番問題の出題カバー率（実数）';
+      legend.textContent = '※全体%＝総合目安／級別%＝本番カバー率';
       body.appendChild(legend);
       details.appendChild(sum);
       details.appendChild(body);
