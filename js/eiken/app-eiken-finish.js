@@ -40,8 +40,8 @@
       hero.classList.toggle('win', displayScore >= 60);
       $('ekResScore').textContent = scriptAssisted748 > 0
         ? (evalTotal748 > 0
-            ? `${evalOk748} / ${evalTotal748} 問正解（＋スクリプト参考 ${scriptAssisted748}問）`
-            : `参考回答 ${scriptAssisted748} / ${total} 問（聞き取り集計対象外）`)
+            ? `${evalOk748} / ${evalTotal748} 問正解（全${total}問中・＋スクリプト参考 ${scriptAssisted748}問）`
+            : `全${total}問（スクリプト参考 ${scriptAssisted748}問・聞き取り集計対象外）`)
         : ((p97AllFixed || isPerfect) ? '100点！' : `${app.EK.ok} / ${total} 問正解`);
       $('ekResScore').classList.toggle('perfect', isPerfect);
 
@@ -198,8 +198,8 @@
           el('div', { style: 'font-size:0.86rem;font-weight:900;' }, isRo743 ? '📋 今回のプレビュー結果' : kGrade.badge),
           el('div', { style: 'font-size:0.74rem;font-weight:800;margin-top:2px;' }, scriptAssisted748 > 0
             ? (evalTotal748 > 0
-                ? `今回の結果：${evalOk748} / ${evalTotal748}問（正答率 ${score}% ｜ スクリプト参考 ${scriptAssisted748}問は集計対象外）`
-                : `今回の結果：スクリプト参考 ${scriptAssisted748}問（聞き取り集計対象外）`)
+                ? `全${total}問：通常正解 ${evalOk748}・誤答 ${Math.max(0, evalTotal748 - evalOk748)}・スクリプト参考 ${scriptAssisted748}（正答率 ${score}% ｜ スクリプト参考 ${scriptAssisted748}問は集計対象外）`
+                : `全${total}問：スクリプト参考 ${scriptAssisted748}（聞き取り集計対象外）`)
             : `今回の結果：${app.EK.ok} / ${total}問（正答率 ${score}%）`),
           !isRo743 ? el('div', { style: 'font-size:0.77rem;font-weight:700;margin-top:3px;' }, kGrade.desc) : null,
           (!isRo743 && window._p259 && window._p259.buildSheetPrintSummary) ? window._p259.buildSheetPrintSummary(pStats116) : null,
@@ -329,14 +329,20 @@
       if (gInfo.isNewBest) gHighlights.push(`👑 自己ベスト更新！（${gInfo.prevScore}点 → ${score}点）${isRo743 ? '（プレビュー・記録されません）' : ''}`);
       else if (gInfo.diff !== null && gInfo.diff > 0) gHighlights.push(`📈 前回より +${gInfo.diff}点アップ！（${gInfo.prevScore}点 → ${score}点）`);
       if (gInfo.conquered > 0) gHighlights.push(`✨ 前できなかった ${gInfo.conquered}問 を完全克服！`);
-      const scriptAssisted617 = Number(app.EK._p617ScriptAssistedOk) || 0;
+      const scriptAssisted617 = Math.min(app.EK.ok, Number(app.EK._p617ScriptAssistedOk) || 0);
+      const regOk754 = Math.max(0, app.EK.ok - scriptAssisted617);
       if (app.EK.ok > 0) {
         if (!isPerfect) {
-          if (masteredPts586.length > 0) {
+          if (scriptAssisted617 > 0) {
+            if (regOk754 > 0) {
+              const ptNote754 = masteredPts586.length > 0 ? `（「${masteredPts586.join('」「')}」が身についた！）` : '';
+              gHighlights.push(`👏 通常正解：${regOk754}問${ptNote754}`);
+            } else if (masteredPts586.length > 0) {
+              gHighlights.push(`🌟 身についた内容：「${masteredPts586.join('」「')}」`);
+            }
+            gHighlights.push(`📖 スクリプトを見て正解：${scriptAssisted617}問（次は音だけで挑戦）`);
+          } else if (masteredPts586.length > 0) {
             gHighlights.push(`👏 今回クリア：${app.EK.ok}問（「${masteredPts586.join('」「')}」が身についた！）`);
-            if (scriptAssisted617 > 0) gHighlights.push(`📖 うち${scriptAssisted617}問はスクリプトを見て正解（次は音だけで挑戦）`);
-          } else if (scriptAssisted617 > 0) {
-            gHighlights.push(`📖 今回クリア：${app.EK.ok}問（うち${scriptAssisted617}問はスクリプトを見て正解・次は音だけで挑戦）`);
           } else {
             gHighlights.push(`👏 今回 ${app.EK.ok}問クリア！確実に前へ進んでいます！`);
           }
@@ -345,7 +351,7 @@
             gHighlights.push(`🌟 身についた内容：「${masteredPts586.join('」「')}」`);
           }
           if (scriptAssisted617 > 0) {
-            gHighlights.push(`📖 リスニング${scriptAssisted617}問はスクリプトを見て正解（次は音だけで挑戦）`);
+            gHighlights.push(`📖 スクリプトを見て正解：${scriptAssisted617}問（次は音だけで挑戦）`);
           }
         }
       }
