@@ -25,15 +25,24 @@
       if ($('ekNextStickyBar')) $('ekNextStickyBar').hidden = true;
       $('ekResultWrap').hidden = false;
       const total = app.EK._p97BaseTotal || app.EK.queue.length;
-      const score = total > 0 ? Math.round((app.EK.ok / total) * 100) : 0;
+      const scriptAssisted748 = Math.min(app.EK.ok, Number(app.EK._p617ScriptAssistedOk) || 0);
+      const evalTotal748 = Math.max(0, total - scriptAssisted748);
+      const evalOk748 = Math.max(0, app.EK.ok - scriptAssisted748);
+      const score = scriptAssisted748 > 0
+        ? (evalTotal748 > 0 ? Math.round((evalOk748 / evalTotal748) * 100) : 0)
+        : (total > 0 ? Math.round((app.EK.ok / total) * 100) : 0);
       const p97UniqMiss = new Set((app.EK.missed || []).map(x => x.id)).size;
       const p97FixedCnt = app.EK._p97FixedIds ? Object.keys(app.EK._p97FixedIds).length : 0;
       const p97AllFixed = p97UniqMiss > 0 && p97FixedCnt >= p97UniqMiss;
-      const isPerfect = (score === 100 && app.EK.missed.length === 0) || p97AllFixed;
-      const displayScore = p97AllFixed ? 100 : score;
+      const isPerfect = scriptAssisted748 === 0 && ((score === 100 && app.EK.missed.length === 0) || p97AllFixed);
+      const displayScore = (scriptAssisted748 === 0 && p97AllFixed) ? 100 : score;
       const hero = $('ekResHero');
       hero.classList.toggle('win', displayScore >= 60);
-      $('ekResScore').textContent = (p97AllFixed || isPerfect) ? '100点！' : `${app.EK.ok} / ${total} 問正解`;
+      $('ekResScore').textContent = scriptAssisted748 > 0
+        ? (evalTotal748 > 0
+            ? `${evalOk748} / ${evalTotal748} 問正解（＋スクリプト参考 ${scriptAssisted748}問）`
+            : `参考回答 ${scriptAssisted748} / ${total} 問（聞き取り集計対象外）`)
+        : ((p97AllFixed || isPerfect) ? '100点！' : `${app.EK.ok} / ${total} 問正解`);
       $('ekResScore').classList.toggle('perfect', isPerfect);
 
       const isRo743 = typeof window !== 'undefined' && Boolean(window.__EIGO_FLOW_READONLY__);
@@ -100,7 +109,14 @@
         saveData();
       }
       const ekWrapEl = $('ekResultWrap');
-      if (isPerfect) {
+      if (scriptAssisted748 > 0 && app.EK.missed.length === 0) {
+        if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'script_assisted');
+        sfx.ok();
+        $('ekResBadge').textContent = '📖 スクリプト補助ありで完了（聞き取りは集計対象外）';
+        $('ekResMsg').textContent = evalTotal748 > 0
+          ? `通常問題 ${evalOk748}/${evalTotal748}問（${score}%）・スクリプト表示 ${scriptAssisted748}問は聞き取り集計対象外です`
+          : `スクリプト表示 ${scriptAssisted748}問は聞き取り集計対象外です（音が出る環境で再挑戦しよう）`;
+      } else if (isPerfect) {
         if (ekWrapEl) ekWrapEl.setAttribute('data-p149-band', 'perfect');
         if (typeof sfx.fanfare === 'function') sfx.fanfare(); else sfx.ok();
         if (typeof p67LaunchConfetti === 'function') p67LaunchConfetti();
@@ -180,7 +196,11 @@
           style: `margin-bottom:8px;padding:10px 12px;border-radius:12px;background:${kGrade.bg};border:1.5px solid ${kGrade.border};color:${kGrade.color};`
         },
           el('div', { style: 'font-size:0.86rem;font-weight:900;' }, isRo743 ? '📋 今回のプレビュー結果' : kGrade.badge),
-          el('div', { style: 'font-size:0.74rem;font-weight:800;margin-top:2px;' }, `今回の結果：${app.EK.ok} / ${total}問（正答率 ${score}%）`),
+          el('div', { style: 'font-size:0.74rem;font-weight:800;margin-top:2px;' }, scriptAssisted748 > 0
+            ? (evalTotal748 > 0
+                ? `今回の結果：${evalOk748} / ${evalTotal748}問（正答率 ${score}% ｜ スクリプト参考 ${scriptAssisted748}問は集計対象外）`
+                : `今回の結果：スクリプト参考 ${scriptAssisted748}問（聞き取り集計対象外）`)
+            : `今回の結果：${app.EK.ok} / ${total}問（正答率 ${score}%）`),
           !isRo743 ? el('div', { style: 'font-size:0.77rem;font-weight:700;margin-top:3px;' }, kGrade.desc) : null,
           (!isRo743 && window._p259 && window._p259.buildSheetPrintSummary) ? window._p259.buildSheetPrintSummary(pStats116) : null,
           !isRo743 ? el('div', { style: 'margin-top:7px;' }, p116BuildPrintStackBar(pStats116)) : null
