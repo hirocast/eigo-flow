@@ -1091,12 +1091,12 @@
           type: 'button', class: 'btn xs soft',
           onclick: () => {
           if (!app.EK.answered && Date.now() - (app.EK._p249QuestionShownAt || 0) < 650) return;
-          if (helpStage === 0 && !isSilent && soundAllowed()) {
+          if (helpStage === 0 && !isSilent) {
           helpStage = 1;
-          btnSlow.click();
-          helpTipEl.textContent = '🐢 ゆっくり再生しました。まだ聞き取りにくい時はもう一度押すと文字が出ます';
+          if (soundAllowed()) btnSlow.click();
+          helpTipEl.textContent = (soundAllowed() ? '🐢 ゆっくり再生しました。' : '🎧 まずは音声を聞き直してみよう。') + 'スクリプトを見ると「読解で確認」扱いになり、通常のリスニング正解率には数えません。見ますか？';
           helpTipEl.hidden = false;
-          btnLisHelp.textContent = '📄 文字で見る（スクリプト）';
+          btnLisHelp.textContent = '📄 文字で見る（スクリプト）※読解確認扱い';
           const r624 = $('p132ScriptRescueBtn');
           if (r624) r624.hidden = true;
           } else if (helpStage <= 1) {
