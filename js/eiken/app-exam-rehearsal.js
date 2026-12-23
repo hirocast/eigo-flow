@@ -851,6 +851,8 @@
       };
 
       const startTimer458 = () => {
+        const wpmBar739 = $('p37WpmBar');
+        if (wpmBar739 && wpmBar739.hidden) wpmBar739.hidden = false;
         if (startAt && window._p441GaugeTimer) return;
         if (app.EK && app.EK.answered) return;
         if (!startAt) {
@@ -914,7 +916,8 @@
             }
           }, '🔍 根拠文をハイライト');
           // #34: Keep evidence highlight button hidden before answering; insert it inside #ekExplainBox after answering.
-          const bar = el('div', { id: 'p37WpmBar', class: 'p37-wpm-bar' }, wpmStatus);
+          const prepPanel739 = typeof body.querySelector === 'function' ? body.querySelector('#p653ShortSlashPanel') : null;
+          const bar = el('div', { id: 'p37WpmBar', class: 'p37-wpm-bar', hidden: !!(prepPanel739 && prepPanel739.open) }, wpmStatus);
           body.insertBefore(bar, body.firstChild);
 
           // Measure reading pace & auto-highlight when any choice is clicked
