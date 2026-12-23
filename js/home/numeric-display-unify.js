@@ -966,7 +966,14 @@
     for (var i = 0; i < modals.length; i++) {
       var dlg = modals[i];
       if (!dlg || dlg.hidden) continue;
-      var host = (dlg.querySelector && (dlg.querySelector('.dlg-inner, .card, .p107-wrap, .p226-wrap'))) || dlg.firstElementChild || dlg;
+      var host = (dlg.querySelector && (dlg.querySelector('#p226PlayCard, #p226StartScreen, #p226ResultScreen, .dlg-inner, .card, .p107-wrap, .p226-wrap'))) || null;
+      if (!host && dlg.children && dlg.children.length) {
+        for (var ci = 0; ci < dlg.children.length; ci++) {
+          var ch = dlg.children[ci];
+          if (ch && !String(ch.className || '').includes('p743-modal-readonly-banner')) { host = ch; break; }
+        }
+      }
+      if (!host) host = (dlg.firstElementChild && !String(dlg.firstElementChild.className || '').includes('p743-modal-readonly-banner')) ? dlg.firstElementChild : dlg;
       var existing = dlg.querySelector ? dlg.querySelector('.p445-modal-posbar') : null;
       if (existing) {
         if (existing.getAttribute && existing.getAttribute('data-p524-auto') === '1') {

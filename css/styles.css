@@ -5140,6 +5140,9 @@ body.simple-ui-mode #viewHome .p438-home-details #p360VocabTouchPill {
 
 /* Phase 445 (#31): Compact 1-line position bar inside story modal */
 .p445-modal-posbar {
+  flex: 0 0 auto;
+  min-height: 28px;
+  box-sizing: border-box;
   font-size: 0.72rem;
   font-weight: 800;
   color: #334155;
