@@ -85,8 +85,9 @@ const api = box.EigoFlowCoreLogicModal.create(ctx, deps);
 api.p107OpenCoreLogicModal('grammar', { focusId: 'articles' });
 const prBtn1 = dlg.querySelectorAll('[data-grammar-practice-btn]')[0];
 const retryBtn1 = dlg.querySelectorAll('.p699-guide-retry-sub')[0];
-assert.ok(prBtn1 && prBtn1.className.includes('p699-guide-primary-pr'), `Step 3 must be primary after 2/3 attempt, got: ${prBtn1 && prBtn1.className}`);
-assert.ok(retryBtn1 && retryBtn1.textContent.includes('前回 2/3') && !retryBtn1.className.includes('p703-guide-pri2'), 'Retry button must be demoted secondary with previous score');
+const pri2After23 = dlg.querySelectorAll('.p703-guide-pri2')[0];
+assert.ok(pri2After23 && pri2After23.textContent.includes('前回 2/3'), 'Step 2 must stay primary while uncleared (2/3)');
+assert.ok(prBtn1 && prBtn1.className.includes(' sub') && !prBtn1.className.includes('p699-guide-primary-pr'), `Step 3 must stay secondary while Step 2 is uncleared, got: ${prBtn1 && prBtn1.className}`);
 
 // Case 2: Truly fresh (no attempt yet) -> ② must be primary (p703-guide-pri2), ③ must be sub
 delete ks.coreQuizScores.articles;
