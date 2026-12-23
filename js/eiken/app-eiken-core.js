@@ -209,12 +209,18 @@
           return { key: 'order', title: '語順整序（並び替え）', desc: `1回10問（収録${(d.order || []).length}問・練習${mo.length}問）｜語句並替`, fn: () => startEikenPart('order', null, { batchSize: 10 }) };
         })(),
         { key: 'reading', title: '長文読解', desc: `掲示・メール・長文 練習${menuReading.length}題（${menuReadingQ}問）`, fn: () => startEikenPart('reading') },
-        (() => {
+        ...(() => {
           const menuLis = (mwfMenu && typeof mwfMenu.filterOutMockReserved === 'function')
             ? mwfMenu.filterOutMockReserved(app.ekGrade, 'listening', d.listening || [], app.EIKEN_EXAM_DATA)
             : (d.listening || []);
           const estMin = Math.max(5, Math.round(menuLis.length * 0.4));
-          return { key: 'listening', title: '🎧 リスニングQ&A', desc: `音声で質問に回答 練習${menuLis.length}問（約${estMin}分）`, fn: () => startEikenPart('listening') };
+          if (menuLis.length > 10) {
+            return [
+              { key: 'listening', title: '🎧 リスニングQ&A', desc: `1回10問（約4分｜練習${menuLis.length}問）｜音声で質問に回答`, fn: () => startEikenPart('listening', null, { batchSize: 10 }) },
+              { key: 'listening_full', title: `🎧 リスニング通し（全${menuLis.length}問）`, desc: `全${menuLis.length}問を通して練習（約${estMin}分）｜途中保存・再開可`, fn: () => startEikenPart('listening') }
+            ];
+          }
+          return [{ key: 'listening', title: '🎧 リスニングQ&A', desc: `音声で質問に回答 練習${menuLis.length}問（約${estMin}分）`, fn: () => startEikenPart('listening') }];
         })(),
         hasWI
           ? { key: 'writing_interview', title: `${gLbl} 英作文＆二次面接`, desc: `意見論述・Eメール自動採点(${d.writing.length}題)＋面接`, fn: () => app.startEikenWritingInterview(app.ekGrade) }
