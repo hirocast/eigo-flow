@@ -569,9 +569,10 @@
           stepStrip.append(
             mkStepBtn('① 聞く', Boolean(curRec.heard), activeStep === 1, () => {
               wizardStep61 = 1;
-              if (overlapOn) { p101StopOverlap(); overlapOn = false; updatePrimaryButton(); }
-              if (hearPlaying518) { stopHear518(); hlStorySent(-1, 'done'); updatePrimaryButton(); return; }
-              primaryBtn.onclick();
+              sfx.tap();
+              if (overlapOn) { p101StopOverlap(); overlapOn = false; hlStorySent(-1, 'done'); }
+              if (hearPlaying518) { stopHear518(); hlStorySent(-1, 'done'); }
+              updatePrimaryButton();
             }),
             mkStepBtn('② 重ねて言う', Boolean(curRec.overlapped), activeStep === 2, () => {
               if (audioFailed649 && !curRec.heard && !curRec.audioFallback) {
@@ -581,9 +582,9 @@
                 return;
               }
               wizardStep61 = 2;
+              sfx.tap();
               if (hearPlaying518) { stopHear518(); hlStorySent(-1, 'done'); }
-              if (typeof syncWizardView61 === 'function') syncWizardView61(doneMap[st.id] || {});
-              runStoryOverlap();
+              updatePrimaryButton();
             }),
             mkStepBtn('③ 内容チェック', Boolean(curRec.quizPassed || curRec.done), activeStep === 3, () => {
               if (!quizOpen) {
@@ -617,9 +618,10 @@
             ruleLine.textContent = '読み方：いま①「🔊 まず聞く」再生中 → ②「🎤 重ねて言う」→ ③ 内容チェック';
             return;
           }
+          const step1Lbl731 = curRec.heard ? '①聞く完了' : '①聞く（未実施）';
           if (overlapOn) {
             primaryBtn.textContent = '⏹️ 重ねて言うを止める';
-            ruleLine.textContent = '読み方：①聞く完了 → いま②「🎤 重ねて言う」進行中 → ③ 内容チェック';
+            ruleLine.textContent = `読み方：${step1Lbl731} → いま②「🎤 重ねて言う」進行中 → ③ 内容チェック`;
             return;
           }
           if (audioFallbackBtn649) {
@@ -637,9 +639,14 @@
             raStatus.textContent = '';
           } else if (overlapPausedAt) {
             primaryBtn.textContent = `🎤 重ねて言うを再開（文${overlapPausedAt}で停止中）`;
-            ruleLine.textContent = '読み方：①聞く完了 → いま②「🎤 重ねて言うを再開」→ ③ 内容チェック';
-          } else if (!curRec.heard) {
-            primaryBtn.textContent = '🔊 まず聞く';
+            ruleLine.textContent = `読み方：${step1Lbl731} → いま②「🎤 重ねて言うを再開」→ ③ 内容チェック`;
+          } else if (wizardStep61 === 2 && !curRec.overlapped) {
+            primaryBtn.textContent = '🎤 重ねて言う';
+            ruleLine.textContent = curRec.heard
+              ? '読み方：①聞く完了 → いま②「🎤 重ねて言う」→ ③ 下の内容チェック正解 で読了'
+              : '読み方：①聞く（未実施） → いま②「🎤 重ねて言う」を押して開始 → ③ 内容チェック';
+          } else if (!curRec.heard || wizardStep61 === 1) {
+            primaryBtn.textContent = curRec.heard ? '🔁 もう1回聞く' : '🔊 まず聞く';
             ruleLine.textContent = '読み方：いま①「🔊 まず聞く」→ ②「🎤 重ねて言う」→ ③ 下の内容チェック正解 で読了';
           } else if (!curRec.overlapped) {
             primaryBtn.textContent = '🎤 重ねて言う';
@@ -660,11 +667,9 @@
             next.audioFallback = false;
             next.audioCount = (Number(prev.audioCount) || 0) + 1;
           } else if (kind === 'overlapped') {
-            if (!prev.audioFallback) next.heard = true;
             next.overlapped = true;
             next.readAloudMaster = true;
           } else if (kind === 'readAloud') {
-            if (!prev.audioFallback) next.heard = true;
             next.overlapped = true;
             next.readAloudMaster = true;
           }
@@ -752,11 +757,11 @@
             raStatus.textContent = '⏸️ 途中で止めました（最後まで聞くと「🎤 重ねて言う」に進めます）';
             return;
           }
-          if (curRec.quizPassed && !curRec.overlapped && !curRec.done) {
+          if ((curRec.quizPassed || wizardStep61 === 2) && !curRec.overlapped && !curRec.done) {
             runStoryOverlap();
             return;
           }
-          if (!curRec.heard) {
+          if (!curRec.heard || wizardStep61 === 1) {
             if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
               hearPlaying518 = true;
               const myRun = ++hearRunId518;
