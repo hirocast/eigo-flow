@@ -600,6 +600,24 @@
           el('div', { style: 'white-space:pre-line;' }, det738.lines.join('\n'))
         );
       })() : null;
+      const upcomingVocabJa767 = (item._part === 'reading' && app.EK && Array.isArray(app.EK.queue))
+        ? app.EK.queue.slice(app.EK.idx + 1)
+            .filter(q => q && q._p664StepType === 'vocab' && q.passageId && q.passageId === item.passageId && Array.isArray(q.opts) && typeof q.ans === 'number' && q.opts[q.ans])
+            .map(q => String(q.opts[q.ans]).trim())
+        : [];
+      const maskUp767 = (s) => (upcomingVocabJa767.length && window.EigoFlowReadingJa && typeof window.EigoFlowReadingJa.maskUpcomingTerms === 'function')
+        ? window.EigoFlowReadingJa.maskUpcomingTerms(s, upcomingVocabJa767)
+        : s;
+      const safeExplain767 = upcomingVocabJa767.length ? maskUp767(dedupExplainHtml776) : dedupExplainHtml776;
+      if (upcomingVocabJa767.length && p256ReadPointBox && typeof p256ReadPointBox.querySelectorAll === 'function') {
+        const maskNodes767 = p256ReadPointBox.querySelectorAll('div, span, li');
+        for (let mi = 0; mi < maskNodes767.length; mi++) {
+          const mn = maskNodes767[mi];
+          if (mn && mn.children && mn.children.length === 0 && mn.textContent) mn.textContent = maskUp767(mn.textContent);
+        }
+      }
+      if (upcomingVocabJa767.length) item._p767MaskTerms = upcomingVocabJa767;
+      else delete item._p767MaskTerms;
       ex.replaceChildren(
         el('div', { class: 'p268-result-heading', style: 'font-weight:800;margin-bottom:4px;color:' + headingColor + ';' }, headingText),
         p315LisQBanner,
@@ -610,7 +628,7 @@
         p689OrderJaBox,
         (window.EigoFlowReadingJa ? window.EigoFlowReadingJa.buildBox(item) : null),
         k13ExpBox,
-        (isDupListeningExp || !dedupExplainHtml776) ? null : el('div', { class: 'p268-explain-body' }, dedupExplainHtml776),
+        (isDupListeningExp || !safeExplain767) ? null : el('div', { class: 'p268-explain-body' }, safeExplain767),
         p698OrderGlossaryBox,
         (typeof p108BuildHiddenCoreBox === 'function' ? p108BuildHiddenCoreBox(item, isOk, chosenText) : null),
         p106LeechEl,
