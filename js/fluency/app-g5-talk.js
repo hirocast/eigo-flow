@@ -553,9 +553,21 @@
         if (btnStartG5Qa) {
           btnStartG5Qa.addEventListener('click', () => {
             sfx.tap();
+            const swDet735 = $('g5TalkSwitchDetails');
+            if (swDet735) { swDet735.open = false; swDet735.hidden = true; }
+            if ($('g5TalkOrderHint')) $('g5TalkOrderHint').hidden = true;
             if ($('p528G5TalkIntro')) $('p528G5TalkIntro').hidden = true;
             if ($('g5QaPlayCard')) $('g5QaPlayCard').hidden = false;
             renderG5Qa();
+          });
+        }
+        const btnExitG5Qa = $('btnG5QaExit');
+        if (btnExitG5Qa) {
+          btnExitG5Qa.addEventListener('click', () => {
+            sfx.tap();
+            stopMicRec();
+            showView('viewHome');
+            renderHome();
           });
         }
         $('g5PalType').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); checkPalType(); } });

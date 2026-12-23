@@ -1136,3 +1136,10 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
 /* Phase 729: Center grammar diagram SVG cleanly on desktop and keep responsive on mobile */
 .p729-svg-box { display: flex; justify-content: center; align-items: center; }
 .p729-svg-box > svg { width: 100% !important; max-width: 820px !important; height: auto !important; display: block; }
+
+/* Phase 735: Basic conversation Q&A compact equal-weight input/mic controls */
+.p735-g5-mode-note { font-size: 0.74rem; font-weight: 700; color: #475569; margin: 0 0 6px; }
+.p735-g5-answer-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: stretch; margin-bottom: 8px; }
+.p735-g5-answer-row .km-answer-input { flex: 1 1 200px; min-height: 44px; }
+.p735-g5-answer-row .btn { min-height: 44px; white-space: nowrap; }
+.p735-g5-mic-btn { font-weight: 800; }
