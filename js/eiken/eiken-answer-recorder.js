@@ -558,10 +558,19 @@
       const p689OrderJaBox = (item._part === 'order' && item.ja && !String(dedupExplainHtml776 || '').includes('日本語訳：'))
         ? el('div', { class: 'p689-order-ja-line', style: 'margin:4px 0 6px;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;font-size:0.84rem;color:#0f172a;font-weight:700;line-height:1.5;' }, `🇯🇵 日本語訳：${String(item.ja).trim()}`)
         : null;
+      const p738ListeningWhyBox = (item._part === 'listening' && typeof window !== 'undefined' && window.EigoFlowDistractorWhy && typeof window.EigoFlowDistractorWhy.buildListeningDistractorDetail === 'function') ? (() => {
+        const det738 = window.EigoFlowDistractorWhy.buildListeningDistractorDetail(item);
+        if (!det738 || !Array.isArray(det738.lines) || det738.lines.length === 0) return null;
+        return el('div', { class: 'p738-listening-why-box', style: 'margin:6px 0;padding:8px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;font-size:0.8rem;color:#475569;line-height:1.55;' },
+          el('div', { style: 'font-weight:800;color:#92400e;margin-bottom:3px;' }, '🔍 ほかの選択肢が違う理由'),
+          el('div', { style: 'white-space:pre-line;' }, det738.lines.join('\n'))
+        );
+      })() : null;
       ex.replaceChildren(
         el('div', { class: 'p268-result-heading', style: 'font-weight:800;margin-bottom:4px;color:' + headingColor + ';' }, headingText),
         p315LisQBanner,
         p465LisFullJaBox,
+        p738ListeningWhyBox,
         p256ReadPointBox,
         p659OrderDiffBox,
         p689OrderJaBox,
