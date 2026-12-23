@@ -901,6 +901,7 @@
       var isWeak527 = targets[i].id === 'ekResultWrap' && /苦手リベンジ|ケアレス|弱点/.test(wrapTxt527);
       var isSpeaking527 = /瞬間英会話|スピーキング|二次面接/.test(wrapTxt527);
       var isRo727 = typeof global !== 'undefined' && global && !!global.__EIGO_FLOW_READONLY__;
+      if (isRo727 && wrap.querySelector('#ekResRoNote')) continue;
       var line = document.createElement('div');
       line.className = 'p148-growth-line';
       line.style.cssText = isRo727
