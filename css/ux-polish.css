@@ -1079,3 +1079,14 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
 .p710-spell-acts > .btn { flex: 1 1 180px; min-height: 44px; font-weight: 800; margin-top: 0 !important; }
 .p710-spell-acts > .p602-spell-next-btn { min-height: 46px; font-weight: 900; }
 .p710-spell-acts > [hidden] { display: none !important; }
+
+/* Phase 711: Visually disable Writing submit CTA while textarea is empty (0 words) */
+#p136UnifiedGradeBtn:disabled,
+#p136UnifiedGradeBtn.is-empty-disabled {
+  background: #cbd5e1 !important;
+  border-color: #cbd5e1 !important;
+  color: #64748b !important;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.88;
+}
