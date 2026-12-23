@@ -496,6 +496,50 @@
     });
   }
 
+  var CONTEXT_DIST_CLUSTERS752 = [
+    { re: /発見|気づ|発明|調査|確認|研究|比較|予想|記録|説明/, items: ['予想した', '比較した', '記録した', '説明した', '確認した', '紹介した', '記憶した', '整理した'] },
+    { re: /参加|すべ|けが|味見|目を覚ま|出発|練習|挑戦|見学|手伝|準備/, items: ['練習した', '見学した', '出発した', '準備した', '挑戦した', '確認した', '記録した', '紹介した'] },
+    { re: /すること$/, items: ['調査すること', '比較すること', '準備すること', '練習すること', '参加すること', '紹介すること', '整理すること', '確認すること'] },
+    { re: /訪れ|ジャンプ|起き|手伝|植え|申し込|返|続|飾|守|整理|向上|改善/, items: ['確認する', '準備する', '比較する', '説明する', '記録する', '紹介する', '参加する', '調査する'] },
+    { re: /晴れ|無料|特別|小さ|甘|きれい|オレンジ|お気に入り|空いて|おいし|年に一度|人気|即席|伝統|自然|必要|屋上|何百万|重要/, items: ['便利な', '必要な', '大切な', '安全な', '新しい', '静かな', '身近な', '有名な'] },
+    { re: /放課後|ふだん|一緒|無料で|いつもの|特に|すでに/, items: ['すぐに', '早めに', '前もって', 'ていねいに', '静かに', '時間どおりに', 'しばしば', 'ゆっくりと'] },
+    { re: /[〜～]/, items: ['〜について調べる', '〜を準備する', '〜に参加する', '〜と比べる', '〜の前に着く', '〜のそばで'] }
+  ];
+
+  function pickContextDistractors752(excludeJa, pool, count, seedStr, targetPos) {
+    var ex = String(excludeJa || '').trim();
+    var exHead = ex.split(/[・／/（(]/)[0].trim();
+    var out = [];
+    var seen = {};
+    seen[ex] = true;
+    var hash = 0;
+    var seed = String(seedStr || ex || 'seed');
+    for (var h = 0; h < seed.length; h++) hash = ((hash * 31) + seed.charCodeAt(h)) >>> 0;
+    for (var ci = 0; ci < CONTEXT_DIST_CLUSTERS752.length && out.length < count; ci++) {
+      var cl = CONTEXT_DIST_CLUSTERS752[ci];
+      if (!cl.re.test(ex)) continue;
+      var cands = cl.items.filter(function (c) {
+        if (!c || seen[c]) return false;
+        if (exHead && (c.indexOf(exHead) !== -1 || exHead.indexOf(c) !== -1)) return false;
+        if (/発見/.test(ex) && /気づ/.test(c)) return false;
+        if (/気づ/.test(ex) && /発見/.test(c)) return false;
+        return !targetPos || inferJaPos(c) === targetPos;
+      });
+      var st = cands.length ? (hash % cands.length) : 0;
+      for (var k = 0; k < cands.length && out.length < count; k++) {
+        var pick = cands[(st + k) % cands.length];
+        if (!seen[pick]) { seen[pick] = true; out.push(pick); }
+      }
+    }
+    if (out.length < count) {
+      var extra = deterministicPickDistractors(pool, ex, count, seedStr, targetPos);
+      for (var ei = 0; ei < extra.length && out.length < count; ei++) {
+        if (!seen[extra[ei]]) { seen[extra[ei]] = true; out.push(extra[ei]); }
+      }
+    }
+    return out;
+  }
+
   function buildVocabCheckQuestion(passage, word, distractorJaPool, suffixIdx) {
     var sents = splitPassageSentences(passage.passage);
     var ctxSent = '';
@@ -504,7 +548,7 @@
     }
     var seedStr = String(passage.id || '') + ':' + String(word.en || '') + ':' + suffixIdx;
     var targetPos = inferJaPos(word.ja);
-    var wrongJas = deterministicPickDistractors(distractorJaPool, word.ja, 3, seedStr, targetPos);
+    var wrongJas = pickContextDistractors752(word.ja, distractorJaPool, 3, seedStr, targetPos);
     var opts = [word.ja, wrongJas[0], wrongJas[1], wrongJas[2]];
     // Deterministic rotation by passage id hash so correct answer isn't always index 0
     var hash = 0;
@@ -518,15 +562,18 @@
     var whyOthers = {};
     for (var oi = 0; oi < opts.length; oi++) {
       if (oi !== ansIdx) {
-        whyOthers[oi] = '「' + word.en + '」は「' + opts[oi] + '」ではなく「' + word.ja + '」の意味で本文に使われています。';
+        whyOthers[oi] = '前後の文脈では「' + opts[oi] + '」ではなく「' + word.ja + '」の意味が自然です。';
       }
     }
+    var ctxQuoted752 = ctxSent
+      ? '\n「' + ctxSent.replace(new RegExp('\\b' + escapeRegex535(word.en) + '\\b', 'i'), function (m) { return '【' + m + '】'; }) + '」'
+      : '';
     return {
       id: passage.id + '_p664_vocab_' + suffixIdx,
-      q: '【本文の語句・構文】本文の文脈で「' + word.en + '」はどのような意味で使われていますか？',
+      q: '【文脈から語句を判断】次の文の流れから「' + word.en + '」はどのような意味で使われていますか？' + ctxQuoted752,
       opts: opts,
       ans: ansIdx,
-      exp: '本文中の「' + word.en + '」は「' + word.ja + '」という意味です。' + (ctxSent ? '（根拠文：' + ctxSent + '）' : ''),
+      exp: '前後の文脈から「' + word.en + '」は「' + word.ja + '」という意味になります。' + (ctxSent ? '（根拠文：' + ctxSent + '）' : ''),
       whyOthers: whyOthers,
       passageId: passage.id,
       passageTitle: passage.title,
@@ -534,6 +581,20 @@
       _part: 'reading',
       _p664StepType: 'vocab'
     };
+  }
+
+  function getTestedVocabSetForPassage(passage, bridgeApi) {
+    var out = {};
+    if (!passage || !bridgeApi || typeof bridgeApi.getBridgeWords !== 'function') return out;
+    var bw = bridgeApi.getBridgeWords(passage.id) || [];
+    var valid = bw.filter(function (w) { return w && w.en && w.ja && hasPhraseInPassage(passage.passage, w.en); });
+    var baseLen = Array.isArray(passage.questions) ? passage.questions.length : 0;
+    var vocabNeeded = baseLen <= 2 ? 2 : 1;
+    var ranked = selectContextVocabWords(passage, valid);
+    for (var i = 0; i < vocabNeeded && i < ranked.length; i++) {
+      out[String(ranked[i].en || '').trim().toLowerCase()] = true;
+    }
+    return out;
   }
 
   function buildSlashCheckQuestion(passage, bridgeWords, bridgeGrammar) {
@@ -1026,6 +1087,7 @@
     hasPhraseInPassage: hasPhraseInPassage,
     collectSpoilerTokens: collectSpoilerTokens535,
     collectTestedVocab: collectTestedVocab535,
+    getTestedVocabSetForPassage: getTestedVocabSetForPassage,
     maskSpoilerInText: maskSpoilerInText535,
     buildShortSlashSentences: buildShortSlashSentences,
     buildChunkPairs: buildChunkPairs,
