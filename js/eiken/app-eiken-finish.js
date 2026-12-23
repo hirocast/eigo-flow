@@ -333,8 +333,8 @@
       const gHighlights = [];
       const masteredPts586 = Array.isArray(app.EK._p586MasteredPoints) ? app.EK._p586MasteredPoints.slice(0, 2) : [];
       if (isPerfect) gHighlights.push('💯 100点満点！この範囲は完全に自分のものになりました！');
-      if (gInfo.isNewBest) gHighlights.push(`👑 自己ベスト更新！（${gInfo.prevScore}点 → ${score}点）${isRo743 ? '（プレビュー・記録されません）' : ''}`);
-      else if (gInfo.diff !== null && gInfo.diff > 0) gHighlights.push(`📈 前回より +${gInfo.diff}点アップ！（${gInfo.prevScore}点 → ${score}点）`);
+      if (gInfo.isNewBest && !isRo743) gHighlights.push(`👑 自己ベスト更新！（${gInfo.prevScore}点 → ${score}点）`);
+      else if (!isRo743 && gInfo.diff !== null && gInfo.diff > 0) gHighlights.push(`📈 前回より +${gInfo.diff}点アップ！（${gInfo.prevScore}点 → ${score}点）`);
       if (gInfo.conquered > 0) gHighlights.push(`✨ 前できなかった ${gInfo.conquered}問 を完全克服！`);
       const scriptAssisted617 = Math.min(app.EK.ok, Number(app.EK._p617ScriptAssistedOk) || 0);
       const regOk754 = Math.max(0, app.EK.ok - scriptAssisted617);
@@ -369,22 +369,25 @@
           el('strong', { style: isRo743 ? 'color:#334155;font-size:0.88rem;display:block;margin-bottom:3px;' : 'color:#065f46;font-size:0.88rem;display:block;margin-bottom:3px;' }, isRo743 ? '👀 今回のプレビュー結果（確認モードのため記録されません）' : '🌱 今日の「できた！」成長ハイライト'),
           ...gHighlights.map(txt => el('div', { style: 'font-size:0.82rem;font-weight:800;color:#047857;' }, txt))
         );
+        if (isRo743 && growthEl586 && growthEl586.firstChild) {
+          growthEl586.firstChild.textContent = String(growthEl586.firstChild.textContent || '').replace('（確認モードのため記録されません）', '');
+        }
         if (typeof bd.prepend === 'function') bd.prepend(growthEl586);
         else if (typeof bd.appendChild === 'function') bd.appendChild(growthEl586);
       }
       const ks586Fin = kmState() || {};
       const solvedTotal586 = Object.keys(ks586Fin.eikenSolved || {}).length;
       const weakTotal586 = Object.values(ks586Fin.eikenWeak || {}).filter(v => v > 0).length;
-      const savedText586 = isRo743
-        ? '🔒 確認モードのため記録は保存されません'
-        : `💾 自動保存しました（正解${app.EK.ok}・累計${solvedTotal586}問）`;
-      bd.hidden = false;
-      const savedEl586 = el('div', {
-        class: 'p586-saved-assurance',
-        style: 'grid-column:1 / -1;padding:8px 12px;border-radius:10px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-size:0.78rem;font-weight:800;line-height:1.45;'
-      }, savedText586);
-      if (typeof bd.prepend === 'function') bd.prepend(savedEl586);
-      else if (typeof bd.appendChild === 'function') bd.appendChild(savedEl586);
+      if (!isRo743) {
+        const savedText586 = `💾 自動保存しました（正解${app.EK.ok}・累計${solvedTotal586}問）`;
+        bd.hidden = false;
+        const savedEl586 = el('div', {
+          class: 'p586-saved-assurance',
+          style: 'grid-column:1 / -1;padding:8px 12px;border-radius:10px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-size:0.78rem;font-weight:800;line-height:1.45;'
+        }, savedText586);
+        if (typeof bd.prepend === 'function') bd.prepend(savedEl586);
+        else if (typeof bd.appendChild === 'function') bd.appendChild(savedEl586);
+      }
       if (typeof setTimeout === 'function') {
         setTimeout(() => {
           const primaryResBtn = $('ekResActions') && $('ekResActions').querySelector('button.primary, button.p85-main-cta, button');
