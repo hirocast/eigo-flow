@@ -1147,9 +1147,12 @@ body.dark #p107CoreLogicDlg .p640-cl-sticky-hdr {
 .p735-g5-answer-row .btn { min-height: 44px; white-space: nowrap; }
 .p735-g5-mic-btn { font-weight: 800; }
 
-/* Phase 743: Clear sticky Next bar beneath reading explanation on desktop and 390px mobile */
+/* Phase 743 + Phase 755: Clear sticky Next bar on parent wrap without empty blue band inside #ekExplainBox */
+#ekStageWrap[data-part="reading"][data-answered="1"] {
+  padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px)) !important;
+}
 #ekStageWrap[data-part="reading"][data-answered="1"] #ekExplainBox,
 #ekStageWrap[data-part="reading"] #ekExplainBox.ek-explain-inplace {
-  padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px)) !important;
-  margin-bottom: 16px !important;
+  padding-bottom: 16px !important;
+  margin-bottom: 12px !important;
 }

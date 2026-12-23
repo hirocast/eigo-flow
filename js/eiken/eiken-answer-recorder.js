@@ -547,14 +547,36 @@
       if (dedupExplainHtml776 && typeof window !== 'undefined' && window.EigoFlowAnswerFeedback && typeof window.EigoFlowAnswerFeedback.renumberWrongReasonsForDisplay === 'function') {
         dedupExplainHtml776 = window.EigoFlowAnswerFeedback.renumberWrongReasonsForDisplay(dedupExplainHtml776, item && item.opts);
       }
+      if (dedupExplainHtml776 && item && item._part === 'reading' && !isOk && chosenText && chosenText !== '（分からない）' && dedupExplainHtml776.includes('【バツの理由】')) {
+        const bIdx755 = dedupExplainHtml776.indexOf('【バツの理由】');
+        const head755 = dedupExplainHtml776.slice(0, bIdx755);
+        const tail755 = dedupExplainHtml776.slice(bIdx755 + '【バツの理由】'.length).trim();
+        const norm755 = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]+/g, ' ').trim();
+        const cNorm755 = norm755(chosenText);
+        if (cNorm755) {
+          const segs755 = tail755.split(/(?=(?:^|\s)[1-4]\.\s)/).map(s => s.trim()).filter(Boolean);
+          const kept755 = segs755.filter(seg => {
+            const label755 = seg.split(/[：:]/)[0] || '';
+            const lNorm755 = norm755(label755.replace(/^[1-4]\.\s*/, ''));
+            return !(lNorm755 && (lNorm755 === cNorm755 || lNorm755.includes(cNorm755) || cNorm755.includes(lNorm755)));
+          });
+          if (kept755.length < segs755.length) {
+            dedupExplainHtml776 = (kept755.length > 0 ? (head755 + '【バツの理由】' + kept755.join(' ')) : head755).trim();
+          }
+        }
+      }
       const ex = $('ekExplainBox');
       ex.hidden = false;
       if (ex.classList && typeof ex.classList.add === 'function') ex.classList.add('ek-explain-inplace');
-      if ($('ekStageWrap') && $('ekStageWrap').dataset) $('ekStageWrap').dataset.answered = '1';
+      const stWrap755 = $('ekStageWrap');
+      if (stWrap755 && stWrap755.dataset) stWrap755.dataset.answered = '1';
       if (ex.style) {
         ex.style.paddingBottom = '92px';
-        if (item && item._part === 'reading') ex.style.paddingBottom = '148px';
+        if (item && item._part === 'reading') ex.style.paddingBottom = '16px';
         ex.style.scrollMarginTop = '72px';
+      }
+      if (stWrap755 && stWrap755.style && item && item._part === 'reading') {
+        stWrap755.style.paddingBottom = '148px';
       }
       const p659OrderDiffBox = (typeof window !== 'undefined' && window.EigoFlowAnswerFeedback && typeof window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox === 'function')
         ? window.EigoFlowAnswerFeedback.buildOrderDiffAndGlossaryBox(el, item, isOk, chosenText, dedupExplainHtml776, { omitGlossary: true })

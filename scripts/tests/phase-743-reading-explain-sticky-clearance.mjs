@@ -15,11 +15,11 @@ const appVer = Number((appSrc.match(/EIGO_FLOW_VERSION\s*=\s*['"]v(\d+)['"]/) ||
 assert.equal(swVer, appVer, 'sw.js and js/app.js versions must match');
 assert.ok(swVer >= 668, 'expected version >= 668, got v' + swVer);
 
-// 2. CSS clearance guard for reading explanation sticky Next bar
+// 2. CSS clearance guard for reading explanation sticky Next bar (on parent wrap to avoid empty blue band inside #ekExplainBox)
 assert.ok(
-  cssSrc.includes('#ekStageWrap[data-part="reading"][data-answered="1"] #ekExplainBox') &&
+  cssSrc.includes('#ekStageWrap[data-part="reading"][data-answered="1"] {') &&
   cssSrc.includes('padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px))'),
-  'ux-polish.css must provide >=148px bottom clearance for reading #ekExplainBox'
+  'ux-polish.css must provide >=148px bottom clearance on reading #ekStageWrap'
 );
 
 // 3. Behavioral VM test: reading wrong answer sets 148px paddingBottom and places p676-reading-detail before audio/lockin controls
@@ -135,7 +135,8 @@ const readItem = {
 
 recorder.recordEikenAnswerBase(readItem, false, readItem.exp, 'She studied math.');
 
-assert.equal(exBox.style.paddingBottom, '148px', 'Reading #ekExplainBox must set 148px paddingBottom');
+assert.equal(exBox.style.paddingBottom, '16px', 'Reading #ekExplainBox must keep compact 16px paddingBottom (no blue empty band)');
+assert.equal(stageWrap.style.paddingBottom, '148px', 'Reading #ekStageWrap must set 148px paddingBottom for sticky Next bar clearance');
 const idxDetail = exBox.children.findIndex((c) => String((c && c.className) || '').includes('p676-reading-detail'));
 const idxAudio = exBox.children.findIndex((c) => String((c && c.className) || '').includes('ek-explain-audio-btn'));
 const idxLock = exBox.children.findIndex((c) => String((c && c.className) || '').includes('ek-lockin-box'));
